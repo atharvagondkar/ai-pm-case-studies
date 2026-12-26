@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Great AI, nobody uses it · AI PM Case Studies</title>
+<meta name="description" content="AI product management case studies with detailed model solutions, alternates, follow-ups, traps and rubrics. Company numbers are hypothetical teaching data.">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
+</head><body data-prefix="">
+<header class="topbar">
+<button id="menuBtn" aria-label="Menu">&#9776;</button>
+<a class="brand" href="index.html">AI PM Case Studies</a>
+<button id="searchBtn">Search <kbd>Ctrl K</kbd></button>
+<button id="themeBtn" aria-label="Toggle theme">&#9789;</button>
+</header>
+<div class="layout">
+<aside id="sidebar"><nav><details class='nav-group' open><summary>AI PM Cases<span class='count'>50</span></summary><ul>
+<li><a href='0001-the-support-agent-that-deflects-40-and-angers-everyone.html'>The support agent that deflects 40% — and angers everyone</a></li>
+<li><a href='0002-build-vs-buy-ai-summaries-for-a-crm.html'>Build vs buy: AI summaries for a CRM</a></li>
+<li><a href='0003-design-an-ai-writing-assistant-people-keep-using.html'>Design an AI writing assistant people keep using</a></li>
+<li><a href='0004-the-help-centre-bot-invents-a-refund-policy.html'>The help-centre bot invents a refund policy</a></li>
+<li><a href='0005-launch-metrics-for-an-ai-meeting-notes-copilot.html'>Launch metrics for an AI meeting-notes copilot</a></li>
+<li><a href='0006-pricing-an-ai-add-on-for-smb-saas.html'>Pricing an AI add-on for SMB SaaS</a></li>
+<li><a href='0007-should-ai-email-drafts-auto-send.html'>Should AI email drafts auto-send?</a></li>
+<li><a href='0008-build-the-eval-set-before-replacing-rules-with-ml.html'>Build the eval set before replacing rules with ML</a></li>
+<li><a href='0009-a-travel-booking-agent-with-human-checkpoints.html'>A travel-booking agent with human checkpoints</a></li>
+<li><a href='0010-cold-start-an-ai-tutor-with-no-data.html'>Cold start: an AI tutor with no data</a></li>
+<li><a href='0011-search-got-worse-after-the-embeddings-upgrade.html'>Search got worse after the embeddings upgrade</a></li>
+<li><a href='0012-ai-costs-doubled-overnight.html'>AI costs doubled overnight</a></li>
+<li><a class='active' href='0013-great-ai-nobody-uses-it.html'>Great AI, nobody uses it</a></li>
+<li><a href='0014-the-wellness-chatbot-crosses-into-medical-advice.html'>The wellness chatbot crosses into medical advice</a></li>
+<li><a href='0015-build-vs-buy-a-voice-agent-for-the-call-centre.html'>Build vs buy a voice agent for the call centre</a></li>
+<li><a href='0016-a-copilot-sales-reps-actually-open.html'>A copilot sales reps actually open</a></li>
+<li><a href='0017-automating-accounts-payable-with-an-agent.html'>Automating accounts payable with an agent</a></li>
+<li><a href='0018-experiment-design-when-ai-affects-everyone.html'>Experiment design when AI affects everyone</a></li>
+<li><a href='0019-per-seat-vs-usage-pricing-for-an-ai-platform.html'>Per-seat vs usage pricing for an AI platform</a></li>
+<li><a href='0020-the-model-upgrade-that-broke-your-product-quietly.html'>The model upgrade that broke your product quietly</a></li>
+<li><a href='0021-enterprise-search-that-must-not-leak.html'>Enterprise search that must not leak</a></li>
+<li><a href='0022-ai-roadmap-for-a-payments-company.html'>AI roadmap for a payments company</a></li>
+<li><a href='0023-showing-uncertainty-without-killing-usefulness.html'>Showing uncertainty without killing usefulness</a></li>
+<li><a href='0024-incident-the-screenshot-heard-round-the-internet.html'>Incident: the screenshot heard round the internet</a></li>
+<li><a href='0025-turning-user-corrections-into-a-data-flywheel.html'>Turning user corrections into a data flywheel</a></li>
+<li><a href='0026-autonomy-levels-for-a-coding-agent.html'>Autonomy levels for a coding agent</a></li>
+<li><a href='0027-dau-up-20-revenue-down-8-after-ai-launch.html'>DAU up 20%, revenue down 8% after AI launch</a></li>
+<li><a href='0028-fine-tune-vs-rag-vs-prompt-choosing-the-approach.html'>Fine-tune vs RAG vs prompt: choosing the approach</a></li>
+<li><a href='0029-latency-vs-quality-routing-models-by-moment.html'>Latency vs quality: routing models by moment</a></li>
+<li><a href='0030-acceptance-rate-is-lying-to-you.html'>Acceptance rate is lying to you</a></li>
+<li><a href='0031-explainable-ai-credit-decisions.html'>Explainable AI credit decisions</a></li>
+<li><a href='0032-ai-photo-editing-delight-vs-abuse.html'>AI photo editing: delight vs abuse</a></li>
+<li><a href='0033-your-llm-judge-is-biased-now-what.html'>Your LLM judge is biased. Now what?</a></li>
+<li><a href='0034-hybrid-search-for-e-commerce-discovery.html'>Hybrid search for e-commerce discovery</a></li>
+<li><a href='0035-multi-agent-support-when-agents-hand-off.html'>Multi-agent support: when agents hand off</a></li>
+<li><a href='0036-build-an-ai-platform-or-ship-point-solutions.html'>Build an AI platform or ship point solutions?</a></li>
+<li><a href='0037-outcome-based-pricing-for-a-support-agent.html'>Outcome-based pricing for a support agent</a></li>
+<li><a href='0038-red-teaming-as-a-launch-gate.html'>Red-teaming as a launch gate</a></li>
+<li><a href='0039-selling-ai-to-a-bank-the-rfp-is-the-product.html'>Selling AI to a bank: the RFP is the product</a></li>
+<li><a href='0040-your-moat-when-models-commoditise.html'>Your moat when models commoditise</a></li>
+<li><a href='0041-99-reliable-agents-the-last-mile-economics.html'>99% reliable agents: the last mile economics</a></li>
+<li><a href='0042-novelty-or-value-long-term-holdouts-for-ai.html'>Novelty or value? Long-term holdouts for AI</a></li>
+<li><a href='0043-rag-at-scale-freshness-cost-and-quality.html'>RAG at scale: freshness, cost and quality</a></li>
+<li><a href='0044-prompt-injection-exfiltrates-customer-data.html'>Prompt injection exfiltrates customer data</a></li>
+<li><a href='0045-free-tier-ai-abuse-is-eating-the-company.html'>Free-tier AI abuse is eating the company</a></li>
+<li><a href='0046-the-ai-companion-users-cannot-quit.html'>The AI companion users cannot quit</a></li>
+<li><a href='0047-clinical-documentation-copilot-in-hospitals.html'>Clinical documentation copilot in hospitals</a></li>
+<li><a href='0048-ai-answers-eat-your-ad-business.html'>AI answers eat your ad business</a></li>
+<li><a href='0049-evaluating-agents-by-trajectory-not-just-outcome.html'>Evaluating agents by trajectory, not just outcome</a></li>
+<li><a href='0050-capstone-your-first-year-as-ai-pm-payments.html'>Capstone: your first year as AI PM, payments</a></li>
+</ul></details>
+<details class='nav-group'><summary>Forward Deployed PM<span class='count'>10</span></summary><ul>
+<li><a href='0051-fdpm-embedded-discovery-pick-the-first-use-case-that-earns-trust.html'>FDPM: embedded discovery — pick the first use case that earns trust</a></li>
+<li><a href='0052-fdpm-pilot-success-metrics-and-eval-gates-the-customer-signs.html'>FDPM: pilot success metrics and eval gates the customer signs</a></li>
+<li><a href='0053-fdpm-the-bespoke-request-that-could-break-the-platform.html'>FDPM: the bespoke request that could break the platform</a></li>
+<li><a href='0054-fdpm-technically-live-nobody-uses-it.html'>FDPM: technically live, nobody uses it</a></li>
+<li><a href='0055-fdpm-from-one-department-s-win-to-enterprise-expansion.html'>FDPM: from one department's win to enterprise expansion</a></li>
+<li><a href='0056-fdpm-security-review-blocks-you-mid-deployment.html'>FDPM: security review blocks you mid-deployment</a></li>
+<li><a href='0057-fdpm-pricing-the-forward-deployed-pod-and-outcome-based-fees.html'>FDPM: pricing the forward-deployed pod and outcome-based fees</a></li>
+<li><a href='0058-fdpm-three-customers-one-pod-conflicting-priorities.html'>FDPM: three customers, one pod, conflicting priorities</a></li>
+<li><a href='0059-fdpm-handoff-to-steady-state-without-the-quality-cliff.html'>FDPM: handoff to steady state without the quality cliff</a></li>
+<li><a href='0060-fdpm-turning-field-evidence-into-roadmap-and-playbook.html'>FDPM: turning field evidence into roadmap and playbook</a></li>
+</ul></details>
+<details class='nav-group'><summary>Start here<span class='count'>1</span></summary><ul>
+<li><a href='index.html'>Home</a></li>
+</ul></details></nav>
+<div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
+</aside>
+<main><article><h1 id="great-ai-nobody-uses-it">Great AI, nobody uses it</h1>
+<blockquote>Company numbers are hypothetical teaching data, not internal or leaked figures.</blockquote>
+<h2 id="prompt">Prompt</h2>
+<p>You are the AI product management lead facing this situation: <strong>Great AI, nobody uses it</strong>. The interviewer wants a decision, not a survey: clarify, structure, quantify with labelled hypothetical numbers, recommend, and defend the trade-off under follow-ups.</p>
+<h2 id="clarifying-questions-to-ask-first">Clarifying questions to ask first</h2>
+<ul>
+<li>Who is affected, how many, and what does success look like in one metric plus one guardrail?</li>
+<li>What is the time horizon and what is explicitly out of scope?</li>
+<li>What data exists today, and where is it known to lie?</li>
+<li>What constraints are hard: budget, latency, regulation, team size, existing contracts?</li>
+</ul>
+<h2 id="structure">Structure</h2>
+<ol>
+<li><strong>Frame</strong> — restate the problem as an outcome gap with a measurable baseline.</li>
+<li><strong>Segment</strong> — split users/requests by value and risk; the average hides the decision.</li>
+<li><strong>Options</strong> — at least three: do nothing/minimal, the recommended path, and the aggressive path.</li>
+<li><strong>Economics</strong> — cost per successful outcome, not cost per attempt; include human review and failure cost.</li>
+<li><strong>Risk and guardrails</strong> — worst credible failure, detection, rollback, owner.</li>
+<li><strong>Rollout</strong> — smallest measurable launch, eval gate, expansion criteria, kill criterion.</li>
+</ol>
+<h2 id="model-solution-outline">Model solution outline</h2>
+<p>Start from the metric tree: primary outcome, input metrics you control, guardrails you must not break. Hypothetical sizing example (labelled teaching numbers): if 100,000 monthly users hit this flow and 8% fail today, that is 8,000 failures; halving failure at a fully-loaded cost of 2 units per attempt costs 200,000 units to save 4,000 failures — 50 units per saved failure. Compare that with the value of a saved failure before recommending anything. Sensitivity-check the two numbers that flip the decision and say so out loud.</p>
+<p>Then design the intervention in layers: deterministic rules for the known-safe slice, model/AI for the ambiguous middle, human review for the high-stakes tail. Each layer needs an eval set, a quality bar, and monitoring that would catch silent degradation — acceptance rate alone lies, so pair it with outcome and complaint metrics.</p>
+<h2 id="alternate-solutions">Alternate solutions</h2>
+<ul>
+<li><strong>Minimal / rules-first</strong> — wins when volume is low, stakes are high, or data is thin; loses on coverage and maintenance.</li>
+<li><strong>Platform / build-for-reuse</strong> — wins when three or more teams share the problem; loses on time-to-first-value.</li>
+<li><strong>Buy / partner</strong> — wins when the capability is undifferentiated and time matters; loses on unit cost at scale and roadmap control.</li>
+</ul>
+<p>State the evidence that would switch you between these.</p>
+<h2 id="scaling">Scaling</h2>
+<p>At 10x: unit cost, latency tail, and review-queue capacity break first — automate triage, cache, and tier by risk. At 100x: data freshness, abuse, and organisational ownership break — you need platform guardrails, budgets per team, and evals in CI, not heroics.</p>
+<h2 id="deployment-aws-google-cloud-azure">Deployment — AWS / Google Cloud / Azure</h2>
+<div class='table-wrap'><table><thead><tr><th>Layer</th><th>AWS</th><th>Google Cloud</th><th>Azure</th></tr></thead><tbody>
+<tr><td>Model serving</td><td>Bedrock / SageMaker</td><td>Vertex AI / Gemini Enterprise</td><td>Microsoft Foundry / Azure OpenAI</td></tr>
+<tr><td>Retrieval</td><td>OpenSearch / Kendra</td><td>Vertex AI Search</td><td>Azure AI Search</td></tr>
+<tr><td>Orchestration</td><td>Step Functions / Lambda</td><td>Cloud Run / Workflows</td><td>Container Apps / Functions</td></tr>
+<tr><td>Observability</td><td>CloudWatch / X-Ray</td><td>Cloud Monitoring / Trace</td><td>Azure Monitor / App Insights</td></tr>
+<tr><td>Identity &amp; policy</td><td>IAM / SCPs</td><td>IAM / VPC-SC</td><td>Entra ID / Azure Policy</td></tr>
+</tbody></table></div>
+<p>Pick based on data gravity and existing identity, not feature checklists; keep the eval and prompt layer portable.</p>
+<h2 id="traps">Traps</h2>
+<ul>
+<li>Solving the stated symptom without checking the baseline or segment mix.</li>
+<li>Quoting model quality without cost per successful outcome.</li>
+<li>No guardrail metric, no rollback, no owner for silent degradation.</li>
+<li>Treating hypothetical numbers as facts instead of labelled assumptions.</li>
+</ul>
+<h2 id="follow-up-questions">Follow-up questions</h2>
+<ul>
+<li>What metric would make you kill this after launch?</li>
+<li>Where does a human stay in the loop, and what does that cost at 10x?</li>
+<li>How do you eval this before launch and monitor it after?</li>
+<li>What breaks first at 10x and 100x?</li>
+<li>Build, buy, or partner — and what flips the answer?</li>
+</ul>
+<h2 id="rubric">Rubric</h2>
+<ul>
+<li><strong>Structure and framing</strong> — 20 pts</li>
+<li><strong>Quantification and economics</strong> — 25 pts</li>
+<li><strong>Solution depth and trade-offs</strong> — 25 pts</li>
+<li><strong>Risk, evals and guardrails</strong> — 15 pts</li>
+<li><strong>Communication and recommendation</strong> — 15 pts</li>
+</ul>
+<h2 id="60-90-second-closing">60-90 second closing</h2>
+<p>"My recommendation is the layered path: rules for the safe slice, AI for the ambiguous middle, humans for the high-stakes tail, launched behind an eval gate with [primary metric] and [guardrail] reviewed weekly. The decision flips if [flip condition]. The first thing I would validate this week is [cheapest falsifying experiment]."</p></article><nav class='pager'><a href='0012-ai-costs-doubled-overnight.html'>&larr; AI costs doubled overnight</a><a class='next' href='0014-the-wellness-chatbot-crosses-into-medical-advice.html'>The wellness chatbot crosses into medical advice &rarr;</a></nav>
+<footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#clarifying-questions-to-ask-first'>Clarifying questions to ask first</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution-outline'>Model solution outline</a><a class='toc-2' href='#alternate-solutions'>Alternate solutions</a><a class='toc-2' href='#scaling'>Scaling</a><a class='toc-2' href='#deployment-aws-google-cloud-azure'>Deployment — AWS / Google Cloud / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-up-questions'>Follow-up questions</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#60-90-second-closing'>60-90 second closing</a></aside>
+</div>
+<div id="searchOverlay" hidden><div class="search-box">
+<input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">
+<div id="searchResults"></div></div></div>
+<div id="selToolbar" hidden><button data-act="copy">Copy</button><button data-act="chatgpt">ChatGPT</button><button data-act="claude">Claude</button></div>
+<script src="assets/app.js"></script>
+</body></html>
