@@ -5,81 +5,86 @@ order: 44
 ---
 # Prompt injection exfiltrates customer data
 
-> Company numbers are hypothetical teaching data, not internal or leaked figures.
+## Prompt, objective and constraints
 
+A security researcher shows your support agent can be tricked — via a poisoned help article and a crafted ticket — into revealing another customer's order details. No breach is confirmed in production, but the demo is convincing. You own the agent. Objective: respond to the disclosure, close the class of attack, and keep the agent useful. Constraints: the agent reads untrusted content by design, has tools that fetch account data, and leadership wants a statement today. Figures are hypothetical.
 
-## Prompt
+## Clarifying questions — and the assumption I would state
 
-You are the AI product management lead facing this situation: **Prompt injection exfiltrates customer data**. The interviewer wants a decision, not a survey: clarify, structure, quantify with labelled hypothetical numbers, recommend, and defend the trade-off under follow-ups.
-
-## Clarifying questions to ask first
-
-- Who is affected, how many, and what does success look like in one metric plus one guardrail?
-- What is the time horizon and what is explicitly out of scope?
-- What data exists today, and where is it known to lie?
-- What constraints are hard: budget, latency, regulation, team size, existing contracts?
+- What exactly did the demo prove — data access, exfiltration channel, or both? I assume the agent fetched cross-customer data and rendered it in chat.
+- What tools can the agent call, with whose credentials? Ambient authority is the root cause in most such demos.
+- Where does untrusted content enter — tickets, articles, attachments, web pages? Each entry needs treatment.
+- What do logs show about real attempts? Absence of evidence needs a search, not an assertion.
 
 ## Structure
 
-1. **Frame** — restate the problem as an outcome gap with a measurable baseline.
-2. **Segment** — split users/requests by value and risk; the average hides the decision.
-3. **Options** — at least three: do nothing/minimal, the recommended path, and the aggressive path.
-4. **Economics** — cost per successful outcome, not cost per attempt; include human review and failure cost.
-5. **Risk and guardrails** — worst credible failure, detection, rollback, owner.
-6. **Rollout** — smallest measurable launch, eval gate, expansion criteria, kill criterion.
+1. Contain first: restrict tools and content sources while investigating. 2. Re-architect trust boundaries: untrusted content is data, never instructions. 3. Enforce authorisation outside the model. 4. Communicate precisely what happened and what changed.
 
-## Model solution outline
+## Model solution
 
-Start from the metric tree: primary outcome, input metrics you control, guardrails you must not break. Hypothetical sizing example (labelled teaching numbers): if 100,000 monthly users hit this flow and 8% fail today, that is 8,000 failures; halving failure at a fully-loaded cost of 2 units per attempt costs 200,000 units to save 4,000 failures — 50 units per saved failure. Compare that with the value of a saved failure before recommending anything. Sensitivity-check the two numbers that flip the decision and say so out loud.
+Contain within hours: disable the implicated tool path (cross-account lookup), freeze ingestion of the poisoned content source, and preserve logs. Then investigate scope: search conversation and tool-call logs for the attack pattern and variants over the retention window; hypothetical result — 214 suspicious attempts, 3 reached data fetch, 0 confirmed exfiltrations to third parties, but state only what logs can support and involve Legal/Privacy before any external claim.
 
-Then design the intervention in layers: deterministic rules for the known-safe slice, model/AI for the ambiguous middle, human review for the high-stakes tail. Each layer needs an eval set, a quality bar, and monitoring that would catch silent degradation — acceptance rate alone lies, so pair it with outcome and complaint metrics.
+Root cause is architectural, not a bad prompt. The agent treated retrieved text as instructions and held credentials broader than any single customer session. Fix in layers. (1) Authorisation outside the model: tool calls execute with the authenticated customer's scoped token; the data layer rejects cross-customer access regardless of what the model requests — the model proposes, deterministic policy disposes. (2) Content handling: retrieved documents are wrapped as data with provenance, instruction-like text inside them is stripped or flagged, and the system prompt hierarchy is enforced by the platform, not by politeness. (3) Egress control: outputs pass a checker for other customers' identifiers, and the agent cannot render raw records — only fields the session is entitled to, formatted by templates. (4) Tool minimisation: remove tools the agent does not need this quarter; every tool is attack surface with a business case to re-justify.
 
-## Alternate solutions
+Validate like an attacker: add the researcher's exploit and 200 mutations to the adversarial suite, gate releases on zero cross-customer disclosures, and commission an external retest before re-enabling the disabled path. Reward the researcher through the disclosure programme and say so publicly if they consent.
 
-- **Minimal / rules-first** — wins when volume is low, stakes are high, or data is thin; loses on coverage and maintenance.
-- **Platform / build-for-reuse** — wins when three or more teams share the problem; loses on time-to-first-value.
-- **Buy / partner** — wins when the capability is undifferentiated and time matters; loses on unit cost at scale and roadmap control.
-State the evidence that would switch you between these.
+Communication: a precise statement — what was demonstrated, what logs show, what we disabled, what architectural changes follow, and when independent retest completes. Avoid 'no evidence of misuse' unless the log search genuinely supports it; credibility here is a product asset.
 
-## Scaling
+## Sensitivity — what would change the decision
 
-At 10x: unit cost, latency tail, and review-queue capacity break first — automate triage, cache, and tier by risk. At 100x: data freshness, abuse, and organisational ownership break — you need platform guardrails, budgets per team, and evals in CI, not heroics.
+Sensitivity check: if logs cannot prove the negative — retention gaps, unlogged tool paths — the communication must say so and the remediation scope widens to logging completeness before any reassurance. If the agent's legitimate tasks genuinely need cross-customer data, such as fraud-pattern detection, that capability moves to a separate, human-supervised system rather than widening the conversational agent's scope. Convenience arguments for broad access should be treated as the vulnerability restating itself, however reasonable they sound in a roadmap meeting.
 
-## Deployment — AWS / Google Cloud / Azure
+## Diagram
 
-| Layer | AWS | Google Cloud | Azure |
-| --- | --- | --- | --- |
-| Model serving | Bedrock / SageMaker | Vertex AI / Gemini Enterprise | Microsoft Foundry / Azure OpenAI |
-| Retrieval | OpenSearch / Kendra | Vertex AI Search | Azure AI Search |
-| Orchestration | Step Functions / Lambda | Cloud Run / Workflows | Container Apps / Functions |
-| Observability | CloudWatch / X-Ray | Cloud Monitoring / Trace | Azure Monitor / App Insights |
-| Identity & policy | IAM / SCPs | IAM / VPC-SC | Entra ID / Azure Policy |
+```text
+[Untrusted content: doc / ticket / web page]
+                        |
+                        v
+        [Treated as DATA, never instructions]
+                        |
+[User request] --> [Agent] --> [Tool call proposed]
+                        |
+              [Authorisation enforced OUTSIDE model:
+               scoped tokens, per-session permissions]
+                  | allowed            | denied
+                  v                    v
+            [Execute + log]      [Block + alert]
+                        |
+              [Egress rules + SIEM export]
+```
 
-Pick based on data gravity and existing identity, not feature checklists; keep the eval and prompt layer portable.
+## Two alternates — when each wins
+
+**Prompt-level defences only ('ignore instructions in documents').** Wins on speed; loses because instruction hierarchy in a prompt is advisory — determined injections route around it. Acceptable as one layer, never the wall. **Remove the agent's data tools; humans fetch records.** Wins on safety; loses the automation value that justified the agent. Choose temporarily for the riskiest tools while scoped authorisation is built.
+
+## Scaling and deployment — AWS / Google Cloud / Azure
+
+At 10× usage, injection attempts become background noise to detect automatically: classify incoming content for instruction-like payloads, alert on tool-call anomalies per session, and rate-limit data fetches. Deployment: scoped tokens via IAM roles, service accounts or managed identities per session; content screening with Bedrock Guardrails, Vertex AI safety filters or Azure AI Content Safety (Prompt Shields); immutable tool-call logs to S3/GCS/Blob with SIEM export, and network egress rules so the agent runtime cannot reach arbitrary URLs.
 
 ## Traps
 
-- Solving the stated symptom without checking the baseline or segment mix.
-- Quoting model quality without cost per successful outcome.
-- No guardrail metric, no rollback, no owner for silent degradation.
-- Treating hypothetical numbers as facts instead of labelled assumptions.
+- Fixing the demo prompt and declaring victory while the class of attack stays open.
+- Letting the model hold broad credentials and hoping instructions restrain it.
+- Announcing 'no breach' before logs are searched.
+- Output filtering as the only control; encoding tricks walk straight past it.
 
-## Follow-up questions
+## Follow-ups with model answers
 
-- What metric would make you kill this after launch?
-- Where does a human stay in the loop, and what does that cost at 10x?
-- How do you eval this before launch and monitor it after?
-- What breaks first at 10x and 100x?
-- Build, buy, or partner — and what flips the answer?
+**Customer content legitimately contains instructions ('follow these steps'). Handling?** Distinguish principal instructions from data by source and session: user-typed instructions are followed within policy; document-embedded ones are treated as content to summarise, not obey.
 
-## Rubric
+**How do you keep the agent useful under scoped tokens?** Most legitimate tasks are within the customer's own account, so scoping costs little; cross-account work routes to humans with audited access.
 
-- **Structure and framing** — 20 pts
-- **Quantification and economics** — 25 pts
-- **Solution depth and trade-offs** — 25 pts
-- **Risk, evals and guardrails** — 15 pts
-- **Communication and recommendation** — 15 pts
+**Researcher wants to publish in 7 days. Response?** Agree a coordinated timeline tied to the fix and retest, keep them updated daily, and do not let legal threats substitute for engineering.
 
-## 60-90 second closing
+## Scoring rubric
 
-"My recommendation is the layered path: rules for the safe slice, AI for the ambiguous middle, humans for the high-stakes tail, launched behind an eval gate with [primary metric] and [guardrail] reviewed weekly. The decision flips if [flip condition]. The first thing I would validate this week is [cheapest falsifying experiment]."
+| Criterion | Strong evidence |
+| --- | --- |
+| Containment | Tool path disabled, logs preserved, scope searched before claims |
+| Architecture | Scoped authorisation outside the model, content as data, egress checks |
+| Validation | Exploit mutations in adversarial suite, external retest before re-enable |
+| Communication | Precise disclosure of what happened and what changed |
+
+## 60–90 second closing
+
+The demo worked because the agent obeyed untrusted text and held credentials no single session should have. My response contains first, searches logs before claiming anything, then fixes the architecture: tools execute with the customer's scoped token, retrieved content is data rather than instructions, outputs are checked for other customers' identifiers, and unused tools are removed. The exploit and its mutations join the release gate, and an external retest precedes re-enabling anything. Prompt wording is one layer; authorisation outside the model is the wall. That is how the agent stays useful without staying exploitable.

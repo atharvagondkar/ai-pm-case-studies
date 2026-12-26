@@ -62,7 +62,7 @@
 <li><a href='0046-the-ai-companion-users-cannot-quit.html'>The AI companion users cannot quit</a></li>
 <li><a href='0047-clinical-documentation-copilot-in-hospitals.html'>Clinical documentation copilot in hospitals</a></li>
 <li><a href='0048-ai-answers-eat-your-ad-business.html'>AI answers eat your ad business</a></li>
-<li><a href='0049-evaluating-agents-by-trajectory-not-just-outcome.html'>Evaluating agents by trajectory, not just outcome</a></li>
+<li><a href='0049-evaluating-agents-by-trajectory-not-just-outcome.html'>Evaluating agents by trajectory not just outcome</a></li>
 <li><a href='0050-capstone-your-first-year-as-ai-pm-payments.html'>Capstone: your first year as AI PM, payments</a></li>
 </ul></details>
 <details class='nav-group'><summary>Forward Deployed PM<span class='count'>10</span></summary><ul>
@@ -83,73 +83,72 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="build-vs-buy-a-voice-agent-for-the-call-centre">Build vs buy a voice agent for the call centre</h1>
-<blockquote>Company numbers are hypothetical teaching data, not internal or leaked figures.</blockquote>
-<h2 id="prompt">Prompt</h2>
-<p>You are the AI product management lead facing this situation: <strong>Build vs buy a voice agent for the call centre</strong>. The interviewer wants a decision, not a survey: clarify, structure, quantify with labelled hypothetical numbers, recommend, and defend the trade-off under follow-ups.</p>
-<h2 id="clarifying-questions-to-ask-first">Clarifying questions to ask first</h2>
+<blockquote>All company numbers below are hypothetical teaching data, invented for this case.</blockquote>
+<h2 id="prompt-objective-and-constraints">Prompt, objective and constraints</h2>
+<p>Your call centre handles 1.2M calls/month; leadership wants a voice agent for routine calls (balance, order status, appointment changes). Vendors promise 50% containment in 8 weeks; internal build estimate is 2 quarters. Objective: choose path and scope that deliver savings without a customer-experience or compliance failure. Constraints: call recording/consent rules, accents and languages of your base, integration with telephony and CRM, peak-season deadline in 5 months.</p>
+<h2 id="clarifying-questions">Clarifying questions</h2>
 <ul>
-<li>Who is affected, how many, and what does success look like in one metric plus one guardrail?</li>
-<li>What is the time horizon and what is explicitly out of scope?</li>
-<li>What data exists today, and where is it known to lie?</li>
-<li>What constraints are hard: budget, latency, regulation, team size, existing contracts?</li>
+<li>Call mix: which intents are routine, high-volume, low-emotion?</li>
+<li>Current cost per call and per resolved call, by intent?</li>
+<li>Languages, accents, noise conditions, elderly/vulnerable callers?</li>
+<li>Vendor terms: per-minute pricing, data use, latency, exit, reference customers at our scale?</li>
+<li>Build team availability: speech, telephony, dialogue, eval skills in-house?</li>
 </ul>
 <h2 id="structure">Structure</h2>
 <ol>
-<li><strong>Frame</strong> — restate the problem as an outcome gap with a measurable baseline.</li>
-<li><strong>Segment</strong> — split users/requests by value and risk; the average hides the decision.</li>
-<li><strong>Options</strong> — at least three: do nothing/minimal, the recommended path, and the aggressive path.</li>
-<li><strong>Economics</strong> — cost per successful outcome, not cost per attempt; include human review and failure cost.</li>
-<li><strong>Risk and guardrails</strong> — worst credible failure, detection, rollback, owner.</li>
-<li><strong>Rollout</strong> — smallest measurable launch, eval gate, expansion criteria, kill criterion.</li>
+<li>Intent-level economics: where automation pays.</li>
+<li>Total cost of ownership: vendor fees vs build + run + telephony.</li>
+<li>Quality/compliance gates: latency, accuracy, escalation.</li>
+<li>Phased decision with pilot evidence before scale commitment.</li>
 </ol>
-<h2 id="model-solution-outline">Model solution outline</h2>
-<p>Start from the metric tree: primary outcome, input metrics you control, guardrails you must not break. Hypothetical sizing example (labelled teaching numbers): if 100,000 monthly users hit this flow and 8% fail today, that is 8,000 failures; halving failure at a fully-loaded cost of 2 units per attempt costs 200,000 units to save 4,000 failures — 50 units per saved failure. Compare that with the value of a saved failure before recommending anything. Sensitivity-check the two numbers that flip the decision and say so out loud.</p>
-<p>Then design the intervention in layers: deterministic rules for the known-safe slice, model/AI for the ambiguous middle, human review for the high-stakes tail. Each layer needs an eval set, a quality bar, and monitoring that would catch silent degradation — acceptance rate alone lies, so pair it with outcome and complaint metrics.</p>
-<h2 id="alternate-solutions">Alternate solutions</h2>
+<h2 id="model-solution">Model solution</h2>
+<p>Hypothetical call mix: top 5 routine intents = 45% of 1.2M = 540k calls/month, average handle time 4.5 minutes, human cost $1.10/minute fully loaded → $4.95/call. If voice agent resolves 60% of those without human, count vendor cost on <em>all</em> attempted calls, not only resolved ones: vendor hypothetical $0.35/minute × 3.5 min = $1.23 plus telephony $0.15 ≈ $1.38 per attempted call, so 540k attempts cost ≈ $745k/month, while 324k resolutions avoid 324k × $4.95 ≈ $1.60M of human cost → net saving ≈ $860k/month. Even at 40% resolution (216k × $4.95 − $745k), ~$325k/month. The prize is large; the risk is experience and compliance, not arithmetic.</p>
+<p>Build TCO (hypothetical): 6 engineers × 2 quarters ≈ $900k, plus speech/LLM/TTS usage ~$0.18/minute, telephony, and 2 engineers ongoing. At 540k calls × 3.5 min = 1.89M minutes/month, usage ≈ $340k/month vs vendor ≈ $745k/month (fees+telephony). Build saves ~$400k/month at scale but arrives after peak season and carries speech-quality risk (barge-in, latency under 800ms turn-taking, accent robustness) that vendors have already solved.</p>
+<p>Recommendation: <strong>buy for speed, own the assets that matter.</strong> Pilot vendor on 2 intents (order status, appointment change) with 5% of traffic for 4 weeks; contract protections: no training on our calls, data residency, latency and containment SLAs with credits, price caps, exit with our prompts/evals/transcripts exportable. Own intent taxonomy, eval set (1,000 labelled calls), dialogue policy, and escalation design — these transfer if we later build. Decision gate after pilot: containment ≥50% on pilot intents, CSAT within 0.2 of human baseline, escalation with context working, complaint rate not elevated. Then scale to 5 intents before peak; revisit build in year 2 with real volume data and a trained internal team shadowing the vendor.</p>
+<p>Experience design non-negotiables: disclose AI upfront, offer human escape at any point ("agent" keyword + frustration detection), confirm numbers/dates by read-back, never trap callers in loops, vulnerable-caller detection routes to humans.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>[Caller] --&gt; [Disclose AI + human escape always available]
+                    |
+                    v
+        [Routine intent? balance / status / appointment]
+              | yes                         | no / vulnerable
+              v                             v
+ [Vendor voice agent: read-back      [Human agent with
+  confirmation of numbers/dates]      full context]
+              |
+     [Verified containment: no callback in 7 days]
+              |
+     [Pilot gate: CSAT, complaints] --&gt; [Scale or revisit build]</code></pre>
+<h2 id="two-alternates-and-when-each-wins">Two alternates, and when each wins</h2>
 <ul>
-<li><strong>Minimal / rules-first</strong> — wins when volume is low, stakes are high, or data is thin; loses on coverage and maintenance.</li>
-<li><strong>Platform / build-for-reuse</strong> — wins when three or more teams share the problem; loses on time-to-first-value.</li>
-<li><strong>Buy / partner</strong> — wins when the capability is undifferentiated and time matters; loses on unit cost at scale and roadmap control.</li>
+<li><strong>Build from day one.</strong> Wins if voice is core differentiation, volume is far larger, or data rules forbid vendors; loses peak season and risks speech-quality basics.</li>
+<li><strong>IVR upgrade + callback, no AI voice.</strong> Wins if routine intents are simple keypad-friendly and trust is fragile; loses natural-language flexibility and most containment.</li>
 </ul>
-<p>State the evidence that would switch you between these.</p>
-<h2 id="scaling">Scaling</h2>
-<p>At 10x: unit cost, latency tail, and review-queue capacity break first — automate triage, cache, and tier by risk. At 100x: data freshness, abuse, and organisational ownership break — you need platform guardrails, budgets per team, and evals in CI, not heroics.</p>
-<h2 id="deployment-aws-google-cloud-azure">Deployment — AWS / Google Cloud / Azure</h2>
-<div class='table-wrap'><table><thead><tr><th>Layer</th><th>AWS</th><th>Google Cloud</th><th>Azure</th></tr></thead><tbody>
-<tr><td>Model serving</td><td>Bedrock / SageMaker</td><td>Vertex AI / Gemini Enterprise</td><td>Microsoft Foundry / Azure OpenAI</td></tr>
-<tr><td>Retrieval</td><td>OpenSearch / Kendra</td><td>Vertex AI Search</td><td>Azure AI Search</td></tr>
-<tr><td>Orchestration</td><td>Step Functions / Lambda</td><td>Cloud Run / Workflows</td><td>Container Apps / Functions</td></tr>
-<tr><td>Observability</td><td>CloudWatch / X-Ray</td><td>Cloud Monitoring / Trace</td><td>Azure Monitor / App Insights</td></tr>
-<tr><td>Identity &amp; policy</td><td>IAM / SCPs</td><td>IAM / VPC-SC</td><td>Entra ID / Azure Policy</td></tr>
-</tbody></table></div>
-<p>Pick based on data gravity and existing identity, not feature checklists; keep the eval and prompt layer portable.</p>
+<h2 id="metrics-and-guardrails">Metrics and guardrails</h2>
+<p>Containment with verified resolution (no callback in 7 days), CSAT by intent, average handle time, escalation rate and wait, complaint rate, latency/turn-taking quality, cost per resolved call. Guardrails: human escape always available, consent/recording compliance, vulnerable-caller routing.</p>
+<h2 id="scaling-and-deployment-aws-gcp-azure">Scaling and deployment — AWS / GCP / Azure</h2>
+<p>Telephony integration (SIP, existing contact centre) decides much: AWS Connect + Lex/Bedrock, GCP Google Cloud Contact Center AI (CCAI) / Dialogflow CX, Azure Communication Services + Azure OpenAI — or vendor overlay on current stack. Peak concurrency, regional numbers, and call-recording retention are the scaling constraints, not the LLM.</p>
 <h2 id="traps">Traps</h2>
 <ul>
-<li>Solving the stated symptom without checking the baseline or segment mix.</li>
-<li>Quoting model quality without cost per successful outcome.</li>
-<li>No guardrail metric, no rollback, no owner for silent degradation.</li>
-<li>Treating hypothetical numbers as facts instead of labelled assumptions.</li>
+<li>Vendor containment defined as "didn't reach human", including hang-ups.</li>
+<li>Piloting on easy intents then extrapolating to emotional ones.</li>
+<li>No read-back confirmation for numbers, dates, money.</li>
+<li>Contract without data-use, SLA, and exit terms.</li>
+<li>Forgetting peak concurrency and failover to humans.</li>
 </ul>
-<h2 id="follow-up-questions">Follow-up questions</h2>
-<ul>
-<li>What metric would make you kill this after launch?</li>
-<li>Where does a human stay in the loop, and what does that cost at 10x?</li>
-<li>How do you eval this before launch and monitor it after?</li>
-<li>What breaks first at 10x and 100x?</li>
-<li>Build, buy, or partner — and what flips the answer?</li>
-</ul>
-<h2 id="rubric">Rubric</h2>
-<ul>
-<li><strong>Structure and framing</strong> — 20 pts</li>
-<li><strong>Quantification and economics</strong> — 25 pts</li>
-<li><strong>Solution depth and trade-offs</strong> — 25 pts</li>
-<li><strong>Risk, evals and guardrails</strong> — 15 pts</li>
-<li><strong>Communication and recommendation</strong> — 15 pts</li>
-</ul>
-<h2 id="60-90-second-closing">60-90 second closing</h2>
-<p>"My recommendation is the layered path: rules for the safe slice, AI for the ambiguous middle, humans for the high-stakes tail, launched behind an eval gate with [primary metric] and [guardrail] reviewed weekly. The decision flips if [flip condition]. The first thing I would validate this week is [cheapest falsifying experiment]."</p></article><nav class='pager'><a href='0014-the-wellness-chatbot-crosses-into-medical-advice.html'>&larr; The wellness chatbot crosses into medical advice</a><a class='next' href='0016-a-copilot-sales-reps-actually-open.html'>A copilot sales reps actually open &rarr;</a></nav>
+<h2 id="follow-ups-with-answers">Follow-ups, with answers</h2>
+<p><strong>Pilot containment 35%, below gate.</strong> Diagnose by intent and failure type (recognition, dialogue, backend); fix top failure or narrow scope — do not scale hope.</p>
+<p><strong>Vendor raises prices at renewal.</strong> Owned evals/prompts and a credible build shadow team are negotiating leverage; price caps negotiated now matter.</p>
+<p><strong>Accents underperform.</strong> Slice eval by accent/language; require vendor improvement plan with dates or route those callers to humans proactively.</p>
+<p><strong>Union/staff concerns.</strong> Position on routine-call deflection and redeployment to complex calls; share pilot data early.</p>
+<h2 id="rollout-and-decision-timeline">Rollout and decision timeline</h2>
+<p>Weeks 1–3: intent analysis, eval set of 1,000 labelled calls, vendor selection with reference calls at similar scale, contract terms on data, SLAs, and exit negotiated while leverage exists. Weeks 4–7: pilot two intents at 5% of traffic with human-escape and read-back confirmation, daily review of failed calls by intent and accent slice. Week 8 gate: verified containment, CSAT, complaints, and cost per resolved call decide scale, narrow, or stop. Scale to five intents before peak with concurrency load testing and failover-to-human drills; internal shadow team documents dialogue policy and failure taxonomy for the year-two build decision. Sensitivity: if pilot containment is strong only because pilot intents are easiest, expansion forecasts must use per-intent resolution rates, not the pilot average. Staff communication runs parallel from week 1; surprise automation announcements poison adoption internally.</p>
+<h2 id="rubric-100">Rubric (/100)</h2>
+<p>Intent economics 25 · build/buy TCO with timing 25 · pilot and contract protections 20 · experience/compliance design 20 · scale/revisit plan 10.</p>
+<h2 id="60-90-second-closing">60–90 second closing</h2>
+<p>"Routine intents are the prize: hypothetically 540,000 calls a month at about $4.95 human cost; resolving 60% via a vendor at roughly $1.38 per attempted call saves about $860k a month net of vendor fees on every attempt. Building is cheaper at scale but misses peak season and risks basic speech quality. So buy for speed, own the transferable assets — intent taxonomy, eval set, dialogue policy, escalation design — and pilot two intents at 5% of traffic with hard gates on verified containment, CSAT, and complaints. Contract for no training on our calls, SLAs, price caps, and exit rights. Scale before peak if gates pass; revisit build in year two with real data."</p></article><nav class='pager'><a href='0014-the-wellness-chatbot-crosses-into-medical-advice.html'>&larr; The wellness chatbot crosses into medical advice</a><a class='next' href='0016-a-copilot-sales-reps-actually-open.html'>A copilot sales reps actually open &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#clarifying-questions-to-ask-first'>Clarifying questions to ask first</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution-outline'>Model solution outline</a><a class='toc-2' href='#alternate-solutions'>Alternate solutions</a><a class='toc-2' href='#scaling'>Scaling</a><a class='toc-2' href='#deployment-aws-google-cloud-azure'>Deployment — AWS / Google Cloud / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-up-questions'>Follow-up questions</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#60-90-second-closing'>60-90 second closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt-objective-and-constraints'>Prompt, objective and constraints</a><a class='toc-2' href='#clarifying-questions'>Clarifying questions</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution'>Model solution</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#two-alternates-and-when-each-wins'>Two alternates, and when each wins</a><a class='toc-2' href='#metrics-and-guardrails'>Metrics and guardrails</a><a class='toc-2' href='#scaling-and-deployment-aws-gcp-azure'>Scaling and deployment — AWS / GCP / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-ups-with-answers'>Follow-ups, with answers</a><a class='toc-2' href='#rollout-and-decision-timeline'>Rollout and decision timeline</a><a class='toc-2' href='#rubric-100'>Rubric (/100)</a><a class='toc-2' href='#60-90-second-closing'>60–90 second closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

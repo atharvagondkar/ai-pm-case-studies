@@ -62,7 +62,7 @@
 <li><a href='0046-the-ai-companion-users-cannot-quit.html'>The AI companion users cannot quit</a></li>
 <li><a href='0047-clinical-documentation-copilot-in-hospitals.html'>Clinical documentation copilot in hospitals</a></li>
 <li><a href='0048-ai-answers-eat-your-ad-business.html'>AI answers eat your ad business</a></li>
-<li><a href='0049-evaluating-agents-by-trajectory-not-just-outcome.html'>Evaluating agents by trajectory, not just outcome</a></li>
+<li><a href='0049-evaluating-agents-by-trajectory-not-just-outcome.html'>Evaluating agents by trajectory not just outcome</a></li>
 <li><a href='0050-capstone-your-first-year-as-ai-pm-payments.html'>Capstone: your first year as AI PM, payments</a></li>
 </ul></details>
 <details class='nav-group'><summary>Forward Deployed PM<span class='count'>10</span></summary><ul>
@@ -83,73 +83,80 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="a-copilot-sales-reps-actually-open">A copilot sales reps actually open</h1>
-<blockquote>Company numbers are hypothetical teaching data, not internal or leaked figures.</blockquote>
-<h2 id="prompt">Prompt</h2>
-<p>You are the AI product management lead facing this situation: <strong>A copilot sales reps actually open</strong>. The interviewer wants a decision, not a survey: clarify, structure, quantify with labelled hypothetical numbers, recommend, and defend the trade-off under follow-ups.</p>
-<h2 id="clarifying-questions-to-ask-first">Clarifying questions to ask first</h2>
+<blockquote>All company numbers below are hypothetical teaching data, invented for this case.</blockquote>
+<h2 id="prompt-objective-and-constraints">Prompt, objective and constraints</h2>
+<p>Design an AI copilot for B2B sales reps that they voluntarily open daily. Previous CRM AI features died from extra clicks and generic summaries. Objective: daily active usage by 60% of reps within a quarter, tied to pipeline outcomes. Constraints: reps live in email/calendar/CRM, managers want visibility reps fear as surveillance, data quality in CRM is poor.</p>
+<h2 id="clarifying-questions">Clarifying questions</h2>
 <ul>
-<li>Who is affected, how many, and what does success look like in one metric plus one guardrail?</li>
-<li>What is the time horizon and what is explicitly out of scope?</li>
-<li>What data exists today, and where is it known to lie?</li>
-<li>What constraints are hard: budget, latency, regulation, team size, existing contracts?</li>
+<li>Rep segment: SDRs, account executives, or both; deal cycle length?</li>
+<li>Where does the rep's day start, and what is the first painful task?</li>
+<li>What data can we access: email, calls, CRM, product usage signals?</li>
+<li>What do managers get to see, and what is explicitly private to reps?</li>
+<li>Success: usage, meetings booked, pipeline, forecast accuracy?</li>
 </ul>
 <h2 id="structure">Structure</h2>
 <ol>
-<li><strong>Frame</strong> — restate the problem as an outcome gap with a measurable baseline.</li>
-<li><strong>Segment</strong> — split users/requests by value and risk; the average hides the decision.</li>
-<li><strong>Options</strong> — at least three: do nothing/minimal, the recommended path, and the aggressive path.</li>
-<li><strong>Economics</strong> — cost per successful outcome, not cost per attempt; include human review and failure cost.</li>
-<li><strong>Risk and guardrails</strong> — worst credible failure, detection, rollback, owner.</li>
-<li><strong>Rollout</strong> — smallest measurable launch, eval gate, expansion criteria, kill criterion.</li>
+<li>Find the daily job with immediate personal payoff.</li>
+<li>Design zero-extra-work capture and in-flow delivery.</li>
+<li>Trust contract: rep-private vs manager-visible data.</li>
+<li>Adoption loop and outcome measurement.</li>
 </ol>
-<h2 id="model-solution-outline">Model solution outline</h2>
-<p>Start from the metric tree: primary outcome, input metrics you control, guardrails you must not break. Hypothetical sizing example (labelled teaching numbers): if 100,000 monthly users hit this flow and 8% fail today, that is 8,000 failures; halving failure at a fully-loaded cost of 2 units per attempt costs 200,000 units to save 4,000 failures — 50 units per saved failure. Compare that with the value of a saved failure before recommending anything. Sensitivity-check the two numbers that flip the decision and say so out loud.</p>
-<p>Then design the intervention in layers: deterministic rules for the known-safe slice, model/AI for the ambiguous middle, human review for the high-stakes tail. Each layer needs an eval set, a quality bar, and monitoring that would catch silent degradation — acceptance rate alone lies, so pair it with outcome and complaint metrics.</p>
-<h2 id="alternate-solutions">Alternate solutions</h2>
+<h2 id="model-solution">Model solution</h2>
+<p>Reps adopt what helps them hit quota today, not what helps forecasting tomorrow. The daily painful jobs: preparing for calls (who, what happened, what to ask), following up after calls (notes, CRM updates, next-step email), and deciding who to contact today. A copilot that does those three inside existing flow earns the open.</p>
+<p>Design:</p>
 <ul>
-<li><strong>Minimal / rules-first</strong> — wins when volume is low, stakes are high, or data is thin; loses on coverage and maintenance.</li>
-<li><strong>Platform / build-for-reuse</strong> — wins when three or more teams share the problem; loses on time-to-first-value.</li>
-<li><strong>Buy / partner</strong> — wins when the capability is undifferentiated and time matters; loses on unit cost at scale and roadmap control.</li>
+<li><strong>Morning brief (2 minutes):</strong> today's meetings with account context, last interaction, open commitments, one suggested opening question each; top 5 accounts to contact with reason (usage spike, champion changed jobs, renewal in 45 days). Delivered where reps start — email/Slack/CRM home — not a new tab.</li>
+<li><strong>Post-call autopilot:</strong> call recording → summary, CRM fields filled, follow-up email drafted in rep's voice; rep reviews and clicks send. Target: 12 minutes of admin per call → 2 minutes review.</li>
+<li><strong>In-call assist (optional, rep-controlled):</strong> objection handling cards and competitor mentions; off by default for senior reps who hate it.</li>
+<li><strong>Trust contract, published:</strong> managers see team aggregates and CRM completeness; they do not see rep-private notes, draft edits, or copilot queries. Surveillance fear kills adoption faster than bad AI.</li>
 </ul>
-<p>State the evidence that would switch you between these.</p>
-<h2 id="scaling">Scaling</h2>
-<p>At 10x: unit cost, latency tail, and review-queue capacity break first — automate triage, cache, and tier by risk. At 100x: data freshness, abuse, and organisational ownership break — you need platform guardrails, budgets per team, and evals in CI, not heroics.</p>
-<h2 id="deployment-aws-google-cloud-azure">Deployment — AWS / Google Cloud / Azure</h2>
-<div class='table-wrap'><table><thead><tr><th>Layer</th><th>AWS</th><th>Google Cloud</th><th>Azure</th></tr></thead><tbody>
-<tr><td>Model serving</td><td>Bedrock / SageMaker</td><td>Vertex AI / Gemini Enterprise</td><td>Microsoft Foundry / Azure OpenAI</td></tr>
-<tr><td>Retrieval</td><td>OpenSearch / Kendra</td><td>Vertex AI Search</td><td>Azure AI Search</td></tr>
-<tr><td>Orchestration</td><td>Step Functions / Lambda</td><td>Cloud Run / Workflows</td><td>Container Apps / Functions</td></tr>
-<tr><td>Observability</td><td>CloudWatch / X-Ray</td><td>Cloud Monitoring / Trace</td><td>Azure Monitor / App Insights</td></tr>
-<tr><td>Identity &amp; policy</td><td>IAM / SCPs</td><td>IAM / VPC-SC</td><td>Entra ID / Azure Policy</td></tr>
-</tbody></table></div>
-<p>Pick based on data gravity and existing identity, not feature checklists; keep the eval and prompt layer portable.</p>
+<p>Hypothetical economics: rep does 6 calls/day; saving 10 min/call = 1 hour/day. If half converts to selling time and a rep carries $1.2M quota, even 2% attainment lift = $24k/rep/year vs licence $600/year. Adoption target: 60% daily active by week 12; leading indicator is post-call review completion within 1 hour (habit formation), lagging is pipeline created per rep vs control group.</p>
+<p>Rollout: pilot with 30 volunteer reps across 3 teams (including one sceptical top performer — convert them and the org follows), weekly feedback, kill features reps ignore. Manager enablement: coach on brief usage in pipeline reviews, never punish copilot data. CRM data quality improves as by-product of autopilot, not as rep homework.</p>
+<p>Quality: summaries must cite call timestamps; commitments extracted with owner/date; drafts never auto-send. Accuracy target: CRM field accuracy ≥95% sampled; wrong next-step dates are the trust killer, so dates require explicit confirmation in review.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>[Sales call] --&gt; [Zero-extra-work capture: recording + CRM context]
+                              |
+                              v
+              [Copilot: summary, next steps, follow-up draft]
+                              |
+                    [Rep reviews within 1 hour]
+                              |
+              +---------------+---------------+
+              | rep-private data              | manager-visible (agreed)
+              v                               v
+        [Trust contract enforced]     [Pipeline / coaching view]
+                              |
+                    [Daily-active + attainment vs control]</code></pre>
+<h2 id="two-alternates-and-when-each-wins">Two alternates, and when each wins</h2>
+<ul>
+<li><strong>Manager-first forecasting copilot.</strong> Wins if leadership is buyer and reps are mandated users; loses voluntary adoption and data honesty.</li>
+<li><strong>Standalone AI sales platform.</strong> Wins for greenfield teams; loses for reps embedded in existing CRM/email — another login, another death.</li>
+</ul>
+<h2 id="metrics-and-guardrails">Metrics and guardrails</h2>
+<p>Daily/weekly active reps, brief open rate, post-call review completion, admin minutes saved, pipeline/meetings vs control, CRM completeness. Guardrails: draft factual errors, manager-access violations of trust contract, rep opt-out rate.</p>
+<h2 id="scaling-and-deployment-aws-gcp-azure">Scaling and deployment — AWS / GCP / Azure</h2>
+<p>Integrations dominate: CRM, email, calendar, call recording, enrichment. LLM on Bedrock/Vertex/Azure OpenAI; choose by enterprise customers' cloud and data-residency needs. Per-rep voice/style data and call recordings need strict access control and retention policies.</p>
 <h2 id="traps">Traps</h2>
 <ul>
-<li>Solving the stated symptom without checking the baseline or segment mix.</li>
-<li>Quoting model quality without cost per successful outcome.</li>
-<li>No guardrail metric, no rollback, no owner for silent degradation.</li>
-<li>Treating hypothetical numbers as facts instead of labelled assumptions.</li>
+<li>Building for managers and calling it a rep copilot.</li>
+<li>Generic summaries with no next action.</li>
+<li>Extra clicks to feed the AI; capture must be automatic.</li>
+<li>Surveillance ambiguity — reps assume the worst.</li>
+<li>Measuring licences deployed instead of daily opens.</li>
 </ul>
-<h2 id="follow-up-questions">Follow-up questions</h2>
-<ul>
-<li>What metric would make you kill this after launch?</li>
-<li>Where does a human stay in the loop, and what does that cost at 10x?</li>
-<li>How do you eval this before launch and monitor it after?</li>
-<li>What breaks first at 10x and 100x?</li>
-<li>Build, buy, or partner — and what flips the answer?</li>
-</ul>
-<h2 id="rubric">Rubric</h2>
-<ul>
-<li><strong>Structure and framing</strong> — 20 pts</li>
-<li><strong>Quantification and economics</strong> — 25 pts</li>
-<li><strong>Solution depth and trade-offs</strong> — 25 pts</li>
-<li><strong>Risk, evals and guardrails</strong> — 15 pts</li>
-<li><strong>Communication and recommendation</strong> — 15 pts</li>
-</ul>
-<h2 id="60-90-second-closing">60-90 second closing</h2>
-<p>"My recommendation is the layered path: rules for the safe slice, AI for the ambiguous middle, humans for the high-stakes tail, launched behind an eval gate with [primary metric] and [guardrail] reviewed weekly. The decision flips if [flip condition]. The first thing I would validate this week is [cheapest falsifying experiment]."</p></article><nav class='pager'><a href='0015-build-vs-buy-a-voice-agent-for-the-call-centre.html'>&larr; Build vs buy a voice agent for the call centre</a><a class='next' href='0017-automating-accounts-payable-with-an-agent.html'>Automating accounts payable with an agent &rarr;</a></nav>
+<h2 id="follow-ups-with-answers">Follow-ups, with answers</h2>
+<p><strong>Top reps refuse.</strong> They need least help; win the middle 60% whose attainment moves the number, and let peer results recruit holdouts.</p>
+<p><strong>CRM data is garbage.</strong> Copilot reads email/calls as source of truth and writes back; garbage-in is the problem it fixes, not a blocker.</p>
+<p><strong>Managers demand individual dashboards.</strong> Offer aggregates plus coaching views reps can see too; breaking trust contract for one dashboard costs adoption everywhere.</p>
+<p><strong>Drafts sound generic.</strong> Voice profile from sent mail, account-specific context, edit-learning; measure edit distance by rep.</p>
+<h2 id="rollout-and-decision-timeline">Rollout and decision timeline</h2>
+<p>Weeks 1–4: pilot with 30 volunteer reps, morning brief and post-call autopilot only; weekly sessions where reps watch their own edit patterns and tell us which brief items they ignored. Weeks 5–8: expand to three full teams, add in-call assist as opt-in, publish the trust contract with sales leadership signatures, and instrument pipeline comparison against matched control teams. Week 12 gate: 60% daily active among pilot population, post-call review completion above 70% within an hour, CRM completeness up, zero trust-contract violations. Sensitivity: if brief open rate is high but pipeline does not move, we built a pleasant newspaper, not a copilot — shift investment to post-call and next-action quality. Manager coaching materials ship with expansion; a copilot managers misuse in reviews will be abandoned by reps within a month.</p>
+<h2 id="rubric-100">Rubric (/100)</h2>
+<p>Daily-job selection 25 · in-flow, zero-extra-work design 25 · trust contract 20 · adoption rollout 15 · outcome metrics 15.</p>
+<h2 id="60-90-second-closing">60–90 second closing</h2>
+<p>"Reps open what helps them hit quota today. I would build three things in their existing flow: a two-minute morning brief with meeting prep and who to contact, post-call autopilot that fills the CRM and drafts the follow-up for one-click review, and optional in-call assist. Hypothetically that returns an hour a day of admin; even a 2% attainment lift dwarfs licence cost. The trust contract is explicit — managers get aggregates, never rep-private notes or queries — because surveillance fear kills adoption. Pilot with volunteers including a sceptical top performer, target 60% daily active in a quarter, and judge on pipeline versus control, not licences deployed."</p></article><nav class='pager'><a href='0015-build-vs-buy-a-voice-agent-for-the-call-centre.html'>&larr; Build vs buy a voice agent for the call centre</a><a class='next' href='0017-automating-accounts-payable-with-an-agent.html'>Automating accounts payable with an agent &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#clarifying-questions-to-ask-first'>Clarifying questions to ask first</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution-outline'>Model solution outline</a><a class='toc-2' href='#alternate-solutions'>Alternate solutions</a><a class='toc-2' href='#scaling'>Scaling</a><a class='toc-2' href='#deployment-aws-google-cloud-azure'>Deployment — AWS / Google Cloud / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-up-questions'>Follow-up questions</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#60-90-second-closing'>60-90 second closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt-objective-and-constraints'>Prompt, objective and constraints</a><a class='toc-2' href='#clarifying-questions'>Clarifying questions</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution'>Model solution</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#two-alternates-and-when-each-wins'>Two alternates, and when each wins</a><a class='toc-2' href='#metrics-and-guardrails'>Metrics and guardrails</a><a class='toc-2' href='#scaling-and-deployment-aws-gcp-azure'>Scaling and deployment — AWS / GCP / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-ups-with-answers'>Follow-ups, with answers</a><a class='toc-2' href='#rollout-and-decision-timeline'>Rollout and decision timeline</a><a class='toc-2' href='#rubric-100'>Rubric (/100)</a><a class='toc-2' href='#60-90-second-closing'>60–90 second closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

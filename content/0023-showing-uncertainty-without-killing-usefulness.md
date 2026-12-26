@@ -5,81 +5,87 @@ order: 23
 ---
 # Showing uncertainty without killing usefulness
 
-> Company numbers are hypothetical teaching data, not internal or leaked figures.
+> All company numbers below are hypothetical teaching data, invented for this case.
 
+## Prompt, objective and constraints
+Your AI assistant answers questions over company/customer data; it is sometimes wrong with total confidence. Objective: communicate uncertainty so users verify when it matters, without hedging everything into uselessness. Constraints: users skim, confidence scores from models are poorly calibrated, stakes vary from trivia to financial/medical decisions.
 
-## Prompt
-
-You are the AI product management lead facing this situation: **Showing uncertainty without killing usefulness**. The interviewer wants a decision, not a survey: clarify, structure, quantify with labelled hypothetical numbers, recommend, and defend the trade-off under follow-ups.
-
-## Clarifying questions to ask first
-
-- Who is affected, how many, and what does success look like in one metric plus one guardrail?
-- What is the time horizon and what is explicitly out of scope?
-- What data exists today, and where is it known to lie?
-- What constraints are hard: budget, latency, regulation, team size, existing contracts?
+## Clarifying questions
+- Which answer types and stakes; what does a wrong answer cost per type?
+- How calibrated is any confidence signal we can compute (retrieval score, agreement, verifier)?
+- User expertise: can they verify, and how long does verification take?
+- What actions follow answers: read-only, send, spend, decide?
+- Regulatory disclosure requirements?
 
 ## Structure
+1. Tier answers by stakes and verifiability.
+2. Build a real confidence signal; calibrate it.
+3. UX patterns per tier: citations, ranges, abstention, verification prompts.
+4. Measure trust calibration: do users check when they should?
 
-1. **Frame** — restate the problem as an outcome gap with a measurable baseline.
-2. **Segment** — split users/requests by value and risk; the average hides the decision.
-3. **Options** — at least three: do nothing/minimal, the recommended path, and the aggressive path.
-4. **Economics** — cost per successful outcome, not cost per attempt; include human review and failure cost.
-5. **Risk and guardrails** — worst credible failure, detection, rollback, owner.
-6. **Rollout** — smallest measurable launch, eval gate, expansion criteria, kill criterion.
+## Model solution
+Uncertainty display fails two ways: false confidence (harm) and uniform hedging (users ignore it, usefulness dies). The fix is selective, evidence-based signalling tied to stakes.
 
-## Model solution outline
+Confidence signal construction: combine retrieval quality (top source score, agreement among sources), self-consistency (sample multiple answers, measure agreement), and verifier checks (citations support claims?). Calibrate on labelled data: hypothetically, when signal says "high", accuracy is 96%; "medium" 84%; "low" 61%. Only display tiers you have measured; a raw model probability of 0.87 is theatre.
 
-Start from the metric tree: primary outcome, input metrics you control, guardrails you must not break. Hypothetical sizing example (labelled teaching numbers): if 100,000 monthly users hit this flow and 8% fail today, that is 8,000 failures; halving failure at a fully-loaded cost of 2 units per attempt costs 200,000 units to save 4,000 failures — 50 units per saved failure. Compare that with the value of a saved failure before recommending anything. Sensitivity-check the two numbers that flip the decision and say so out loud.
+UX by tier:
+- **High confidence, low stakes:** direct answer with citations; no friction.
+- **Medium or high stakes:** answer with sources highlighted, key assumptions stated, and the specific thing to verify ("based on Q3 pricing doc; confirm discount still applies").
+- **Low confidence:** abstain gracefully — "I found conflicting sources" showing both, or ask clarifying question, or route to human. Abstention is a feature; measure it as success when correct.
+- **Numbers/dates/commitments:** always show source excerpt; never present derived numbers without showing inputs.
 
-Then design the intervention in layers: deterministic rules for the known-safe slice, model/AI for the ambiguous middle, human review for the high-stakes tail. Each layer needs an eval set, a quality bar, and monitoring that would catch silent degradation — acceptance rate alone lies, so pair it with outcome and complaint metrics.
+Language patterns: replace vague hedges ("might possibly") with concrete provenance ("According to the March policy doc…", "Two sources disagree: X says…, Y says…"). Show freshness ("updated 3 days ago"). For forecasts, show ranges with drivers, not point estimates.
 
-## Alternate solutions
+Hypothetical impact target: in user testing, verification behaviour on medium/low tiers rises from 15% to 55% of cases, while task completion time on high-confidence answers is unchanged; wrong-answer action rate falls 40%. Measure trust calibration directly: fraction of wrong answers users acted on without checking, by tier.
 
-- **Minimal / rules-first** — wins when volume is low, stakes are high, or data is thin; loses on coverage and maintenance.
-- **Platform / build-for-reuse** — wins when three or more teams share the problem; loses on time-to-first-value.
-- **Buy / partner** — wins when the capability is undifferentiated and time matters; loses on unit cost at scale and roadmap control.
-State the evidence that would switch you between these.
+Design details: uncertainty indicator adjacent to claim, not buried in footer; colour plus text (never colour alone); consistent tiers across product so users learn the system; explanations on demand ("why am I seeing this?").
 
-## Scaling
+## Diagram
 
-At 10x: unit cost, latency tail, and review-queue capacity break first — automate triage, cache, and tier by risk. At 100x: data freshness, abuse, and organisational ownership break — you need platform guardrails, budgets per team, and evals in CI, not heroics.
+```text
+[Question] --> [Confidence signal + stakes tier]
+                        |
+        +---------------+---------------+----------------+
+        | high conf.    | medium        | low / high stakes
+        v               v               v
+ [Direct answer]  [Answer + citations [Abstain or verify-first
+                   + what to check]    prompt; show range]
+        |               |               |
+        +---------------+---------------+
+                        v
+        [Trust calibration: do users check when they should?]
+```
 
-## Deployment — AWS / Google Cloud / Azure
+## Two alternates, and when each wins
+- **Show numeric confidence everywhere.** Wins for expert users with calibrated models (e.g. forecasting tools); loses for general users who misread 80% as certainty.
+- **No uncertainty UI; improve accuracy only.** Wins if accuracy is uniformly >99%; loses everywhere else — errors remain, now with borrowed confidence.
 
-| Layer | AWS | Google Cloud | Azure |
-| --- | --- | --- | --- |
-| Model serving | Bedrock / SageMaker | Vertex AI / Gemini Enterprise | Microsoft Foundry / Azure OpenAI |
-| Retrieval | OpenSearch / Kendra | Vertex AI Search | Azure AI Search |
-| Orchestration | Step Functions / Lambda | Cloud Run / Workflows | Container Apps / Functions |
-| Observability | CloudWatch / X-Ray | Cloud Monitoring / Trace | Azure Monitor / App Insights |
-| Identity & policy | IAM / SCPs | IAM / VPC-SC | Entra ID / Azure Policy |
+## Metrics and guardrails
+Calibration curve (stated tier vs actual accuracy), user verification rate by tier, wrong-action rate, abstention rate and correctness, task completion time, trust survey. Guardrail: high-tier accuracy must stay ≥95% or tier thresholds tighten automatically.
 
-Pick based on data gravity and existing identity, not feature checklists; keep the eval and prompt layer portable.
+## Scaling and deployment — AWS / GCP / Azure
+Self-consistency sampling multiplies inference cost; apply selectively to high-stakes answers. Verifier models and citation checking run on Bedrock/Vertex/Azure OpenAI; log confidence signals with outcomes to recalibrate monthly as models/data change.
 
 ## Traps
+- Displaying uncalibrated model probabilities as percentages.
+- Hedging every sentence until users tune out.
+- Uncertainty in footer while answer looks certain.
+- Abstaining so often the product feels broken; tune by stakes.
+- Colour-only signals; accessibility and learning fail.
 
-- Solving the stated symptom without checking the baseline or segment mix.
-- Quoting model quality without cost per successful outcome.
-- No guardrail metric, no rollback, no owner for silent degradation.
-- Treating hypothetical numbers as facts instead of labelled assumptions.
+## Follow-ups, with answers
+**Users ignore warnings.** Make verification one-click (source excerpt inline) and warnings specific; generic warnings train ignoring.
+**Accuracy improves; can we drop tiers?** Keep tiers, thresholds recalibrate; high tier grows, friction shrinks naturally.
+**Sales wants confident demo.** Demo on high-confidence slice honestly; enterprise buyers trust calibrated systems more in evaluation.
+**Low-confidence answers still demanded.** Provide best-effort answer clearly labelled with conflicting sources — user chooses risk knowingly.
 
-## Follow-up questions
+## Rollout and decision timeline
+Weeks 1–3: build confidence signal and calibration dataset from labelled answers; publish the calibration curve internally so tiers mean something before any UI ships. Weeks 4–6: UX prototype testing with target users on high-stakes tasks, measuring verification behaviour and completion time by tier; iterate language until warnings are specific enough to act on. Launch to 10% with trust-calibration instrumentation: verification rate, wrong-action rate, abstention correctness. Gate: high-tier accuracy at or above 95%, verification on medium/low tiers materially up, task time on high tier unchanged. Sensitivity: if calibration is poor — stated tiers do not match accuracy — do not ship tiers at all; show provenance and sources only until signal quality improves. Monthly recalibration as models and data change, with automatic threshold tightening if high-tier accuracy slips.
 
-- What metric would make you kill this after launch?
-- Where does a human stay in the loop, and what does that cost at 10x?
-- How do you eval this before launch and monitor it after?
-- What breaks first at 10x and 100x?
-- Build, buy, or partner — and what flips the answer?
+Accessibility and language matter in uncertainty design: tiers must not rely on colour alone, wording should survive translation without becoming either alarmist or dismissive, and screen-reader order should present provenance before or alongside the claim, not after it. Test with non-native speakers and domain novices specifically, because calibrated signalling that only experts interpret correctly widens the gap between confident and cautious users. Uncertainty UX is part of the product's safety case, and should be reviewed like one.
 
-## Rubric
+## Rubric (/100)
+Stakes tiering 20 · calibrated confidence signal 30 · UX patterns per tier 25 · trust-calibration measurement 15 · cost/latency handling 10.
 
-- **Structure and framing** — 20 pts
-- **Quantification and economics** — 25 pts
-- **Solution depth and trade-offs** — 25 pts
-- **Risk, evals and guardrails** — 15 pts
-- **Communication and recommendation** — 15 pts
-
-## 60-90 second closing
-
-"My recommendation is the layered path: rules for the safe slice, AI for the ambiguous middle, humans for the high-stakes tail, launched behind an eval gate with [primary metric] and [guardrail] reviewed weekly. The decision flips if [flip condition]. The first thing I would validate this week is [cheapest falsifying experiment]."
+## 60–90 second closing
+"Uncertainty should be selective and earned. I would build a confidence signal from retrieval quality, source agreement and verifier checks, then calibrate it on labelled data so 'high' actually means about 96% accurate. High-confidence, low-stakes answers stay direct with citations; medium tier shows assumptions and the exact thing to verify; low tier abstains or shows conflicting sources instead of guessing. Numbers always show their source. Success is trust calibration: users verify when they should — hypothetically verification on risky answers rising from 15 to 55% — while fast answers stay fast. Uniform hedging and fake percentages both destroy trust; measured tiers build it."

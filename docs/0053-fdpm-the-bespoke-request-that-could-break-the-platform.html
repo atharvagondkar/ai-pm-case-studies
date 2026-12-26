@@ -62,7 +62,7 @@
 <li><a href='0046-the-ai-companion-users-cannot-quit.html'>The AI companion users cannot quit</a></li>
 <li><a href='0047-clinical-documentation-copilot-in-hospitals.html'>Clinical documentation copilot in hospitals</a></li>
 <li><a href='0048-ai-answers-eat-your-ad-business.html'>AI answers eat your ad business</a></li>
-<li><a href='0049-evaluating-agents-by-trajectory-not-just-outcome.html'>Evaluating agents by trajectory, not just outcome</a></li>
+<li><a href='0049-evaluating-agents-by-trajectory-not-just-outcome.html'>Evaluating agents by trajectory not just outcome</a></li>
 <li><a href='0050-capstone-your-first-year-as-ai-pm-payments.html'>Capstone: your first year as AI PM, payments</a></li>
 </ul></details>
 <details class='nav-group' open><summary>Forward Deployed PM<span class='count'>10</span></summary><ul>
@@ -83,73 +83,64 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="fdpm-the-bespoke-request-that-could-break-the-platform">FDPM: the bespoke request that could break the platform</h1>
-<blockquote>Company numbers are hypothetical teaching data, not internal or leaked figures.</blockquote>
-<h2 id="prompt">Prompt</h2>
-<p>You are the AI product management lead facing this situation: <strong>FDPM: the bespoke request that could break the platform</strong>. The interviewer wants a decision, not a survey: clarify, structure, quantify with labelled hypothetical numbers, recommend, and defend the trade-off under follow-ups.</p>
-<h2 id="clarifying-questions-to-ask-first">Clarifying questions to ask first</h2>
+<h2 id="prompt-objective-and-constraints">Prompt, objective and constraints</h2>
+<p>Your largest customer demands a bespoke workflow: their proprietary risk model embedded in your agent, custom data residency in their private cloud, and a UI fork. It is 30% of revenue and renewal is in five months. Your platform team warns each concession forks the codebase. You own the decision. Objective: keep the customer without mortgaging the platform or the other customers. Constraints: pod capacity is finite, two other enterprise deals cite your roadmap, and the customer's request mixes genuine needs with preferences. Figures are hypothetical.</p>
+<h2 id="clarifying-questions-and-the-assumption-i-would-state">Clarifying questions — and the assumption I would state</h2>
 <ul>
-<li>Who is affected, how many, and what does success look like in one metric plus one guardrail?</li>
-<li>What is the time horizon and what is explicitly out of scope?</li>
-<li>What data exists today, and where is it known to lie?</li>
-<li>What constraints are hard: budget, latency, regulation, team size, existing contracts?</li>
+<li>Which parts are genuine requirements (regulation, their risk model IP) versus preferences (UI layout)? I assume residency and model integration are real; the UI fork is preference.</li>
+<li>What does each concession cost to build and to maintain per year, including upgrade drag?</li>
+<li>Would other customers pay for any of this? Bespoke that generalises is roadmap; bespoke that does not is services.</li>
+<li>What is the walk-away cost — revenue, reference, team morale — stated plainly?</li>
 </ul>
 <h2 id="structure">Structure</h2>
 <ol>
-<li><strong>Frame</strong> — restate the problem as an outcome gap with a measurable baseline.</li>
-<li><strong>Segment</strong> — split users/requests by value and risk; the average hides the decision.</li>
-<li><strong>Options</strong> — at least three: do nothing/minimal, the recommended path, and the aggressive path.</li>
-<li><strong>Economics</strong> — cost per successful outcome, not cost per attempt; include human review and failure cost.</li>
-<li><strong>Risk and guardrails</strong> — worst credible failure, detection, rollback, owner.</li>
-<li><strong>Rollout</strong> — smallest measurable launch, eval gate, expansion criteria, kill criterion.</li>
+<li>Decompose the request into requirement, preference and negotiating posture. 2. Price build plus lifetime maintenance for each piece. 3. Offer platform-shaped solutions: extension points, configuration, deployment options. 4. Contract exceptions with expiry and upgrade obligations.</li>
 </ol>
-<h2 id="model-solution-outline">Model solution outline</h2>
-<p>Start from the metric tree: primary outcome, input metrics you control, guardrails you must not break. Hypothetical sizing example (labelled teaching numbers): if 100,000 monthly users hit this flow and 8% fail today, that is 8,000 failures; halving failure at a fully-loaded cost of 2 units per attempt costs 200,000 units to save 4,000 failures — 50 units per saved failure. Compare that with the value of a saved failure before recommending anything. Sensitivity-check the two numbers that flip the decision and say so out loud.</p>
-<p>Then design the intervention in layers: deterministic rules for the known-safe slice, model/AI for the ambiguous middle, human review for the high-stakes tail. Each layer needs an eval set, a quality bar, and monitoring that would catch silent degradation — acceptance rate alone lies, so pair it with outcome and complaint metrics.</p>
-<h2 id="alternate-solutions">Alternate solutions</h2>
-<ul>
-<li><strong>Minimal / rules-first</strong> — wins when volume is low, stakes are high, or data is thin; loses on coverage and maintenance.</li>
-<li><strong>Platform / build-for-reuse</strong> — wins when three or more teams share the problem; loses on time-to-first-value.</li>
-<li><strong>Buy / partner</strong> — wins when the capability is undifferentiated and time matters; loses on unit cost at scale and roadmap control.</li>
-</ul>
-<p>State the evidence that would switch you between these.</p>
-<h2 id="scaling">Scaling</h2>
-<p>At 10x: unit cost, latency tail, and review-queue capacity break first — automate triage, cache, and tier by risk. At 100x: data freshness, abuse, and organisational ownership break — you need platform guardrails, budgets per team, and evals in CI, not heroics.</p>
-<h2 id="deployment-aws-google-cloud-azure">Deployment — AWS / Google Cloud / Azure</h2>
-<div class='table-wrap'><table><thead><tr><th>Layer</th><th>AWS</th><th>Google Cloud</th><th>Azure</th></tr></thead><tbody>
-<tr><td>Model serving</td><td>Bedrock / SageMaker</td><td>Vertex AI / Gemini Enterprise</td><td>Microsoft Foundry / Azure OpenAI</td></tr>
-<tr><td>Retrieval</td><td>OpenSearch / Kendra</td><td>Vertex AI Search</td><td>Azure AI Search</td></tr>
-<tr><td>Orchestration</td><td>Step Functions / Lambda</td><td>Cloud Run / Workflows</td><td>Container Apps / Functions</td></tr>
-<tr><td>Observability</td><td>CloudWatch / X-Ray</td><td>Cloud Monitoring / Trace</td><td>Azure Monitor / App Insights</td></tr>
-<tr><td>Identity &amp; policy</td><td>IAM / SCPs</td><td>IAM / VPC-SC</td><td>Entra ID / Azure Policy</td></tr>
-</tbody></table></div>
-<p>Pick based on data gravity and existing identity, not feature checklists; keep the eval and prompt layer portable.</p>
+<h2 id="model-solution">Model solution</h2>
+<p>Decompose first. (a) Their risk model inside the agent: genuine — it is their IP and regulatory accountability. Solution: a supported extension point — the agent calls their model via API with defined contract, versioning and fallback — which two other customers also want for their own models. That is platform roadmap accelerated, not a fork. (b) Private-cloud residency: genuine for their regulator. Solution: a deployment option (single-tenant in their VPC/VNet) productised with standard runbooks; price it as an enterprise tier. (c) UI fork: preference. Offer configuration — branding, field order, terminology — and decline the fork with reasoning: forks freeze them out of upgrades, which hurts them within a year.</p>
+<p>Price honestly, hypothetical: extension point 6 engineer-weeks build, 0.2 engineer maintenance, reusable across customers; single-tenant deployment 4 weeks plus $60k/year operational cost, charged as tier pricing; UI fork 8 weeks build and an estimated 30% tax on every future frontend change forever — the true cost is the roadmap velocity of every other customer. Put these numbers in front of the customer in business terms: fork means slower features and higher fees; configuration means they ride the roadmap.</p>
+<p>Contract the exceptions: extension-point API with deprecation policy, deployment tier with defined upgrade cadence they must accept, and a review clause at renewal. If they still demand the fork, price it as paid professional services with a maintenance retainer that reflects the tax — some customers pay, most reconsider when the lifetime cost is explicit. Escalate internally with the full picture: revenue at risk, platform cost, precedent for other deals. A decision this size is a company decision, not a pod decision.</p>
+<h2 id="sensitivity-what-would-change-the-decision">Sensitivity — what would change the decision</h2>
+<p>Sensitivity check: if two more customers demand the same 'bespoke' item within a quarter, it was roadmap all along and should be funded as such. If the large customer's revenue share grows past 40%, the company's centre of gravity has shifted and leadership must decide explicitly whether it is a platform or a services business. Either answer can be right; drifting into services while pricing and hiring for platform is the failure mode.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>[Bespoke demand] --&gt; [Decompose: requirement | preference | posture]
+                              |
+                    [Price each piece: build + lifetime maintenance]
+                              |
+        +---------------------+----------------------+
+        v                     v                      v
+ [Extension point]   [Configuration /      [Single-tenant
+  (platform-shaped)]  deployment tier]      deployment option]
+        |                     |                      |
+        +---------- [UI fork: refuse or price the tax] -+
+                              |
+                    [Exceptions contracted with expiry]</code></pre>
+<h2 id="two-alternates-when-each-wins">Two alternates — when each wins</h2>
+<p><strong>Accept everything to save the renewal.</strong> Wins this quarter; loses platform velocity and sets a precedent every large customer will cite. Choose only if the company consciously becomes a services firm for this account. <strong>Refuse all bespoke on principle.</strong> Wins platform purity; loses 30% of revenue and the reference. Choose if the requests truly cannot be platform-shaped and the business can absorb the loss.</p>
+<h2 id="scaling-and-deployment-aws-google-cloud-azure">Scaling and deployment — AWS / Google Cloud / Azure</h2>
+<p>Extension points and deployment tiers must be cloud-portable: customer-model API integration with mTLS and scoped credentials, single-tenant deployment templates for AWS (VPC, PrivateLink), GCP (VPC-SC, private service connect) and Azure (VNet, Private Link), and configuration-driven UI served from the same codebase. Every exception gets automated upgrade testing so bespoke surface area shows up in CI, not in incidents.</p>
 <h2 id="traps">Traps</h2>
 <ul>
-<li>Solving the stated symptom without checking the baseline or segment mix.</li>
-<li>Quoting model quality without cost per successful outcome.</li>
-<li>No guardrail metric, no rollback, no owner for silent degradation.</li>
-<li>Treating hypothetical numbers as facts instead of labelled assumptions.</li>
+<li>Saying yes in the room and letting engineering discover the cost later.</li>
+<li>Pricing the build and forgetting the perpetual maintenance tax.</li>
+<li>Treating preferences and regulatory requirements as equally non-negotiable.</li>
+<li>No expiry or upgrade obligation on exceptions, so they fossilise.</li>
 </ul>
-<h2 id="follow-up-questions">Follow-up questions</h2>
-<ul>
-<li>What metric would make you kill this after launch?</li>
-<li>Where does a human stay in the loop, and what does that cost at 10x?</li>
-<li>How do you eval this before launch and monitor it after?</li>
-<li>What breaks first at 10x and 100x?</li>
-<li>Build, buy, or partner — and what flips the answer?</li>
-</ul>
-<h2 id="rubric">Rubric</h2>
-<ul>
-<li><strong>Structure and framing</strong> — 20 pts</li>
-<li><strong>Quantification and economics</strong> — 25 pts</li>
-<li><strong>Solution depth and trade-offs</strong> — 25 pts</li>
-<li><strong>Risk, evals and guardrails</strong> — 15 pts</li>
-<li><strong>Communication and recommendation</strong> — 15 pts</li>
-</ul>
-<h2 id="60-90-second-closing">60-90 second closing</h2>
-<p>"My recommendation is the layered path: rules for the safe slice, AI for the ambiguous middle, humans for the high-stakes tail, launched behind an eval gate with [primary metric] and [guardrail] reviewed weekly. The decision flips if [flip condition]. The first thing I would validate this week is [cheapest falsifying experiment]."</p></article><nav class='pager'><a href='0052-fdpm-pilot-success-metrics-and-eval-gates-the-customer-signs.html'>&larr; FDPM: pilot success metrics and eval gates the customer signs</a><a class='next' href='0054-fdpm-technically-live-nobody-uses-it.html'>FDPM: technically live, nobody uses it &rarr;</a></nav>
+<h2 id="follow-ups-with-model-answers">Follow-ups with model answers</h2>
+<p><strong>Customer says the competitor offered the fork. Response?</strong> Ask what the fork costs them in upgrade lag and fees over three years, and sell the extension-point path; if they truly need a fork, price ours honestly rather than matching a loss-leader.</p>
+<p><strong>Extension point becomes a de facto public API. Governance?</strong> Version it, document it, and staff it as product — accidental APIs without owners become the next platform problem.</p>
+<p><strong>Renewal still fails. What did we protect?</strong> A platform two other enterprise deals can buy, and a team not maintaining a fork. Document the decision and revisit if the market proves bespoke is the business.</p>
+<h2 id="scoring-rubric">Scoring rubric</h2>
+<div class='table-wrap'><table><thead><tr><th>Criterion</th><th>Strong evidence</th></tr></thead><tbody>
+<tr><td>Decomposition</td><td>Requirement vs preference vs posture separated</td></tr>
+<tr><td>Lifetime pricing</td><td>Build plus maintenance tax quantified per concession</td></tr>
+<tr><td>Platform shaping</td><td>Extension points, deployment tiers, configuration over forks</td></tr>
+<tr><td>Contracting</td><td>Exceptions with expiry, upgrade duties and review clauses</td></tr>
+</tbody></table></div>
+<h2 id="60-90-second-closing">60–90 second closing</h2>
+<p>The answer is neither yes nor no to the bundle; it is a different answer per piece. Their risk model becomes a supported extension point other customers want. Residency becomes a priced deployment tier. The UI fork becomes configuration, because a fork taxes every future release for everyone, including them. Each exception is contracted with upgrade obligations and a review date, and anything truly one-off is priced as services with its lifetime cost explicit. That keeps thirty percent of revenue without selling the platform to keep it.</p></article><nav class='pager'><a href='0052-fdpm-pilot-success-metrics-and-eval-gates-the-customer-signs.html'>&larr; FDPM: pilot success metrics and eval gates the customer signs</a><a class='next' href='0054-fdpm-technically-live-nobody-uses-it.html'>FDPM: technically live, nobody uses it &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#clarifying-questions-to-ask-first'>Clarifying questions to ask first</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution-outline'>Model solution outline</a><a class='toc-2' href='#alternate-solutions'>Alternate solutions</a><a class='toc-2' href='#scaling'>Scaling</a><a class='toc-2' href='#deployment-aws-google-cloud-azure'>Deployment — AWS / Google Cloud / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-up-questions'>Follow-up questions</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#60-90-second-closing'>60-90 second closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt-objective-and-constraints'>Prompt, objective and constraints</a><a class='toc-2' href='#clarifying-questions-and-the-assumption-i-would-state'>Clarifying questions — and the assumption I would state</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution'>Model solution</a><a class='toc-2' href='#sensitivity-what-would-change-the-decision'>Sensitivity — what would change the decision</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#two-alternates-when-each-wins'>Two alternates — when each wins</a><a class='toc-2' href='#scaling-and-deployment-aws-google-cloud-azure'>Scaling and deployment — AWS / Google Cloud / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-ups-with-model-answers'>Follow-ups with model answers</a><a class='toc-2' href='#scoring-rubric'>Scoring rubric</a><a class='toc-2' href='#60-90-second-closing'>60–90 second closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

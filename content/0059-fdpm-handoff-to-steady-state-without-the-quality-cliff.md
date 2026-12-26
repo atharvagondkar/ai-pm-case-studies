@@ -5,81 +5,84 @@ order: 59
 ---
 # FDPM: handoff to steady state without the quality cliff
 
-> Company numbers are hypothetical teaching data, not internal or leaked figures.
+## Prompt, objective and constraints
 
+Your deployment succeeded; the pod is scheduled to leave in six weeks. The customer's operators are willing but have never run evals, handled an incident, or tuned a prompt. Past handoffs at your company produced a quality cliff at month three. You own the transition. Objective: transfer capability, not just documents, so quality holds after the pod leaves. Constraints: customer team is two operators and a part-time PM, model updates continue monthly, and support contract is standard tier. Figures are hypothetical.
 
-## Prompt
+## Clarifying questions — and the assumption I would state
 
-You are the AI product management lead facing this situation: **FDPM: handoff to steady state without the quality cliff**. The interviewer wants a decision, not a survey: clarify, structure, quantify with labelled hypothetical numbers, recommend, and defend the trade-off under follow-ups.
-
-## Clarifying questions to ask first
-
-- Who is affected, how many, and what does success look like in one metric plus one guardrail?
-- What is the time horizon and what is explicitly out of scope?
-- What data exists today, and where is it known to lie?
-- What constraints are hard: budget, latency, regulation, team size, existing contracts?
+- What does the pod do weekly that nobody has written down — judgement calls, data fixes, stakeholder management? I assume tacit work is half the value.
+- Which failures must operators handle alone: drift, bad data feed, model regression, user complaints?
+- What quality metrics define 'holding' — accuracy, cycle time, acceptance — and who watches them?
+- How much overlap time is funded, and what does post-handoff support actually include?
 
 ## Structure
 
-1. **Frame** — restate the problem as an outcome gap with a measurable baseline.
-2. **Segment** — split users/requests by value and risk; the average hides the decision.
-3. **Options** — at least three: do nothing/minimal, the recommended path, and the aggressive path.
-4. **Economics** — cost per successful outcome, not cost per attempt; include human review and failure cost.
-5. **Risk and guardrails** — worst credible failure, detection, rollback, owner.
-6. **Rollout** — smallest measurable launch, eval gate, expansion criteria, kill criterion.
+1. Inventory tacit work and convert it into runbooks, automation or training. 2. Reverse-shadow: operators lead, pod observes and coaches. 3. Drill incidents before they happen. 4. Taper support against demonstrated capability, with quality gates.
 
-## Model solution outline
+## Model solution
 
-Start from the metric tree: primary outcome, input metrics you control, guardrails you must not break. Hypothetical sizing example (labelled teaching numbers): if 100,000 monthly users hit this flow and 8% fail today, that is 8,000 failures; halving failure at a fully-loaded cost of 2 units per attempt costs 200,000 units to save 4,000 failures — 50 units per saved failure. Compare that with the value of a saved failure before recommending anything. Sensitivity-check the two numbers that flip the decision and say so out loud.
+Inventory the tacit layer first. Hypothetical pod week: 30% planned improvements, 25% eval review and prompt tuning, 20% data-issue firefighting, 15% stakeholder reporting, 10% incident response. Each category gets a transfer path: automate (data-quality checks, drift alerts), runbook (incident playbooks with decision trees), train (eval interpretation, prompt change process), or explicitly stop (bespoke reports nobody reads). The inventory itself usually shocks the sponsor — that shock is useful; it prices the capability being transferred.
 
-Then design the intervention in layers: deterministic rules for the known-safe slice, model/AI for the ambiguous middle, human review for the high-stakes tail. Each layer needs an eval set, a quality bar, and monitoring that would catch silent degradation — acceptance rate alone lies, so pair it with outcome and complaint metrics.
+Reverse-shadowing for four weeks: operators run the weekly eval review, triage data issues and present the scorecard; the pod observes, coaches and intervenes only on safety. Competency is demonstrated, not attended: each operator must run a model-update evaluation, execute a rollback drill, and handle a simulated incident (poisoned data feed, accuracy drop) against the clock. Gaps found in drills become training or automation before departure, not surprises after.
 
-## Alternate solutions
+Quality gates for taper: accuracy and acceptance metrics within agreed bands for four consecutive weeks under operator leadership; incident drill passed; eval ownership and change log maintained without pod edits. Support then tapers — daily office hours, weekly review, monthly health check — with a defined escalation path and response times in the support contract. Hypothetical cost of doing this properly: pod at 50% for six weeks, roughly $105k; cost of the cliff: quality drop, user abandonment and a renewal at risk on a $1.2m account. The maths is not close.
 
-- **Minimal / rules-first** — wins when volume is low, stakes are high, or data is thin; loses on coverage and maintenance.
-- **Platform / build-for-reuse** — wins when three or more teams share the problem; loses on time-to-first-value.
-- **Buy / partner** — wins when the capability is undifferentiated and time matters; loses on unit cost at scale and roadmap control.
-State the evidence that would switch you between these.
+Leave behind living artefacts: runbooks in the customer's wiki, eval sets versioned with owners, dashboards in their BI tool, and a decision log explaining why thresholds and prompts are as they are — future operators need reasoning, not just settings.
 
-## Scaling
+## Sensitivity — what would change the decision
 
-At 10x: unit cost, latency tail, and review-queue capacity break first — automate triage, cache, and tier by risk. At 100x: data freshness, abuse, and organisational ownership break — you need platform guardrails, budgets per team, and evals in CI, not heroics.
+Sensitivity check: if operator turnover is high, capability lives in runbooks and automation rather than individuals, and training must be repeatable in days. If the customer's usage grows sharply post-handoff, support tiers need volume triggers agreed in advance. Design the steady state for the organisation as it is — part-time PM, two operators — not the one the org chart promises.
 
-## Deployment — AWS / Google Cloud / Azure
+Schedule the first post-handoff health check before the pod leaves, with the scorecard agenda fixed. A dated commitment prevents the slow drift where nobody reviews quality until users complain, by which point the cliff has already happened and trust must be rebuilt rather than maintained.
 
-| Layer | AWS | Google Cloud | Azure |
-| --- | --- | --- | --- |
-| Model serving | Bedrock / SageMaker | Vertex AI / Gemini Enterprise | Microsoft Foundry / Azure OpenAI |
-| Retrieval | OpenSearch / Kendra | Vertex AI Search | Azure AI Search |
-| Orchestration | Step Functions / Lambda | Cloud Run / Workflows | Container Apps / Functions |
-| Observability | CloudWatch / X-Ray | Cloud Monitoring / Trace | Azure Monitor / App Insights |
-| Identity & policy | IAM / SCPs | IAM / VPC-SC | Entra ID / Azure Policy |
+## Diagram
 
-Pick based on data gravity and existing identity, not feature checklists; keep the eval and prompt layer portable.
+```text
+[Pod's tacit work] --> [Inventory: improvements | eval tuning |
+                         data firefighting | reporting | incidents]
+                                        |
+                    [Each: automate | runbook | train | stop]
+                                        |
+                    [Reverse-shadow: operators lead, pod coaches]
+                                        |
+                    [Incident drill passed + quality bands held 4 wks]
+                                        |
+                    [Taper: daily -> weekly -> monthly, escalation path]
+```
+
+## Two alternates — when each wins
+
+**Permanent managed service by the vendor.** Wins on quality continuity; loses customer capability and margin structure, and may breach their operating model. Choose where the customer explicitly wants outcome-as-service, priced accordingly. **Hard exit on contract date.** Wins on pod availability for the next deal; loses the reference when quality cliffs. Choose only if capability transfer is genuinely complete early.
+
+## Scaling and deployment — AWS / Google Cloud / Azure
+
+Steady state needs customer-owned observability: dashboards and alerts in their cloud (CloudWatch/Cloud Monitoring/Azure Monitor), eval pipelines runnable by operators without vendor credentials, model/prompt versioning with rollback in their tenancy, and audit logs retained per their policy. If operators need your login to see quality, handoff has not happened.
 
 ## Traps
 
-- Solving the stated symptom without checking the baseline or segment mix.
-- Quoting model quality without cost per successful outcome.
-- No guardrail metric, no rollback, no owner for silent degradation.
-- Treating hypothetical numbers as facts instead of labelled assumptions.
+- Document dumps nobody has practised, mistaken for capability transfer.
+- Pod keeps 'helping' informally, so operators never take real ownership.
+- No incident drills; first real failure arrives after departure.
+- Quality metrics unwatched once the pod stops reporting them.
 
-## Follow-up questions
+## Follow-ups with model answers
 
-- What metric would make you kill this after launch?
-- Where does a human stay in the loop, and what does that cost at 10x?
-- How do you eval this before launch and monitor it after?
-- What breaks first at 10x and 100x?
-- Build, buy, or partner — and what flips the answer?
+**Operators are not ready at week six. Extend?** Extend against specific competency gaps with a revised gate date, priced transparently; leaving on schedule into a known cliff costs more than the extension.
 
-## Rubric
+**Customer PM role is part-time and overloaded. Mitigation?** Automate reporting, shrink the change cadence, and agree which decisions truly need the PM versus operator authority.
 
-- **Structure and framing** — 20 pts
-- **Quantification and economics** — 25 pts
-- **Solution depth and trade-offs** — 25 pts
-- **Risk, evals and guardrails** — 15 pts
-- **Communication and recommendation** — 15 pts
+**Model provider ships a major update post-handoff. Who evaluates?** Operators run the eval gate they were drilled on; support contract includes advisory review for major updates in the first two quarters.
 
-## 60-90 second closing
+## Scoring rubric
 
-"My recommendation is the layered path: rules for the safe slice, AI for the ambiguous middle, humans for the high-stakes tail, launched behind an eval gate with [primary metric] and [guardrail] reviewed weekly. The decision flips if [flip condition]. The first thing I would validate this week is [cheapest falsifying experiment]."
+| Criterion | Strong evidence |
+| --- | --- |
+| Tacit inventory | Unwritten pod work converted to automation, runbooks, training |
+| Reverse-shadowing | Operators lead for four weeks, pod coaches |
+| Drills | Rollback, incident and model-update competency demonstrated |
+| Taper gates | Quality bands held under operator leadership before support steps down |
+
+## 60–90 second closing
+
+Handoff fails when documents transfer and capability does not. I would inventory the pod's tacit work, automate or runbook what can be, then reverse-shadow for four weeks while operators run evals, incidents and reporting with the pod coaching. Competency is drilled — rollback, poisoned data, model update — and support tapers only after quality holds under their leadership for four straight weeks. Six weeks at half pod cost is cheap insurance on a seven-figure renewal. The goal is a customer who no longer needs us daily and knows exactly when to call.

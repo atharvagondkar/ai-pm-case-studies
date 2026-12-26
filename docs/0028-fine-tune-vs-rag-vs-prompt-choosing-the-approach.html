@@ -62,7 +62,7 @@
 <li><a href='0046-the-ai-companion-users-cannot-quit.html'>The AI companion users cannot quit</a></li>
 <li><a href='0047-clinical-documentation-copilot-in-hospitals.html'>Clinical documentation copilot in hospitals</a></li>
 <li><a href='0048-ai-answers-eat-your-ad-business.html'>AI answers eat your ad business</a></li>
-<li><a href='0049-evaluating-agents-by-trajectory-not-just-outcome.html'>Evaluating agents by trajectory, not just outcome</a></li>
+<li><a href='0049-evaluating-agents-by-trajectory-not-just-outcome.html'>Evaluating agents by trajectory not just outcome</a></li>
 <li><a href='0050-capstone-your-first-year-as-ai-pm-payments.html'>Capstone: your first year as AI PM, payments</a></li>
 </ul></details>
 <details class='nav-group'><summary>Forward Deployed PM<span class='count'>10</span></summary><ul>
@@ -83,73 +83,78 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="fine-tune-vs-rag-vs-prompt-choosing-the-approach">Fine-tune vs RAG vs prompt: choosing the approach</h1>
-<blockquote>Company numbers are hypothetical teaching data, not internal or leaked figures.</blockquote>
-<h2 id="prompt">Prompt</h2>
-<p>You are the AI product management lead facing this situation: <strong>Fine-tune vs RAG vs prompt: choosing the approach</strong>. The interviewer wants a decision, not a survey: clarify, structure, quantify with labelled hypothetical numbers, recommend, and defend the trade-off under follow-ups.</p>
-<h2 id="clarifying-questions-to-ask-first">Clarifying questions to ask first</h2>
+<blockquote>All company numbers below are hypothetical teaching data, invented for this case.</blockquote>
+<h2 id="prompt-objective-and-constraints">Prompt, objective and constraints</h2>
+<p>Your team must improve an AI feature's quality; options debated: prompt engineering, retrieval-augmented generation (RAG), fine-tuning. Objective: choose approach by problem type, data, cost, and maintenance — likely a sequence, not a single winner. Constraints: knowledge changes weekly, labelled data is limited, latency/cost budgets exist, team is small.</p>
+<h2 id="clarifying-questions">Clarifying questions</h2>
 <ul>
-<li>Who is affected, how many, and what does success look like in one metric plus one guardrail?</li>
-<li>What is the time horizon and what is explicitly out of scope?</li>
-<li>What data exists today, and where is it known to lie?</li>
-<li>What constraints are hard: budget, latency, regulation, team size, existing contracts?</li>
+<li>Failure type: missing knowledge, wrong format/style, reasoning errors, stale facts?</li>
+<li>How fast does underlying knowledge change; who owns source content?</li>
+<li>Labelled examples available: hundreds or tens of thousands?</li>
+<li>Latency, cost per request, privacy constraints?</li>
+<li>How will we measure improvement (eval set readiness)?</li>
 </ul>
 <h2 id="structure">Structure</h2>
 <ol>
-<li><strong>Frame</strong> — restate the problem as an outcome gap with a measurable baseline.</li>
-<li><strong>Segment</strong> — split users/requests by value and risk; the average hides the decision.</li>
-<li><strong>Options</strong> — at least three: do nothing/minimal, the recommended path, and the aggressive path.</li>
-<li><strong>Economics</strong> — cost per successful outcome, not cost per attempt; include human review and failure cost.</li>
-<li><strong>Risk and guardrails</strong> — worst credible failure, detection, rollback, owner.</li>
-<li><strong>Rollout</strong> — smallest measurable launch, eval gate, expansion criteria, kill criterion.</li>
+<li>Diagnose failure taxonomy from sampled errors.</li>
+<li>Match approach to failure: prompt for behaviour, RAG for knowledge, fine-tune for style/format/skill.</li>
+<li>Cost/latency/maintenance comparison.</li>
+<li>Sequenced plan with eval gates.</li>
 </ol>
-<h2 id="model-solution-outline">Model solution outline</h2>
-<p>Start from the metric tree: primary outcome, input metrics you control, guardrails you must not break. Hypothetical sizing example (labelled teaching numbers): if 100,000 monthly users hit this flow and 8% fail today, that is 8,000 failures; halving failure at a fully-loaded cost of 2 units per attempt costs 200,000 units to save 4,000 failures — 50 units per saved failure. Compare that with the value of a saved failure before recommending anything. Sensitivity-check the two numbers that flip the decision and say so out loud.</p>
-<p>Then design the intervention in layers: deterministic rules for the known-safe slice, model/AI for the ambiguous middle, human review for the high-stakes tail. Each layer needs an eval set, a quality bar, and monitoring that would catch silent degradation — acceptance rate alone lies, so pair it with outcome and complaint metrics.</p>
-<h2 id="alternate-solutions">Alternate solutions</h2>
+<h2 id="model-solution">Model solution</h2>
+<p>Sample 300 failures and classify (hypothetical): 55% missing/stale knowledge (answers not in model, docs updated), 25% format/style violations, 12% reasoning errors, 8% refusal/over-hedging. That taxonomy decides: knowledge failures dominate → RAG first; format failures → structured outputs + prompt, fine-tune later if persistent; reasoning → larger model or decomposition, none of the three magically fixes it.</p>
+<p>Comparison:</p>
 <ul>
-<li><strong>Minimal / rules-first</strong> — wins when volume is low, stakes are high, or data is thin; loses on coverage and maintenance.</li>
-<li><strong>Platform / build-for-reuse</strong> — wins when three or more teams share the problem; loses on time-to-first-value.</li>
-<li><strong>Buy / partner</strong> — wins when the capability is undifferentiated and time matters; loses on unit cost at scale and roadmap control.</li>
+<li><strong>Prompt engineering:</strong> hours-days, near-zero cost, instant iteration; limits: context stuffing expensive, brittle, cannot add knowledge beyond context, behaviour drift across model versions.</li>
+<li><strong>RAG:</strong> days-weeks; grounds answers in current docs with citations, updates by re-indexing, access control per document; costs: retrieval infrastructure, chunking quality, latency +200–600ms hypothetical, failure mode shifts to retrieval misses.</li>
+<li><strong>Fine-tuning:</strong> weeks; bakes style/format/domain skill, can cut prompt length and latency, smaller model may match larger; costs: training data curation, retraining as knowledge changes (bad for facts), catastrophic forgetting, eval burden, vendor lock-in to tuned weights.</li>
 </ul>
-<p>State the evidence that would switch you between these.</p>
-<h2 id="scaling">Scaling</h2>
-<p>At 10x: unit cost, latency tail, and review-queue capacity break first — automate triage, cache, and tier by risk. At 100x: data freshness, abuse, and organisational ownership break — you need platform guardrails, budgets per team, and evals in CI, not heroics.</p>
-<h2 id="deployment-aws-google-cloud-azure">Deployment — AWS / Google Cloud / Azure</h2>
-<div class='table-wrap'><table><thead><tr><th>Layer</th><th>AWS</th><th>Google Cloud</th><th>Azure</th></tr></thead><tbody>
-<tr><td>Model serving</td><td>Bedrock / SageMaker</td><td>Vertex AI / Gemini Enterprise</td><td>Microsoft Foundry / Azure OpenAI</td></tr>
-<tr><td>Retrieval</td><td>OpenSearch / Kendra</td><td>Vertex AI Search</td><td>Azure AI Search</td></tr>
-<tr><td>Orchestration</td><td>Step Functions / Lambda</td><td>Cloud Run / Workflows</td><td>Container Apps / Functions</td></tr>
-<tr><td>Observability</td><td>CloudWatch / X-Ray</td><td>Cloud Monitoring / Trace</td><td>Azure Monitor / App Insights</td></tr>
-<tr><td>Identity &amp; policy</td><td>IAM / SCPs</td><td>IAM / VPC-SC</td><td>Entra ID / Azure Policy</td></tr>
-</tbody></table></div>
-<p>Pick based on data gravity and existing identity, not feature checklists; keep the eval and prompt layer portable.</p>
+<p>Sequenced recommendation: (1) prompt + structured outputs now (fix 25% format slice cheaply); (2) RAG over governed docs for knowledge slice, with citations and freshness; (3) fine-tune only when behaviour is stable and volume justifies — e.g. classification/extraction at high volume where smaller tuned model cuts cost. Hypothetical economics: 1M requests/month; RAG adds $0.003/request retrieval+context = $3k/month; fine-tune project $25k + retraining quarterly; prompt fix is engineer-days. Fine-tune break-even needs sustained volume and stable task.</p>
+<p>Eval discipline: frozen set sliced by failure type; each approach must improve its target slice without regressing others; measure cost/latency per successful outcome, not per request.</p>
+<p>Decision rules to state aloud: facts that change → RAG; behaviour/format at scale → fine-tune; everything starts with prompt baseline; reasoning failures → model/decomposition review.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>[Sampled errors] --&gt; [Failure taxonomy]
+                              |
+        +---------------------+---------------------+----------------+
+        | behaviour/format    | missing knowledge   | stable style/skill
+        v                     v                     v
+ [Prompt + structured   [RAG over governed   [Fine-tune only at
+  outputs]               docs + citations]    volume, stable task]
+        |                     |                     |
+        +---------- sequenced, eval-gated ----------+
+                              |
+                    [Cost / latency / maintenance check]</code></pre>
+<h2 id="two-alternates-and-when-each-wins">Two alternates, and when each wins</h2>
+<ul>
+<li><strong>Fine-tune first.</strong> Wins if task is stable, high-volume, format-critical with abundant labelled data (e.g. ticket classification); loses for changing knowledge.</li>
+<li><strong>Long-context prompt stuffing instead of RAG.</strong> Wins for small, stable corpora; loses on cost, latency, freshness, and access control at scale.</li>
+</ul>
+<h2 id="metrics-and-guardrails">Metrics and guardrails</h2>
+<p>Accuracy by failure slice, citation correctness, format validity, latency p95, cost per successful outcome, freshness lag. Guardrail: no approach ships without eval slice improvement and regression check.</p>
+<h2 id="scaling-and-deployment-aws-gcp-azure">Scaling and deployment — AWS / GCP / Azure</h2>
+<p>RAG: OpenSearch/Kendra, Vertex AI Search, Azure AI Search; fine-tuning: Bedrock/SageMaker, Vertex AI, Azure OpenAI fine-tuning — availability and data terms vary, verify no-training and residency. Keep prompts/evals portable across providers.</p>
 <h2 id="traps">Traps</h2>
 <ul>
-<li>Solving the stated symptom without checking the baseline or segment mix.</li>
-<li>Quoting model quality without cost per successful outcome.</li>
-<li>No guardrail metric, no rollback, no owner for silent degradation.</li>
-<li>Treating hypothetical numbers as facts instead of labelled assumptions.</li>
+<li>Fine-tuning to teach facts that change weekly.</li>
+<li>RAG over ungoverned docs; garbage retrieval, cited confidently.</li>
+<li>Prompt tweaks without eval, chasing anecdotes.</li>
+<li>Ignoring latency/cost per successful outcome.</li>
+<li>Choosing by team fashion instead of failure taxonomy.</li>
 </ul>
-<h2 id="follow-up-questions">Follow-up questions</h2>
-<ul>
-<li>What metric would make you kill this after launch?</li>
-<li>Where does a human stay in the loop, and what does that cost at 10x?</li>
-<li>How do you eval this before launch and monitor it after?</li>
-<li>What breaks first at 10x and 100x?</li>
-<li>Build, buy, or partner — and what flips the answer?</li>
-</ul>
-<h2 id="rubric">Rubric</h2>
-<ul>
-<li><strong>Structure and framing</strong> — 20 pts</li>
-<li><strong>Quantification and economics</strong> — 25 pts</li>
-<li><strong>Solution depth and trade-offs</strong> — 25 pts</li>
-<li><strong>Risk, evals and guardrails</strong> — 15 pts</li>
-<li><strong>Communication and recommendation</strong> — 15 pts</li>
-</ul>
-<h2 id="60-90-second-closing">60-90 second closing</h2>
-<p>"My recommendation is the layered path: rules for the safe slice, AI for the ambiguous middle, humans for the high-stakes tail, launched behind an eval gate with [primary metric] and [guardrail] reviewed weekly. The decision flips if [flip condition]. The first thing I would validate this week is [cheapest falsifying experiment]."</p></article><nav class='pager'><a href='0027-dau-up-20-revenue-down-8-after-ai-launch.html'>&larr; DAU up 20%, revenue down 8% after AI launch</a><a class='next' href='0029-latency-vs-quality-routing-models-by-moment.html'>Latency vs quality: routing models by moment &rarr;</a></nav>
+<h2 id="follow-ups-with-answers">Follow-ups, with answers</h2>
+<p><strong>Leadership wants fine-tuning as moat.</strong> Moat is proprietary data/evals/workflow; tuned weights on commodity model are weak moat and maintenance liability.</p>
+<p><strong>RAG answers cite wrong docs.</strong> Retrieval quality problem: chunking, hybrid search, reranking, metadata filters — measure retrieval recall separately from generation.</p>
+<p><strong>Labelled data is scarce.</strong> Corrections flywheel and synthetic data with human validation; prompt/RAG need far less labelled data to start.</p>
+<p><strong>Latency budget tight.</strong> Cache, smaller model for simple cases, fine-tune small model for stable slice; measure p95 by approach.</p>
+<h2 id="rollout-and-decision-timeline">Rollout and decision timeline</h2>
+<p>Week 1: failure taxonomy from 300 sampled errors, eval set sliced by failure type, prompt and structured-output fixes shipped for format slice. Weeks 2–5: RAG build over governed documents — chunking, hybrid retrieval, reranking, citations, freshness pipeline — evaluated on knowledge slice with retrieval recall measured separately. Week 6: decision point on fine-tuning based on remaining stable behaviour failures and volume economics; if pursued, training data curation and retraining cadence are budgeted as ongoing costs. Ongoing: monthly error sampling refreshes taxonomy; approach mix rebalanced as failure distribution shifts. Sensitivity: if knowledge failures persist after RAG, inspect retrieval before blaming generation; if format failures persist after prompting at high volume, fine-tuning case strengthens. Every approach change reports cost and latency per successful outcome alongside quality.</p>
+<p>Data governance can veto an approach before quality is considered: fine-tuning on customer data may breach contracts or residency rules, RAG indexes inherit document permissions that must be enforced at retrieval, and prompt context may leak data to a provider without appropriate terms. Check consent, retention, and no-training clauses for each option during selection, not after the architecture is chosen. The best technical approach that legal cannot approve is not an approach.</p>
+<h2 id="rubric-100">Rubric (/100)</h2>
+<p>Failure taxonomy diagnosis 30 · approach matching 30 · cost/latency/maintenance 20 · sequencing with eval gates 20.</p>
+<h2 id="60-90-second-closing">60–90 second closing</h2>
+<p>"Choose by failure type, not fashion. Hypothetically, sampling failures shows 55% missing or stale knowledge, 25% format problems, 12% reasoning errors. Knowledge that changes weekly means RAG with citations; format means prompt plus structured outputs today; fine-tuning waits until behaviour is stable and volume justifies training and retraining costs. Reasoning failures need model or decomposition changes, none of the three fixes them by magic. Sequence prompt, then RAG, then selective fine-tuning, each gated on a frozen eval sliced by failure type and judged on cost per successful outcome. That spends weeks where the errors actually are."</p></article><nav class='pager'><a href='0027-dau-up-20-revenue-down-8-after-ai-launch.html'>&larr; DAU up 20%, revenue down 8% after AI launch</a><a class='next' href='0029-latency-vs-quality-routing-models-by-moment.html'>Latency vs quality: routing models by moment &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#clarifying-questions-to-ask-first'>Clarifying questions to ask first</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution-outline'>Model solution outline</a><a class='toc-2' href='#alternate-solutions'>Alternate solutions</a><a class='toc-2' href='#scaling'>Scaling</a><a class='toc-2' href='#deployment-aws-google-cloud-azure'>Deployment — AWS / Google Cloud / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-up-questions'>Follow-up questions</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#60-90-second-closing'>60-90 second closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt-objective-and-constraints'>Prompt, objective and constraints</a><a class='toc-2' href='#clarifying-questions'>Clarifying questions</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution'>Model solution</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#two-alternates-and-when-each-wins'>Two alternates, and when each wins</a><a class='toc-2' href='#metrics-and-guardrails'>Metrics and guardrails</a><a class='toc-2' href='#scaling-and-deployment-aws-gcp-azure'>Scaling and deployment — AWS / GCP / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-ups-with-answers'>Follow-ups, with answers</a><a class='toc-2' href='#rollout-and-decision-timeline'>Rollout and decision timeline</a><a class='toc-2' href='#rubric-100'>Rubric (/100)</a><a class='toc-2' href='#60-90-second-closing'>60–90 second closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

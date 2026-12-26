@@ -5,81 +5,77 @@ order: 39
 ---
 # Selling AI to a bank: the RFP is the product
 
-> Company numbers are hypothetical teaching data, not internal or leaked figures.
+## Prompt, objective and constraints
 
+You sell an AI document-processing product to banks. A top-20 bank issues an RFP: 400 questions on security, model risk, data residency, audit rights and exit terms; a pilot in a sandbox with synthetic data; procurement wants references you do not yet have. Engineering calls it bureaucracy. You own the deal strategy. Objective: win without promising what the product cannot do, and turn RFP requirements into roadmap assets reusable for the next bank. Constraints: nine-month sales cycle, competitor is an incumbent vendor, and your team is 40 people. Figures are hypothetical.
 
-## Prompt
+## Clarifying questions — and the assumption I would state
 
-You are the AI product management lead facing this situation: **Selling AI to a bank: the RFP is the product**. The interviewer wants a decision, not a survey: clarify, structure, quantify with labelled hypothetical numbers, recommend, and defend the trade-off under follow-ups.
-
-## Clarifying questions to ask first
-
-- Who is affected, how many, and what does success look like in one metric plus one guardrail?
-- What is the time horizon and what is explicitly out of scope?
-- What data exists today, and where is it known to lie?
-- What constraints are hard: budget, latency, regulation, team size, existing contracts?
+- Which requirements are true blockers versus scoring criteria? I assume data residency, audit logging and model-risk documentation are blockers; the rest is points.
+- Who inside the bank owns the pain — operations, compliance, or IT? The RFP author and the budget owner are often different people.
+- What data may the pilot touch? Synthetic-only pilots prove workflow, not accuracy on real documents.
+- What is the contract value and expansion path? A $300k pilot and a $3m platform deal justify different concessions.
 
 ## Structure
 
-1. **Frame** — restate the problem as an outcome gap with a measurable baseline.
-2. **Segment** — split users/requests by value and risk; the average hides the decision.
-3. **Options** — at least three: do nothing/minimal, the recommended path, and the aggressive path.
-4. **Economics** — cost per successful outcome, not cost per attempt; include human review and failure cost.
-5. **Risk and guardrails** — worst credible failure, detection, rollback, owner.
-6. **Rollout** — smallest measurable launch, eval gate, expansion criteria, kill criterion.
+1. Triage RFP items into blockers, differentiators and noise. 2. Build once for the segment: security evidence, model-risk pack, deployment options. 3. Design a pilot that can actually prove value. 4. Price the compliance burden into the deal.
 
-## Model solution outline
+## Model solution
 
-Start from the metric tree: primary outcome, input metrics you control, guardrails you must not break. Hypothetical sizing example (labelled teaching numbers): if 100,000 monthly users hit this flow and 8% fail today, that is 8,000 failures; halving failure at a fully-loaded cost of 2 units per attempt costs 200,000 units to save 4,000 failures — 50 units per saved failure. Compare that with the value of a saved failure before recommending anything. Sensitivity-check the two numbers that flip the decision and say so out loud.
+Treat the RFP as market research the bank wrote for you. Hypothetical triage of 400 questions: 60 blockers (encryption, residency, access control, audit trails, subcontractor list, incident notification), 120 scoring items where evidence quality differentiates, 220 boilerplate answerable from a maintained library. The blockers overlap heavily across banks, so each one built properly — SSO/SAML, customer-managed keys, immutable audit logs, data-residency pinning, a model card with training-data provenance and known limitations — is a segment asset, not deal-specific cost. Assign an owner to the answer library; stale answers lose deals quietly.
 
-Then design the intervention in layers: deterministic rules for the known-safe slice, model/AI for the ambiguous middle, human review for the high-stakes tail. Each layer needs an eval set, a quality bar, and monitoring that would catch silent degradation — acceptance rate alone lies, so pair it with outcome and complaint metrics.
+The pilot must be designed to succeed measurably. Synthetic data cannot validate extraction accuracy on the bank's real document mess, so negotiate a staged pilot: synthetic for security review, then a limited production slice (one document type, one region, human-in-the-loop on every output) with success criteria signed in advance — hypothetical: ≥97% field-level accuracy on the agreed set, processing time under 4 minutes versus 2 days manual, full audit trail per document. Pre-agreed criteria protect you from 'the pilot felt inconclusive' and protect the bank from vendor theatre.
 
-## Alternate solutions
+Economics: hypothetical deal $850k ARR at full rollout, pilot $120k. Compliance build-out attributable to banking — residency, audit, model-risk pack — costs roughly 2 engineer-quarters plus $90k/year in audit and certification. That pays back if it wins this bank or credibly contests the next three; it does not pay back as bespoke work for one logo. So every concession gets the test: would we build this for the segment? If yes, roadmap it; if no, price it as professional services or decline it in writing with a reason. Banks respect a reasoned no more than a desperate yes they will audit later.
 
-- **Minimal / rules-first** — wins when volume is low, stakes are high, or data is thin; loses on coverage and maintenance.
-- **Platform / build-for-reuse** — wins when three or more teams share the problem; loses on time-to-first-value.
-- **Buy / partner** — wins when the capability is undifferentiated and time matters; loses on unit cost at scale and roadmap control.
-State the evidence that would switch you between these.
+Against the incumbent, do not fight on feature count. Win on the wedge: the document type where their accuracy or cycle time visibly fails, a pilot measured in weeks, and references from adjacent regulated industries while bank references build. Contract terms to settle early: audit rights scope, data-use prohibition for training, exit/data-return, and liability caps proportionate to fees — late-stage legal surprises kill more bank deals than product gaps.
 
-## Scaling
+## Diagram
 
-At 10x: unit cost, latency tail, and review-queue capacity break first — automate triage, cache, and tier by risk. At 100x: data freshness, abuse, and organisational ownership break — you need platform guardrails, budgets per team, and evals in CI, not heroics.
+```text
+[Bank RFP] --> [Triage: blockers | differentiators | noise]
+                        |
+        [Build once for segment: security evidence, model-risk pack,
+         single-tenant / VPC deployment, audit export]
+                        |
+        [Staged pilot: synthetic --> limited production slice,
+         human-in-loop, signed success criteria]
+                        |
+        [Price compliance burden] --> [Win bank 1, contest banks 2-4]
+```
 
-## Deployment — AWS / Google Cloud / Azure
+## Two alternates — when each wins
 
-| Layer | AWS | Google Cloud | Azure |
-| --- | --- | --- | --- |
-| Model serving | Bedrock / SageMaker | Vertex AI / Gemini Enterprise | Microsoft Foundry / Azure OpenAI |
-| Retrieval | OpenSearch / Kendra | Vertex AI Search | Azure AI Search |
-| Orchestration | Step Functions / Lambda | Cloud Run / Workflows | Container Apps / Functions |
-| Observability | CloudWatch / X-Ray | Cloud Monitoring / Trace | Azure Monitor / App Insights |
-| Identity & policy | IAM / SCPs | IAM / VPC-SC | Entra ID / Azure Policy |
+**Partner with an incumbent or systems integrator.** Wins on trust, procurement fast-tracks and existing master agreements; loses margin and direct customer learning. Choose when two RFP cycles stall at vendor-risk review. **Sell to smaller banks and credit unions first.** Wins on faster cycles and reference building; loses on deal size and may not satisfy top-20 reference demands. Often the right sequencing, not a consolation prize.
 
-Pick based on data gravity and existing identity, not feature checklists; keep the eval and prompt layer portable.
+## Scaling and deployment — AWS / Google Cloud / Azure
+
+Deployment is a sales feature in banking: offer single-tenant or VPC/VNet-isolated deployment in the customer's cloud — AWS PrivateLink with customer-managed KMS keys, Google Cloud VPC-SC with CMEK, Azure Private Link with customer-managed keys in Key Vault — plus region pinning, immutable audit export to the bank's SIEM, and model-version pinning with change notification. Keep the application portable across the three so the bank's cloud choice never becomes your blocker.
 
 ## Traps
 
-- Solving the stated symptom without checking the baseline or segment mix.
-- Quoting model quality without cost per successful outcome.
-- No guardrail metric, no rollback, no owner for silent degradation.
-- Treating hypothetical numbers as facts instead of labelled assumptions.
+- Answering 400 questions with marketing prose; bank reviewers score evidence, not adjectives.
+- Promising roadmap items as existing features — model-risk teams verify, and trust does not recover.
+- A synthetic-data pilot with no path to real documents or signed success criteria.
+- Building one bank's bespoke workflow free, then discovering it sells to nobody else.
 
-## Follow-up questions
+## Follow-ups with model answers
 
-- What metric would make you kill this after launch?
-- Where does a human stay in the loop, and what does that cost at 10x?
-- How do you eval this before launch and monitor it after?
-- What breaks first at 10x and 100x?
-- Build, buy, or partner — and what flips the answer?
+**Procurement demands unlimited liability. Response?** Counter with caps tied to fees, carve-outs for data breach, and insurance evidence; escalate early with your champion rather than at signature week.
 
-## Rubric
+**The bank wants to train on its data exclusively. Accept?** Offer tenant-isolated fine-tuning with clear ownership and deletion terms, priced accordingly; never quietly pool their data into the shared model.
 
-- **Structure and framing** — 20 pts
-- **Quantification and economics** — 25 pts
-- **Solution depth and trade-offs** — 25 pts
-- **Risk, evals and guardrails** — 15 pts
-- **Communication and recommendation** — 15 pts
+**Security review stalls for months. Move it how?** Give the reviewer a named counterpart, a evidence room with current artefacts, and weekly 30-minute unblock sessions; silence is what stalls, not scrutiny.
 
-## 60-90 second closing
+## Scoring rubric
 
-"My recommendation is the layered path: rules for the safe slice, AI for the ambiguous middle, humans for the high-stakes tail, launched behind an eval gate with [primary metric] and [guardrail] reviewed weekly. The decision flips if [flip condition]. The first thing I would validate this week is [cheapest falsifying experiment]."
+| Criterion | Strong evidence |
+| --- | --- |
+| RFP triage | Blockers, differentiators and boilerplate separated; answers maintained as assets |
+| Pilot design | Staged data access with signed, measurable success criteria |
+| Segment economics | Compliance build justified across banks, bespoke work priced or declined |
+| Contract foresight | Audit, training-data, exit and liability settled early |
+
+## 60–90 second closing
+
+In banking, the RFP is not friction around the product; it is a specification of the product. I would triage its 400 questions into blockers we build once for the segment, scoring items where evidence wins, and boilerplate we answer from a maintained library. The pilot gets staged data access and success criteria signed before it starts, and every concession must pass the segment test or be priced. On hypothetical numbers, an $850k deal justifies the compliance build if it contests the next three banks too. Win the wedge, prove it in weeks, and let the paperwork become your moat.

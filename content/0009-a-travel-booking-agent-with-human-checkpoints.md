@@ -5,81 +5,85 @@ order: 9
 ---
 # A travel-booking agent with human checkpoints
 
-> Company numbers are hypothetical teaching data, not internal or leaked figures.
+> All company numbers below are hypothetical teaching data, invented for this case.
 
+## Prompt, objective and constraints
+Design an AI travel agent that plans and books multi-leg trips for business travellers. Objective: real time saved with near-zero expensive mistakes. Constraints: bookings spend real money and are partly irreversible, fares change minute to minute, traveller preferences and policy (cabin, budget, preferred airlines) vary, disruption handling matters as much as booking.
 
-## Prompt
-
-You are the AI product management lead facing this situation: **A travel-booking agent with human checkpoints**. The interviewer wants a decision, not a survey: clarify, structure, quantify with labelled hypothetical numbers, recommend, and defend the trade-off under follow-ups.
-
-## Clarifying questions to ask first
-
-- Who is affected, how many, and what does success look like in one metric plus one guardrail?
-- What is the time horizon and what is explicitly out of scope?
-- What data exists today, and where is it known to lie?
-- What constraints are hard: budget, latency, regulation, team size, existing contracts?
+## Clarifying questions
+- Traveller segment: frequent business, occasional, executive assistants booking for others?
+- What may the agent spend without approval, and whose card?
+- Policy constraints: max fare vs lowest logical, cabin rules, approval chains?
+- Which actions are reversible (hotel free cancellation) vs not (basic-economy flights)?
+- Success metric: time saved, policy compliance, traveller satisfaction, cost vs baseline?
 
 ## Structure
+1. Map the journey and mark irreversibility points.
+2. Place checkpoints where stakes × uncertainty is highest.
+3. Design preference memory and policy engine.
+4. Disruption and failure recovery as first-class flows.
 
-1. **Frame** — restate the problem as an outcome gap with a measurable baseline.
-2. **Segment** — split users/requests by value and risk; the average hides the decision.
-3. **Options** — at least three: do nothing/minimal, the recommended path, and the aggressive path.
-4. **Economics** — cost per successful outcome, not cost per attempt; include human review and failure cost.
-5. **Risk and guardrails** — worst credible failure, detection, rollback, owner.
-6. **Rollout** — smallest measurable launch, eval gate, expansion criteria, kill criterion.
+## Model solution
+Journey: intent ("London Tuesday, back Thursday, client dinner Wednesday") → options → selection → booking → changes/disruption → expenses. Checkpoints belong at commitment points, not everywhere — checkpoint fatigue teaches users to click approve blindly.
 
-## Model solution outline
+Checkpoint design:
+- **No checkpoint:** searching, comparing, holding refundable options, drafting itineraries, monitoring fares.
+- **Soft checkpoint (one-tap confirm with clear summary):** booking refundable hotel within policy; flight within policy and budget where fare is flexible.
+- **Hard checkpoint (explicit approval, full price breakdown):** non-refundable fares, spend above threshold (hypothetical $750), policy exceptions, red-eye/overnight layovers, airport changes, anything for a traveller other than the requester.
+- **Never autonomous:** charging a card not on file, booking for minors, overriding safety advisories.
 
-Start from the metric tree: primary outcome, input metrics you control, guardrails you must not break. Hypothetical sizing example (labelled teaching numbers): if 100,000 monthly users hit this flow and 8% fail today, that is 8,000 failures; halving failure at a fully-loaded cost of 2 units per attempt costs 200,000 units to save 4,000 failures — 50 units per saved failure. Compare that with the value of a saved failure before recommending anything. Sensitivity-check the two numbers that flip the decision and say so out loud.
+The confirm screen is the product: total price including fees, cancellation terms in plain language, arrival time in local time, layover risk, and "why this option" (cheapest within policy / arrives before dinner / your usual airline). Ambiguity is surfaced as a question before booking ("two Alex Patels in contacts — which one?"), never guessed.
 
-Then design the intervention in layers: deterministic rules for the known-safe slice, model/AI for the ambiguous middle, human review for the high-stakes tail. Each layer needs an eval set, a quality bar, and monitoring that would catch silent degradation — acceptance rate alone lies, so pair it with outcome and complaint metrics.
+Hypothetical economics: manual booking takes 35 minutes; agent flow 6 minutes including confirm. At 4 trips/month and $50/hour loaded, saving ≈ $97/traveller/month. Error cost: wrong-date non-refundable ticket $420 average; if agent error rate without checkpoints were 1.5% of bookings, expected cost $6.30/booking — checkpoints on irreversible items cut that by an order of magnitude for ~40 seconds of user time. Policy compliance improves too: agent always books within policy unless exception approved, vs hypothetical 82% human compliance.
 
-## Alternate solutions
+Preference memory with consent: seat, airline, hotel chains, wake-up times, dietary needs — visible and editable, per traveller. Disruption mode: if a flight is cancelled, agent proposes rebooking options ranked by arrival time, auto-holds the best refundable option, and asks before ticketing anything non-refundable; traveller in an airport at midnight needs speed with a human escape hatch (24/7 agent handoff with full context).
 
-- **Minimal / rules-first** — wins when volume is low, stakes are high, or data is thin; loses on coverage and maintenance.
-- **Platform / build-for-reuse** — wins when three or more teams share the problem; loses on time-to-first-value.
-- **Buy / partner** — wins when the capability is undifferentiated and time matters; loses on unit cost at scale and roadmap control.
-State the evidence that would switch you between these.
+Trust ladder: new users get hard checkpoints on everything; after 5 successful trips, offer to relax refundable bookings to soft; never relax non-refundable above threshold. Log every decision: options considered, prices at decision time, policy checks, approvals — disputes and audits need the trail.
 
-## Scaling
+## Diagram
 
-At 10x: unit cost, latency tail, and review-queue capacity break first — automate triage, cache, and tier by risk. At 100x: data freshness, abuse, and organisational ownership break — you need platform guardrails, budgets per team, and evals in CI, not heroics.
+```text
+[Traveller request] --> [Agent searches: flights/hotels, policy engine]
+                                      |
+                          [Checkpoint: price/date/irreversible?]
+                              | yes              | no
+                              v                  v
+                       [Human confirms]   [Book refundable option]
+                              |                  |
+                              +--------+---------+
+                                       v
+                    [Ticket + itinerary] --> [Disruption mode:
+                                               rebook options, human escape]
+```
 
-## Deployment — AWS / Google Cloud / Azure
+## Two alternates, and when each wins
+- **Fully autonomous booking.** Wins for low-value, refundable, repeat trips (same shuttle route weekly); loses on first expensive mistake screenshot.
+- **Chat-only planner, human books.** Wins as a fast MVP and for leisure inspiration; loses the time-saving core and data on outcomes.
 
-| Layer | AWS | Google Cloud | Azure |
-| --- | --- | --- | --- |
-| Model serving | Bedrock / SageMaker | Vertex AI / Gemini Enterprise | Microsoft Foundry / Azure OpenAI |
-| Retrieval | OpenSearch / Kendra | Vertex AI Search | Azure AI Search |
-| Orchestration | Step Functions / Lambda | Cloud Run / Workflows | Container Apps / Functions |
-| Observability | CloudWatch / X-Ray | Cloud Monitoring / Trace | Azure Monitor / App Insights |
-| Identity & policy | IAM / SCPs | IAM / VPC-SC | Entra ID / Azure Policy |
+## Metrics and guardrails
+Booking completion rate, time-to-booked, checkpoint override/edit rate, error rate (wrong date/name/airport) target <0.1%, policy compliance, disruption resolution time, traveller CSAT. Guardrails: spend caps, hard stops on policy/safety, price-change re-confirmation if fare moves >5% between quote and ticketing.
 
-Pick based on data gravity and existing identity, not feature checklists; keep the eval and prompt layer portable.
+## Scaling and deployment — AWS / GCP / Azure
+Inventory APIs (GDS/NDC aggregators) and payment tokenisation dominate; LLM is the interface layer. Run on AWS/GCP/Azure per existing enterprise identity; card data stays with payment provider (PCI scope minimised), itinerary PII encrypted and region-pinned. Idempotency keys on booking calls prevent double-ticketing on retries.
 
 ## Traps
+- Checkpoint on every step, training blind approval.
+- Showing fare without fees/cancellation terms at confirm.
+- Guessing traveller identity, dates across time zones, or airport codes.
+- No price-change handling between quote and charge.
+- Designing booking, forgetting disruption — where loyalty is won.
 
-- Solving the stated symptom without checking the baseline or segment mix.
-- Quoting model quality without cost per successful outcome.
-- No guardrail metric, no rollback, no owner for silent degradation.
-- Treating hypothetical numbers as facts instead of labelled assumptions.
+## Follow-ups, with answers
+**User approves wrong date, blames agent.** Confirm screen showed local dates prominently; still, offer goodwill change handling and review whether date presentation contributed — fix the UI, not just the policy.
+**Fare jumps during approval.** Re-confirm if >5% or terms change; never ticket at a different price than approved.
+**Executive assistant books for a VP.** Delegated authority model: assistant proposes, VP or delegate approves above threshold; preferences belong to traveller, permissions to booker.
+**Airline API returns partial failure.** Idempotent retries, hold-before-ticket, human ops queue with context; never leave traveller half-booked silently.
 
-## Follow-up questions
+## Rollout and decision timeline
+MVP scope is deliberately narrow: flights plus hotels for domestic business trips, hard checkpoints on all ticketing, soft checkpoints only after five successful trips per traveller. Pilot with 50 frequent travellers and their assistants for four weeks, measuring time-to-booked, checkpoint edit rate, and error rate; assistants' feedback weighs heavily because they see failure modes travellers forgive. Disruption handling ships in pilot, not later — one stranded traveller with a helpful agent creates more trust than fifty smooth bookings. Expansion gates: error rate under 0.1%, policy compliance above 95%, traveller CSAT above 4.5, and support handoff tested under simulated cancellation. Sensitivity: if checkpoint edits exceed 25%, options ranking or preference memory is weak and autonomy must not expand; if edits are under 5% with zero errors, soft-checkpoint scope can widen. International, multi-traveller, and events travel arrive only after the core loop is boringly reliable.
 
-- What metric would make you kill this after launch?
-- Where does a human stay in the loop, and what does that cost at 10x?
-- How do you eval this before launch and monitor it after?
-- What breaks first at 10x and 100x?
-- Build, buy, or partner — and what flips the answer?
+## Rubric (/100)
+Checkpoint placement by irreversibility 30 · confirm-screen information design 20 · economics of time vs error 20 · preferences/policy/disruption 20 · trust ladder and audit 10.
 
-## Rubric
-
-- **Structure and framing** — 20 pts
-- **Quantification and economics** — 25 pts
-- **Solution depth and trade-offs** — 25 pts
-- **Risk, evals and guardrails** — 15 pts
-- **Communication and recommendation** — 15 pts
-
-## 60-90 second closing
-
-"My recommendation is the layered path: rules for the safe slice, AI for the ambiguous middle, humans for the high-stakes tail, launched behind an eval gate with [primary metric] and [guardrail] reviewed weekly. The decision flips if [flip condition]. The first thing I would validate this week is [cheapest falsifying experiment]."
+## 60–90 second closing
+"The agent should be autonomous where actions are reversible and supervised where money becomes unrecoverable. Searching, comparing and holding refundable options need no checkpoint; non-refundable fares, spend above a threshold, and policy exceptions get explicit approval with total price, cancellation terms and local times on one clear screen. Hypothetically that cuts booking from 35 minutes to 6, saving about $97 per traveller a month, while checkpoints crush the expected cost of wrong-date tickets. Trust is earned per user — relax refundable bookings after five good trips, never relax big non-refundable spend — and disruption handling, with a human escape hatch, is designed from day one, not bolted on."

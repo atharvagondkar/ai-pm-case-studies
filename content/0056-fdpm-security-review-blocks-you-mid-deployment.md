@@ -5,81 +5,85 @@ order: 56
 ---
 # FDPM: security review blocks you mid-deployment
 
-> Company numbers are hypothetical teaching data, not internal or leaked figures.
+## Prompt, objective and constraints
 
+Mid-deployment at a healthcare customer, security review halts go-live: your agent's tool access is broader than approved, a subprocesser was added since the original review, and audit logs do not meet their retention standard. The sponsor is furious; the security lead is immovable. You own unblocking without cutting corners. Objective: remediate to a defensible architecture, restore trust, and prevent recurrence. Constraints: go-live was tied to a board commitment, patient data is involved, and your roadmap did not budget this work. Figures are hypothetical.
 
-## Prompt
+## Clarifying questions — and the assumption I would state
 
-You are the AI product management lead facing this situation: **FDPM: security review blocks you mid-deployment**. The interviewer wants a decision, not a survey: clarify, structure, quantify with labelled hypothetical numbers, recommend, and defend the trade-off under follow-ups.
-
-## Clarifying questions to ask first
-
-- Who is affected, how many, and what does success look like in one metric plus one guardrail?
-- What is the time horizon and what is explicitly out of scope?
-- What data exists today, and where is it known to lie?
-- What constraints are hard: budget, latency, regulation, team size, existing contracts?
+- Which findings are genuine risk versus documentation gaps? I assume tool scope and subprocesser are genuine; log retention is fixable configuration.
+- What data has the system touched so far, under what approvals? Scope the exposure before debating fixes.
+- Who can accept residual risk at the customer, and what evidence do they need?
+- What did our own process miss — why did review findings surprise us mid-deployment?
 
 ## Structure
 
-1. **Frame** — restate the problem as an outcome gap with a measurable baseline.
-2. **Segment** — split users/requests by value and risk; the average hides the decision.
-3. **Options** — at least three: do nothing/minimal, the recommended path, and the aggressive path.
-4. **Economics** — cost per successful outcome, not cost per attempt; include human review and failure cost.
-5. **Risk and guardrails** — worst credible failure, detection, rollback, owner.
-6. **Rollout** — smallest measurable launch, eval gate, expansion criteria, kill criterion.
+1. Stop, scope exposure, and align on facts with security. 2. Remediate architecture: least-privilege tools, subprocesser transparency, audit retention. 3. Re-plan go-live in phases security can approve. 4. Fix the vendor-side process that allowed the surprise.
 
-## Model solution outline
+## Model solution
 
-Start from the metric tree: primary outcome, input metrics you control, guardrails you must not break. Hypothetical sizing example (labelled teaching numbers): if 100,000 monthly users hit this flow and 8% fail today, that is 8,000 failures; halving failure at a fully-loaded cost of 2 units per attempt costs 200,000 units to save 4,000 failures — 50 units per saved failure. Compare that with the value of a saved failure before recommending anything. Sensitivity-check the two numbers that flip the decision and say so out loud.
+First 48 hours: pause go-live voluntarily before being forced, confirm what data the system accessed in pilot (hypothetical: 4,200 de-identified records, no production PHI), and meet security with a findings register — each item, severity, owner, fix, evidence. Voluntary pause plus precise scoping converts an adversarial review into a joint remediation; arguing about the board date does the opposite.
 
-Then design the intervention in layers: deterministic rules for the known-safe slice, model/AI for the ambiguous middle, human review for the high-stakes tail. Each layer needs an eval set, a quality bar, and monitoring that would catch silent degradation — acceptance rate alone lies, so pair it with outcome and complaint metrics.
+Remediation is architectural. Tool access: scope agent credentials to the minimum datasets and actions, per-role, with deterministic policy checks outside the model; remove standing broad access. Subprocesser: disclose fully, provide their security artefacts, offer data-flow alternatives (regional pinning, no-retention mode) and contract amendment with notification duties for future changes. Audit logs: immutable storage, customer-defined retention (hypothetical seven years), export to their SIEM, and log completeness tests. Each fix ships with evidence security can verify — configuration exports, penetration-test scope update, access-review records — not assurances.
 
-## Alternate solutions
+Re-plan go-live in phases: phase one read-only assistance on approved data, phase two assisted actions with human approval, phase three broader automation after a clean review cycle. The sponsor gets a revised board narrative: delayed by weeks, de-risked for years, with phase-one value intact. Hypothetical cost: 5 engineer-weeks remediation plus $40k external assessment; the alternative — losing a healthcare reference and facing a breach-notification conversation — is not comparable.
 
-- **Minimal / rules-first** — wins when volume is low, stakes are high, or data is thin; loses on coverage and maintenance.
-- **Platform / build-for-reuse** — wins when three or more teams share the problem; loses on time-to-first-value.
-- **Buy / partner** — wins when the capability is undifferentiated and time matters; loses on unit cost at scale and roadmap control.
-State the evidence that would switch you between these.
+Fix your own house: security-review checklist at deal qualification, subprocesser change alerts wired to customer notifications, architecture pre-review before contract signature for regulated accounts, and a standing evidence room kept current. The lesson generalises to every regulated deployment; treat the incident as tuition.
 
-## Scaling
+## Sensitivity — what would change the decision
 
-At 10x: unit cost, latency tail, and review-queue capacity break first — automate triage, cache, and tier by risk. At 100x: data freshness, abuse, and organisational ownership break — you need platform guardrails, budgets per team, and evals in CI, not heroics.
+Sensitivity check: if exposure scoping finds production patient data was accessed beyond approvals, the conversation becomes regulatory notification, and legal counsel leads while engineering supports. If findings are purely documentary, remediation accelerates but the process fix still matters — the next review will test the same gaps. Calibrate response to verified exposure, not to sponsor pressure or security theatre in either direction.
 
-## Deployment — AWS / Google Cloud / Azure
+Keep a single remediation tracker visible to both sides, updated twice weekly, with evidence links beside each finding. Security teams trust vendors whose progress they can inspect without asking; sponsors calm down when the path to go-live is a checklist shrinking in public rather than a promise repeated in meetings.
 
-| Layer | AWS | Google Cloud | Azure |
-| --- | --- | --- | --- |
-| Model serving | Bedrock / SageMaker | Vertex AI / Gemini Enterprise | Microsoft Foundry / Azure OpenAI |
-| Retrieval | OpenSearch / Kendra | Vertex AI Search | Azure AI Search |
-| Orchestration | Step Functions / Lambda | Cloud Run / Workflows | Container Apps / Functions |
-| Observability | CloudWatch / X-Ray | Cloud Monitoring / Trace | Azure Monitor / App Insights |
-| Identity & policy | IAM / SCPs | IAM / VPC-SC | Entra ID / Azure Policy |
+After go-live, invite the security lead to the first monthly review. Their presence signals the relationship survived remediation and keeps future changes inside the agreed process.
 
-Pick based on data gravity and existing identity, not feature checklists; keep the eval and prompt layer portable.
+## Diagram
+
+```text
+[Security review blocks] --> [Stop + scope exposure + align on facts]
+                                        |
+                    [Remediate: least-privilege tools, subprocessors,
+                     audit retention, private networking, CMEK]
+                                        |
+                    [Phased go-live security can approve]
+              phase 1 read-only --> phase 2 assisted --> phase 3 broader
+                                        |
+                    [Fix vendor process that allowed the surprise]
+```
+
+## Two alternates — when each wins
+
+**Escalate over security to the sponsor/board.** Wins the date possibly; loses security trust permanently and risks a real incident. Choose never where patient data is involved. **Withdraw and re-bid later.** Wins a clean slate; loses the account and the learning. Choose only if remediation is architecturally impossible on their constraints.
+
+## Scaling and deployment — AWS / Google Cloud / Azure
+
+Remediation patterns are cloud-standard: least-privilege IAM roles/service accounts/managed identities per tool, private networking (PrivateLink/VPC-SC/Private Link), customer-managed encryption keys, immutable log storage (S3 Object Lock, Cloud Storage retention, Azure Blob immutable storage) with SIEM export, and regional data pinning. Build these as deployment templates so the next healthcare review starts from evidence.
 
 ## Traps
 
-- Solving the stated symptom without checking the baseline or segment mix.
-- Quoting model quality without cost per successful outcome.
-- No guardrail metric, no rollback, no owner for silent degradation.
-- Treating hypothetical numbers as facts instead of labelled assumptions.
+- Treating security as an obstacle to route around rather than a design partner.
+- Promising fixes verbally without verifiable evidence artefacts.
+- Minimising exposure before logs confirm what data was touched.
+- Fixing this customer and leaving the process that caused it untouched.
 
-## Follow-up questions
+## Follow-ups with model answers
 
-- What metric would make you kill this after launch?
-- Where does a human stay in the loop, and what does that cost at 10x?
-- How do you eval this before launch and monitor it after?
-- What breaks first at 10x and 100x?
-- Build, buy, or partner — and what flips the answer?
+**Sponsor demands go-live on the original date. Response?** Show the phased plan preserving most value, the exposure scope, and the regulatory downside of proceeding; offer to brief the board jointly with security.
 
-## Rubric
+**Security asks for controls beyond industry standard. Negotiate?** Meet genuine risk controls, propose equivalent controls where theirs are prescriptive, and document residual-risk acceptance by their authorised owner.
 
-- **Structure and framing** — 20 pts
-- **Quantification and economics** — 25 pts
-- **Solution depth and trade-offs** — 25 pts
-- **Risk, evals and guardrails** — 15 pts
-- **Communication and recommendation** — 15 pts
+**Subprocesser cannot meet requirements. Options?** Swap the component, self-host that function in their tenancy, or descope the feature — priced and scheduled transparently rather than hidden.
 
-## 60-90 second closing
+## Scoring rubric
 
-"My recommendation is the layered path: rules for the safe slice, AI for the ambiguous middle, humans for the high-stakes tail, launched behind an eval gate with [primary metric] and [guardrail] reviewed weekly. The decision flips if [flip condition]. The first thing I would validate this week is [cheapest falsifying experiment]."
+| Criterion | Strong evidence |
+| --- | --- |
+| Containment | Voluntary pause, exposure scoped from logs, findings register |
+| Remediation | Least-privilege tools, subprocesser transparency, immutable audit |
+| Phased go-live | Read-only, assisted, then automation with review gates |
+| Process fix | Pre-review, change alerts and evidence room for future deals |
+
+## 60–90 second closing
+
+Security is not blocking the deployment; it is describing the deployment we should have built. I would pause voluntarily, scope exposure from logs, and remediate architecturally — least-privilege tool access, full subprocesser disclosure, immutable audit logs with their retention — each fix delivered with evidence they can verify. Go-live re-plans in phases, preserving value while trust rebuilds. Then we fix our own process so regulated reviews stop surprising us. Weeks of delay beat a breach conversation, and the hardened template becomes an asset in every healthcare deal that follows.

@@ -5,81 +5,90 @@ order: 25
 ---
 # Turning user corrections into a data flywheel
 
-> Company numbers are hypothetical teaching data, not internal or leaked figures.
+> All company numbers below are hypothetical teaching data, invented for this case.
 
+## Prompt, objective and constraints
+Users correct your AI's outputs daily (edit drafts, fix extractions, re-route tickets) but corrections evaporate. Objective: build a flywheel where corrections improve the product measurably, with consent and quality control. Constraints: corrections are noisy and biased toward engaged users, privacy/consent for training use, risk of learning user errors or gaming.
 
-## Prompt
-
-You are the AI product management lead facing this situation: **Turning user corrections into a data flywheel**. The interviewer wants a decision, not a survey: clarify, structure, quantify with labelled hypothetical numbers, recommend, and defend the trade-off under follow-ups.
-
-## Clarifying questions to ask first
-
-- Who is affected, how many, and what does success look like in one metric plus one guardrail?
-- What is the time horizon and what is explicitly out of scope?
-- What data exists today, and where is it known to lie?
-- What constraints are hard: budget, latency, regulation, team size, existing contracts?
+## Clarifying questions
+- Which corrections exist today and are they logged with context?
+- Consent basis for using corrections in training/evaluation?
+- Correction quality: who corrects, and how often are they right?
+- Improvement target: model, prompts, retrieval, personalisation?
+- How will we prove the flywheel works (eval before/after)?
 
 ## Structure
+1. Capture corrections with full context, minimally burdensome UX.
+2. Clean, label, and weight corrections; separate personalisation from global learning.
+3. Feed eval sets first, training second.
+4. Close the loop visibly so users keep correcting.
 
-1. **Frame** — restate the problem as an outcome gap with a measurable baseline.
-2. **Segment** — split users/requests by value and risk; the average hides the decision.
-3. **Options** — at least three: do nothing/minimal, the recommended path, and the aggressive path.
-4. **Economics** — cost per successful outcome, not cost per attempt; include human review and failure cost.
-5. **Risk and guardrails** — worst credible failure, detection, rollback, owner.
-6. **Rollout** — smallest measurable launch, eval gate, expansion criteria, kill criterion.
+## Model solution
+Capture design: every edit is a diff — original output, corrected output, context (input, sources, model version), user action type (accept/edit/reject/re-route). Make explicit feedback one tap ("wrong fact", "wrong tone", "missing info") but rely mainly on implicit edits users already make; asking for extra labelling labour kills volume.
 
-## Model solution outline
+Hypothetical volume: 200k outputs/day, 18% edited, 4% rejected → 44k correction signals/day. After deduplication and quality filtering (below), ~12k usable/day — plenty; the bottleneck is quality, not quantity.
 
-Start from the metric tree: primary outcome, input metrics you control, guardrails you must not break. Hypothetical sizing example (labelled teaching numbers): if 100,000 monthly users hit this flow and 8% fail today, that is 8,000 failures; halving failure at a fully-loaded cost of 2 units per attempt costs 200,000 units to save 4,000 failures — 50 units per saved failure. Compare that with the value of a saved failure before recommending anything. Sensitivity-check the two numbers that flip the decision and say so out loud.
+Quality pipeline:
+- **Validation:** automated checks (corrected extraction passes schema/arithmetic; edited draft length sane); sampled human review to estimate correction accuracy by type (hypothetical: factual corrections 92% right, tone edits are preference, not truth).
+- **Bias handling:** power users overrepresented; weight by user segment, cap per-user contribution, include random-sample labelling to estimate true error distribution.
+- **Poisoning/gaming:** anomaly detection on correction patterns, trusted-user weighting, never train directly on unfiltered stream.
+- **Consent/privacy:** clear opt-in for training use, PII scrubbing, deletion honoured in datasets, enterprise data excluded unless contract allows.
 
-Then design the intervention in layers: deterministic rules for the known-safe slice, model/AI for the ambiguous middle, human review for the high-stakes tail. Each layer needs an eval set, a quality bar, and monitoring that would catch silent degradation — acceptance rate alone lies, so pair it with outcome and complaint metrics.
+Use order matters: corrections first enrich **eval sets** (real failure distribution), then prompt/retrieval fixes (fast wins), then fine-tuning/personalisation. Personalisation loop (per-user voice/preferences) is separate from global model improvement and often delivers value sooner with less risk.
 
-## Alternate solutions
+Flywheel proof: holdout eval refreshed monthly from corrections; report quality trend (hypothetical target: factual error rate 3.2% → 2.1% in two quarters; edit distance down 15%). Visible loop-closing: "Your corrections improved invoice extraction" release notes, per-user "assistant learned your style" summaries — users who see impact keep teaching.
 
-- **Minimal / rules-first** — wins when volume is low, stakes are high, or data is thin; loses on coverage and maintenance.
-- **Platform / build-for-reuse** — wins when three or more teams share the problem; loses on time-to-first-value.
-- **Buy / partner** — wins when the capability is undifferentiated and time matters; loses on unit cost at scale and roadmap control.
-State the evidence that would switch you between these.
+Governance: dataset versioning, correction provenance, ability to remove a user's data and retrain/adjust, bias audits by segment/language.
 
-## Scaling
+## Diagram
 
-At 10x: unit cost, latency tail, and review-queue capacity break first — automate triage, cache, and tier by risk. At 100x: data freshness, abuse, and organisational ownership break — you need platform guardrails, budgets per team, and evals in CI, not heroics.
+```text
+[AI output] --> [User edits / rejects / corrects, with context]
+                              |
+                    [Dedupe + quality filter + weighting]
+                              |
+              +---------------+---------------+
+              | personal preference           | global truth
+              v                               v
+        [Per-user profile]          [Eval set first, training second]
+              |                               |
+              +---------------+---------------+
+                              v
+              [Visible loop-closing: 'your corrections helped']
+```
 
-## Deployment — AWS / Google Cloud / Azure
+## Two alternates, and when each wins
+- **Explicit labelling programme (paid annotators).** Wins for gold-standard eval and rare categories; loses on real-distribution coverage and cost at scale — complement, not substitute.
+- **Train directly on all corrections nightly.** Wins on speed theatre; loses on noise, bias, poisoning, and consent risk.
 
-| Layer | AWS | Google Cloud | Azure |
-| --- | --- | --- | --- |
-| Model serving | Bedrock / SageMaker | Vertex AI / Gemini Enterprise | Microsoft Foundry / Azure OpenAI |
-| Retrieval | OpenSearch / Kendra | Vertex AI Search | Azure AI Search |
-| Orchestration | Step Functions / Lambda | Cloud Run / Workflows | Container Apps / Functions |
-| Observability | CloudWatch / X-Ray | Cloud Monitoring / Trace | Azure Monitor / App Insights |
-| Identity & policy | IAM / SCPs | IAM / VPC-SC | Entra ID / Azure Policy |
+## Metrics and guardrails
+Correction capture rate, usable-signal rate, correction accuracy by type, eval quality trend, edit distance/acceptance trend, segment bias in improvements. Guardrails: consent coverage, PII incidents, poisoning detection, per-user contribution caps.
 
-Pick based on data gravity and existing identity, not feature checklists; keep the eval and prompt layer portable.
+## Scaling and deployment — AWS / GCP / Azure
+Event pipeline into warehouse/lake (S3/BigQuery/Azure Data Lake), PII scrubbing, dataset versioning, training on SageMaker/Vertex/Azure ML. The hard parts are consent, provenance and deletion propagation, identical on any cloud.
 
 ## Traps
+- Treating every edit as ground truth.
+- Training on enterprise/user data without consent basis.
+- Flywheel claims without holdout eval proof.
+- Feedback UX so burdensome only angry users respond.
+- Personalisation and global learning conflated.
 
-- Solving the stated symptom without checking the baseline or segment mix.
-- Quoting model quality without cost per successful outcome.
-- No guardrail metric, no rollback, no owner for silent degradation.
-- Treating hypothetical numbers as facts instead of labelled assumptions.
+## Follow-ups, with answers
+**Corrections mostly from one segment.** Weighting, targeted sampling, segment-level quality reporting; do not let loud users steer global model.
+**Users game corrections to bias outputs.** Caps, trusted weighting, anomaly detection, human review for training batches.
+**Legal restricts training use.** Use corrections for eval and personalisation within consent; aggregate statistics still guide roadmap.
+**Quality plateaus.** Corrections reveal remaining errors are capability limits; invest in retrieval/model upgrade, keep flywheel for regression detection.
 
-## Follow-up questions
+## Rollout and decision timeline
+Month 1: correction capture with context and consent flows, PII scrubbing, quality pipeline with sampled human review to estimate correction accuracy by type. Month 2: corrections feed eval-set refresh and prompt/retrieval fixes; first before/after quality read on holdout. Month 3: personalisation loop for consenting users, visible learning summaries, and training-data pipeline with bias weighting and poisoning checks if volume and quality justify. Gate: measurable quality improvement on holdout without segment regressions; otherwise flywheel claims stop until the pipeline improves. Sensitivity: if correction accuracy is low for a category, that category needs expert labelling rather than user signals; if consent coverage is thin, aggregate and eval uses carry the value. Dataset versioning and deletion propagation are audited before any model trains on corrections.
 
-- What metric would make you kill this after launch?
-- Where does a human stay in the loop, and what does that cost at 10x?
-- How do you eval this before launch and monitor it after?
-- What breaks first at 10x and 100x?
-- Build, buy, or partner — and what flips the answer?
+Measure flywheel health itself, not only product quality: correction rate per thousand outputs, share of corrections that become eval cases, time from correction pattern detection to shipped fix, and repeat-error rate for previously corrected failure types. If users keep correcting the same mistake, the loop is broken regardless of dataset size. Publishing a short monthly internal note on top correction themes and fixes shipped keeps product, ML, and support aligned on what users are actually teaching us.
 
-## Rubric
+That discipline turns corrections from exhaust into an asset with an owner, a budget, and a measurable return each quarter.
 
-- **Structure and framing** — 20 pts
-- **Quantification and economics** — 25 pts
-- **Solution depth and trade-offs** — 25 pts
-- **Risk, evals and guardrails** — 15 pts
-- **Communication and recommendation** — 15 pts
+## Rubric (/100)
+Capture design 20 · quality/bias/poisoning pipeline 30 · eval-first usage 20 · consent/privacy governance 15 · proof and loop-closing 15.
 
-## 60-90 second closing
-
-"My recommendation is the layered path: rules for the safe slice, AI for the ambiguous middle, humans for the high-stakes tail, launched behind an eval gate with [primary metric] and [guardrail] reviewed weekly. The decision flips if [flip condition]. The first thing I would validate this week is [cheapest falsifying experiment]."
+## 60–90 second closing
+"Corrections are labelled failure data users give free — if we capture them with context and respect consent. Every edit becomes a diff with input, sources and model version; one-tap reason tags supplement implicit edits. Hypothetically 44,000 signals a day filter to about 12,000 usable after validation, bias weighting and poisoning checks. Use them eval-first, then prompt and retrieval fixes, then training and personalisation, proving improvement on a monthly holdout — factual errors down from 3.2 to 2.1% is the kind of claim we must earn. Show users their corrections mattered, and the flywheel keeps spinning."

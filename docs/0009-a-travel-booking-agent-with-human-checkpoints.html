@@ -62,7 +62,7 @@
 <li><a href='0046-the-ai-companion-users-cannot-quit.html'>The AI companion users cannot quit</a></li>
 <li><a href='0047-clinical-documentation-copilot-in-hospitals.html'>Clinical documentation copilot in hospitals</a></li>
 <li><a href='0048-ai-answers-eat-your-ad-business.html'>AI answers eat your ad business</a></li>
-<li><a href='0049-evaluating-agents-by-trajectory-not-just-outcome.html'>Evaluating agents by trajectory, not just outcome</a></li>
+<li><a href='0049-evaluating-agents-by-trajectory-not-just-outcome.html'>Evaluating agents by trajectory not just outcome</a></li>
 <li><a href='0050-capstone-your-first-year-as-ai-pm-payments.html'>Capstone: your first year as AI PM, payments</a></li>
 </ul></details>
 <details class='nav-group'><summary>Forward Deployed PM<span class='count'>10</span></summary><ul>
@@ -83,73 +83,79 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="a-travel-booking-agent-with-human-checkpoints">A travel-booking agent with human checkpoints</h1>
-<blockquote>Company numbers are hypothetical teaching data, not internal or leaked figures.</blockquote>
-<h2 id="prompt">Prompt</h2>
-<p>You are the AI product management lead facing this situation: <strong>A travel-booking agent with human checkpoints</strong>. The interviewer wants a decision, not a survey: clarify, structure, quantify with labelled hypothetical numbers, recommend, and defend the trade-off under follow-ups.</p>
-<h2 id="clarifying-questions-to-ask-first">Clarifying questions to ask first</h2>
+<blockquote>All company numbers below are hypothetical teaching data, invented for this case.</blockquote>
+<h2 id="prompt-objective-and-constraints">Prompt, objective and constraints</h2>
+<p>Design an AI travel agent that plans and books multi-leg trips for business travellers. Objective: real time saved with near-zero expensive mistakes. Constraints: bookings spend real money and are partly irreversible, fares change minute to minute, traveller preferences and policy (cabin, budget, preferred airlines) vary, disruption handling matters as much as booking.</p>
+<h2 id="clarifying-questions">Clarifying questions</h2>
 <ul>
-<li>Who is affected, how many, and what does success look like in one metric plus one guardrail?</li>
-<li>What is the time horizon and what is explicitly out of scope?</li>
-<li>What data exists today, and where is it known to lie?</li>
-<li>What constraints are hard: budget, latency, regulation, team size, existing contracts?</li>
+<li>Traveller segment: frequent business, occasional, executive assistants booking for others?</li>
+<li>What may the agent spend without approval, and whose card?</li>
+<li>Policy constraints: max fare vs lowest logical, cabin rules, approval chains?</li>
+<li>Which actions are reversible (hotel free cancellation) vs not (basic-economy flights)?</li>
+<li>Success metric: time saved, policy compliance, traveller satisfaction, cost vs baseline?</li>
 </ul>
 <h2 id="structure">Structure</h2>
 <ol>
-<li><strong>Frame</strong> — restate the problem as an outcome gap with a measurable baseline.</li>
-<li><strong>Segment</strong> — split users/requests by value and risk; the average hides the decision.</li>
-<li><strong>Options</strong> — at least three: do nothing/minimal, the recommended path, and the aggressive path.</li>
-<li><strong>Economics</strong> — cost per successful outcome, not cost per attempt; include human review and failure cost.</li>
-<li><strong>Risk and guardrails</strong> — worst credible failure, detection, rollback, owner.</li>
-<li><strong>Rollout</strong> — smallest measurable launch, eval gate, expansion criteria, kill criterion.</li>
+<li>Map the journey and mark irreversibility points.</li>
+<li>Place checkpoints where stakes × uncertainty is highest.</li>
+<li>Design preference memory and policy engine.</li>
+<li>Disruption and failure recovery as first-class flows.</li>
 </ol>
-<h2 id="model-solution-outline">Model solution outline</h2>
-<p>Start from the metric tree: primary outcome, input metrics you control, guardrails you must not break. Hypothetical sizing example (labelled teaching numbers): if 100,000 monthly users hit this flow and 8% fail today, that is 8,000 failures; halving failure at a fully-loaded cost of 2 units per attempt costs 200,000 units to save 4,000 failures — 50 units per saved failure. Compare that with the value of a saved failure before recommending anything. Sensitivity-check the two numbers that flip the decision and say so out loud.</p>
-<p>Then design the intervention in layers: deterministic rules for the known-safe slice, model/AI for the ambiguous middle, human review for the high-stakes tail. Each layer needs an eval set, a quality bar, and monitoring that would catch silent degradation — acceptance rate alone lies, so pair it with outcome and complaint metrics.</p>
-<h2 id="alternate-solutions">Alternate solutions</h2>
+<h2 id="model-solution">Model solution</h2>
+<p>Journey: intent ("London Tuesday, back Thursday, client dinner Wednesday") → options → selection → booking → changes/disruption → expenses. Checkpoints belong at commitment points, not everywhere — checkpoint fatigue teaches users to click approve blindly.</p>
+<p>Checkpoint design:</p>
 <ul>
-<li><strong>Minimal / rules-first</strong> — wins when volume is low, stakes are high, or data is thin; loses on coverage and maintenance.</li>
-<li><strong>Platform / build-for-reuse</strong> — wins when three or more teams share the problem; loses on time-to-first-value.</li>
-<li><strong>Buy / partner</strong> — wins when the capability is undifferentiated and time matters; loses on unit cost at scale and roadmap control.</li>
+<li><strong>No checkpoint:</strong> searching, comparing, holding refundable options, drafting itineraries, monitoring fares.</li>
+<li><strong>Soft checkpoint (one-tap confirm with clear summary):</strong> booking refundable hotel within policy; flight within policy and budget where fare is flexible.</li>
+<li><strong>Hard checkpoint (explicit approval, full price breakdown):</strong> non-refundable fares, spend above threshold (hypothetical $750), policy exceptions, red-eye/overnight layovers, airport changes, anything for a traveller other than the requester.</li>
+<li><strong>Never autonomous:</strong> charging a card not on file, booking for minors, overriding safety advisories.</li>
 </ul>
-<p>State the evidence that would switch you between these.</p>
-<h2 id="scaling">Scaling</h2>
-<p>At 10x: unit cost, latency tail, and review-queue capacity break first — automate triage, cache, and tier by risk. At 100x: data freshness, abuse, and organisational ownership break — you need platform guardrails, budgets per team, and evals in CI, not heroics.</p>
-<h2 id="deployment-aws-google-cloud-azure">Deployment — AWS / Google Cloud / Azure</h2>
-<div class='table-wrap'><table><thead><tr><th>Layer</th><th>AWS</th><th>Google Cloud</th><th>Azure</th></tr></thead><tbody>
-<tr><td>Model serving</td><td>Bedrock / SageMaker</td><td>Vertex AI / Gemini Enterprise</td><td>Microsoft Foundry / Azure OpenAI</td></tr>
-<tr><td>Retrieval</td><td>OpenSearch / Kendra</td><td>Vertex AI Search</td><td>Azure AI Search</td></tr>
-<tr><td>Orchestration</td><td>Step Functions / Lambda</td><td>Cloud Run / Workflows</td><td>Container Apps / Functions</td></tr>
-<tr><td>Observability</td><td>CloudWatch / X-Ray</td><td>Cloud Monitoring / Trace</td><td>Azure Monitor / App Insights</td></tr>
-<tr><td>Identity &amp; policy</td><td>IAM / SCPs</td><td>IAM / VPC-SC</td><td>Entra ID / Azure Policy</td></tr>
-</tbody></table></div>
-<p>Pick based on data gravity and existing identity, not feature checklists; keep the eval and prompt layer portable.</p>
+<p>The confirm screen is the product: total price including fees, cancellation terms in plain language, arrival time in local time, layover risk, and "why this option" (cheapest within policy / arrives before dinner / your usual airline). Ambiguity is surfaced as a question before booking ("two Alex Patels in contacts — which one?"), never guessed.</p>
+<p>Hypothetical economics: manual booking takes 35 minutes; agent flow 6 minutes including confirm. At 4 trips/month and $50/hour loaded, saving ≈ $97/traveller/month. Error cost: wrong-date non-refundable ticket $420 average; if agent error rate without checkpoints were 1.5% of bookings, expected cost $6.30/booking — checkpoints on irreversible items cut that by an order of magnitude for ~40 seconds of user time. Policy compliance improves too: agent always books within policy unless exception approved, vs hypothetical 82% human compliance.</p>
+<p>Preference memory with consent: seat, airline, hotel chains, wake-up times, dietary needs — visible and editable, per traveller. Disruption mode: if a flight is cancelled, agent proposes rebooking options ranked by arrival time, auto-holds the best refundable option, and asks before ticketing anything non-refundable; traveller in an airport at midnight needs speed with a human escape hatch (24/7 agent handoff with full context).</p>
+<p>Trust ladder: new users get hard checkpoints on everything; after 5 successful trips, offer to relax refundable bookings to soft; never relax non-refundable above threshold. Log every decision: options considered, prices at decision time, policy checks, approvals — disputes and audits need the trail.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>[Traveller request] --&gt; [Agent searches: flights/hotels, policy engine]
+                                      |
+                          [Checkpoint: price/date/irreversible?]
+                              | yes              | no
+                              v                  v
+                       [Human confirms]   [Book refundable option]
+                              |                  |
+                              +--------+---------+
+                                       v
+                    [Ticket + itinerary] --&gt; [Disruption mode:
+                                               rebook options, human escape]</code></pre>
+<h2 id="two-alternates-and-when-each-wins">Two alternates, and when each wins</h2>
+<ul>
+<li><strong>Fully autonomous booking.</strong> Wins for low-value, refundable, repeat trips (same shuttle route weekly); loses on first expensive mistake screenshot.</li>
+<li><strong>Chat-only planner, human books.</strong> Wins as a fast MVP and for leisure inspiration; loses the time-saving core and data on outcomes.</li>
+</ul>
+<h2 id="metrics-and-guardrails">Metrics and guardrails</h2>
+<p>Booking completion rate, time-to-booked, checkpoint override/edit rate, error rate (wrong date/name/airport) target &lt;0.1%, policy compliance, disruption resolution time, traveller CSAT. Guardrails: spend caps, hard stops on policy/safety, price-change re-confirmation if fare moves &gt;5% between quote and ticketing.</p>
+<h2 id="scaling-and-deployment-aws-gcp-azure">Scaling and deployment — AWS / GCP / Azure</h2>
+<p>Inventory APIs (GDS/NDC aggregators) and payment tokenisation dominate; LLM is the interface layer. Run on AWS/GCP/Azure per existing enterprise identity; card data stays with payment provider (PCI scope minimised), itinerary PII encrypted and region-pinned. Idempotency keys on booking calls prevent double-ticketing on retries.</p>
 <h2 id="traps">Traps</h2>
 <ul>
-<li>Solving the stated symptom without checking the baseline or segment mix.</li>
-<li>Quoting model quality without cost per successful outcome.</li>
-<li>No guardrail metric, no rollback, no owner for silent degradation.</li>
-<li>Treating hypothetical numbers as facts instead of labelled assumptions.</li>
+<li>Checkpoint on every step, training blind approval.</li>
+<li>Showing fare without fees/cancellation terms at confirm.</li>
+<li>Guessing traveller identity, dates across time zones, or airport codes.</li>
+<li>No price-change handling between quote and charge.</li>
+<li>Designing booking, forgetting disruption — where loyalty is won.</li>
 </ul>
-<h2 id="follow-up-questions">Follow-up questions</h2>
-<ul>
-<li>What metric would make you kill this after launch?</li>
-<li>Where does a human stay in the loop, and what does that cost at 10x?</li>
-<li>How do you eval this before launch and monitor it after?</li>
-<li>What breaks first at 10x and 100x?</li>
-<li>Build, buy, or partner — and what flips the answer?</li>
-</ul>
-<h2 id="rubric">Rubric</h2>
-<ul>
-<li><strong>Structure and framing</strong> — 20 pts</li>
-<li><strong>Quantification and economics</strong> — 25 pts</li>
-<li><strong>Solution depth and trade-offs</strong> — 25 pts</li>
-<li><strong>Risk, evals and guardrails</strong> — 15 pts</li>
-<li><strong>Communication and recommendation</strong> — 15 pts</li>
-</ul>
-<h2 id="60-90-second-closing">60-90 second closing</h2>
-<p>"My recommendation is the layered path: rules for the safe slice, AI for the ambiguous middle, humans for the high-stakes tail, launched behind an eval gate with [primary metric] and [guardrail] reviewed weekly. The decision flips if [flip condition]. The first thing I would validate this week is [cheapest falsifying experiment]."</p></article><nav class='pager'><a href='0008-build-the-eval-set-before-replacing-rules-with-ml.html'>&larr; Build the eval set before replacing rules with ML</a><a class='next' href='0010-cold-start-an-ai-tutor-with-no-data.html'>Cold start: an AI tutor with no data &rarr;</a></nav>
+<h2 id="follow-ups-with-answers">Follow-ups, with answers</h2>
+<p><strong>User approves wrong date, blames agent.</strong> Confirm screen showed local dates prominently; still, offer goodwill change handling and review whether date presentation contributed — fix the UI, not just the policy.</p>
+<p><strong>Fare jumps during approval.</strong> Re-confirm if &gt;5% or terms change; never ticket at a different price than approved.</p>
+<p><strong>Executive assistant books for a VP.</strong> Delegated authority model: assistant proposes, VP or delegate approves above threshold; preferences belong to traveller, permissions to booker.</p>
+<p><strong>Airline API returns partial failure.</strong> Idempotent retries, hold-before-ticket, human ops queue with context; never leave traveller half-booked silently.</p>
+<h2 id="rollout-and-decision-timeline">Rollout and decision timeline</h2>
+<p>MVP scope is deliberately narrow: flights plus hotels for domestic business trips, hard checkpoints on all ticketing, soft checkpoints only after five successful trips per traveller. Pilot with 50 frequent travellers and their assistants for four weeks, measuring time-to-booked, checkpoint edit rate, and error rate; assistants' feedback weighs heavily because they see failure modes travellers forgive. Disruption handling ships in pilot, not later — one stranded traveller with a helpful agent creates more trust than fifty smooth bookings. Expansion gates: error rate under 0.1%, policy compliance above 95%, traveller CSAT above 4.5, and support handoff tested under simulated cancellation. Sensitivity: if checkpoint edits exceed 25%, options ranking or preference memory is weak and autonomy must not expand; if edits are under 5% with zero errors, soft-checkpoint scope can widen. International, multi-traveller, and events travel arrive only after the core loop is boringly reliable.</p>
+<h2 id="rubric-100">Rubric (/100)</h2>
+<p>Checkpoint placement by irreversibility 30 · confirm-screen information design 20 · economics of time vs error 20 · preferences/policy/disruption 20 · trust ladder and audit 10.</p>
+<h2 id="60-90-second-closing">60–90 second closing</h2>
+<p>"The agent should be autonomous where actions are reversible and supervised where money becomes unrecoverable. Searching, comparing and holding refundable options need no checkpoint; non-refundable fares, spend above a threshold, and policy exceptions get explicit approval with total price, cancellation terms and local times on one clear screen. Hypothetically that cuts booking from 35 minutes to 6, saving about $97 per traveller a month, while checkpoints crush the expected cost of wrong-date tickets. Trust is earned per user — relax refundable bookings after five good trips, never relax big non-refundable spend — and disruption handling, with a human escape hatch, is designed from day one, not bolted on."</p></article><nav class='pager'><a href='0008-build-the-eval-set-before-replacing-rules-with-ml.html'>&larr; Build the eval set before replacing rules with ML</a><a class='next' href='0010-cold-start-an-ai-tutor-with-no-data.html'>Cold start: an AI tutor with no data &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#clarifying-questions-to-ask-first'>Clarifying questions to ask first</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution-outline'>Model solution outline</a><a class='toc-2' href='#alternate-solutions'>Alternate solutions</a><a class='toc-2' href='#scaling'>Scaling</a><a class='toc-2' href='#deployment-aws-google-cloud-azure'>Deployment — AWS / Google Cloud / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-up-questions'>Follow-up questions</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#60-90-second-closing'>60-90 second closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt-objective-and-constraints'>Prompt, objective and constraints</a><a class='toc-2' href='#clarifying-questions'>Clarifying questions</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution'>Model solution</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#two-alternates-and-when-each-wins'>Two alternates, and when each wins</a><a class='toc-2' href='#metrics-and-guardrails'>Metrics and guardrails</a><a class='toc-2' href='#scaling-and-deployment-aws-gcp-azure'>Scaling and deployment — AWS / GCP / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-ups-with-answers'>Follow-ups, with answers</a><a class='toc-2' href='#rollout-and-decision-timeline'>Rollout and decision timeline</a><a class='toc-2' href='#rubric-100'>Rubric (/100)</a><a class='toc-2' href='#60-90-second-closing'>60–90 second closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

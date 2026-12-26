@@ -62,7 +62,7 @@
 <li><a href='0046-the-ai-companion-users-cannot-quit.html'>The AI companion users cannot quit</a></li>
 <li><a href='0047-clinical-documentation-copilot-in-hospitals.html'>Clinical documentation copilot in hospitals</a></li>
 <li><a href='0048-ai-answers-eat-your-ad-business.html'>AI answers eat your ad business</a></li>
-<li><a href='0049-evaluating-agents-by-trajectory-not-just-outcome.html'>Evaluating agents by trajectory, not just outcome</a></li>
+<li><a href='0049-evaluating-agents-by-trajectory-not-just-outcome.html'>Evaluating agents by trajectory not just outcome</a></li>
 <li><a class='active' href='0050-capstone-your-first-year-as-ai-pm-payments.html'>Capstone: your first year as AI PM, payments</a></li>
 </ul></details>
 <details class='nav-group'><summary>Forward Deployed PM<span class='count'>10</span></summary><ul>
@@ -83,73 +83,65 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="capstone-your-first-year-as-ai-pm-payments">Capstone: your first year as AI PM, payments</h1>
-<blockquote>Company numbers are hypothetical teaching data, not internal or leaked figures.</blockquote>
-<h2 id="prompt">Prompt</h2>
-<p>You are the AI product management lead facing this situation: <strong>Capstone: your first year as AI PM, payments</strong>. The interviewer wants a decision, not a survey: clarify, structure, quantify with labelled hypothetical numbers, recommend, and defend the trade-off under follow-ups.</p>
-<h2 id="clarifying-questions-to-ask-first">Clarifying questions to ask first</h2>
+<h2 id="prompt-objective-and-constraints">Prompt, objective and constraints</h2>
+<p>You join a payments company as its first AI product manager. Leadership expects an AI roadmap in 30 days and results in a year. Assets: rich transaction data, fraud and support pain, strict regulation, and engineering scepticism after a failed chatbot. You own the first-year plan. Objective: sequence wins that fund credibility, build the eval and data foundations, and avoid the flagship-demo trap. Constraints: one ML engineer, one data engineer, shared platform team, and model-risk review for anything touching money movement. Figures are hypothetical.</p>
+<h2 id="clarifying-questions-and-the-assumption-i-would-state">Clarifying questions — and the assumption I would state</h2>
 <ul>
-<li>Who is affected, how many, and what does success look like in one metric plus one guardrail?</li>
-<li>What is the time horizon and what is explicitly out of scope?</li>
-<li>What data exists today, and where is it known to lie?</li>
-<li>What constraints are hard: budget, latency, regulation, team size, existing contracts?</li>
+<li>Where is measurable pain today — fraud losses, support cost, merchant churn, manual review? I assume fraud operations and support dominate.</li>
+<li>What may AI touch in year one: read-only assistance, recommendations, or autonomous actions? Regulation and trust say start read-only.</li>
+<li>What data is usable — labelled outcomes, consent, retention — and what is a swamp?</li>
+<li>Who must believe by month three for the programme to survive: CFO, risk, engineering?</li>
 </ul>
 <h2 id="structure">Structure</h2>
 <ol>
-<li><strong>Frame</strong> — restate the problem as an outcome gap with a measurable baseline.</li>
-<li><strong>Segment</strong> — split users/requests by value and risk; the average hides the decision.</li>
-<li><strong>Options</strong> — at least three: do nothing/minimal, the recommended path, and the aggressive path.</li>
-<li><strong>Economics</strong> — cost per successful outcome, not cost per attempt; include human review and failure cost.</li>
-<li><strong>Risk and guardrails</strong> — worst credible failure, detection, rollback, owner.</li>
-<li><strong>Rollout</strong> — smallest measurable launch, eval gate, expansion criteria, kill criterion.</li>
+<li>Listen and baseline for 30 days; publish pain in money. 2. Ship two narrow, measurable wins in two quarters. 3. Build eval, logging and model-risk foundations as you go. 4. Earn the right to autonomy with evidence, segment by segment.</li>
 </ol>
-<h2 id="model-solution-outline">Model solution outline</h2>
-<p>Start from the metric tree: primary outcome, input metrics you control, guardrails you must not break. Hypothetical sizing example (labelled teaching numbers): if 100,000 monthly users hit this flow and 8% fail today, that is 8,000 failures; halving failure at a fully-loaded cost of 2 units per attempt costs 200,000 units to save 4,000 failures — 50 units per saved failure. Compare that with the value of a saved failure before recommending anything. Sensitivity-check the two numbers that flip the decision and say so out loud.</p>
-<p>Then design the intervention in layers: deterministic rules for the known-safe slice, model/AI for the ambiguous middle, human review for the high-stakes tail. Each layer needs an eval set, a quality bar, and monitoring that would catch silent degradation — acceptance rate alone lies, so pair it with outcome and complaint metrics.</p>
-<h2 id="alternate-solutions">Alternate solutions</h2>
-<ul>
-<li><strong>Minimal / rules-first</strong> — wins when volume is low, stakes are high, or data is thin; loses on coverage and maintenance.</li>
-<li><strong>Platform / build-for-reuse</strong> — wins when three or more teams share the problem; loses on time-to-first-value.</li>
-<li><strong>Buy / partner</strong> — wins when the capability is undifferentiated and time matters; loses on unit cost at scale and roadmap control.</li>
-</ul>
-<p>State the evidence that would switch you between these.</p>
-<h2 id="scaling">Scaling</h2>
-<p>At 10x: unit cost, latency tail, and review-queue capacity break first — automate triage, cache, and tier by risk. At 100x: data freshness, abuse, and organisational ownership break — you need platform guardrails, budgets per team, and evals in CI, not heroics.</p>
-<h2 id="deployment-aws-google-cloud-azure">Deployment — AWS / Google Cloud / Azure</h2>
-<div class='table-wrap'><table><thead><tr><th>Layer</th><th>AWS</th><th>Google Cloud</th><th>Azure</th></tr></thead><tbody>
-<tr><td>Model serving</td><td>Bedrock / SageMaker</td><td>Vertex AI / Gemini Enterprise</td><td>Microsoft Foundry / Azure OpenAI</td></tr>
-<tr><td>Retrieval</td><td>OpenSearch / Kendra</td><td>Vertex AI Search</td><td>Azure AI Search</td></tr>
-<tr><td>Orchestration</td><td>Step Functions / Lambda</td><td>Cloud Run / Workflows</td><td>Container Apps / Functions</td></tr>
-<tr><td>Observability</td><td>CloudWatch / X-Ray</td><td>Cloud Monitoring / Trace</td><td>Azure Monitor / App Insights</td></tr>
-<tr><td>Identity &amp; policy</td><td>IAM / SCPs</td><td>IAM / VPC-SC</td><td>Entra ID / Azure Policy</td></tr>
-</tbody></table></div>
-<p>Pick based on data gravity and existing identity, not feature checklists; keep the eval and prompt layer portable.</p>
+<h2 id="model-solution">Model solution</h2>
+<p>Days 1–30: shadow fraud analysts, support agents and merchant operations; baseline the pain in currency. Hypothetical findings: fraud losses $18m/year with 2.1% false-positive rate on blocked transactions annoying good customers; support handles 140,000 contacts/month at $6.80 each, 38% status questions ('where is my payout?'); analysts spend 11 hours/week assembling case evidence manually. Publish this baseline and the selection criteria — value, data readiness, risk, time-to-proof — before proposing solutions. Credibility starts with arithmetic leadership recognises.</p>
+<p>Quarters 1–2, two wedges. Wedge A: analyst copilot that assembles case evidence and drafts summaries — read-only, human decides. Target: evidence assembly from 35 to 8 minutes per case across 9,000 cases/month, saving roughly 4,050 analyst-hours monthly, with accuracy audited against analyst judgement. Wedge B: support answer assistant over approved help content with citations and human handoff, targeting status-question deflection of 45% with CSAT guardrails; hypothetical saving 140,000 × 38% × 45% × $6.80 ≈ $163k/month. Both wedges share foundations: eval sets with golden cases, full interaction logging, PII handling, and a model-risk pack template reused for every later launch.</p>
+<p>Quarters 3–4, earn autonomy in slices: low-value dispute evidence auto-submission where win-rate parity is proven, fraud-score explanations for analysts, merchant-facing payout predictions. Each autonomy step requires measured error cost below human-review cost in that segment, signed off with Risk. Year-end scorecard: money saved/lost avoided, false-positive change, deflection with CSAT held, eval coverage, and incidents — reported against the day-30 baseline.</p>
+<p>Team and governance: hire or borrow an eval-minded engineer before a second ML engineer; weekly demo of working software on real (sanitised) cases, never slideware; a kill list reviewed quarterly so zombie pilots die. The failed chatbot's lesson is honoured explicitly: no customer-facing autonomy until internal users trust the system with their own work.</p>
+<h2 id="sensitivity-what-would-change-the-decision">Sensitivity — what would change the decision</h2>
+<p>Sensitivity check: if fraud losses dwarf support costs, wedge order flips and analyst tooling leads; if data labels are too poor for either wedge, quarter one becomes data remediation with a smaller visible win to maintain momentum. The sequencing principle survives either way: read-only before autonomous, internal trust before customer exposure, baselines before claims. I would re-run the pain baseline at month six — organisations change, and a roadmap still aimed at last year's pain is a credibility risk.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>[Days 1-30: shadow analysts/support, baseline pain in money]
+                              |
+              +---------------+---------------+
+              v                               v
+ [Wedge A: analyst copilot,     [Wedge B: support answers,
+  read-only, human decides]      cited, human handoff]
+              |                               |
+              +---------------+---------------+
+                              v
+        [Shared foundations: evals, logging, PII, model-risk pack]
+                              |
+              [Earn autonomy segment by segment, with evidence]</code></pre>
+<h2 id="two-alternates-when-each-wins">Two alternates — when each wins</h2>
+<p><strong>Flagship customer-facing agent first.</strong> Wins on visibility if it works; loses catastrophically on trust if it errs with money, and usually lacks eval foundations. Choose only with proven internal systems beneath it. <strong>Buy vendor solutions for both wedges.</strong> Wins on speed and proven compliance artefacts; loses data learning and margin at scale. Choose for commodity support deflection, build where transaction data is the edge.</p>
+<h2 id="scaling-and-deployment-aws-google-cloud-azure">Scaling and deployment — AWS / Google Cloud / Azure</h2>
+<p>At 10× transaction volume, feature freshness for fraud signals and inference latency in the payment path dominate; keep year-one AI out of the synchronous payment flow entirely. Deployment: models and copilots on Bedrock/SageMaker, Vertex AI, or Azure OpenAI/Foundry inside the payments VPC/VNet; transaction features via Kinesis/Pub/Sub/Event Hubs; immutable audit logs to S3/GCS/Blob; model registry with approval workflow satisfying model-risk review on whichever cloud the company already runs.</p>
 <h2 id="traps">Traps</h2>
 <ul>
-<li>Solving the stated symptom without checking the baseline or segment mix.</li>
-<li>Quoting model quality without cost per successful outcome.</li>
-<li>No guardrail metric, no rollback, no owner for silent degradation.</li>
-<li>Treating hypothetical numbers as facts instead of labelled assumptions.</li>
+<li>Announcing an AI strategy before baselining pain in money.</li>
+<li>Customer-facing autonomy before internal trust and evals exist.</li>
+<li>Two wedges, two stacks — foundations rebuilt per project.</li>
+<li>Reporting deflection or accuracy without CSAT, false positives or error cost.</li>
 </ul>
-<h2 id="follow-up-questions">Follow-up questions</h2>
-<ul>
-<li>What metric would make you kill this after launch?</li>
-<li>Where does a human stay in the loop, and what does that cost at 10x?</li>
-<li>How do you eval this before launch and monitor it after?</li>
-<li>What breaks first at 10x and 100x?</li>
-<li>Build, buy, or partner — and what flips the answer?</li>
-</ul>
-<h2 id="rubric">Rubric</h2>
-<ul>
-<li><strong>Structure and framing</strong> — 20 pts</li>
-<li><strong>Quantification and economics</strong> — 25 pts</li>
-<li><strong>Solution depth and trade-offs</strong> — 25 pts</li>
-<li><strong>Risk, evals and guardrails</strong> — 15 pts</li>
-<li><strong>Communication and recommendation</strong> — 15 pts</li>
-</ul>
-<h2 id="60-90-second-closing">60-90 second closing</h2>
-<p>"My recommendation is the layered path: rules for the safe slice, AI for the ambiguous middle, humans for the high-stakes tail, launched behind an eval gate with [primary metric] and [guardrail] reviewed weekly. The decision flips if [flip condition]. The first thing I would validate this week is [cheapest falsifying experiment]."</p></article><nav class='pager'><a href='0049-evaluating-agents-by-trajectory-not-just-outcome.html'>&larr; Evaluating agents by trajectory, not just outcome</a><a class='next' href='0051-fdpm-embedded-discovery-pick-the-first-use-case-that-earns-trust.html'>FDPM: embedded discovery — pick the first use case that earns trust &rarr;</a></nav>
+<h2 id="follow-ups-with-model-answers">Follow-ups with model answers</h2>
+<p><strong>CFO asks for ROI by month six. Answer?</strong> Wedge B deflection savings and Wedge A analyst hours against programme cost, with the baseline published on day 30 so the comparison is honest.</p>
+<p><strong>Risk blocks the analyst copilot over data access. Path?</strong> Read-only scoped access, full logging, sanitised evaluation data, and Risk co-owning the accuracy audit; make their sign-off a design input, not a final hurdle.</p>
+<p><strong>A wedge misses its target. Kill or persevere?</strong> Pre-committed criteria decide: if deflection or time saving is under half target after two improvement cycles, kill it publicly and reallocate — credibility compounds.</p>
+<h2 id="scoring-rubric">Scoring rubric</h2>
+<div class='table-wrap'><table><thead><tr><th>Criterion</th><th>Strong evidence</th></tr></thead><tbody>
+<tr><td>Baseline</td><td>Pain quantified in money within 30 days, criteria published</td></tr>
+<tr><td>Wedges</td><td>Two narrow read-only wins with shared foundations</td></tr>
+<tr><td>Autonomy path</td><td>Segment-by-segment, error-cost gated, Risk co-signed</td></tr>
+<tr><td>Scorecard</td><td>Year-end results vs baseline, kill list maintained</td></tr>
+</tbody></table></div>
+<h2 id="60-90-second-closing">60–90 second closing</h2>
+<p>Year one is about earning the right to bigger bets. I would baseline pain in money within thirty days, ship two read-only wedges — an analyst copilot and a cited support assistant — on shared eval and logging foundations, and expand autonomy only where measured error cost beats human review. Hypothetical savings run to six figures monthly from support deflection alone, but the larger asset is trust: internal users who rely on the system, Risk as co-author, and a scorecard against the original baseline. Flagships come after foundations, not instead of them.</p></article><nav class='pager'><a href='0049-evaluating-agents-by-trajectory-not-just-outcome.html'>&larr; Evaluating agents by trajectory not just outcome</a><a class='next' href='0051-fdpm-embedded-discovery-pick-the-first-use-case-that-earns-trust.html'>FDPM: embedded discovery — pick the first use case that earns trust &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#clarifying-questions-to-ask-first'>Clarifying questions to ask first</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution-outline'>Model solution outline</a><a class='toc-2' href='#alternate-solutions'>Alternate solutions</a><a class='toc-2' href='#scaling'>Scaling</a><a class='toc-2' href='#deployment-aws-google-cloud-azure'>Deployment — AWS / Google Cloud / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-up-questions'>Follow-up questions</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#60-90-second-closing'>60-90 second closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt-objective-and-constraints'>Prompt, objective and constraints</a><a class='toc-2' href='#clarifying-questions-and-the-assumption-i-would-state'>Clarifying questions — and the assumption I would state</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution'>Model solution</a><a class='toc-2' href='#sensitivity-what-would-change-the-decision'>Sensitivity — what would change the decision</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#two-alternates-when-each-wins'>Two alternates — when each wins</a><a class='toc-2' href='#scaling-and-deployment-aws-google-cloud-azure'>Scaling and deployment — AWS / Google Cloud / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-ups-with-model-answers'>Follow-ups with model answers</a><a class='toc-2' href='#scoring-rubric'>Scoring rubric</a><a class='toc-2' href='#60-90-second-closing'>60–90 second closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

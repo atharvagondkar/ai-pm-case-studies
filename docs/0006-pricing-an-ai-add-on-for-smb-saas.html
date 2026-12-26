@@ -62,7 +62,7 @@
 <li><a href='0046-the-ai-companion-users-cannot-quit.html'>The AI companion users cannot quit</a></li>
 <li><a href='0047-clinical-documentation-copilot-in-hospitals.html'>Clinical documentation copilot in hospitals</a></li>
 <li><a href='0048-ai-answers-eat-your-ad-business.html'>AI answers eat your ad business</a></li>
-<li><a href='0049-evaluating-agents-by-trajectory-not-just-outcome.html'>Evaluating agents by trajectory, not just outcome</a></li>
+<li><a href='0049-evaluating-agents-by-trajectory-not-just-outcome.html'>Evaluating agents by trajectory not just outcome</a></li>
 <li><a href='0050-capstone-your-first-year-as-ai-pm-payments.html'>Capstone: your first year as AI PM, payments</a></li>
 </ul></details>
 <details class='nav-group'><summary>Forward Deployed PM<span class='count'>10</span></summary><ul>
@@ -83,73 +83,76 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="pricing-an-ai-add-on-for-smb-saas">Pricing an AI add-on for SMB SaaS</h1>
-<blockquote>Company numbers are hypothetical teaching data, not internal or leaked figures.</blockquote>
-<h2 id="prompt">Prompt</h2>
-<p>You are the AI product management lead facing this situation: <strong>Pricing an AI add-on for SMB SaaS</strong>. The interviewer wants a decision, not a survey: clarify, structure, quantify with labelled hypothetical numbers, recommend, and defend the trade-off under follow-ups.</p>
-<h2 id="clarifying-questions-to-ask-first">Clarifying questions to ask first</h2>
+<blockquote>All company numbers below are hypothetical teaching data, invented for this case.</blockquote>
+<h2 id="prompt-objective-and-constraints">Prompt, objective and constraints</h2>
+<p>Your SMB SaaS (invoicing for small firms) charges $29/user/month. You are adding AI: invoice drafting, payment-chase emails, expense categorisation. Objective: price the add-on to maximise 12-month revenue without churn or runaway inference cost. Constraints: SMBs are price-sensitive and hate meter anxiety, usage varies 20× between a solo plumber and a 30-person agency, model cost per active user is real money.</p>
+<h2 id="clarifying-questions">Clarifying questions</h2>
 <ul>
-<li>Who is affected, how many, and what does success look like in one metric plus one guardrail?</li>
-<li>What is the time horizon and what is explicitly out of scope?</li>
-<li>What data exists today, and where is it known to lie?</li>
-<li>What constraints are hard: budget, latency, regulation, team size, existing contracts?</li>
+<li>What is current ARPU, churn, and gross margin; how much margin can AI consume?</li>
+<li>Which AI jobs drive willingness to pay vs which are expected table stakes?</li>
+<li>Usage distribution: median and p90 AI actions per user per month?</li>
+<li>Competitors: bundled free, add-on, or usage-based?</li>
+<li>Goal this year: attach rate, revenue, or retention defence?</li>
 </ul>
 <h2 id="structure">Structure</h2>
 <ol>
-<li><strong>Frame</strong> — restate the problem as an outcome gap with a measurable baseline.</li>
-<li><strong>Segment</strong> — split users/requests by value and risk; the average hides the decision.</li>
-<li><strong>Options</strong> — at least three: do nothing/minimal, the recommended path, and the aggressive path.</li>
-<li><strong>Economics</strong> — cost per successful outcome, not cost per attempt; include human review and failure cost.</li>
-<li><strong>Risk and guardrails</strong> — worst credible failure, detection, rollback, owner.</li>
-<li><strong>Rollout</strong> — smallest measurable launch, eval gate, expansion criteria, kill criterion.</li>
+<li>Value metric candidates: per seat, per action, per outcome, bundled.</li>
+<li>Unit economics at median and p90 usage.</li>
+<li>Packaging: good/better/best with a fair-use cap that protects margin quietly.</li>
+<li>Price test design that SMB sample sizes can actually power.</li>
 </ol>
-<h2 id="model-solution-outline">Model solution outline</h2>
-<p>Start from the metric tree: primary outcome, input metrics you control, guardrails you must not break. Hypothetical sizing example (labelled teaching numbers): if 100,000 monthly users hit this flow and 8% fail today, that is 8,000 failures; halving failure at a fully-loaded cost of 2 units per attempt costs 200,000 units to save 4,000 failures — 50 units per saved failure. Compare that with the value of a saved failure before recommending anything. Sensitivity-check the two numbers that flip the decision and say so out loud.</p>
-<p>Then design the intervention in layers: deterministic rules for the known-safe slice, model/AI for the ambiguous middle, human review for the high-stakes tail. Each layer needs an eval set, a quality bar, and monitoring that would catch silent degradation — acceptance rate alone lies, so pair it with outcome and complaint metrics.</p>
-<h2 id="alternate-solutions">Alternate solutions</h2>
+<h2 id="model-solution">Model solution</h2>
+<p>Hypothetical usage: median active user runs 60 AI actions/month, p90 runs 420, top 1% run 2,000+. Blended model cost $0.02/action (small model, cached prompts). Median cost $1.20/user/month; p90 $8.40; top 1% $40+. Pure per-seat at $9 add-on: median margin healthy, p90 roughly break-even, top 1% deeply negative — and heavy users self-select into buying, so buyer mix is worse than population mix. Pure usage at $0.15/action: median pays $9, p90 pays $63 — bill shock, churn, and users rationing the feature that was supposed to delight.</p>
+<p>Recommendation: <strong>hybrid seat + generous included allowance + soft overage.</strong></p>
 <ul>
-<li><strong>Minimal / rules-first</strong> — wins when volume is low, stakes are high, or data is thin; loses on coverage and maintenance.</li>
-<li><strong>Platform / build-for-reuse</strong> — wins when three or more teams share the problem; loses on time-to-first-value.</li>
-<li><strong>Buy / partner</strong> — wins when the capability is undifferentiated and time matters; loses on unit cost at scale and roadmap control.</li>
+<li>AI add-on $10/user/month including 300 actions (covers ~85% of users fully).</li>
+<li>Overage $0.05/action in blocks, with in-app usage meter, alerts at 80%, and a default monthly cap users can raise — no surprise bills.</li>
+<li>Annual plan: $8/user/month, because SMB cash-flow and churn both improve with annual commitment; discount is cheaper than reacquisition.</li>
+<li>Free taste: 20 actions/month on base plan for 3 months to seed habit, then paywall at the moment of value (chase email drafted, paywall to send series).</li>
 </ul>
-<p>State the evidence that would switch you between these.</p>
-<h2 id="scaling">Scaling</h2>
-<p>At 10x: unit cost, latency tail, and review-queue capacity break first — automate triage, cache, and tier by risk. At 100x: data freshness, abuse, and organisational ownership break — you need platform guardrails, budgets per team, and evals in CI, not heroics.</p>
-<h2 id="deployment-aws-google-cloud-azure">Deployment — AWS / Google Cloud / Azure</h2>
-<div class='table-wrap'><table><thead><tr><th>Layer</th><th>AWS</th><th>Google Cloud</th><th>Azure</th></tr></thead><tbody>
-<tr><td>Model serving</td><td>Bedrock / SageMaker</td><td>Vertex AI / Gemini Enterprise</td><td>Microsoft Foundry / Azure OpenAI</td></tr>
-<tr><td>Retrieval</td><td>OpenSearch / Kendra</td><td>Vertex AI Search</td><td>Azure AI Search</td></tr>
-<tr><td>Orchestration</td><td>Step Functions / Lambda</td><td>Cloud Run / Workflows</td><td>Container Apps / Functions</td></tr>
-<tr><td>Observability</td><td>CloudWatch / X-Ray</td><td>Cloud Monitoring / Trace</td><td>Azure Monitor / App Insights</td></tr>
-<tr><td>Identity &amp; policy</td><td>IAM / SCPs</td><td>IAM / VPC-SC</td><td>Entra ID / Azure Policy</td></tr>
-</tbody></table></div>
-<p>Pick based on data gravity and existing identity, not feature checklists; keep the eval and prompt layer portable.</p>
+<p>Expected economics (hypothetical): 50,000 users, 25% attach = 12,500 add-on seats × $10 = $125k MRR. Buyer usage skewed: mean 180 actions → cost $3.60/seat, gross margin ~64% before support. If attach is 15% instead, MRR $75k — still covers a 4-person AI team; if attach hits 35%, capacity and cost planning matter more than price.</p>
+<p>Price test: randomise new signups to $8 / $10 / $12 add-on offers for 6 weeks; primary metric revenue per signup (attach × price), guardrail 90-day churn and support tickets about billing. Existing customers get grandfathered launch price for 12 months — SMB trust is worth more than squeezing the base. Also test framing: "AI assistant" vs named outcomes ("get paid faster") — outcome framing usually lifts SMB attach more than feature lists.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>[SMB user] --&gt; [AI add-on seat: included action allowance]
+                         |
+              +----------+-----------+
+              | within allowance     | over allowance
+              v                      v
+        [No marginal charge]  [Meter + 80% alert + cap]
+                                     |
+                              [Soft overage blocks]
+                         |
+        [Attach x price test] --&gt; [Margin by usage decile]</code></pre>
+<h2 id="two-alternates-and-when-each-wins">Two alternates, and when each wins</h2>
+<ul>
+<li><strong>Bundle AI into a higher tier ($49 Pro).</strong> Wins if AI mainly defends against competitors and drives upgrades; loses visibility of AI value and forces non-users to subsidise heavy users.</li>
+<li><strong>Pure usage/outcome pricing (per invoice paid faster).</strong> Wins if value is easily attributed, e.g. collections; loses on predictability and implementation complexity for small firms.</li>
+</ul>
+<h2 id="metrics-and-guardrails">Metrics and guardrails</h2>
+<p>Attach rate, revenue per account, AI gross margin per cohort, p90 cost per seat, overage complaint rate, churn of add-on vs non-add-on (selection bias noted). Guardrail: no customer bill exceeds 2× expected without an alert having fired.</p>
+<h2 id="scaling-and-deployment-aws-gcp-azure">Scaling and deployment — AWS / GCP / Azure</h2>
+<p>Cost control is architecture: small models for categorisation, larger only for drafting; cache merchant/category patterns per account. Bedrock, Vertex AI, or Azure OpenAI with per-tenant usage metering into your billing system; the metering pipeline (idempotent action counting) matters more than cloud choice. Set per-account rate limits to stop runaway automation loops.</p>
 <h2 id="traps">Traps</h2>
 <ul>
-<li>Solving the stated symptom without checking the baseline or segment mix.</li>
-<li>Quoting model quality without cost per successful outcome.</li>
-<li>No guardrail metric, no rollback, no owner for silent degradation.</li>
-<li>Treating hypothetical numbers as facts instead of labelled assumptions.</li>
+<li>Pricing from cost-plus without willingness-to-pay evidence.</li>
+<li>Unlimited AI at a seat price heavy users will arbitrage.</li>
+<li>Metering every click so users fear experimenting.</li>
+<li>Testing price on existing customers and poisoning trust.</li>
+<li>Ignoring buyer self-selection when forecasting usage cost.</li>
 </ul>
-<h2 id="follow-up-questions">Follow-up questions</h2>
-<ul>
-<li>What metric would make you kill this after launch?</li>
-<li>Where does a human stay in the loop, and what does that cost at 10x?</li>
-<li>How do you eval this before launch and monitor it after?</li>
-<li>What breaks first at 10x and 100x?</li>
-<li>Build, buy, or partner — and what flips the answer?</li>
-</ul>
-<h2 id="rubric">Rubric</h2>
-<ul>
-<li><strong>Structure and framing</strong> — 20 pts</li>
-<li><strong>Quantification and economics</strong> — 25 pts</li>
-<li><strong>Solution depth and trade-offs</strong> — 25 pts</li>
-<li><strong>Risk, evals and guardrails</strong> — 15 pts</li>
-<li><strong>Communication and recommendation</strong> — 15 pts</li>
-</ul>
-<h2 id="60-90-second-closing">60-90 second closing</h2>
-<p>"My recommendation is the layered path: rules for the safe slice, AI for the ambiguous middle, humans for the high-stakes tail, launched behind an eval gate with [primary metric] and [guardrail] reviewed weekly. The decision flips if [flip condition]. The first thing I would validate this week is [cheapest falsifying experiment]."</p></article><nav class='pager'><a href='0005-launch-metrics-for-an-ai-meeting-notes-copilot.html'>&larr; Launch metrics for an AI meeting-notes copilot</a><a class='next' href='0007-should-ai-email-drafts-auto-send.html'>Should AI email drafts auto-send? &rarr;</a></nav>
+<h2 id="follow-ups-with-answers">Follow-ups, with answers</h2>
+<p><strong>Competitor bundles AI free.</strong> Compete on outcome quality in your niche (chase emails that get paid) and raise base-tier value; matching free with worse economics is slow suicide unless churn data says otherwise.</p>
+<p><strong>Attach is 8%, not 25%.</strong> Diagnose funnel: awareness, trial completion, paywall moment. Price cut is last lever; usually the free taste never reached the valuable job.</p>
+<p><strong>Top 1% costs explode.</strong> Fair-use cap with human outreach: they are likely agencies who belong on a higher tier — convert, don't punish.</p>
+<p><strong>Sales wants discounting freedom.</strong> Floor price with margin guardrail; discount annual prepay, not the monthly rate card.</p>
+<h2 id="rollout-and-decision-timeline">Rollout and decision timeline</h2>
+<p>Month 1: ship usage metering, in-app allowance display, and alerts before charging anyone — customers must see the meter before they see a bill. Free taste launches to base-plan users with the paywall at the chase-email moment; measure trial-to-paid by firm size, because a solo operator and a 30-person agency are different pricing problems wearing one label. Price test on new signups runs six weeks across $8/$10/$12, powered on revenue per signup, with billing-ticket rate as guardrail; existing customers keep launch pricing for twelve months regardless of result. Sensitivity: if p90 usage is double the hypothetical, included allowance drops to 200 actions or overage rises, but only for new cohorts; if attach exceeds 35%, capacity and support staffing become the constraint and price can rise. Finance reviews AI gross margin by cohort monthly, and any cohort margin-negative for two months triggers packaging review rather than silent subsidy.</p>
+<h2 id="rubric-100">Rubric (/100)</h2>
+<p>Value metric reasoning 20 · usage-distribution economics 25 · packaging and bill-shock protection 20 · test design 20 · churn/margin guardrails 15.</p>
+<h2 id="60-90-second-closing">60–90 second closing</h2>
+<p>"SMBs hate meter anxiety but usage varies twenty-fold, so neither pure seat nor pure usage works. Hypothetically, median AI cost is about $1.20 a month, p90 is $8.40, and the top percent costs over $40 — unlimited seat pricing gets arbitraged by exactly the buyers who self-select in. I would charge $10 per user including 300 actions, gentle overage with alerts and caps, $8 on annual, and a free taste that paywalls at the moment of value. At 25% attach on 50,000 users that is $125k MRR at roughly 64% gross margin. We test $8, $10, $12 on new signups, grandfather existing customers, and judge on revenue per signup with churn as guardrail."</p></article><nav class='pager'><a href='0005-launch-metrics-for-an-ai-meeting-notes-copilot.html'>&larr; Launch metrics for an AI meeting-notes copilot</a><a class='next' href='0007-should-ai-email-drafts-auto-send.html'>Should AI email drafts auto-send? &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#clarifying-questions-to-ask-first'>Clarifying questions to ask first</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution-outline'>Model solution outline</a><a class='toc-2' href='#alternate-solutions'>Alternate solutions</a><a class='toc-2' href='#scaling'>Scaling</a><a class='toc-2' href='#deployment-aws-google-cloud-azure'>Deployment — AWS / Google Cloud / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-up-questions'>Follow-up questions</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#60-90-second-closing'>60-90 second closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt-objective-and-constraints'>Prompt, objective and constraints</a><a class='toc-2' href='#clarifying-questions'>Clarifying questions</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution'>Model solution</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#two-alternates-and-when-each-wins'>Two alternates, and when each wins</a><a class='toc-2' href='#metrics-and-guardrails'>Metrics and guardrails</a><a class='toc-2' href='#scaling-and-deployment-aws-gcp-azure'>Scaling and deployment — AWS / GCP / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-ups-with-answers'>Follow-ups, with answers</a><a class='toc-2' href='#rollout-and-decision-timeline'>Rollout and decision timeline</a><a class='toc-2' href='#rubric-100'>Rubric (/100)</a><a class='toc-2' href='#60-90-second-closing'>60–90 second closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

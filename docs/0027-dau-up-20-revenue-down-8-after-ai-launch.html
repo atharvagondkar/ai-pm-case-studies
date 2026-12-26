@@ -62,7 +62,7 @@
 <li><a href='0046-the-ai-companion-users-cannot-quit.html'>The AI companion users cannot quit</a></li>
 <li><a href='0047-clinical-documentation-copilot-in-hospitals.html'>Clinical documentation copilot in hospitals</a></li>
 <li><a href='0048-ai-answers-eat-your-ad-business.html'>AI answers eat your ad business</a></li>
-<li><a href='0049-evaluating-agents-by-trajectory-not-just-outcome.html'>Evaluating agents by trajectory, not just outcome</a></li>
+<li><a href='0049-evaluating-agents-by-trajectory-not-just-outcome.html'>Evaluating agents by trajectory not just outcome</a></li>
 <li><a href='0050-capstone-your-first-year-as-ai-pm-payments.html'>Capstone: your first year as AI PM, payments</a></li>
 </ul></details>
 <details class='nav-group'><summary>Forward Deployed PM<span class='count'>10</span></summary><ul>
@@ -83,73 +83,78 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="dau-up-20-revenue-down-8-after-ai-launch">DAU up 20%, revenue down 8% after AI launch</h1>
-<blockquote>Company numbers are hypothetical teaching data, not internal or leaked figures.</blockquote>
-<h2 id="prompt">Prompt</h2>
-<p>You are the AI product management lead facing this situation: <strong>DAU up 20%, revenue down 8% after AI launch</strong>. The interviewer wants a decision, not a survey: clarify, structure, quantify with labelled hypothetical numbers, recommend, and defend the trade-off under follow-ups.</p>
-<h2 id="clarifying-questions-to-ask-first">Clarifying questions to ask first</h2>
+<blockquote>All company numbers below are hypothetical teaching data, invented for this case.</blockquote>
+<h2 id="prompt-objective-and-constraints">Prompt, objective and constraints</h2>
+<p>After launching an AI feature, daily active users rose 20% but revenue fell 8%. Leadership is split: growth team celebrates, finance wants rollback. Objective: diagnose causal mechanism and decide keep, fix, or rollback. Constraints: launch coincided with marketing campaign, AI feature is free, monetisation is ads/subscription mix.</p>
+<h2 id="clarifying-questions">Clarifying questions</h2>
 <ul>
-<li>Who is affected, how many, and what does success look like in one metric plus one guardrail?</li>
-<li>What is the time horizon and what is explicitly out of scope?</li>
-<li>What data exists today, and where is it known to lie?</li>
-<li>What constraints are hard: budget, latency, regulation, team size, existing contracts?</li>
+<li>Revenue decomposition: which stream fell — ads, subscriptions, transactions?</li>
+<li>DAU quality: new vs returning, geography, platform, session depth?</li>
+<li>What did AI feature replace in user journey (paid actions, ad views)?</li>
+<li>Holdout/control availability; campaign timing confounds?</li>
+<li>Unit economics: AI cost per DAU added?</li>
 </ul>
 <h2 id="structure">Structure</h2>
 <ol>
-<li><strong>Frame</strong> — restate the problem as an outcome gap with a measurable baseline.</li>
-<li><strong>Segment</strong> — split users/requests by value and risk; the average hides the decision.</li>
-<li><strong>Options</strong> — at least three: do nothing/minimal, the recommended path, and the aggressive path.</li>
-<li><strong>Economics</strong> — cost per successful outcome, not cost per attempt; include human review and failure cost.</li>
-<li><strong>Risk and guardrails</strong> — worst credible failure, detection, rollback, owner.</li>
-<li><strong>Rollout</strong> — smallest measurable launch, eval gate, expansion criteria, kill criterion.</li>
+<li>Decompose DAU and revenue by segment/cohort/stream.</li>
+<li>Hypotheses: cannibalisation, low-value user influx, engagement without intent, pricing leakage.</li>
+<li>Causal tests: holdout, geo split, feature-flag cohort analysis.</li>
+<li>Decision with monetisation fix options.</li>
 </ol>
-<h2 id="model-solution-outline">Model solution outline</h2>
-<p>Start from the metric tree: primary outcome, input metrics you control, guardrails you must not break. Hypothetical sizing example (labelled teaching numbers): if 100,000 monthly users hit this flow and 8% fail today, that is 8,000 failures; halving failure at a fully-loaded cost of 2 units per attempt costs 200,000 units to save 4,000 failures — 50 units per saved failure. Compare that with the value of a saved failure before recommending anything. Sensitivity-check the two numbers that flip the decision and say so out loud.</p>
-<p>Then design the intervention in layers: deterministic rules for the known-safe slice, model/AI for the ambiguous middle, human review for the high-stakes tail. Each layer needs an eval set, a quality bar, and monitoring that would catch silent degradation — acceptance rate alone lies, so pair it with outcome and complaint metrics.</p>
-<h2 id="alternate-solutions">Alternate solutions</h2>
+<h2 id="model-solution">Model solution</h2>
+<p>Hypothetical decomposition: DAU 1.0M → 1.2M. New DAU are disproportionately free-tier, low-intent users attracted by AI novelty (campaign-driven); revenue per DAU fell from $0.50 to $0.383 (−23%), total revenue $500k → $460k/day. Existing-user revenue also dipped 3%: AI answers satisfy queries that previously generated ad clicks/transactions — cannibalisation. Subscription conversion fell because AI feature, formerly a paid-tier differentiator in beta, launched free to all — pricing leakage.</p>
+<p>So three mechanisms stack: mix shift (low-value DAU), cannibalisation (AI replaces monetised actions), and paywall removal. None implies AI feature is bad; all imply launch design ignored monetisation.</p>
+<p>Diagnosis validation: compare cohorts exposed vs holdout region (hypothetical geo holdout shows revenue −1% vs −8% in launched regions, DAU +4% vs +20% — AI caused both). Session analysis: AI users complete tasks faster with fewer page views — good for users, bad for ad model. Retention of new DAU at day 7 is 9% vs 22% baseline — novelty influx, not durable growth.</p>
+<p>Fix options, quantified:</p>
 <ul>
-<li><strong>Minimal / rules-first</strong> — wins when volume is low, stakes are high, or data is thin; loses on coverage and maintenance.</li>
-<li><strong>Platform / build-for-reuse</strong> — wins when three or more teams share the problem; loses on time-to-first-value.</li>
-<li><strong>Buy / partner</strong> — wins when the capability is undifferentiated and time matters; loses on unit cost at scale and roadmap control.</li>
+<li><strong>Monetise AI directly:</strong> premium tier includes advanced AI; free tier gets limited AI (e.g. 10 uses/day). Hypothetical: 3% of DAU convert at $8/month = $288k/month; protects subscription differentiator.</li>
+<li><strong>Redesign cannibalised surfaces:</strong> AI answers include sponsored/transactional modules where appropriate and disclosed; recover part of ad/transaction revenue without degrading answers.</li>
+<li><strong>Target quality DAU:</strong> cut campaign spend acquiring low-retention users; judge growth on retained, revenue-weighted DAU.</li>
+<li><strong>Cost control:</strong> AI cost hypothetically $0.06/DAU/day × 1.2M = $72k/day — material against revenue decline; route/cache to cut unit cost.</li>
 </ul>
-<p>State the evidence that would switch you between these.</p>
-<h2 id="scaling">Scaling</h2>
-<p>At 10x: unit cost, latency tail, and review-queue capacity break first — automate triage, cache, and tier by risk. At 100x: data freshness, abuse, and organisational ownership break — you need platform guardrails, budgets per team, and evals in CI, not heroics.</p>
-<h2 id="deployment-aws-google-cloud-azure">Deployment — AWS / Google Cloud / Azure</h2>
-<div class='table-wrap'><table><thead><tr><th>Layer</th><th>AWS</th><th>Google Cloud</th><th>Azure</th></tr></thead><tbody>
-<tr><td>Model serving</td><td>Bedrock / SageMaker</td><td>Vertex AI / Gemini Enterprise</td><td>Microsoft Foundry / Azure OpenAI</td></tr>
-<tr><td>Retrieval</td><td>OpenSearch / Kendra</td><td>Vertex AI Search</td><td>Azure AI Search</td></tr>
-<tr><td>Orchestration</td><td>Step Functions / Lambda</td><td>Cloud Run / Workflows</td><td>Container Apps / Functions</td></tr>
-<tr><td>Observability</td><td>CloudWatch / X-Ray</td><td>Cloud Monitoring / Trace</td><td>Azure Monitor / App Insights</td></tr>
-<tr><td>Identity &amp; policy</td><td>IAM / SCPs</td><td>IAM / VPC-SC</td><td>Entra ID / Azure Policy</td></tr>
-</tbody></table></div>
-<p>Pick based on data gravity and existing identity, not feature checklists; keep the eval and prompt layer portable.</p>
+<p>Decision: keep feature, fix monetisation and acquisition quality; rollback only if holdout shows existing-user revenue decline persists after monetisation fixes and retention of AI cohort stays poor. Set 6-week targets: revenue per DAU back to ≥$0.47, day-7 retention of AI cohort ≥15%, subscription conversion recovered.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>[DAU +20%] ----+--&gt; [Decompose by cohort: new vs existing,
+[Revenue -8%] --+     free vs paid, revenue stream]
+                              |
+              [Hypotheses: mix shift | cannibalisation |
+               paywall removal | low-intent influx]
+                              |
+                    [Geo holdout / cohort causal test]
+                              |
+              [Fix monetisation: premium AI, sponsored modules,
+               quality-DAU targeting, unit-cost cuts]</code></pre>
+<h2 id="two-alternates-and-when-each-wins">Two alternates, and when each wins</h2>
+<ul>
+<li><strong>Rollback AI feature.</strong> Wins if cannibalisation is structural and unmonetisable (AI replaces core paid product); loses growth and competitive position.</li>
+<li><strong>Keep free, chase scale.</strong> Wins if network effects/retention eventually monetise and runway allows; loses if novelty DAU churns and costs remain.</li>
+</ul>
+<h2 id="metrics-and-guardrails">Metrics and guardrails</h2>
+<p>Revenue per DAU by cohort, retained DAU (day-7/30), conversion by tier, cannibalised-action rate, AI cost per retained user, LTV/CAC of AI-acquired cohort. Guardrail: existing-user revenue decline monitored weekly vs holdout.</p>
+<h2 id="scaling-and-deployment-aws-gcp-azure">Scaling and deployment — AWS / GCP / Azure</h2>
+<p>Experiment infrastructure: feature flags with geo/cohort holdouts, revenue attribution joined to exposure logs in warehouse. Model serving cost optimisation (routing/caching) on Bedrock/Vertex/Azure OpenAI; cost per DAU dashboard alongside revenue per DAU.</p>
 <h2 id="traps">Traps</h2>
 <ul>
-<li>Solving the stated symptom without checking the baseline or segment mix.</li>
-<li>Quoting model quality without cost per successful outcome.</li>
-<li>No guardrail metric, no rollback, no owner for silent degradation.</li>
-<li>Treating hypothetical numbers as facts instead of labelled assumptions.</li>
+<li>Celebrating DAU without revenue/retention quality.</li>
+<li>Launching formerly-paid differentiator free without pricing analysis.</li>
+<li>Attributing all change to AI when campaign confounds.</li>
+<li>Averaging new novelty users with core users.</li>
+<li>Ignoring AI serving cost in unit economics.</li>
 </ul>
-<h2 id="follow-up-questions">Follow-up questions</h2>
-<ul>
-<li>What metric would make you kill this after launch?</li>
-<li>Where does a human stay in the loop, and what does that cost at 10x?</li>
-<li>How do you eval this before launch and monitor it after?</li>
-<li>What breaks first at 10x and 100x?</li>
-<li>Build, buy, or partner — and what flips the answer?</li>
-</ul>
-<h2 id="rubric">Rubric</h2>
-<ul>
-<li><strong>Structure and framing</strong> — 20 pts</li>
-<li><strong>Quantification and economics</strong> — 25 pts</li>
-<li><strong>Solution depth and trade-offs</strong> — 25 pts</li>
-<li><strong>Risk, evals and guardrails</strong> — 15 pts</li>
-<li><strong>Communication and recommendation</strong> — 15 pts</li>
-</ul>
-<h2 id="60-90-second-closing">60-90 second closing</h2>
-<p>"My recommendation is the layered path: rules for the safe slice, AI for the ambiguous middle, humans for the high-stakes tail, launched behind an eval gate with [primary metric] and [guardrail] reviewed weekly. The decision flips if [flip condition]. The first thing I would validate this week is [cheapest falsifying experiment]."</p></article><nav class='pager'><a href='0026-autonomy-levels-for-a-coding-agent.html'>&larr; Autonomy levels for a coding agent</a><a class='next' href='0028-fine-tune-vs-rag-vs-prompt-choosing-the-approach.html'>Fine-tune vs RAG vs prompt: choosing the approach &rarr;</a></nav>
+<h2 id="follow-ups-with-answers">Follow-ups, with answers</h2>
+<p><strong>Growth team says revenue lags DAU.</strong> Test with cohort LTV curves; if day-30 retained revenue per acquired user is below CAC + AI cost, lag story fails.</p>
+<p><strong>Finance wants immediate paywall.</strong> Metered free tier preserves funnel; hard paywall kills learning and word-of-mouth — stage it.</p>
+<p><strong>Cannibalisation is user value.</strong> True — then monetise the value directly (subscription) rather than forcing ad clicks; align business model with user benefit.</p>
+<p><strong>Holdout regions differ.</strong> Matched-pair analysis and pre-period adjustment; imperfect evidence beats confident guessing.</p>
+<h2 id="rollout-and-decision-timeline">Rollout and decision timeline</h2>
+<p>Week 1: decomposition by cohort, stream, and tier; geo-holdout comparison; AI cost per DAU added to the same dashboard as revenue per DAU. Weeks 2–3: monetisation fixes designed — metered free AI, premium differentiators restored, answer-surface modules tested for revenue recovery without quality loss. Acquisition spend reallocated toward retained-user channels; campaign judged on day-30 revenue per acquired user. Week 6 gate: revenue per DAU, AI-cohort retention, subscription conversion, and existing-user revenue versus holdout decide keep-and-scale versus deeper restructuring. Sensitivity: if new DAU retention improves as novelty cohort matures, scale story strengthens; if cannibalisation deepens with usage, direct monetisation must accelerate. Leadership reporting switches to retained, revenue-weighted users so the next launch cannot win on vanity DAU.</p>
+<p>Also separate price and mix effects inside revenue: if average revenue per paying user fell because AI attracted discount-seeking segments, that is different from existing payers spending less. Cohort revenue curves by acquisition month and channel reveal whether the AI cohort monetises later or never. Without that split, teams argue from aggregates and every side finds a chart supporting its position; with it, the keep/fix/rollback decision becomes arithmetic.</p>
+<h2 id="rubric-100">Rubric (/100)</h2>
+<p>Decomposition by cohort/stream 30 · mechanism hypotheses 20 · causal validation 20 · monetisation fixes quantified 20 · decision criteria 10.</p>
+<h2 id="60-90-second-closing">60–90 second closing</h2>
+<p>"DAU up and revenue down is usually mix, cannibalisation and pricing leakage stacked. Hypothetically, campaign-driven novelty users diluted revenue per DAU, AI answers replaced ad-clicking behaviour, and launching a former paid differentiator free cut subscription conversion — a geo holdout confirms AI caused both the growth and the decline. I would keep the feature and fix the model: metered free AI with premium tier, monetised modules inside answers where appropriate, acquisition judged on retained revenue-weighted users, and AI unit cost cut by routing and caching. Six-week targets on revenue per DAU and cohort retention decide whether rollback enters the conversation."</p></article><nav class='pager'><a href='0026-autonomy-levels-for-a-coding-agent.html'>&larr; Autonomy levels for a coding agent</a><a class='next' href='0028-fine-tune-vs-rag-vs-prompt-choosing-the-approach.html'>Fine-tune vs RAG vs prompt: choosing the approach &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#clarifying-questions-to-ask-first'>Clarifying questions to ask first</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution-outline'>Model solution outline</a><a class='toc-2' href='#alternate-solutions'>Alternate solutions</a><a class='toc-2' href='#scaling'>Scaling</a><a class='toc-2' href='#deployment-aws-google-cloud-azure'>Deployment — AWS / Google Cloud / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-up-questions'>Follow-up questions</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#60-90-second-closing'>60-90 second closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt-objective-and-constraints'>Prompt, objective and constraints</a><a class='toc-2' href='#clarifying-questions'>Clarifying questions</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution'>Model solution</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#two-alternates-and-when-each-wins'>Two alternates, and when each wins</a><a class='toc-2' href='#metrics-and-guardrails'>Metrics and guardrails</a><a class='toc-2' href='#scaling-and-deployment-aws-gcp-azure'>Scaling and deployment — AWS / GCP / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-ups-with-answers'>Follow-ups, with answers</a><a class='toc-2' href='#rollout-and-decision-timeline'>Rollout and decision timeline</a><a class='toc-2' href='#rubric-100'>Rubric (/100)</a><a class='toc-2' href='#60-90-second-closing'>60–90 second closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

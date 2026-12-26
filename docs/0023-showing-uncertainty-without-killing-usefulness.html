@@ -62,7 +62,7 @@
 <li><a href='0046-the-ai-companion-users-cannot-quit.html'>The AI companion users cannot quit</a></li>
 <li><a href='0047-clinical-documentation-copilot-in-hospitals.html'>Clinical documentation copilot in hospitals</a></li>
 <li><a href='0048-ai-answers-eat-your-ad-business.html'>AI answers eat your ad business</a></li>
-<li><a href='0049-evaluating-agents-by-trajectory-not-just-outcome.html'>Evaluating agents by trajectory, not just outcome</a></li>
+<li><a href='0049-evaluating-agents-by-trajectory-not-just-outcome.html'>Evaluating agents by trajectory not just outcome</a></li>
 <li><a href='0050-capstone-your-first-year-as-ai-pm-payments.html'>Capstone: your first year as AI PM, payments</a></li>
 </ul></details>
 <details class='nav-group'><summary>Forward Deployed PM<span class='count'>10</span></summary><ul>
@@ -83,73 +83,80 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="showing-uncertainty-without-killing-usefulness">Showing uncertainty without killing usefulness</h1>
-<blockquote>Company numbers are hypothetical teaching data, not internal or leaked figures.</blockquote>
-<h2 id="prompt">Prompt</h2>
-<p>You are the AI product management lead facing this situation: <strong>Showing uncertainty without killing usefulness</strong>. The interviewer wants a decision, not a survey: clarify, structure, quantify with labelled hypothetical numbers, recommend, and defend the trade-off under follow-ups.</p>
-<h2 id="clarifying-questions-to-ask-first">Clarifying questions to ask first</h2>
+<blockquote>All company numbers below are hypothetical teaching data, invented for this case.</blockquote>
+<h2 id="prompt-objective-and-constraints">Prompt, objective and constraints</h2>
+<p>Your AI assistant answers questions over company/customer data; it is sometimes wrong with total confidence. Objective: communicate uncertainty so users verify when it matters, without hedging everything into uselessness. Constraints: users skim, confidence scores from models are poorly calibrated, stakes vary from trivia to financial/medical decisions.</p>
+<h2 id="clarifying-questions">Clarifying questions</h2>
 <ul>
-<li>Who is affected, how many, and what does success look like in one metric plus one guardrail?</li>
-<li>What is the time horizon and what is explicitly out of scope?</li>
-<li>What data exists today, and where is it known to lie?</li>
-<li>What constraints are hard: budget, latency, regulation, team size, existing contracts?</li>
+<li>Which answer types and stakes; what does a wrong answer cost per type?</li>
+<li>How calibrated is any confidence signal we can compute (retrieval score, agreement, verifier)?</li>
+<li>User expertise: can they verify, and how long does verification take?</li>
+<li>What actions follow answers: read-only, send, spend, decide?</li>
+<li>Regulatory disclosure requirements?</li>
 </ul>
 <h2 id="structure">Structure</h2>
 <ol>
-<li><strong>Frame</strong> — restate the problem as an outcome gap with a measurable baseline.</li>
-<li><strong>Segment</strong> — split users/requests by value and risk; the average hides the decision.</li>
-<li><strong>Options</strong> — at least three: do nothing/minimal, the recommended path, and the aggressive path.</li>
-<li><strong>Economics</strong> — cost per successful outcome, not cost per attempt; include human review and failure cost.</li>
-<li><strong>Risk and guardrails</strong> — worst credible failure, detection, rollback, owner.</li>
-<li><strong>Rollout</strong> — smallest measurable launch, eval gate, expansion criteria, kill criterion.</li>
+<li>Tier answers by stakes and verifiability.</li>
+<li>Build a real confidence signal; calibrate it.</li>
+<li>UX patterns per tier: citations, ranges, abstention, verification prompts.</li>
+<li>Measure trust calibration: do users check when they should?</li>
 </ol>
-<h2 id="model-solution-outline">Model solution outline</h2>
-<p>Start from the metric tree: primary outcome, input metrics you control, guardrails you must not break. Hypothetical sizing example (labelled teaching numbers): if 100,000 monthly users hit this flow and 8% fail today, that is 8,000 failures; halving failure at a fully-loaded cost of 2 units per attempt costs 200,000 units to save 4,000 failures — 50 units per saved failure. Compare that with the value of a saved failure before recommending anything. Sensitivity-check the two numbers that flip the decision and say so out loud.</p>
-<p>Then design the intervention in layers: deterministic rules for the known-safe slice, model/AI for the ambiguous middle, human review for the high-stakes tail. Each layer needs an eval set, a quality bar, and monitoring that would catch silent degradation — acceptance rate alone lies, so pair it with outcome and complaint metrics.</p>
-<h2 id="alternate-solutions">Alternate solutions</h2>
+<h2 id="model-solution">Model solution</h2>
+<p>Uncertainty display fails two ways: false confidence (harm) and uniform hedging (users ignore it, usefulness dies). The fix is selective, evidence-based signalling tied to stakes.</p>
+<p>Confidence signal construction: combine retrieval quality (top source score, agreement among sources), self-consistency (sample multiple answers, measure agreement), and verifier checks (citations support claims?). Calibrate on labelled data: hypothetically, when signal says "high", accuracy is 96%; "medium" 84%; "low" 61%. Only display tiers you have measured; a raw model probability of 0.87 is theatre.</p>
+<p>UX by tier:</p>
 <ul>
-<li><strong>Minimal / rules-first</strong> — wins when volume is low, stakes are high, or data is thin; loses on coverage and maintenance.</li>
-<li><strong>Platform / build-for-reuse</strong> — wins when three or more teams share the problem; loses on time-to-first-value.</li>
-<li><strong>Buy / partner</strong> — wins when the capability is undifferentiated and time matters; loses on unit cost at scale and roadmap control.</li>
+<li><strong>High confidence, low stakes:</strong> direct answer with citations; no friction.</li>
+<li><strong>Medium or high stakes:</strong> answer with sources highlighted, key assumptions stated, and the specific thing to verify ("based on Q3 pricing doc; confirm discount still applies").</li>
+<li><strong>Low confidence:</strong> abstain gracefully — "I found conflicting sources" showing both, or ask clarifying question, or route to human. Abstention is a feature; measure it as success when correct.</li>
+<li><strong>Numbers/dates/commitments:</strong> always show source excerpt; never present derived numbers without showing inputs.</li>
 </ul>
-<p>State the evidence that would switch you between these.</p>
-<h2 id="scaling">Scaling</h2>
-<p>At 10x: unit cost, latency tail, and review-queue capacity break first — automate triage, cache, and tier by risk. At 100x: data freshness, abuse, and organisational ownership break — you need platform guardrails, budgets per team, and evals in CI, not heroics.</p>
-<h2 id="deployment-aws-google-cloud-azure">Deployment — AWS / Google Cloud / Azure</h2>
-<div class='table-wrap'><table><thead><tr><th>Layer</th><th>AWS</th><th>Google Cloud</th><th>Azure</th></tr></thead><tbody>
-<tr><td>Model serving</td><td>Bedrock / SageMaker</td><td>Vertex AI / Gemini Enterprise</td><td>Microsoft Foundry / Azure OpenAI</td></tr>
-<tr><td>Retrieval</td><td>OpenSearch / Kendra</td><td>Vertex AI Search</td><td>Azure AI Search</td></tr>
-<tr><td>Orchestration</td><td>Step Functions / Lambda</td><td>Cloud Run / Workflows</td><td>Container Apps / Functions</td></tr>
-<tr><td>Observability</td><td>CloudWatch / X-Ray</td><td>Cloud Monitoring / Trace</td><td>Azure Monitor / App Insights</td></tr>
-<tr><td>Identity &amp; policy</td><td>IAM / SCPs</td><td>IAM / VPC-SC</td><td>Entra ID / Azure Policy</td></tr>
-</tbody></table></div>
-<p>Pick based on data gravity and existing identity, not feature checklists; keep the eval and prompt layer portable.</p>
+<p>Language patterns: replace vague hedges ("might possibly") with concrete provenance ("According to the March policy doc…", "Two sources disagree: X says…, Y says…"). Show freshness ("updated 3 days ago"). For forecasts, show ranges with drivers, not point estimates.</p>
+<p>Hypothetical impact target: in user testing, verification behaviour on medium/low tiers rises from 15% to 55% of cases, while task completion time on high-confidence answers is unchanged; wrong-answer action rate falls 40%. Measure trust calibration directly: fraction of wrong answers users acted on without checking, by tier.</p>
+<p>Design details: uncertainty indicator adjacent to claim, not buried in footer; colour plus text (never colour alone); consistent tiers across product so users learn the system; explanations on demand ("why am I seeing this?").</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>[Question] --&gt; [Confidence signal + stakes tier]
+                        |
+        +---------------+---------------+----------------+
+        | high conf.    | medium        | low / high stakes
+        v               v               v
+ [Direct answer]  [Answer + citations [Abstain or verify-first
+                   + what to check]    prompt; show range]
+        |               |               |
+        +---------------+---------------+
+                        v
+        [Trust calibration: do users check when they should?]</code></pre>
+<h2 id="two-alternates-and-when-each-wins">Two alternates, and when each wins</h2>
+<ul>
+<li><strong>Show numeric confidence everywhere.</strong> Wins for expert users with calibrated models (e.g. forecasting tools); loses for general users who misread 80% as certainty.</li>
+<li><strong>No uncertainty UI; improve accuracy only.</strong> Wins if accuracy is uniformly &gt;99%; loses everywhere else — errors remain, now with borrowed confidence.</li>
+</ul>
+<h2 id="metrics-and-guardrails">Metrics and guardrails</h2>
+<p>Calibration curve (stated tier vs actual accuracy), user verification rate by tier, wrong-action rate, abstention rate and correctness, task completion time, trust survey. Guardrail: high-tier accuracy must stay ≥95% or tier thresholds tighten automatically.</p>
+<h2 id="scaling-and-deployment-aws-gcp-azure">Scaling and deployment — AWS / GCP / Azure</h2>
+<p>Self-consistency sampling multiplies inference cost; apply selectively to high-stakes answers. Verifier models and citation checking run on Bedrock/Vertex/Azure OpenAI; log confidence signals with outcomes to recalibrate monthly as models/data change.</p>
 <h2 id="traps">Traps</h2>
 <ul>
-<li>Solving the stated symptom without checking the baseline or segment mix.</li>
-<li>Quoting model quality without cost per successful outcome.</li>
-<li>No guardrail metric, no rollback, no owner for silent degradation.</li>
-<li>Treating hypothetical numbers as facts instead of labelled assumptions.</li>
+<li>Displaying uncalibrated model probabilities as percentages.</li>
+<li>Hedging every sentence until users tune out.</li>
+<li>Uncertainty in footer while answer looks certain.</li>
+<li>Abstaining so often the product feels broken; tune by stakes.</li>
+<li>Colour-only signals; accessibility and learning fail.</li>
 </ul>
-<h2 id="follow-up-questions">Follow-up questions</h2>
-<ul>
-<li>What metric would make you kill this after launch?</li>
-<li>Where does a human stay in the loop, and what does that cost at 10x?</li>
-<li>How do you eval this before launch and monitor it after?</li>
-<li>What breaks first at 10x and 100x?</li>
-<li>Build, buy, or partner — and what flips the answer?</li>
-</ul>
-<h2 id="rubric">Rubric</h2>
-<ul>
-<li><strong>Structure and framing</strong> — 20 pts</li>
-<li><strong>Quantification and economics</strong> — 25 pts</li>
-<li><strong>Solution depth and trade-offs</strong> — 25 pts</li>
-<li><strong>Risk, evals and guardrails</strong> — 15 pts</li>
-<li><strong>Communication and recommendation</strong> — 15 pts</li>
-</ul>
-<h2 id="60-90-second-closing">60-90 second closing</h2>
-<p>"My recommendation is the layered path: rules for the safe slice, AI for the ambiguous middle, humans for the high-stakes tail, launched behind an eval gate with [primary metric] and [guardrail] reviewed weekly. The decision flips if [flip condition]. The first thing I would validate this week is [cheapest falsifying experiment]."</p></article><nav class='pager'><a href='0022-ai-roadmap-for-a-payments-company.html'>&larr; AI roadmap for a payments company</a><a class='next' href='0024-incident-the-screenshot-heard-round-the-internet.html'>Incident: the screenshot heard round the internet &rarr;</a></nav>
+<h2 id="follow-ups-with-answers">Follow-ups, with answers</h2>
+<p><strong>Users ignore warnings.</strong> Make verification one-click (source excerpt inline) and warnings specific; generic warnings train ignoring.</p>
+<p><strong>Accuracy improves; can we drop tiers?</strong> Keep tiers, thresholds recalibrate; high tier grows, friction shrinks naturally.</p>
+<p><strong>Sales wants confident demo.</strong> Demo on high-confidence slice honestly; enterprise buyers trust calibrated systems more in evaluation.</p>
+<p><strong>Low-confidence answers still demanded.</strong> Provide best-effort answer clearly labelled with conflicting sources — user chooses risk knowingly.</p>
+<h2 id="rollout-and-decision-timeline">Rollout and decision timeline</h2>
+<p>Weeks 1–3: build confidence signal and calibration dataset from labelled answers; publish the calibration curve internally so tiers mean something before any UI ships. Weeks 4–6: UX prototype testing with target users on high-stakes tasks, measuring verification behaviour and completion time by tier; iterate language until warnings are specific enough to act on. Launch to 10% with trust-calibration instrumentation: verification rate, wrong-action rate, abstention correctness. Gate: high-tier accuracy at or above 95%, verification on medium/low tiers materially up, task time on high tier unchanged. Sensitivity: if calibration is poor — stated tiers do not match accuracy — do not ship tiers at all; show provenance and sources only until signal quality improves. Monthly recalibration as models and data change, with automatic threshold tightening if high-tier accuracy slips.</p>
+<p>Accessibility and language matter in uncertainty design: tiers must not rely on colour alone, wording should survive translation without becoming either alarmist or dismissive, and screen-reader order should present provenance before or alongside the claim, not after it. Test with non-native speakers and domain novices specifically, because calibrated signalling that only experts interpret correctly widens the gap between confident and cautious users. Uncertainty UX is part of the product's safety case, and should be reviewed like one.</p>
+<h2 id="rubric-100">Rubric (/100)</h2>
+<p>Stakes tiering 20 · calibrated confidence signal 30 · UX patterns per tier 25 · trust-calibration measurement 15 · cost/latency handling 10.</p>
+<h2 id="60-90-second-closing">60–90 second closing</h2>
+<p>"Uncertainty should be selective and earned. I would build a confidence signal from retrieval quality, source agreement and verifier checks, then calibrate it on labelled data so 'high' actually means about 96% accurate. High-confidence, low-stakes answers stay direct with citations; medium tier shows assumptions and the exact thing to verify; low tier abstains or shows conflicting sources instead of guessing. Numbers always show their source. Success is trust calibration: users verify when they should — hypothetically verification on risky answers rising from 15 to 55% — while fast answers stay fast. Uniform hedging and fake percentages both destroy trust; measured tiers build it."</p></article><nav class='pager'><a href='0022-ai-roadmap-for-a-payments-company.html'>&larr; AI roadmap for a payments company</a><a class='next' href='0024-incident-the-screenshot-heard-round-the-internet.html'>Incident: the screenshot heard round the internet &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#clarifying-questions-to-ask-first'>Clarifying questions to ask first</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution-outline'>Model solution outline</a><a class='toc-2' href='#alternate-solutions'>Alternate solutions</a><a class='toc-2' href='#scaling'>Scaling</a><a class='toc-2' href='#deployment-aws-google-cloud-azure'>Deployment — AWS / Google Cloud / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-up-questions'>Follow-up questions</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#60-90-second-closing'>60-90 second closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt-objective-and-constraints'>Prompt, objective and constraints</a><a class='toc-2' href='#clarifying-questions'>Clarifying questions</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution'>Model solution</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#two-alternates-and-when-each-wins'>Two alternates, and when each wins</a><a class='toc-2' href='#metrics-and-guardrails'>Metrics and guardrails</a><a class='toc-2' href='#scaling-and-deployment-aws-gcp-azure'>Scaling and deployment — AWS / GCP / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-ups-with-answers'>Follow-ups, with answers</a><a class='toc-2' href='#rollout-and-decision-timeline'>Rollout and decision timeline</a><a class='toc-2' href='#rubric-100'>Rubric (/100)</a><a class='toc-2' href='#60-90-second-closing'>60–90 second closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

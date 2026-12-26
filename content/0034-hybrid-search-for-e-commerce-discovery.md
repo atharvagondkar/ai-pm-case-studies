@@ -5,81 +5,83 @@ order: 34
 ---
 # Hybrid search for e-commerce discovery
 
-> Company numbers are hypothetical teaching data, not internal or leaked figures.
+## Prompt, objective and constraints
 
+A marketplace search team replaced keyword search with pure vector embeddings. Semantic queries improved, but exact-model searches ('iPhone 15 Pro 256GB'), SKU lookups and brand+size queries got worse, and conversion dipped 3%. You own discovery. Objective: design hybrid retrieval that keeps semantic gains without losing exact-match precision. Constraints: p95 latency under 300ms, catalogue of 40 million listings with hourly churn, and ranking must respect stock, price and seller quality. Figures are hypothetical.
 
-## Prompt
+## Clarifying questions — and the assumption I would state
 
-You are the AI product management lead facing this situation: **Hybrid search for e-commerce discovery**. The interviewer wants a decision, not a survey: clarify, structure, quantify with labelled hypothetical numbers, recommend, and defend the trade-off under follow-ups.
-
-## Clarifying questions to ask first
-
-- Who is affected, how many, and what does success look like in one metric plus one guardrail?
-- What is the time horizon and what is explicitly out of scope?
-- What data exists today, and where is it known to lie?
-- What constraints are hard: budget, latency, regulation, team size, existing contracts?
+- What share of queries are exact-intent (model, SKU, brand+attribute) versus exploratory? I assume roughly 45/55, which forbids a vector-only design.
+- Where did conversion fall — head queries or long tail? The fix differs: head needs precision, tail needs recall.
+- What signals may ranking use beyond relevance — margin, ads, seller rating — and which are policy-constrained?
+- How fresh must listings be? Hourly churn means indexing lag is a relevance bug, not an ops detail.
 
 ## Structure
 
-1. **Frame** — restate the problem as an outcome gap with a measurable baseline.
-2. **Segment** — split users/requests by value and risk; the average hides the decision.
-3. **Options** — at least three: do nothing/minimal, the recommended path, and the aggressive path.
-4. **Economics** — cost per successful outcome, not cost per attempt; include human review and failure cost.
-5. **Risk and guardrails** — worst credible failure, detection, rollback, owner.
-6. **Rollout** — smallest measurable launch, eval gate, expansion criteria, kill criterion.
+1. Segment queries by intent and measure each segment separately. 2. Retrieve with BM25 and vectors in parallel, fuse, then re-rank with business signals. 3. Evaluate offline with judged sets and online with conversion guardrails. 4. Tune fusion weights per intent segment, not globally.
 
-## Model solution outline
+## Model solution
 
-Start from the metric tree: primary outcome, input metrics you control, guardrails you must not break. Hypothetical sizing example (labelled teaching numbers): if 100,000 monthly users hit this flow and 8% fail today, that is 8,000 failures; halving failure at a fully-loaded cost of 2 units per attempt costs 200,000 units to save 4,000 failures — 50 units per saved failure. Compare that with the value of a saved failure before recommending anything. Sensitivity-check the two numbers that flip the decision and say so out loud.
+Architecture: two retrievers, one candidate pool. BM25 over title, brand, attributes and SKU fields returns top 200; a vector index over listing embeddings returns top 200; reciprocal rank fusion merges them — score = Σ 1/(60 + rank) across lists — which needs no score normalisation and degrades gracefully when one retriever whiffs. A lightweight re-ranker (gradient boosting or a small cross-encoder for the top 50) then applies stock, delivery time, price competitiveness and seller quality. Query understanding routes intent: detected SKUs and model numbers boost exact-field BM25 weight; vague queries ('gift for a runner') raise vector weight and diversity.
 
-Then design the intervention in layers: deterministic rules for the known-safe slice, model/AI for the ambiguous middle, human review for the high-stakes tail. Each layer needs an eval set, a quality bar, and monitoring that would catch silent degradation — acceptance rate alone lies, so pair it with outcome and complaint metrics.
+Why fusion beats either alone, hypothetical judged set of 3,000 queries: BM25 NDCG@10 = 0.71 overall but 0.52 on exploratory; vectors 0.68 overall, 0.78 exploratory, 0.49 exact; hybrid 0.79 overall with no segment below 0.74. That segment floor is the metric I would gate on, because averages hid the original regression.
 
-## Alternate solutions
+Economics: hypothetical 120m searches a month, 4.0% search-to-order conversion, $9 contribution per order. Recovering the 3% relative conversion dip is worth 120m × 4.0% × 3% × $9 ≈ $1.3m a month. Costs: dual retrieval adds roughly 35ms p95 and, at $0.0004 extra compute per query, $48k a month — two orders of magnitude below the prize, so latency engineering, not cost, is the constraint. Cache embeddings for stable listings, precompute attribute tokens, and keep the cross-encoder off the long tail of queries where fusion alone suffices.
 
-- **Minimal / rules-first** — wins when volume is low, stakes are high, or data is thin; loses on coverage and maintenance.
-- **Platform / build-for-reuse** — wins when three or more teams share the problem; loses on time-to-first-value.
-- **Buy / partner** — wins when the capability is undifferentiated and time matters; loses on unit cost at scale and roadmap control.
-State the evidence that would switch you between these.
+Evaluation discipline: maintain judged query sets per segment with weekly refresh from real logs (privacy-filtered), run interleaving or A/B with conversion and zero-result rate as primaries, and guardrail exact-match success ('did the SKU query return that SKU first?') as a release blocker. Personalisation enters only after relevance is stable, and never overrides exact intent.
 
-## Scaling
+## Sensitivity — what would change the decision
 
-At 10x: unit cost, latency tail, and review-queue capacity break first — automate triage, cache, and tier by risk. At 100x: data freshness, abuse, and organisational ownership break — you need platform guardrails, budgets per team, and evals in CI, not heroics.
+Sensitivity check: if exact-intent queries were only 15% of traffic rather than 45%, the vector-only design's conversion penalty shrinks and fusion complexity is harder to justify; conversely, if average order value doubles, even a 1% exact-match regression pays for the hybrid stack many times over. The two numbers to validate in week one are therefore intent mix by revenue, not by query count, and NDCG by segment on judged sets. I would also watch seller behaviour: once ranking rewards attribute completeness, sellers stuff attributes, so attribute-quality scoring must evolve with the ranking it feeds.
 
-## Deployment — AWS / Google Cloud / Azure
+## Diagram
 
-| Layer | AWS | Google Cloud | Azure |
-| --- | --- | --- | --- |
-| Model serving | Bedrock / SageMaker | Vertex AI / Gemini Enterprise | Microsoft Foundry / Azure OpenAI |
-| Retrieval | OpenSearch / Kendra | Vertex AI Search | Azure AI Search |
-| Orchestration | Step Functions / Lambda | Cloud Run / Workflows | Container Apps / Functions |
-| Observability | CloudWatch / X-Ray | Cloud Monitoring / Trace | Azure Monitor / App Insights |
-| Identity & policy | IAM / SCPs | IAM / VPC-SC | Entra ID / Azure Policy |
+```text
+[Shopper query] --> [Intent router: exact SKU vs exploratory]
+                              |
+                    +---------+----------+
+                    v                    v
+             [BM25: title/brand/SKU]  [Vector index: embeddings]
+                    |                    |
+                    +-- reciprocal rank fusion --+
+                              |
+                    [Re-ranker: stock, delivery, price, seller]
+                              |
+                    [NDCG per segment + conversion guardrail]
+```
 
-Pick based on data gravity and existing identity, not feature checklists; keep the eval and prompt layer portable.
+## Two alternates — when each wins
+
+**Vector-only with better embeddings and query rewriting.** Wins on simplicity and exploratory delight; loses wherever users type identifiers, which in commerce is nearly half of revenue-bearing queries. Revisit if exact-intent share falls below ~15%. **BM25 with synonyms and rules, no vectors.** Wins on predictability, cost and debuggability; loses on vocabulary mismatch ('sofa' vs 'couch', misspellings, intent queries). Right for a narrow catalogue with disciplined taxonomy; wrong for a 40m-listing marketplace.
+
+## Scaling and deployment — AWS / Google Cloud / Azure
+
+At 10× catalogue size, sharding, embedding refresh and index freshness dominate: stream listing changes into both indexes with sub-minute lag, version embedding models with dual-index cutover, and monitor recall per shard. Deployment: OpenSearch or Kendra with SageMaker embeddings on AWS, Vertex AI Search/Vector Search on Google Cloud, Azure AI Search hybrid (BM25 + vector with RRF built in) on Azure; keep query logs and judged sets in S3/GCS/Blob with the fusion weights versioned as config, not code.
 
 ## Traps
 
-- Solving the stated symptom without checking the baseline or segment mix.
-- Quoting model quality without cost per successful outcome.
-- No guardrail metric, no rollback, no owner for silent degradation.
-- Treating hypothetical numbers as facts instead of labelled assumptions.
+- Celebrating average NDCG while exact-match queries — the highest-intent traffic — regress.
+- Letting sponsored or margin boosts bury the exact product the user named.
+- Embedding-model upgrades without re-indexing plan or segment-level regression tests.
+- Zero-result pages with no fallback; a relaxed hybrid query beats an apology.
 
-## Follow-up questions
+## Follow-ups with model answers
 
-- What metric would make you kill this after launch?
-- Where does a human stay in the loop, and what does that cost at 10x?
-- How do you eval this before launch and monitor it after?
-- What breaks first at 10x and 100x?
-- Build, buy, or partner — and what flips the answer?
+**How do you tune fusion weights?** Grid-search per intent segment on judged sets, validate online with interleaving, and prefer flat optima — weights that only work at one precise value will not survive catalogue drift.
 
-## Rubric
+**Cold-start listings have no clicks. Buried forever?** Give new listings an exploration budget in re-ranking and rely on content signals (attributes, embeddings) rather than click history until they earn behavioural data.
 
-- **Structure and framing** — 20 pts
-- **Quantification and economics** — 25 pts
-- **Solution depth and trade-offs** — 25 pts
-- **Risk, evals and guardrails** — 15 pts
-- **Communication and recommendation** — 15 pts
+**Latency budget blown by the cross-encoder?** Apply it to top 50 only, distil it, or trigger it conditionally for ambiguous queries; exact-intent queries skip it entirely.
 
-## 60-90 second closing
+## Scoring rubric
 
-"My recommendation is the layered path: rules for the safe slice, AI for the ambiguous middle, humans for the high-stakes tail, launched behind an eval gate with [primary metric] and [guardrail] reviewed weekly. The decision flips if [flip condition]. The first thing I would validate this week is [cheapest falsifying experiment]."
+| Criterion | Strong evidence |
+| --- | --- |
+| Intent segmentation | Exact vs exploratory measured and gated separately |
+| Retrieval design | Parallel BM25 + vector, RRF fusion, business-aware re-ranking |
+| Economics | Conversion recovery valued against compute and latency cost |
+| Evaluation | Judged sets, segment floors, exact-match release blocker |
+
+## 60–90 second closing
+
+Pure vectors traded the queries that pay for the queries that impress. My design runs BM25 and embeddings in parallel, fuses them with reciprocal rank fusion, routes by detected intent, and re-ranks with stock, delivery and seller quality — gating releases on the worst segment, not the average. On hypothetical numbers, recovering the conversion dip is worth about $1.3m a month against roughly $48k of extra compute. Search quality in commerce is precision where intent is exact and recall where it is vague; hybrid retrieval is how you refuse to choose.

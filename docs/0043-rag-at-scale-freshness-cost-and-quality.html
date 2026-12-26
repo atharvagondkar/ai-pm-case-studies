@@ -62,7 +62,7 @@
 <li><a href='0046-the-ai-companion-users-cannot-quit.html'>The AI companion users cannot quit</a></li>
 <li><a href='0047-clinical-documentation-copilot-in-hospitals.html'>Clinical documentation copilot in hospitals</a></li>
 <li><a href='0048-ai-answers-eat-your-ad-business.html'>AI answers eat your ad business</a></li>
-<li><a href='0049-evaluating-agents-by-trajectory-not-just-outcome.html'>Evaluating agents by trajectory, not just outcome</a></li>
+<li><a href='0049-evaluating-agents-by-trajectory-not-just-outcome.html'>Evaluating agents by trajectory not just outcome</a></li>
 <li><a href='0050-capstone-your-first-year-as-ai-pm-payments.html'>Capstone: your first year as AI PM, payments</a></li>
 </ul></details>
 <details class='nav-group'><summary>Forward Deployed PM<span class='count'>10</span></summary><ul>
@@ -83,73 +83,64 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="rag-at-scale-freshness-cost-and-quality">RAG at scale: freshness, cost and quality</h1>
-<blockquote>Company numbers are hypothetical teaching data, not internal or leaked figures.</blockquote>
-<h2 id="prompt">Prompt</h2>
-<p>You are the AI product management lead facing this situation: <strong>RAG at scale: freshness, cost and quality</strong>. The interviewer wants a decision, not a survey: clarify, structure, quantify with labelled hypothetical numbers, recommend, and defend the trade-off under follow-ups.</p>
-<h2 id="clarifying-questions-to-ask-first">Clarifying questions to ask first</h2>
+<h2 id="prompt-objective-and-constraints">Prompt, objective and constraints</h2>
+<p>Your support copilot answers from 2 million help articles, tickets and docs. Answers cite stale policies, the index rebuild takes nine hours, and inference plus retrieval costs tripled as usage grew. You own the RAG platform. Objective: keep answers grounded and current while bending the cost curve, without a quality regression users notice. Constraints: policy docs change daily, some content is permission-restricted, and p95 answer latency must stay under 4 seconds. Figures are hypothetical.</p>
+<h2 id="clarifying-questions-and-the-assumption-i-would-state">Clarifying questions — and the assumption I would state</h2>
 <ul>
-<li>Who is affected, how many, and what does success look like in one metric plus one guardrail?</li>
-<li>What is the time horizon and what is explicitly out of scope?</li>
-<li>What data exists today, and where is it known to lie?</li>
-<li>What constraints are hard: budget, latency, regulation, team size, existing contracts?</li>
+<li>What freshness does each content type need — policy today, archived tickets whenever? I assume tiered freshness, not uniform real-time.</li>
+<li>Where do wrong answers come from: retrieval misses, stale chunks, or generation ignoring context? Each has a different fix and budget.</li>
+<li>What is cost per answered question today, split retrieval versus generation? Optimising the wrong half wastes a quarter.</li>
+<li>Which content is permission-scoped, and must retrieval enforce it before ranking?</li>
 </ul>
 <h2 id="structure">Structure</h2>
 <ol>
-<li><strong>Frame</strong> — restate the problem as an outcome gap with a measurable baseline.</li>
-<li><strong>Segment</strong> — split users/requests by value and risk; the average hides the decision.</li>
-<li><strong>Options</strong> — at least three: do nothing/minimal, the recommended path, and the aggressive path.</li>
-<li><strong>Economics</strong> — cost per successful outcome, not cost per attempt; include human review and failure cost.</li>
-<li><strong>Risk and guardrails</strong> — worst credible failure, detection, rollback, owner.</li>
-<li><strong>Rollout</strong> — smallest measurable launch, eval gate, expansion criteria, kill criterion.</li>
+<li>Diagnose errors by stage with a labelled failure set. 2. Tier freshness and index incrementally. 3. Cut cost via routing, caching and chunk discipline. 4. Gate changes on groundedness evals, not vibes.</li>
 </ol>
-<h2 id="model-solution-outline">Model solution outline</h2>
-<p>Start from the metric tree: primary outcome, input metrics you control, guardrails you must not break. Hypothetical sizing example (labelled teaching numbers): if 100,000 monthly users hit this flow and 8% fail today, that is 8,000 failures; halving failure at a fully-loaded cost of 2 units per attempt costs 200,000 units to save 4,000 failures — 50 units per saved failure. Compare that with the value of a saved failure before recommending anything. Sensitivity-check the two numbers that flip the decision and say so out loud.</p>
-<p>Then design the intervention in layers: deterministic rules for the known-safe slice, model/AI for the ambiguous middle, human review for the high-stakes tail. Each layer needs an eval set, a quality bar, and monitoring that would catch silent degradation — acceptance rate alone lies, so pair it with outcome and complaint metrics.</p>
-<h2 id="alternate-solutions">Alternate solutions</h2>
-<ul>
-<li><strong>Minimal / rules-first</strong> — wins when volume is low, stakes are high, or data is thin; loses on coverage and maintenance.</li>
-<li><strong>Platform / build-for-reuse</strong> — wins when three or more teams share the problem; loses on time-to-first-value.</li>
-<li><strong>Buy / partner</strong> — wins when the capability is undifferentiated and time matters; loses on unit cost at scale and roadmap control.</li>
-</ul>
-<p>State the evidence that would switch you between these.</p>
-<h2 id="scaling">Scaling</h2>
-<p>At 10x: unit cost, latency tail, and review-queue capacity break first — automate triage, cache, and tier by risk. At 100x: data freshness, abuse, and organisational ownership break — you need platform guardrails, budgets per team, and evals in CI, not heroics.</p>
-<h2 id="deployment-aws-google-cloud-azure">Deployment — AWS / Google Cloud / Azure</h2>
-<div class='table-wrap'><table><thead><tr><th>Layer</th><th>AWS</th><th>Google Cloud</th><th>Azure</th></tr></thead><tbody>
-<tr><td>Model serving</td><td>Bedrock / SageMaker</td><td>Vertex AI / Gemini Enterprise</td><td>Microsoft Foundry / Azure OpenAI</td></tr>
-<tr><td>Retrieval</td><td>OpenSearch / Kendra</td><td>Vertex AI Search</td><td>Azure AI Search</td></tr>
-<tr><td>Orchestration</td><td>Step Functions / Lambda</td><td>Cloud Run / Workflows</td><td>Container Apps / Functions</td></tr>
-<tr><td>Observability</td><td>CloudWatch / X-Ray</td><td>Cloud Monitoring / Trace</td><td>Azure Monitor / App Insights</td></tr>
-<tr><td>Identity &amp; policy</td><td>IAM / SCPs</td><td>IAM / VPC-SC</td><td>Entra ID / Azure Policy</td></tr>
-</tbody></table></div>
-<p>Pick based on data gravity and existing identity, not feature checklists; keep the eval and prompt layer portable.</p>
+<h2 id="model-solution">Model solution</h2>
+<p>Build the failure taxonomy first. Hypothetical audit of 600 bad answers: 38% retrieval missed the right doc, 27% retrieved a stale version, 20% retrieved correctly but generated beyond the context, 15% permission or formatting issues. That split directs spend: retrieval and freshness are two-thirds of the problem, so a bigger generation model — the usual request — addresses the smallest slice at the highest price.</p>
+<p>Freshness by tier: policy and pricing docs stream into the index within 5 minutes via change-data-capture; help articles hourly; historical tickets nightly. Incremental indexing with document versioning and tombstones replaces the nine-hour rebuild; every chunk carries source, version and effective date, and the answer cites them, so staleness is visible rather than silent. Deletions propagate as fast as additions — a removed policy that still answers questions is a compliance incident.</p>
+<p>Retrieval quality: hybrid BM25+vector with metadata filters (product, region, permission) applied before ranking, rerank top 50 to top 6, and tune chunking by content type — 300–500 tokens with heading context for articles, smaller for policy clauses. Evaluate with a golden set of 800 questions with known source docs: recall@6 and groundedness (claims supported by cited chunks) as release gates.</p>
+<p>Cost: hypothetical 3m questions/month at $0.021 each = $63k monthly. Levers: semantic cache for repeated questions (28% hit rate saves ~$17k), small-model routing for simple lookups (40% of traffic at a fifth of generation cost), context trimming from 6 chunks to 4 where reranker confidence is high, and embedding-model right-sizing. Combined, cost per question falls toward $0.011 — roughly $30k/month saved — while groundedness gates prove quality held. Latency budget: retrieval 250ms, rerank 150ms, generation streaming first token under 900ms.</p>
+<h2 id="sensitivity-what-would-change-the-decision">Sensitivity — what would change the decision</h2>
+<p>Sensitivity check: if policy documents change hourly rather than daily, streaming ingestion moves from optimisation to prerequisite, and cache invalidation must be version-driven or caching gets disabled for policy content. If question volume is mostly long-tail unique queries, semantic cache hit rates collapse and routing savings must carry the cost case. Measure cacheability and change rates per content tier in the first month; the architecture should follow those distributions rather than a uniform freshness promise nobody needs.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>[Documents] --&gt; [Tiered freshness: incremental indexing]
+                        |
+[Question] --&gt; [Semantic cache] --hit--&gt; [Cached answer]
+                    | miss
+                    v
+              [Retrieval: permission-filtered] --&gt; [Rerank]
+                    |
+                    v
+              [Small/large model routing] --&gt; [Grounded answer + cites]
+                    |
+              [Failure taxonomy + groundedness eval gate]</code></pre>
+<h2 id="two-alternates-when-each-wins">Two alternates — when each wins</h2>
+<p><strong>Fine-tune a model on the corpus instead of RAG.</strong> Wins on latency and fluency for stable knowledge; loses on freshness, citations and permission scoping — fatal when policies change daily. <strong>Long-context stuffing: skip retrieval, send whole docs.</strong> Wins for small, stable corpora; loses on cost and latency at 2m documents and still needs permission filtering. Revisit if context costs fall another order of magnitude.</p>
+<h2 id="scaling-and-deployment-aws-google-cloud-azure">Scaling and deployment — AWS / Google Cloud / Azure</h2>
+<p>At 10× corpus or traffic, index sharding, embedding refresh pipelines and cache invalidation dominate; version embedding models with dual-index cutover and monitor recall per shard. Deployment: OpenSearch/Kendra with Bedrock on AWS, Vertex AI Search/Vector Search with Gemini on Google Cloud, Azure AI Search with Azure OpenAI on Azure; stream changes via Kinesis/Pub/Sub/Event Hubs, store chunks and golden sets in S3/GCS/Blob, and enforce permissions in the retrieval layer using IAM/IAM-equivalent identities, never in the prompt.</p>
 <h2 id="traps">Traps</h2>
 <ul>
-<li>Solving the stated symptom without checking the baseline or segment mix.</li>
-<li>Quoting model quality without cost per successful outcome.</li>
-<li>No guardrail metric, no rollback, no owner for silent degradation.</li>
-<li>Treating hypothetical numbers as facts instead of labelled assumptions.</li>
+<li>Upgrading the generation model while retrieval misses cause most failures.</li>
+<li>Indexing deletions slowly; stale policy answers are compliance exposure, not a quality bug.</li>
+<li>Permission filtering after ranking, leaking restricted titles into context.</li>
+<li>Caching without invalidation tied to document versions, serving yesterday's policy confidently.</li>
 </ul>
-<h2 id="follow-up-questions">Follow-up questions</h2>
-<ul>
-<li>What metric would make you kill this after launch?</li>
-<li>Where does a human stay in the loop, and what does that cost at 10x?</li>
-<li>How do you eval this before launch and monitor it after?</li>
-<li>What breaks first at 10x and 100x?</li>
-<li>Build, buy, or partner — and what flips the answer?</li>
-</ul>
-<h2 id="rubric">Rubric</h2>
-<ul>
-<li><strong>Structure and framing</strong> — 20 pts</li>
-<li><strong>Quantification and economics</strong> — 25 pts</li>
-<li><strong>Solution depth and trade-offs</strong> — 25 pts</li>
-<li><strong>Risk, evals and guardrails</strong> — 15 pts</li>
-<li><strong>Communication and recommendation</strong> — 15 pts</li>
-</ul>
-<h2 id="60-90-second-closing">60-90 second closing</h2>
-<p>"My recommendation is the layered path: rules for the safe slice, AI for the ambiguous middle, humans for the high-stakes tail, launched behind an eval gate with [primary metric] and [guardrail] reviewed weekly. The decision flips if [flip condition]. The first thing I would validate this week is [cheapest falsifying experiment]."</p></article><nav class='pager'><a href='0042-novelty-or-value-long-term-holdouts-for-ai.html'>&larr; Novelty or value? Long-term holdouts for AI</a><a class='next' href='0044-prompt-injection-exfiltrates-customer-data.html'>Prompt injection exfiltrates customer data &rarr;</a></nav>
+<h2 id="follow-ups-with-model-answers">Follow-ups with model answers</h2>
+<p><strong>Reranker adds latency. Worth it?</strong> Measure recall@6 and groundedness with and without; hypothetical gain of 9 points recall for 150ms is worth it inside a 4-second budget, and streaming hides generation time.</p>
+<p><strong>Users ask questions the corpus cannot answer. Behaviour?</strong> Say so, offer the nearest source and a human path; an honest 'not in our docs' beats a fluent invention and the gap log becomes a content roadmap.</p>
+<p><strong>Embedding model upgrade: how do you ship it?</strong> Dual-index, shadow queries comparing recall on the golden set, gradual traffic shift, old index kept for rollback until metrics settle.</p>
+<h2 id="scoring-rubric">Scoring rubric</h2>
+<div class='table-wrap'><table><thead><tr><th>Criterion</th><th>Strong evidence</th></tr></thead><tbody>
+<tr><td>Diagnosis</td><td>Failure taxonomy by stage directing spend</td></tr>
+<tr><td>Freshness</td><td>Tiered streaming index, versioned chunks, fast deletions</td></tr>
+<tr><td>Quality gates</td><td>Golden set recall and groundedness as release blockers</td></tr>
+<tr><td>Cost curve</td><td>Cache, routing and context discipline with quality held</td></tr>
+</tbody></table></div>
+<h2 id="60-90-second-closing">60–90 second closing</h2>
+<p>Most bad answers are retrieval and freshness failures wearing a model costume. I would tier freshness — policies in minutes, tickets nightly — index incrementally with versioned, cited chunks, and enforce permissions before ranking. Hybrid retrieval with reranking fixes the misses; semantic caching and small-model routing roughly halve cost per question on hypothetical numbers. Every change passes golden-set recall and groundedness gates before users see it. RAG at scale is a data-engineering discipline with a model attached, and budgeting it that way is what keeps answers current, grounded and affordable.</p></article><nav class='pager'><a href='0042-novelty-or-value-long-term-holdouts-for-ai.html'>&larr; Novelty or value? Long-term holdouts for AI</a><a class='next' href='0044-prompt-injection-exfiltrates-customer-data.html'>Prompt injection exfiltrates customer data &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#clarifying-questions-to-ask-first'>Clarifying questions to ask first</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution-outline'>Model solution outline</a><a class='toc-2' href='#alternate-solutions'>Alternate solutions</a><a class='toc-2' href='#scaling'>Scaling</a><a class='toc-2' href='#deployment-aws-google-cloud-azure'>Deployment — AWS / Google Cloud / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-up-questions'>Follow-up questions</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#60-90-second-closing'>60-90 second closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt-objective-and-constraints'>Prompt, objective and constraints</a><a class='toc-2' href='#clarifying-questions-and-the-assumption-i-would-state'>Clarifying questions — and the assumption I would state</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution'>Model solution</a><a class='toc-2' href='#sensitivity-what-would-change-the-decision'>Sensitivity — what would change the decision</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#two-alternates-when-each-wins'>Two alternates — when each wins</a><a class='toc-2' href='#scaling-and-deployment-aws-google-cloud-azure'>Scaling and deployment — AWS / Google Cloud / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-ups-with-model-answers'>Follow-ups with model answers</a><a class='toc-2' href='#scoring-rubric'>Scoring rubric</a><a class='toc-2' href='#60-90-second-closing'>60–90 second closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

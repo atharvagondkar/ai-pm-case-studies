@@ -62,7 +62,7 @@
 <li><a href='0046-the-ai-companion-users-cannot-quit.html'>The AI companion users cannot quit</a></li>
 <li><a href='0047-clinical-documentation-copilot-in-hospitals.html'>Clinical documentation copilot in hospitals</a></li>
 <li><a href='0048-ai-answers-eat-your-ad-business.html'>AI answers eat your ad business</a></li>
-<li><a href='0049-evaluating-agents-by-trajectory-not-just-outcome.html'>Evaluating agents by trajectory, not just outcome</a></li>
+<li><a href='0049-evaluating-agents-by-trajectory-not-just-outcome.html'>Evaluating agents by trajectory not just outcome</a></li>
 <li><a href='0050-capstone-your-first-year-as-ai-pm-payments.html'>Capstone: your first year as AI PM, payments</a></li>
 </ul></details>
 <details class='nav-group'><summary>Forward Deployed PM<span class='count'>10</span></summary><ul>
@@ -83,73 +83,80 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="latency-vs-quality-routing-models-by-moment">Latency vs quality: routing models by moment</h1>
-<blockquote>Company numbers are hypothetical teaching data, not internal or leaked figures.</blockquote>
-<h2 id="prompt">Prompt</h2>
-<p>You are the AI product management lead facing this situation: <strong>Latency vs quality: routing models by moment</strong>. The interviewer wants a decision, not a survey: clarify, structure, quantify with labelled hypothetical numbers, recommend, and defend the trade-off under follow-ups.</p>
-<h2 id="clarifying-questions-to-ask-first">Clarifying questions to ask first</h2>
+<blockquote>All company numbers below are hypothetical teaching data, invented for this case.</blockquote>
+<h2 id="prompt-objective-and-constraints">Prompt, objective and constraints</h2>
+<p>Your AI product is too slow in interactive moments and not smart enough in complex ones; one model for everything fails both. Objective: design model routing by moment/task that meets latency budgets, quality bars, and cost targets. Constraints: p95 latency matters more than average, routing errors send hard tasks to weak models, streaming UX can mask some latency.</p>
+<h2 id="clarifying-questions">Clarifying questions</h2>
 <ul>
-<li>Who is affected, how many, and what does success look like in one metric plus one guardrail?</li>
-<li>What is the time horizon and what is explicitly out of scope?</li>
-<li>What data exists today, and where is it known to lie?</li>
-<li>What constraints are hard: budget, latency, regulation, team size, existing contracts?</li>
+<li>Interaction moments: autocomplete, chat, background analysis, batch?</li>
+<li>Latency budget per moment; where does user wait vs work async?</li>
+<li>Quality bar per task and cost of error?</li>
+<li>Traffic mix and cost per model tier?</li>
+<li>Fallback/escalation options when small model is uncertain?</li>
 </ul>
 <h2 id="structure">Structure</h2>
 <ol>
-<li><strong>Frame</strong> — restate the problem as an outcome gap with a measurable baseline.</li>
-<li><strong>Segment</strong> — split users/requests by value and risk; the average hides the decision.</li>
-<li><strong>Options</strong> — at least three: do nothing/minimal, the recommended path, and the aggressive path.</li>
-<li><strong>Economics</strong> — cost per successful outcome, not cost per attempt; include human review and failure cost.</li>
-<li><strong>Risk and guardrails</strong> — worst credible failure, detection, rollback, owner.</li>
-<li><strong>Rollout</strong> — smallest measurable launch, eval gate, expansion criteria, kill criterion.</li>
+<li>Map moments × latency budget × quality need × volume.</li>
+<li>Router design: rules first, classifier second, confidence escalation.</li>
+<li>Streaming/caching/async patterns to hide or avoid latency.</li>
+<li>Measurement: quality/latency/cost per route, router accuracy.</li>
 </ol>
-<h2 id="model-solution-outline">Model solution outline</h2>
-<p>Start from the metric tree: primary outcome, input metrics you control, guardrails you must not break. Hypothetical sizing example (labelled teaching numbers): if 100,000 monthly users hit this flow and 8% fail today, that is 8,000 failures; halving failure at a fully-loaded cost of 2 units per attempt costs 200,000 units to save 4,000 failures — 50 units per saved failure. Compare that with the value of a saved failure before recommending anything. Sensitivity-check the two numbers that flip the decision and say so out loud.</p>
-<p>Then design the intervention in layers: deterministic rules for the known-safe slice, model/AI for the ambiguous middle, human review for the high-stakes tail. Each layer needs an eval set, a quality bar, and monitoring that would catch silent degradation — acceptance rate alone lies, so pair it with outcome and complaint metrics.</p>
-<h2 id="alternate-solutions">Alternate solutions</h2>
+<h2 id="model-solution">Model solution</h2>
+<p>Hypothetical moment map:</p>
 <ul>
-<li><strong>Minimal / rules-first</strong> — wins when volume is low, stakes are high, or data is thin; loses on coverage and maintenance.</li>
-<li><strong>Platform / build-for-reuse</strong> — wins when three or more teams share the problem; loses on time-to-first-value.</li>
-<li><strong>Buy / partner</strong> — wins when the capability is undifferentiated and time matters; loses on unit cost at scale and roadmap control.</li>
+<li><strong>Autocomplete/inline:</strong> budget &lt;300ms to first token, volume 60%, quality need modest → small/fast model, aggressive caching, short outputs.</li>
+<li><strong>Interactive chat/Q&amp;A:</strong> first token &lt;1s, full answer streaming, volume 30% → mid model; escalate to large when complexity/confidence signals demand.</li>
+<li><strong>Complex analysis/agents:</strong> minutes acceptable async, volume 8% → large model with tools, progress UI, notify on completion.</li>
+<li><strong>Batch/background:</strong> hours, volume 2% → cheapest capable model, off-peak, spot capacity where possible.</li>
 </ul>
-<p>State the evidence that would switch you between these.</p>
-<h2 id="scaling">Scaling</h2>
-<p>At 10x: unit cost, latency tail, and review-queue capacity break first — automate triage, cache, and tier by risk. At 100x: data freshness, abuse, and organisational ownership break — you need platform guardrails, budgets per team, and evals in CI, not heroics.</p>
-<h2 id="deployment-aws-google-cloud-azure">Deployment — AWS / Google Cloud / Azure</h2>
-<div class='table-wrap'><table><thead><tr><th>Layer</th><th>AWS</th><th>Google Cloud</th><th>Azure</th></tr></thead><tbody>
-<tr><td>Model serving</td><td>Bedrock / SageMaker</td><td>Vertex AI / Gemini Enterprise</td><td>Microsoft Foundry / Azure OpenAI</td></tr>
-<tr><td>Retrieval</td><td>OpenSearch / Kendra</td><td>Vertex AI Search</td><td>Azure AI Search</td></tr>
-<tr><td>Orchestration</td><td>Step Functions / Lambda</td><td>Cloud Run / Workflows</td><td>Container Apps / Functions</td></tr>
-<tr><td>Observability</td><td>CloudWatch / X-Ray</td><td>Cloud Monitoring / Trace</td><td>Azure Monitor / App Insights</td></tr>
-<tr><td>Identity &amp; policy</td><td>IAM / SCPs</td><td>IAM / VPC-SC</td><td>Entra ID / Azure Policy</td></tr>
-</tbody></table></div>
-<p>Pick based on data gravity and existing identity, not feature checklists; keep the eval and prompt layer portable.</p>
+<p>Router: deterministic rules first (surface, task type, input length, customer tier), then lightweight classifier for complexity/intent, then confidence-based escalation: small model answers, verifier/confidence check triggers large-model retry for low-confidence or high-stakes cases. Hypothetical mix after routing: 65% small ($0.001/req), 27% mid ($0.008), 8% large ($0.05) → blended $0.0068/req vs all-large $0.05 — 86% cost reduction; p95 first-token in interactive surfaces improves from 2.8s to 0.7s hypothetical.</p>
+<p>Quality protection: eval set per route; router accuracy measured (hard tasks misrouted to small model target &lt;2%); escalation rate monitored (too low = under-escalation, too high = router useless); user-visible quality by surface, not blended. A/B test routing policy vs single-model baseline on task success, latency, cost.</p>
+<p>UX patterns: streaming everywhere interactive; optimistic UI; async with progress and notification for analysis; prefetching likely next actions; cache common answers with freshness rules. Perceived latency is a design variable, not only infrastructure.</p>
+<p>Failure handling: timeouts fall back to smaller/faster model with graceful degradation message; circuit breakers per provider; queueing for batch; never let large-model outage kill autocomplete.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>[User moment] --&gt; [Router: surface + task + tier rules]
+                              |
+                    [Complexity classifier]
+          +-------------------+-------------------+------------------+
+          | autocomplete      | interactive       | complex / batch
+          v                   v                   v
+   [Small model, cache] [Mid model, stream]  [Large model, async]
+          |                   |                   |
+          +---- confidence low? escalate ---------+
+                              |
+              [Quality / latency / cost measured per route]</code></pre>
+<h2 id="two-alternates-and-when-each-wins">Two alternates, and when each wins</h2>
+<ul>
+<li><strong>Single best model everywhere.</strong> Wins for low volume or uniform high-stakes tasks; loses on cost and interactive latency at scale.</li>
+<li><strong>User chooses model (fast/smart toggle).</strong> Wins for power users who understand trade-off; loses for mainstream users who should not need to think about it — offer as override, not primary design.</li>
+</ul>
+<h2 id="metrics-and-guardrails">Metrics and guardrails</h2>
+<p>p50/p95 first-token and total latency by surface, task success/quality by route, router misroute rate, escalation rate, blended cost per successful outcome. Guardrail: quality drop in any surface &gt;2 points pauses routing change.</p>
+<h2 id="scaling-and-deployment-aws-gcp-azure">Scaling and deployment — AWS / GCP / Azure</h2>
+<p>Model gateway routing across Bedrock/Vertex/Azure OpenAI models, possibly multi-provider for resilience; regional deployment for latency; provisioned throughput for predictable interactive load, on-demand for batch. Log route decisions for eval and cost attribution.</p>
 <h2 id="traps">Traps</h2>
 <ul>
-<li>Solving the stated symptom without checking the baseline or segment mix.</li>
-<li>Quoting model quality without cost per successful outcome.</li>
-<li>No guardrail metric, no rollback, no owner for silent degradation.</li>
-<li>Treating hypothetical numbers as facts instead of labelled assumptions.</li>
+<li>Optimising average latency while p95 ruins experience.</li>
+<li>Router trained on biased labels; hard tasks misrouted silently.</li>
+<li>Cost saving celebrated while quality slice drops unmeasured.</li>
+<li>No fallback when large model provider degrades.</li>
+<li>Making users choose models to hide routing failure.</li>
 </ul>
-<h2 id="follow-up-questions">Follow-up questions</h2>
-<ul>
-<li>What metric would make you kill this after launch?</li>
-<li>Where does a human stay in the loop, and what does that cost at 10x?</li>
-<li>How do you eval this before launch and monitor it after?</li>
-<li>What breaks first at 10x and 100x?</li>
-<li>Build, buy, or partner — and what flips the answer?</li>
-</ul>
-<h2 id="rubric">Rubric</h2>
-<ul>
-<li><strong>Structure and framing</strong> — 20 pts</li>
-<li><strong>Quantification and economics</strong> — 25 pts</li>
-<li><strong>Solution depth and trade-offs</strong> — 25 pts</li>
-<li><strong>Risk, evals and guardrails</strong> — 15 pts</li>
-<li><strong>Communication and recommendation</strong> — 15 pts</li>
-</ul>
-<h2 id="60-90-second-closing">60-90 second closing</h2>
-<p>"My recommendation is the layered path: rules for the safe slice, AI for the ambiguous middle, humans for the high-stakes tail, launched behind an eval gate with [primary metric] and [guardrail] reviewed weekly. The decision flips if [flip condition]. The first thing I would validate this week is [cheapest falsifying experiment]."</p></article><nav class='pager'><a href='0028-fine-tune-vs-rag-vs-prompt-choosing-the-approach.html'>&larr; Fine-tune vs RAG vs prompt: choosing the approach</a><a class='next' href='0030-acceptance-rate-is-lying-to-you.html'>Acceptance rate is lying to you &rarr;</a></nav>
+<h2 id="follow-ups-with-answers">Follow-ups, with answers</h2>
+<p><strong>Small model quality improves monthly.</strong> Re-eval routes quarterly; routing table is a living policy, savings compound.</p>
+<p><strong>Escalation doubles latency for hard cases.</strong> Stream small-model draft while large model works, or show progress; hard cases justify wait if communicated.</p>
+<p><strong>Enterprise demands best model always.</strong> Tier-based routing: premium accounts get larger-model floor, priced accordingly.</p>
+<p><strong>Router classifier itself errs.</strong> Rules + confidence escalation + eval per route; misroute rate is a first-class metric with budget.</p>
+<h2 id="rollout-and-decision-timeline">Rollout and decision timeline</h2>
+<p>Weeks 1–2: moment mapping with latency budgets, per-route eval sets, gateway routing by deterministic rules, logging of route decisions. Weeks 3–4: complexity classifier and confidence escalation in shadow mode, comparing routed quality/latency/cost against single-model baseline without user impact. Week 5: A/B routing policy on interactive surfaces with per-surface quality guardrails; async analysis surfaces follow. Gate: p95 latency targets met, quality within two points per surface, misroute rate under 2%, blended cost saving realised. Sensitivity: if escalation rate is very high, classifier thresholds or small-model capability need work before savings are real; if quality holds with more small-model share, expand cautiously. Quarterly route re-evaluation as model prices and capabilities shift; routing table changes go through eval like any launch.</p>
+<p>Caching deserves explicit policy within routing: exact-match caches for repeated questions, semantic caches only where stale or approximate answers are safe, and per-tenant cache isolation so one customer's answer never serves another. Cache hit rate is a latency and cost lever, but a wrong cached answer delivered instantly is still wrong. Set freshness TTLs by content type and invalidate on source changes, especially for pricing, policy, and account-specific data.</p>
+<p>Routing, done well, is invisible to users and obvious in the cost and latency dashboards.</p>
+<h2 id="rubric-100">Rubric (/100)</h2>
+<p>Moment/latency/quality mapping 25 · router and escalation design 30 · quantified cost/latency impact 20 · quality measurement per route 15 · fallback/UX patterns 10.</p>
+<h2 id="60-90-second-closing">60–90 second closing</h2>
+<p>"One model cannot be fastest and smartest and cheapest. Map moments: autocomplete needs under 300 milliseconds, chat needs streaming within a second, complex analysis can run async for minutes. Route by rules first, complexity classifier second, confidence escalation third — small model by default, large model when stakes or uncertainty demand. Hypothetically that blends to under a cent per request versus five cents all-large, an 86% saving, while interactive p95 first-token falls from 2.8 to 0.7 seconds. Protect quality with per-route evals and a misroute budget under 2%, stream everything interactive, and fall back gracefully when providers degrade."</p></article><nav class='pager'><a href='0028-fine-tune-vs-rag-vs-prompt-choosing-the-approach.html'>&larr; Fine-tune vs RAG vs prompt: choosing the approach</a><a class='next' href='0030-acceptance-rate-is-lying-to-you.html'>Acceptance rate is lying to you &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#clarifying-questions-to-ask-first'>Clarifying questions to ask first</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution-outline'>Model solution outline</a><a class='toc-2' href='#alternate-solutions'>Alternate solutions</a><a class='toc-2' href='#scaling'>Scaling</a><a class='toc-2' href='#deployment-aws-google-cloud-azure'>Deployment — AWS / Google Cloud / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-up-questions'>Follow-up questions</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#60-90-second-closing'>60-90 second closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt-objective-and-constraints'>Prompt, objective and constraints</a><a class='toc-2' href='#clarifying-questions'>Clarifying questions</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution'>Model solution</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#two-alternates-and-when-each-wins'>Two alternates, and when each wins</a><a class='toc-2' href='#metrics-and-guardrails'>Metrics and guardrails</a><a class='toc-2' href='#scaling-and-deployment-aws-gcp-azure'>Scaling and deployment — AWS / GCP / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-ups-with-answers'>Follow-ups, with answers</a><a class='toc-2' href='#rollout-and-decision-timeline'>Rollout and decision timeline</a><a class='toc-2' href='#rubric-100'>Rubric (/100)</a><a class='toc-2' href='#60-90-second-closing'>60–90 second closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

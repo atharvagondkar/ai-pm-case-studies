@@ -62,7 +62,7 @@
 <li><a href='0046-the-ai-companion-users-cannot-quit.html'>The AI companion users cannot quit</a></li>
 <li><a href='0047-clinical-documentation-copilot-in-hospitals.html'>Clinical documentation copilot in hospitals</a></li>
 <li><a href='0048-ai-answers-eat-your-ad-business.html'>AI answers eat your ad business</a></li>
-<li><a href='0049-evaluating-agents-by-trajectory-not-just-outcome.html'>Evaluating agents by trajectory, not just outcome</a></li>
+<li><a href='0049-evaluating-agents-by-trajectory-not-just-outcome.html'>Evaluating agents by trajectory not just outcome</a></li>
 <li><a href='0050-capstone-your-first-year-as-ai-pm-payments.html'>Capstone: your first year as AI PM, payments</a></li>
 </ul></details>
 <details class='nav-group'><summary>Forward Deployed PM<span class='count'>10</span></summary><ul>
@@ -83,73 +83,86 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="build-the-eval-set-before-replacing-rules-with-ml">Build the eval set before replacing rules with ML</h1>
-<blockquote>Company numbers are hypothetical teaching data, not internal or leaked figures.</blockquote>
-<h2 id="prompt">Prompt</h2>
-<p>You are the AI product management lead facing this situation: <strong>Build the eval set before replacing rules with ML</strong>. The interviewer wants a decision, not a survey: clarify, structure, quantify with labelled hypothetical numbers, recommend, and defend the trade-off under follow-ups.</p>
-<h2 id="clarifying-questions-to-ask-first">Clarifying questions to ask first</h2>
+<blockquote>All company numbers below are hypothetical teaching data, invented for this case.</blockquote>
+<h2 id="prompt-objective-and-constraints">Prompt, objective and constraints</h2>
+<p>A rules engine classifies support tickets into 24 queues; accuracy is plateauing and rules are a maintenance swamp. ML team wants to replace it with a model next sprint. Objective: design the evaluation set and launch gate so you can prove the model is better — and catch where it is worse — before customers do. Constraints: historical labels are noisy (agents re-route silently), some queues are rare but critical (fraud, safety), traffic mix shifts seasonally.</p>
+<h2 id="clarifying-questions">Clarifying questions</h2>
 <ul>
-<li>Who is affected, how many, and what does success look like in one metric plus one guardrail?</li>
-<li>What is the time horizon and what is explicitly out of scope?</li>
-<li>What data exists today, and where is it known to lie?</li>
-<li>What constraints are hard: budget, latency, regulation, team size, existing contracts?</li>
+<li>What is the cost of each confusion pair — fraud→billing vs billing→fraud are not equal?</li>
+<li>How were historical labels created, and what is estimated label noise?</li>
+<li>Which queues are critical regardless of volume?</li>
+<li>What latency and cost envelope must the model meet?</li>
+<li>Who owns labelling budget and adjudication of disagreements?</li>
 </ul>
 <h2 id="structure">Structure</h2>
 <ol>
-<li><strong>Frame</strong> — restate the problem as an outcome gap with a measurable baseline.</li>
-<li><strong>Segment</strong> — split users/requests by value and risk; the average hides the decision.</li>
-<li><strong>Options</strong> — at least three: do nothing/minimal, the recommended path, and the aggressive path.</li>
-<li><strong>Economics</strong> — cost per successful outcome, not cost per attempt; include human review and failure cost.</li>
-<li><strong>Risk and guardrails</strong> — worst credible failure, detection, rollback, owner.</li>
-<li><strong>Rollout</strong> — smallest measurable launch, eval gate, expansion criteria, kill criterion.</li>
+<li>Define the decision the eval must support: ship, shadow, or stop.</li>
+<li>Sampling: representative core + stratified critical slices + adversarial set.</li>
+<li>Labelling protocol with agreement measurement.</li>
+<li>Metrics: cost-weighted error, per-queue precision/recall, calibration.</li>
+<li>Gate thresholds and ongoing drift monitoring.</li>
 </ol>
-<h2 id="model-solution-outline">Model solution outline</h2>
-<p>Start from the metric tree: primary outcome, input metrics you control, guardrails you must not break. Hypothetical sizing example (labelled teaching numbers): if 100,000 monthly users hit this flow and 8% fail today, that is 8,000 failures; halving failure at a fully-loaded cost of 2 units per attempt costs 200,000 units to save 4,000 failures — 50 units per saved failure. Compare that with the value of a saved failure before recommending anything. Sensitivity-check the two numbers that flip the decision and say so out loud.</p>
-<p>Then design the intervention in layers: deterministic rules for the known-safe slice, model/AI for the ambiguous middle, human review for the high-stakes tail. Each layer needs an eval set, a quality bar, and monitoring that would catch silent degradation — acceptance rate alone lies, so pair it with outcome and complaint metrics.</p>
-<h2 id="alternate-solutions">Alternate solutions</h2>
+<h2 id="model-solution">Model solution</h2>
+<p>Hypothetical volume: 300,000 tickets/month. Rules accuracy measured properly (not assumed): sample 2,000 recent tickets, dual-label with adjudication; rules score 81% exact-queue, but cost-weighted error is dominated by 1.2% of fraud/safety tickets misrouted to general queues, adding a day of delay.</p>
+<p>Eval set construction (total ~4,000):</p>
 <ul>
-<li><strong>Minimal / rules-first</strong> — wins when volume is low, stakes are high, or data is thin; loses on coverage and maintenance.</li>
-<li><strong>Platform / build-for-reuse</strong> — wins when three or more teams share the problem; loses on time-to-first-value.</li>
-<li><strong>Buy / partner</strong> — wins when the capability is undifferentiated and time matters; loses on unit cost at scale and roadmap control.</li>
+<li><strong>Representative core 2,000:</strong> random sample of last 60 days, preserving natural mix — estimates headline performance.</li>
+<li><strong>Critical slices 1,200:</strong> 200 each from fraud, safety, legal, VIP, outage, billing-dispute queues (oversampled) — estimates tail performance where cost lives.</li>
+<li><strong>Adversarial/edge 800:</strong> multi-intent tickets, sarcasm, non-native English, pasted error logs, very short ("still broken"), tickets mentioning two products.</li>
 </ul>
-<p>State the evidence that would switch you between these.</p>
-<h2 id="scaling">Scaling</h2>
-<p>At 10x: unit cost, latency tail, and review-queue capacity break first — automate triage, cache, and tier by risk. At 100x: data freshness, abuse, and organisational ownership break — you need platform guardrails, budgets per team, and evals in CI, not heroics.</p>
-<h2 id="deployment-aws-google-cloud-azure">Deployment — AWS / Google Cloud / Azure</h2>
-<div class='table-wrap'><table><thead><tr><th>Layer</th><th>AWS</th><th>Google Cloud</th><th>Azure</th></tr></thead><tbody>
-<tr><td>Model serving</td><td>Bedrock / SageMaker</td><td>Vertex AI / Gemini Enterprise</td><td>Microsoft Foundry / Azure OpenAI</td></tr>
-<tr><td>Retrieval</td><td>OpenSearch / Kendra</td><td>Vertex AI Search</td><td>Azure AI Search</td></tr>
-<tr><td>Orchestration</td><td>Step Functions / Lambda</td><td>Cloud Run / Workflows</td><td>Container Apps / Functions</td></tr>
-<tr><td>Observability</td><td>CloudWatch / X-Ray</td><td>Cloud Monitoring / Trace</td><td>Azure Monitor / App Insights</td></tr>
-<tr><td>Identity &amp; policy</td><td>IAM / SCPs</td><td>IAM / VPC-SC</td><td>Entra ID / Azure Policy</td></tr>
-</tbody></table></div>
-<p>Pick based on data gravity and existing identity, not feature checklists; keep the eval and prompt layer portable.</p>
+<p>Freeze the set with version control; never train on it. Refresh quarterly with new samples, keeping a fixed regression subset.</p>
+<p>Labelling: two trained labellers per ticket using a written taxonomy guide with examples; disagreements adjudicated by a senior agent. Measure inter-rater agreement (Cohen's kappa target ≥0.8); queues below that have a taxonomy problem, not a model problem — fix definitions first. Budget hypothetically: 4,000 × 2 labels × 90 seconds ≈ 200 hours; at $25/hour ≈ $5,000. Cheap insurance against a bad launch.</p>
+<p>Metrics and gate:</p>
+<ul>
+<li>Cost-weighted error: assign each confusion pair a cost (fraud→general = 50, general→fraud = 5, billing→technical = 3...). Model must beat rules by ≥20% on cost-weighted error, not just accuracy.</li>
+<li>Per-critical-queue recall ≥ rules recall, with fraud recall ≥98% absolute.</li>
+<li>No queue precision drops &gt;5 points (protects downstream teams from floods).</li>
+<li>Calibration: when model confidence &lt;0.7, route to human triage; measure coverage vs accuracy at that threshold.</li>
+<li>Shadow mode 2 weeks on live traffic comparing model vs rules vs final agent routing before any customer impact.</li>
+</ul>
+<p>Hypothetical result pattern to expect: model 87% accuracy, cost-weighted error down 35%, but legal recall 91% vs rules 96% — gate fails, hybrid ships: model for 22 queues, rules retained as guardrail for legal/fraud patterns. That is a success of the eval, not a failure of the model.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>[Production tickets] --&gt; [Sampling: representative core]
+                              + [critical slices oversampled]
+                              + [adversarial set]
+                                      |
+                                      v
+                    [2 labellers + adjudication, kappa check]
+                                      |
+                                      v
+              [Frozen eval set] --&gt; [Rules vs ML: cost-weighted error]
+                                      |
+                          [Ship / shadow / stop gate]</code></pre>
+<h2 id="two-alternates-and-when-each-wins">Two alternates, and when each wins</h2>
+<ul>
+<li><strong>Ship model, monitor production metrics.</strong> Wins if misrouting cost is low and reversible; loses here because silent re-routing hides errors and critical queues are rare.</li>
+<li><strong>Keep rules, add ML only for unclassified.</strong> Wins if rules are actually strong on critical slices; loses on maintenance and coverage of new ticket types.</li>
+</ul>
+<h2 id="metrics-and-guardrails">Metrics and guardrails</h2>
+<p>Gate metrics above; post-launch: re-route rate by queue, time-to-first-response for critical queues, confidence distribution drift, weekly sampled labelling of 200 live tickets. Guardrail: automatic fallback to rules if critical recall in sampled live data drops below threshold.</p>
+<h2 id="scaling-and-deployment-aws-gcp-azure">Scaling and deployment — AWS / GCP / Azure</h2>
+<p>Eval harness in CI: every model/prompt change runs the frozen set. SageMaker/Bedrock evals on AWS, Vertex AI evaluation on GCP, Azure AI Foundry evaluations on Azure — or plain code in your repo, which is often better because cost matrix and slices are custom. Store eval data with PII redaction and access control.</p>
 <h2 id="traps">Traps</h2>
 <ul>
-<li>Solving the stated symptom without checking the baseline or segment mix.</li>
-<li>Quoting model quality without cost per successful outcome.</li>
-<li>No guardrail metric, no rollback, no owner for silent degradation.</li>
-<li>Treating hypothetical numbers as facts instead of labelled assumptions.</li>
+<li>Training on the eval set, or tuning until it passes, then reporting it as unbiased.</li>
+<li>Accuracy-only gate that hides critical-queue regressions.</li>
+<li>Labels copied from historical routing, importing past mistakes as ground truth.</li>
+<li>No adversarial slice; production will supply one anyway.</li>
+<li>One-time eval with no drift monitoring after launch.</li>
 </ul>
-<h2 id="follow-up-questions">Follow-up questions</h2>
-<ul>
-<li>What metric would make you kill this after launch?</li>
-<li>Where does a human stay in the loop, and what does that cost at 10x?</li>
-<li>How do you eval this before launch and monitor it after?</li>
-<li>What breaks first at 10x and 100x?</li>
-<li>Build, buy, or partner — and what flips the answer?</li>
-</ul>
-<h2 id="rubric">Rubric</h2>
-<ul>
-<li><strong>Structure and framing</strong> — 20 pts</li>
-<li><strong>Quantification and economics</strong> — 25 pts</li>
-<li><strong>Solution depth and trade-offs</strong> — 25 pts</li>
-<li><strong>Risk, evals and guardrails</strong> — 15 pts</li>
-<li><strong>Communication and recommendation</strong> — 15 pts</li>
-</ul>
-<h2 id="60-90-second-closing">60-90 second closing</h2>
-<p>"My recommendation is the layered path: rules for the safe slice, AI for the ambiguous middle, humans for the high-stakes tail, launched behind an eval gate with [primary metric] and [guardrail] reviewed weekly. The decision flips if [flip condition]. The first thing I would validate this week is [cheapest falsifying experiment]."</p></article><nav class='pager'><a href='0007-should-ai-email-drafts-auto-send.html'>&larr; Should AI email drafts auto-send?</a><a class='next' href='0009-a-travel-booking-agent-with-human-checkpoints.html'>A travel-booking agent with human checkpoints &rarr;</a></nav>
+<h2 id="follow-ups-with-answers">Follow-ups, with answers</h2>
+<p><strong>ML team says labelling delays launch 3 weeks.</strong> Shadow mode can start now; labelling in parallel. Delay cost is small vs misrouted fraud cost — show the cost matrix.</p>
+<p><strong>Kappa is 0.62 on two queues.</strong> Taxonomy overlap; merge queues or write disambiguation rules with agents before modelling.</p>
+<p><strong>Model beats rules overall but fails one slice.</strong> Hybrid routing or targeted training data for that slice; do not average away a critical failure.</p>
+<p><strong>Traffic mix shifts at launch.</strong> Representative core re-weighted by current mix; critical slices unchanged; monitor confidence drift weekly.</p>
+<h2 id="rollout-and-decision-timeline">Rollout and decision timeline</h2>
+<p>Week 1: taxonomy guide and labelling pilot on 200 tickets to measure agreement; fix queue definitions where kappa is low before spending the full labelling budget. Weeks 2–3: full 4,000-ticket eval labelled and frozen, rules baseline scored, cost matrix signed off by Support and Fraud owners — the matrix is a business decision, not an ML artefact. Week 4: model scored offline; if gate passes, shadow mode on live traffic for two weeks comparing model, rules, and final agent routing. Launch is staged by queue: model takes queues where it clearly wins, rules retain critical slices until their recall proves out in production sampling. Sensitivity: if label noise is higher than expected, headline accuracy differences under three points are noise and the cost-weighted slice results carry the decision. Quarterly eval refresh with a fixed regression subset prevents the set ageing into irrelevance as ticket mix shifts.</p>
+<h2 id="rubric-100">Rubric (/100)</h2>
+<p>Sampling design (core/slices/adversarial) 25 · labelling protocol and agreement 20 · cost-weighted metrics 25 · gate and shadow plan 20 · drift/fallback 10.</p>
+<h2 id="60-90-second-closing">60–90 second closing</h2>
+<p>"Before replacing rules, we buy the ability to know. Hypothetically that is a 4,000-ticket eval: 2,000 representative, 1,200 oversampled from critical queues like fraud and safety, 800 adversarial — dual-labelled with adjudication for about five thousand dollars, frozen and never trained on. The gate is not accuracy; it is cost-weighted error down at least 20%, fraud recall at least 98%, no critical queue worse than rules, plus two weeks of shadow mode. If the model wins overall but fails legal, we ship a hybrid and keep rules as guardrail there. The eval turns an argument about models into a measured decision."</p></article><nav class='pager'><a href='0007-should-ai-email-drafts-auto-send.html'>&larr; Should AI email drafts auto-send?</a><a class='next' href='0009-a-travel-booking-agent-with-human-checkpoints.html'>A travel-booking agent with human checkpoints &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#clarifying-questions-to-ask-first'>Clarifying questions to ask first</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution-outline'>Model solution outline</a><a class='toc-2' href='#alternate-solutions'>Alternate solutions</a><a class='toc-2' href='#scaling'>Scaling</a><a class='toc-2' href='#deployment-aws-google-cloud-azure'>Deployment — AWS / Google Cloud / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-up-questions'>Follow-up questions</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#60-90-second-closing'>60-90 second closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt-objective-and-constraints'>Prompt, objective and constraints</a><a class='toc-2' href='#clarifying-questions'>Clarifying questions</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution'>Model solution</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#two-alternates-and-when-each-wins'>Two alternates, and when each wins</a><a class='toc-2' href='#metrics-and-guardrails'>Metrics and guardrails</a><a class='toc-2' href='#scaling-and-deployment-aws-gcp-azure'>Scaling and deployment — AWS / GCP / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-ups-with-answers'>Follow-ups, with answers</a><a class='toc-2' href='#rollout-and-decision-timeline'>Rollout and decision timeline</a><a class='toc-2' href='#rubric-100'>Rubric (/100)</a><a class='toc-2' href='#60-90-second-closing'>60–90 second closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

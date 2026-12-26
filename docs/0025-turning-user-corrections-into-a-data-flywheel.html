@@ -62,7 +62,7 @@
 <li><a href='0046-the-ai-companion-users-cannot-quit.html'>The AI companion users cannot quit</a></li>
 <li><a href='0047-clinical-documentation-copilot-in-hospitals.html'>Clinical documentation copilot in hospitals</a></li>
 <li><a href='0048-ai-answers-eat-your-ad-business.html'>AI answers eat your ad business</a></li>
-<li><a href='0049-evaluating-agents-by-trajectory-not-just-outcome.html'>Evaluating agents by trajectory, not just outcome</a></li>
+<li><a href='0049-evaluating-agents-by-trajectory-not-just-outcome.html'>Evaluating agents by trajectory not just outcome</a></li>
 <li><a href='0050-capstone-your-first-year-as-ai-pm-payments.html'>Capstone: your first year as AI PM, payments</a></li>
 </ul></details>
 <details class='nav-group'><summary>Forward Deployed PM<span class='count'>10</span></summary><ul>
@@ -83,73 +83,82 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="turning-user-corrections-into-a-data-flywheel">Turning user corrections into a data flywheel</h1>
-<blockquote>Company numbers are hypothetical teaching data, not internal or leaked figures.</blockquote>
-<h2 id="prompt">Prompt</h2>
-<p>You are the AI product management lead facing this situation: <strong>Turning user corrections into a data flywheel</strong>. The interviewer wants a decision, not a survey: clarify, structure, quantify with labelled hypothetical numbers, recommend, and defend the trade-off under follow-ups.</p>
-<h2 id="clarifying-questions-to-ask-first">Clarifying questions to ask first</h2>
+<blockquote>All company numbers below are hypothetical teaching data, invented for this case.</blockquote>
+<h2 id="prompt-objective-and-constraints">Prompt, objective and constraints</h2>
+<p>Users correct your AI's outputs daily (edit drafts, fix extractions, re-route tickets) but corrections evaporate. Objective: build a flywheel where corrections improve the product measurably, with consent and quality control. Constraints: corrections are noisy and biased toward engaged users, privacy/consent for training use, risk of learning user errors or gaming.</p>
+<h2 id="clarifying-questions">Clarifying questions</h2>
 <ul>
-<li>Who is affected, how many, and what does success look like in one metric plus one guardrail?</li>
-<li>What is the time horizon and what is explicitly out of scope?</li>
-<li>What data exists today, and where is it known to lie?</li>
-<li>What constraints are hard: budget, latency, regulation, team size, existing contracts?</li>
+<li>Which corrections exist today and are they logged with context?</li>
+<li>Consent basis for using corrections in training/evaluation?</li>
+<li>Correction quality: who corrects, and how often are they right?</li>
+<li>Improvement target: model, prompts, retrieval, personalisation?</li>
+<li>How will we prove the flywheel works (eval before/after)?</li>
 </ul>
 <h2 id="structure">Structure</h2>
 <ol>
-<li><strong>Frame</strong> — restate the problem as an outcome gap with a measurable baseline.</li>
-<li><strong>Segment</strong> — split users/requests by value and risk; the average hides the decision.</li>
-<li><strong>Options</strong> — at least three: do nothing/minimal, the recommended path, and the aggressive path.</li>
-<li><strong>Economics</strong> — cost per successful outcome, not cost per attempt; include human review and failure cost.</li>
-<li><strong>Risk and guardrails</strong> — worst credible failure, detection, rollback, owner.</li>
-<li><strong>Rollout</strong> — smallest measurable launch, eval gate, expansion criteria, kill criterion.</li>
+<li>Capture corrections with full context, minimally burdensome UX.</li>
+<li>Clean, label, and weight corrections; separate personalisation from global learning.</li>
+<li>Feed eval sets first, training second.</li>
+<li>Close the loop visibly so users keep correcting.</li>
 </ol>
-<h2 id="model-solution-outline">Model solution outline</h2>
-<p>Start from the metric tree: primary outcome, input metrics you control, guardrails you must not break. Hypothetical sizing example (labelled teaching numbers): if 100,000 monthly users hit this flow and 8% fail today, that is 8,000 failures; halving failure at a fully-loaded cost of 2 units per attempt costs 200,000 units to save 4,000 failures — 50 units per saved failure. Compare that with the value of a saved failure before recommending anything. Sensitivity-check the two numbers that flip the decision and say so out loud.</p>
-<p>Then design the intervention in layers: deterministic rules for the known-safe slice, model/AI for the ambiguous middle, human review for the high-stakes tail. Each layer needs an eval set, a quality bar, and monitoring that would catch silent degradation — acceptance rate alone lies, so pair it with outcome and complaint metrics.</p>
-<h2 id="alternate-solutions">Alternate solutions</h2>
+<h2 id="model-solution">Model solution</h2>
+<p>Capture design: every edit is a diff — original output, corrected output, context (input, sources, model version), user action type (accept/edit/reject/re-route). Make explicit feedback one tap ("wrong fact", "wrong tone", "missing info") but rely mainly on implicit edits users already make; asking for extra labelling labour kills volume.</p>
+<p>Hypothetical volume: 200k outputs/day, 18% edited, 4% rejected → 44k correction signals/day. After deduplication and quality filtering (below), ~12k usable/day — plenty; the bottleneck is quality, not quantity.</p>
+<p>Quality pipeline:</p>
 <ul>
-<li><strong>Minimal / rules-first</strong> — wins when volume is low, stakes are high, or data is thin; loses on coverage and maintenance.</li>
-<li><strong>Platform / build-for-reuse</strong> — wins when three or more teams share the problem; loses on time-to-first-value.</li>
-<li><strong>Buy / partner</strong> — wins when the capability is undifferentiated and time matters; loses on unit cost at scale and roadmap control.</li>
+<li><strong>Validation:</strong> automated checks (corrected extraction passes schema/arithmetic; edited draft length sane); sampled human review to estimate correction accuracy by type (hypothetical: factual corrections 92% right, tone edits are preference, not truth).</li>
+<li><strong>Bias handling:</strong> power users overrepresented; weight by user segment, cap per-user contribution, include random-sample labelling to estimate true error distribution.</li>
+<li><strong>Poisoning/gaming:</strong> anomaly detection on correction patterns, trusted-user weighting, never train directly on unfiltered stream.</li>
+<li><strong>Consent/privacy:</strong> clear opt-in for training use, PII scrubbing, deletion honoured in datasets, enterprise data excluded unless contract allows.</li>
 </ul>
-<p>State the evidence that would switch you between these.</p>
-<h2 id="scaling">Scaling</h2>
-<p>At 10x: unit cost, latency tail, and review-queue capacity break first — automate triage, cache, and tier by risk. At 100x: data freshness, abuse, and organisational ownership break — you need platform guardrails, budgets per team, and evals in CI, not heroics.</p>
-<h2 id="deployment-aws-google-cloud-azure">Deployment — AWS / Google Cloud / Azure</h2>
-<div class='table-wrap'><table><thead><tr><th>Layer</th><th>AWS</th><th>Google Cloud</th><th>Azure</th></tr></thead><tbody>
-<tr><td>Model serving</td><td>Bedrock / SageMaker</td><td>Vertex AI / Gemini Enterprise</td><td>Microsoft Foundry / Azure OpenAI</td></tr>
-<tr><td>Retrieval</td><td>OpenSearch / Kendra</td><td>Vertex AI Search</td><td>Azure AI Search</td></tr>
-<tr><td>Orchestration</td><td>Step Functions / Lambda</td><td>Cloud Run / Workflows</td><td>Container Apps / Functions</td></tr>
-<tr><td>Observability</td><td>CloudWatch / X-Ray</td><td>Cloud Monitoring / Trace</td><td>Azure Monitor / App Insights</td></tr>
-<tr><td>Identity &amp; policy</td><td>IAM / SCPs</td><td>IAM / VPC-SC</td><td>Entra ID / Azure Policy</td></tr>
-</tbody></table></div>
-<p>Pick based on data gravity and existing identity, not feature checklists; keep the eval and prompt layer portable.</p>
+<p>Use order matters: corrections first enrich <strong>eval sets</strong> (real failure distribution), then prompt/retrieval fixes (fast wins), then fine-tuning/personalisation. Personalisation loop (per-user voice/preferences) is separate from global model improvement and often delivers value sooner with less risk.</p>
+<p>Flywheel proof: holdout eval refreshed monthly from corrections; report quality trend (hypothetical target: factual error rate 3.2% → 2.1% in two quarters; edit distance down 15%). Visible loop-closing: "Your corrections improved invoice extraction" release notes, per-user "assistant learned your style" summaries — users who see impact keep teaching.</p>
+<p>Governance: dataset versioning, correction provenance, ability to remove a user's data and retrain/adjust, bias audits by segment/language.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>[AI output] --&gt; [User edits / rejects / corrects, with context]
+                              |
+                    [Dedupe + quality filter + weighting]
+                              |
+              +---------------+---------------+
+              | personal preference           | global truth
+              v                               v
+        [Per-user profile]          [Eval set first, training second]
+              |                               |
+              +---------------+---------------+
+                              v
+              [Visible loop-closing: 'your corrections helped']</code></pre>
+<h2 id="two-alternates-and-when-each-wins">Two alternates, and when each wins</h2>
+<ul>
+<li><strong>Explicit labelling programme (paid annotators).</strong> Wins for gold-standard eval and rare categories; loses on real-distribution coverage and cost at scale — complement, not substitute.</li>
+<li><strong>Train directly on all corrections nightly.</strong> Wins on speed theatre; loses on noise, bias, poisoning, and consent risk.</li>
+</ul>
+<h2 id="metrics-and-guardrails">Metrics and guardrails</h2>
+<p>Correction capture rate, usable-signal rate, correction accuracy by type, eval quality trend, edit distance/acceptance trend, segment bias in improvements. Guardrails: consent coverage, PII incidents, poisoning detection, per-user contribution caps.</p>
+<h2 id="scaling-and-deployment-aws-gcp-azure">Scaling and deployment — AWS / GCP / Azure</h2>
+<p>Event pipeline into warehouse/lake (S3/BigQuery/Azure Data Lake), PII scrubbing, dataset versioning, training on SageMaker/Vertex/Azure ML. The hard parts are consent, provenance and deletion propagation, identical on any cloud.</p>
 <h2 id="traps">Traps</h2>
 <ul>
-<li>Solving the stated symptom without checking the baseline or segment mix.</li>
-<li>Quoting model quality without cost per successful outcome.</li>
-<li>No guardrail metric, no rollback, no owner for silent degradation.</li>
-<li>Treating hypothetical numbers as facts instead of labelled assumptions.</li>
+<li>Treating every edit as ground truth.</li>
+<li>Training on enterprise/user data without consent basis.</li>
+<li>Flywheel claims without holdout eval proof.</li>
+<li>Feedback UX so burdensome only angry users respond.</li>
+<li>Personalisation and global learning conflated.</li>
 </ul>
-<h2 id="follow-up-questions">Follow-up questions</h2>
-<ul>
-<li>What metric would make you kill this after launch?</li>
-<li>Where does a human stay in the loop, and what does that cost at 10x?</li>
-<li>How do you eval this before launch and monitor it after?</li>
-<li>What breaks first at 10x and 100x?</li>
-<li>Build, buy, or partner — and what flips the answer?</li>
-</ul>
-<h2 id="rubric">Rubric</h2>
-<ul>
-<li><strong>Structure and framing</strong> — 20 pts</li>
-<li><strong>Quantification and economics</strong> — 25 pts</li>
-<li><strong>Solution depth and trade-offs</strong> — 25 pts</li>
-<li><strong>Risk, evals and guardrails</strong> — 15 pts</li>
-<li><strong>Communication and recommendation</strong> — 15 pts</li>
-</ul>
-<h2 id="60-90-second-closing">60-90 second closing</h2>
-<p>"My recommendation is the layered path: rules for the safe slice, AI for the ambiguous middle, humans for the high-stakes tail, launched behind an eval gate with [primary metric] and [guardrail] reviewed weekly. The decision flips if [flip condition]. The first thing I would validate this week is [cheapest falsifying experiment]."</p></article><nav class='pager'><a href='0024-incident-the-screenshot-heard-round-the-internet.html'>&larr; Incident: the screenshot heard round the internet</a><a class='next' href='0026-autonomy-levels-for-a-coding-agent.html'>Autonomy levels for a coding agent &rarr;</a></nav>
+<h2 id="follow-ups-with-answers">Follow-ups, with answers</h2>
+<p><strong>Corrections mostly from one segment.</strong> Weighting, targeted sampling, segment-level quality reporting; do not let loud users steer global model.</p>
+<p><strong>Users game corrections to bias outputs.</strong> Caps, trusted weighting, anomaly detection, human review for training batches.</p>
+<p><strong>Legal restricts training use.</strong> Use corrections for eval and personalisation within consent; aggregate statistics still guide roadmap.</p>
+<p><strong>Quality plateaus.</strong> Corrections reveal remaining errors are capability limits; invest in retrieval/model upgrade, keep flywheel for regression detection.</p>
+<h2 id="rollout-and-decision-timeline">Rollout and decision timeline</h2>
+<p>Month 1: correction capture with context and consent flows, PII scrubbing, quality pipeline with sampled human review to estimate correction accuracy by type. Month 2: corrections feed eval-set refresh and prompt/retrieval fixes; first before/after quality read on holdout. Month 3: personalisation loop for consenting users, visible learning summaries, and training-data pipeline with bias weighting and poisoning checks if volume and quality justify. Gate: measurable quality improvement on holdout without segment regressions; otherwise flywheel claims stop until the pipeline improves. Sensitivity: if correction accuracy is low for a category, that category needs expert labelling rather than user signals; if consent coverage is thin, aggregate and eval uses carry the value. Dataset versioning and deletion propagation are audited before any model trains on corrections.</p>
+<p>Measure flywheel health itself, not only product quality: correction rate per thousand outputs, share of corrections that become eval cases, time from correction pattern detection to shipped fix, and repeat-error rate for previously corrected failure types. If users keep correcting the same mistake, the loop is broken regardless of dataset size. Publishing a short monthly internal note on top correction themes and fixes shipped keeps product, ML, and support aligned on what users are actually teaching us.</p>
+<p>That discipline turns corrections from exhaust into an asset with an owner, a budget, and a measurable return each quarter.</p>
+<h2 id="rubric-100">Rubric (/100)</h2>
+<p>Capture design 20 · quality/bias/poisoning pipeline 30 · eval-first usage 20 · consent/privacy governance 15 · proof and loop-closing 15.</p>
+<h2 id="60-90-second-closing">60–90 second closing</h2>
+<p>"Corrections are labelled failure data users give free — if we capture them with context and respect consent. Every edit becomes a diff with input, sources and model version; one-tap reason tags supplement implicit edits. Hypothetically 44,000 signals a day filter to about 12,000 usable after validation, bias weighting and poisoning checks. Use them eval-first, then prompt and retrieval fixes, then training and personalisation, proving improvement on a monthly holdout — factual errors down from 3.2 to 2.1% is the kind of claim we must earn. Show users their corrections mattered, and the flywheel keeps spinning."</p></article><nav class='pager'><a href='0024-incident-the-screenshot-heard-round-the-internet.html'>&larr; Incident: the screenshot heard round the internet</a><a class='next' href='0026-autonomy-levels-for-a-coding-agent.html'>Autonomy levels for a coding agent &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#clarifying-questions-to-ask-first'>Clarifying questions to ask first</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution-outline'>Model solution outline</a><a class='toc-2' href='#alternate-solutions'>Alternate solutions</a><a class='toc-2' href='#scaling'>Scaling</a><a class='toc-2' href='#deployment-aws-google-cloud-azure'>Deployment — AWS / Google Cloud / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-up-questions'>Follow-up questions</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#60-90-second-closing'>60-90 second closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt-objective-and-constraints'>Prompt, objective and constraints</a><a class='toc-2' href='#clarifying-questions'>Clarifying questions</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution'>Model solution</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#two-alternates-and-when-each-wins'>Two alternates, and when each wins</a><a class='toc-2' href='#metrics-and-guardrails'>Metrics and guardrails</a><a class='toc-2' href='#scaling-and-deployment-aws-gcp-azure'>Scaling and deployment — AWS / GCP / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-ups-with-answers'>Follow-ups, with answers</a><a class='toc-2' href='#rollout-and-decision-timeline'>Rollout and decision timeline</a><a class='toc-2' href='#rubric-100'>Rubric (/100)</a><a class='toc-2' href='#60-90-second-closing'>60–90 second closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

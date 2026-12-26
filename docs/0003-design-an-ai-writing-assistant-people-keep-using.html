@@ -62,7 +62,7 @@
 <li><a href='0046-the-ai-companion-users-cannot-quit.html'>The AI companion users cannot quit</a></li>
 <li><a href='0047-clinical-documentation-copilot-in-hospitals.html'>Clinical documentation copilot in hospitals</a></li>
 <li><a href='0048-ai-answers-eat-your-ad-business.html'>AI answers eat your ad business</a></li>
-<li><a href='0049-evaluating-agents-by-trajectory-not-just-outcome.html'>Evaluating agents by trajectory, not just outcome</a></li>
+<li><a href='0049-evaluating-agents-by-trajectory-not-just-outcome.html'>Evaluating agents by trajectory not just outcome</a></li>
 <li><a href='0050-capstone-your-first-year-as-ai-pm-payments.html'>Capstone: your first year as AI PM, payments</a></li>
 </ul></details>
 <details class='nav-group'><summary>Forward Deployed PM<span class='count'>10</span></summary><ul>
@@ -83,73 +83,75 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="design-an-ai-writing-assistant-people-keep-using">Design an AI writing assistant people keep using</h1>
-<blockquote>Company numbers are hypothetical teaching data, not internal or leaked figures.</blockquote>
-<h2 id="prompt">Prompt</h2>
-<p>You are the AI product management lead facing this situation: <strong>Design an AI writing assistant people keep using</strong>. The interviewer wants a decision, not a survey: clarify, structure, quantify with labelled hypothetical numbers, recommend, and defend the trade-off under follow-ups.</p>
-<h2 id="clarifying-questions-to-ask-first">Clarifying questions to ask first</h2>
+<blockquote>All company numbers below are hypothetical teaching data, invented for this case.</blockquote>
+<h2 id="prompt-objective-and-constraints">Prompt, objective and constraints</h2>
+<p>Design an AI writing assistant for professionals that people still use in week 8, not just week 1. The market is crowded with generate-from-scratch tools whose novelty fades. Objective: a product with a repeatable weekly habit and defensible retention. Constraints: works inside existing tools (email, docs), latency under ~2 seconds for inline help, no training on user text without consent, small team.</p>
+<h2 id="clarifying-questions">Clarifying questions</h2>
 <ul>
-<li>Who is affected, how many, and what does success look like in one metric plus one guardrail?</li>
-<li>What is the time horizon and what is explicitly out of scope?</li>
-<li>What data exists today, and where is it known to lie?</li>
-<li>What constraints are hard: budget, latency, regulation, team size, existing contracts?</li>
+<li>Which writer first: support agents, sales reps, managers, founders? Their repeat tasks differ.</li>
+<li>What writing moment recurs weekly and is painful enough to change behaviour?</li>
+<li>Where does text live, and what context (thread, CRM, prior tone) may we use?</li>
+<li>Success metric: weekly retained writers, accepted suggestions, or time saved?</li>
+<li>What must it never do — invent facts, change meaning, sound like everyone else?</li>
 </ul>
 <h2 id="structure">Structure</h2>
 <ol>
-<li><strong>Frame</strong> — restate the problem as an outcome gap with a measurable baseline.</li>
-<li><strong>Segment</strong> — split users/requests by value and risk; the average hides the decision.</li>
-<li><strong>Options</strong> — at least three: do nothing/minimal, the recommended path, and the aggressive path.</li>
-<li><strong>Economics</strong> — cost per successful outcome, not cost per attempt; include human review and failure cost.</li>
-<li><strong>Risk and guardrails</strong> — worst credible failure, detection, rollback, owner.</li>
-<li><strong>Rollout</strong> — smallest measurable launch, eval gate, expansion criteria, kill criterion.</li>
+<li>Pick a beachhead persona and a recurring job, not "writing" in general.</li>
+<li>Design the loop: trigger → draft help → user edit → learn preferences → faster next time.</li>
+<li>Define quality: voice match, factual safety, edit distance.</li>
+<li>Retention mechanics and pricing aligned to habit.</li>
 </ol>
-<h2 id="model-solution-outline">Model solution outline</h2>
-<p>Start from the metric tree: primary outcome, input metrics you control, guardrails you must not break. Hypothetical sizing example (labelled teaching numbers): if 100,000 monthly users hit this flow and 8% fail today, that is 8,000 failures; halving failure at a fully-loaded cost of 2 units per attempt costs 200,000 units to save 4,000 failures — 50 units per saved failure. Compare that with the value of a saved failure before recommending anything. Sensitivity-check the two numbers that flip the decision and say so out loud.</p>
-<p>Then design the intervention in layers: deterministic rules for the known-safe slice, model/AI for the ambiguous middle, human review for the high-stakes tail. Each layer needs an eval set, a quality bar, and monitoring that would catch silent degradation — acceptance rate alone lies, so pair it with outcome and complaint metrics.</p>
-<h2 id="alternate-solutions">Alternate solutions</h2>
+<h2 id="model-solution">Model solution</h2>
+<p>Beachhead: customer-facing professionals (sales, success, support leads) writing 15–30 consequential emails a week. Their pain is not blank-page creativity; it is the awkward follow-up, the price-pushback reply, the escalation apology — high-stakes, repetitive, tone-sensitive. A general "write anything" box competes with every chatbot; an in-inbox assistant that knows the thread, the account, and your voice competes with doing nothing.</p>
+<p>Core experience:</p>
 <ul>
-<li><strong>Minimal / rules-first</strong> — wins when volume is low, stakes are high, or data is thin; loses on coverage and maintenance.</li>
-<li><strong>Platform / build-for-reuse</strong> — wins when three or more teams share the problem; loses on time-to-first-value.</li>
-<li><strong>Buy / partner</strong> — wins when the capability is undifferentiated and time matters; loses on unit cost at scale and roadmap control.</li>
+<li><strong>Reply intents, not prompts:</strong> buttons like "nudge politely", "hold price, add value", "apologise + fix" generate a draft in the user's voice from the thread. One click, editable inline, never auto-sent.</li>
+<li><strong>Voice profile from sent mail</strong> (opt-in): greeting style, sign-off, sentence length, formality per audience. Show the profile; let users correct it. This is the retention asset — it improves with use and is painful to rebuild elsewhere.</li>
+<li><strong>Guardrails:</strong> factual claims pulled only from thread/CRM fields and highlighted; numbers and dates flagged for confirmation; tone check warns "this reads colder than your usual style".</li>
+<li><strong>Learning loop:</strong> every edit is a preference signal (with consent): shortened drafts teach brevity; deleted hedging teaches directness. Weekly "your assistant learned 3 things" summary makes progress visible.</li>
 </ul>
-<p>State the evidence that would switch you between these.</p>
-<h2 id="scaling">Scaling</h2>
-<p>At 10x: unit cost, latency tail, and review-queue capacity break first — automate triage, cache, and tier by risk. At 100x: data freshness, abuse, and organisational ownership break — you need platform guardrails, budgets per team, and evals in CI, not heroics.</p>
-<h2 id="deployment-aws-google-cloud-azure">Deployment — AWS / Google Cloud / Azure</h2>
-<div class='table-wrap'><table><thead><tr><th>Layer</th><th>AWS</th><th>Google Cloud</th><th>Azure</th></tr></thead><tbody>
-<tr><td>Model serving</td><td>Bedrock / SageMaker</td><td>Vertex AI / Gemini Enterprise</td><td>Microsoft Foundry / Azure OpenAI</td></tr>
-<tr><td>Retrieval</td><td>OpenSearch / Kendra</td><td>Vertex AI Search</td><td>Azure AI Search</td></tr>
-<tr><td>Orchestration</td><td>Step Functions / Lambda</td><td>Cloud Run / Workflows</td><td>Container Apps / Functions</td></tr>
-<tr><td>Observability</td><td>CloudWatch / X-Ray</td><td>Cloud Monitoring / Trace</td><td>Azure Monitor / App Insights</td></tr>
-<tr><td>Identity &amp; policy</td><td>IAM / SCPs</td><td>IAM / VPC-SC</td><td>Entra ID / Azure Policy</td></tr>
-</tbody></table></div>
-<p>Pick based on data gravity and existing identity, not feature checklists; keep the eval and prompt layer portable.</p>
+<p>Hypothetical sizing: 100,000 target professionals in reachable channels; if 8% activate and week-8 retention of activated is 45%, that is 3,600 habitual users; at $16/month, $57.6k MRR — small, so expansion is team plans: if each retained user pulls in 2 teammates within a quarter, seats triple. Retention maths drives roadmap: lifting week-8 retention 45% → 55% is worth more than doubling top-of-funnel activation, because retained users expand and churn less. Hence roadmap order: voice quality and reply-intent coverage before new surfaces.</p>
+<p>Quality targets: acceptance with minor edits ≥60% of drafts, median edit distance under 25% of characters, factual-flag precision high enough that flags are trusted (false alarms under 10%). Latency: first tokens under 800ms, full draft under 2.5s; longer drafts stream.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>[Inbox thread] --&gt; [Reply-intent button: nudge / hold price / apologise]
+                         |
+        [Voice profile]--+--&gt; [Draft in user voice + fact flags]
+                         |              |
+                         |        [User edits, never auto-send]
+                         |              |
+                         +&lt;-- [Edit = preference signal, with consent]
+                                        |
+                              [Faster, better next draft]</code></pre>
+<h2 id="two-alternates-and-when-each-wins">Two alternates, and when each wins</h2>
+<ul>
+<li><strong>Standalone AI document editor.</strong> Wins for long-form creators and marketing teams; loses for email-heavy professionals because it adds a destination instead of removing friction.</li>
+<li><strong>Grammar/style checker with AI rewrite.</strong> Wins as a broad, low-trust-barrier wedge; loses on differentiation and willingness to pay — correction is a feature, judgement is a product.</li>
+</ul>
+<h2 id="metrics-and-guardrails">Metrics and guardrails</h2>
+<p>North star: weekly retained writers completing ≥3 assisted sends. Supporting: draft acceptance, edit distance, time-to-send vs baseline, voice-profile corrections. Guardrails: factual errors reaching send, complaints about tone, privacy incidents, percentage of drafts sent unedited (too high signals over-trust).</p>
+<h2 id="scaling-and-deployment-aws-gcp-azure">Scaling and deployment — AWS / GCP / Azure</h2>
+<p>Per-user voice profiles and thread context are the sensitive data: encrypt at rest, region-pin, delete on request. Small model for tone scoring, larger for drafting; cache voice profile embeddings. AWS (Bedrock + KMS), GCP (Vertex AI + Cloud KMS), Azure (Azure OpenAI + Key Vault) are equivalent here; pick by enterprise customers' identity stack — SSO/SCIM matters more than model choice.</p>
 <h2 id="traps">Traps</h2>
 <ul>
-<li>Solving the stated symptom without checking the baseline or segment mix.</li>
-<li>Quoting model quality without cost per successful outcome.</li>
-<li>No guardrail metric, no rollback, no owner for silent degradation.</li>
-<li>Treating hypothetical numbers as facts instead of labelled assumptions.</li>
+<li>Building for "everyone who writes" and retaining no one.</li>
+<li>Optimising generation wow instead of edit-distance and repeat use.</li>
+<li>Sounding polished but generic — voice flattening kills trust.</li>
+<li>Training on user mail by default; one headline ends the company.</li>
+<li>Auto-send or send-without-review for consequential mail.</li>
 </ul>
-<h2 id="follow-up-questions">Follow-up questions</h2>
-<ul>
-<li>What metric would make you kill this after launch?</li>
-<li>Where does a human stay in the loop, and what does that cost at 10x?</li>
-<li>How do you eval this before launch and monitor it after?</li>
-<li>What breaks first at 10x and 100x?</li>
-<li>Build, buy, or partner — and what flips the answer?</li>
-</ul>
-<h2 id="rubric">Rubric</h2>
-<ul>
-<li><strong>Structure and framing</strong> — 20 pts</li>
-<li><strong>Quantification and economics</strong> — 25 pts</li>
-<li><strong>Solution depth and trade-offs</strong> — 25 pts</li>
-<li><strong>Risk, evals and guardrails</strong> — 15 pts</li>
-<li><strong>Communication and recommendation</strong> — 15 pts</li>
-</ul>
-<h2 id="60-90-second-closing">60-90 second closing</h2>
-<p>"My recommendation is the layered path: rules for the safe slice, AI for the ambiguous middle, humans for the high-stakes tail, launched behind an eval gate with [primary metric] and [guardrail] reviewed weekly. The decision flips if [flip condition]. The first thing I would validate this week is [cheapest falsifying experiment]."</p></article><nav class='pager'><a href='0002-build-vs-buy-ai-summaries-for-a-crm.html'>&larr; Build vs buy: AI summaries for a CRM</a><a class='next' href='0004-the-help-centre-bot-invents-a-refund-policy.html'>The help-centre bot invents a refund policy &rarr;</a></nav>
+<h2 id="follow-ups-with-answers">Follow-ups, with answers</h2>
+<p><strong>Chatbots already do this free.</strong> They lack thread context, voice profile, and in-flow placement; our moat is accumulated preference and workflow position, not raw generation.</p>
+<p><strong>Users accept drafts but retention still falls.</strong> Acceptance measures politeness, not value; check assisted sends per week and whether specific intents repeat — maybe we solved a monthly pain, not a weekly one.</p>
+<p><strong>Voice profile feels creepy.</strong> Make it visible, editable, opt-in, and deletable; transparency converts creepiness into control.</p>
+<p><strong>Enterprise wants admin controls.</strong> Add retention policies, DLP redaction, audit logs — but only after the individual habit is proven.</p>
+<h2 id="rollout-and-decision-timeline">Rollout and decision timeline</h2>
+<p>Start with 200 design partners recruited from customer-facing roles, not a public launch: their sent-mail voice profiles and reply-intent usage tell us which five intents cover most weekly pain. Weeks 1–4 focus only on follow-up nudges and price-pushback replies, because narrow excellence creates the first habit; measure assisted sends per week, not signups. Weeks 5–8 add escalation apologies and internal updates, plus the weekly "what your assistant learned" summary, and test whether visible learning lifts week-8 retention. Pricing experiment runs after habit is proven: $12 vs $16 individual, team plan seeded by inviting the user's manager only after the user has three assisted sends. Sensitivity: if voice match does not beat a generic draft in blind user preference tests by week 4, the moat story is false and we pivot to intent coverage and workflow placement as differentiators. Kill criterion: week-8 retention of activated users under 30% despite intent and placement fixes means the job is monthly, not weekly, and the product needs a different beachhead.</p>
+<h2 id="rubric-100">Rubric (/100)</h2>
+<p>Persona/job specificity 20 · retention loop and moat 25 · quality/voice/factual design 20 · quantified retention economics 15 · metrics, guardrails, privacy 20.</p>
+<h2 id="60-90-second-closing">60–90 second closing</h2>
+<p>"I would not build a general writing tool; novelty churns. I would build for customer-facing professionals facing the same awkward emails weekly, inside the inbox, with one-click reply intents that draft in their own voice from thread context — never auto-sent, facts highlighted for checking. The retention engine is the voice profile: it improves with every edit, is visible and correctable, and is painful to rebuild elsewhere. Hypothetically, lifting week-8 retention from 45 to 55% beats doubling acquisition, so roadmap money goes to voice quality and intent coverage first. Success is weekly writers completing three or more assisted sends, with acceptance above 60% and factual errors near zero."</p></article><nav class='pager'><a href='0002-build-vs-buy-ai-summaries-for-a-crm.html'>&larr; Build vs buy: AI summaries for a CRM</a><a class='next' href='0004-the-help-centre-bot-invents-a-refund-policy.html'>The help-centre bot invents a refund policy &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#clarifying-questions-to-ask-first'>Clarifying questions to ask first</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution-outline'>Model solution outline</a><a class='toc-2' href='#alternate-solutions'>Alternate solutions</a><a class='toc-2' href='#scaling'>Scaling</a><a class='toc-2' href='#deployment-aws-google-cloud-azure'>Deployment — AWS / Google Cloud / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-up-questions'>Follow-up questions</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#60-90-second-closing'>60-90 second closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt-objective-and-constraints'>Prompt, objective and constraints</a><a class='toc-2' href='#clarifying-questions'>Clarifying questions</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution'>Model solution</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#two-alternates-and-when-each-wins'>Two alternates, and when each wins</a><a class='toc-2' href='#metrics-and-guardrails'>Metrics and guardrails</a><a class='toc-2' href='#scaling-and-deployment-aws-gcp-azure'>Scaling and deployment — AWS / GCP / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-ups-with-answers'>Follow-ups, with answers</a><a class='toc-2' href='#rollout-and-decision-timeline'>Rollout and decision timeline</a><a class='toc-2' href='#rubric-100'>Rubric (/100)</a><a class='toc-2' href='#60-90-second-closing'>60–90 second closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

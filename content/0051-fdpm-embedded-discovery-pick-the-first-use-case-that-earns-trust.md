@@ -5,81 +5,86 @@ order: 51
 ---
 # FDPM: embedded discovery — pick the first use case that earns trust
 
-> Company numbers are hypothetical teaching data, not internal or leaked figures.
+## Prompt, objective and constraints
 
+You are the forward-deployed PM embedded at a logistics enterprise that bought your AI platform. The sponsor wants a flagship forecasting agent; frontline planners want relief from spreadsheet drudgery; IT wants no new data flows. You have eight weeks to first value. Objective: pick a first use case that earns trust with users, sponsor and IT simultaneously. Constraints: data access approvals take weeks, the pod is you plus two engineers, and renewal depends on visible impact this quarter. Figures are hypothetical.
 
-## Prompt
+## Clarifying questions — and the assumption I would state
 
-You are the AI product management lead facing this situation: **FDPM: embedded discovery — pick the first use case that earns trust**. The interviewer wants a decision, not a survey: clarify, structure, quantify with labelled hypothetical numbers, recommend, and defend the trade-off under follow-ups.
-
-## Clarifying questions to ask first
-
-- Who is affected, how many, and what does success look like in one metric plus one guardrail?
-- What is the time horizon and what is explicitly out of scope?
-- What data exists today, and where is it known to lie?
-- What constraints are hard: budget, latency, regulation, team size, existing contracts?
+- Whose trust is scarcest — planners, sponsor, or IT/security? I assume planners, because unused flagships renew nothing.
+- What data is already approved and accessible today, versus awaiting review?
+- Where is pain measured in hours or money this quarter, not in strategy decks?
+- What would make the sponsor look good internally by week eight?
 
 ## Structure
 
-1. **Frame** — restate the problem as an outcome gap with a measurable baseline.
-2. **Segment** — split users/requests by value and risk; the average hides the decision.
-3. **Options** — at least three: do nothing/minimal, the recommended path, and the aggressive path.
-4. **Economics** — cost per successful outcome, not cost per attempt; include human review and failure cost.
-5. **Risk and guardrails** — worst credible failure, detection, rollback, owner.
-6. **Rollout** — smallest measurable launch, eval gate, expansion criteria, kill criterion.
+1. Shadow the work before pitching use cases. 2. Score candidates on pain, data readiness, risk and visibility. 3. Pick the smallest use case with a named user group and a measurable baseline. 4. Contract the pilot: users, metric, review date.
 
-## Model solution outline
+## Model solution
 
-Start from the metric tree: primary outcome, input metrics you control, guardrails you must not break. Hypothetical sizing example (labelled teaching numbers): if 100,000 monthly users hit this flow and 8% fail today, that is 8,000 failures; halving failure at a fully-loaded cost of 2 units per attempt costs 200,000 units to save 4,000 failures — 50 units per saved failure. Compare that with the value of a saved failure before recommending anything. Sensitivity-check the two numbers that flip the decision and say so out loud.
+Spend week one shadowing planners and support staff, logging tasks, handoffs and spreadsheet archaeology. Hypothetical candidate list: (A) flagship demand-forecasting agent — sponsor's favourite, needs 14 data sources, 3 unapproved, accuracy unprovable in eight weeks; (B) exception-triage assistant that summarises delayed shipments and drafts customer updates from already-approved tracking data; (C) document extraction for customs forms — clear pain, but forms vary by country and error cost is regulatory.
 
-Then design the intervention in layers: deterministic rules for the known-safe slice, model/AI for the ambiguous middle, human review for the high-stakes tail. Each layer needs an eval set, a quality bar, and monitoring that would catch silent degradation — acceptance rate alone lies, so pair it with outcome and complaint metrics.
+Score them openly with the sponsor: pain (hours/week), data readiness, delivery risk, visibility, and trust earned per week. B wins: planners spend a hypothetical 9 hours/week each assembling delay updates across 40 planners = 360 hours weekly; even a 40% reduction returns 144 hours, visible in the first month. Data is approved, outputs are drafts humans send, and failure mode is a mediocre draft — annoying, not dangerous. A is deferred explicitly with a data-approval workstream starting now, so the sponsor's flagship is sequenced, not rejected.
 
-## Alternate solutions
+Contract the pilot in one page: 12 named planners, baseline measured week two (time per update, updates per day, customer response quality sampled), success threshold agreed (30% time reduction, no quality drop), review at week eight with sponsor and planner lead. Embed rituals: daily 20 minutes with pilot users, fixes shipped twice weekly, and a visible changelog in their channel. Trust is earned by responsiveness to small frictions — the template wording, the missing field — more than by model quality leaps.
 
-- **Minimal / rules-first** — wins when volume is low, stakes are high, or data is thin; loses on coverage and maintenance.
-- **Platform / build-for-reuse** — wins when three or more teams share the problem; loses on time-to-first-value.
-- **Buy / partner** — wins when the capability is undifferentiated and time matters; loses on unit cost at scale and roadmap control.
-State the evidence that would switch you between these.
+Protect the platform: build B on standard connectors and prompts, log every bespoke request, and classify each as configuration, platform gap, or one-off. That log becomes evidence for roadmap conversations later, instead of anecdotes.
 
-## Scaling
+## Sensitivity — what would change the decision
 
-At 10x: unit cost, latency tail, and review-queue capacity break first — automate triage, cache, and tier by risk. At 100x: data freshness, abuse, and organisational ownership break — you need platform guardrails, budgets per team, and evals in CI, not heroics.
+Sensitivity check: if tracking data quality is worse than assumed, the triage assistant's drafts disappoint and trust burns instead of building — so week two includes a data-quality audit on real exceptions before committing the threshold. If planners' pain is actually staffing shortage rather than update assembly, no drafting tool fixes it and the honest recommendation changes. Discovery earns its keep by surfacing these flips while they are still cheap to act on.
 
-## Deployment — AWS / Google Cloud / Azure
+## Diagram
 
-| Layer | AWS | Google Cloud | Azure |
-| --- | --- | --- | --- |
-| Model serving | Bedrock / SageMaker | Vertex AI / Gemini Enterprise | Microsoft Foundry / Azure OpenAI |
-| Retrieval | OpenSearch / Kendra | Vertex AI Search | Azure AI Search |
-| Orchestration | Step Functions / Lambda | Cloud Run / Workflows | Container Apps / Functions |
-| Observability | CloudWatch / X-Ray | Cloud Monitoring / Trace | Azure Monitor / App Insights |
-| Identity & policy | IAM / SCPs | IAM / VPC-SC | Entra ID / Azure Policy |
+```text
+[Embedded pod] --> [Shadow the work before pitching]
+                              |
+                    [Candidate use cases scored openly:
+                     pain | data readiness | risk | visibility]
+                              |
+              +---------------+---------------+
+              | flagship,     | small, trusted,
+              | data blocked  | measurable
+              v               v
+        [Sequence later,  [FIRST pilot: named users,
+         approval work-    baseline, review date]
+         stream starts]          |
+                              v
+                    [Trust earned --> next use case]
+```
 
-Pick based on data gravity and existing identity, not feature checklists; keep the eval and prompt layer portable.
+## Two alternates — when each wins
+
+**Flagship first, as the sponsor asked.** Wins on executive excitement; loses if data approvals or accuracy stall, burning the quarter and the renewal. Choose only if data is ready and a fallback win is bundled. **IT-led infrastructure first (identity, connectors, governance).** Wins on security trust; loses user trust through invisibility. Choose when security is the true blocker, paired with one tiny user-visible win.
+
+## Scaling and deployment — AWS / Google Cloud / Azure
+
+Deployment inside the customer's boundary from day one: their AWS account with Bedrock/SageMaker, Google Cloud project with Vertex AI, or Azure subscription with Azure OpenAI, using their identity provider and logging. Keep the pod's tooling portable — prompts, eval sets and connectors versioned in git — so the second customer inherits the pattern, and keep customer data out of your own cloud unless contractually approved.
 
 ## Traps
 
-- Solving the stated symptom without checking the baseline or segment mix.
-- Quoting model quality without cost per successful outcome.
-- No guardrail metric, no rollback, no owner for silent degradation.
-- Treating hypothetical numbers as facts instead of labelled assumptions.
+- Picking the sponsor's flagship while users keep their spreadsheets.
+- Discovery by interview only; stated pain and observed pain differ.
+- No baseline, so week-eight impact is a matter of opinion.
+- Building bespoke plumbing that the next customer cannot reuse.
 
-## Follow-up questions
+## Follow-ups with model answers
 
-- What metric would make you kill this after launch?
-- Where does a human stay in the loop, and what does that cost at 10x?
-- How do you eval this before launch and monitor it after?
-- What breaks first at 10x and 100x?
-- Build, buy, or partner — and what flips the answer?
+**Sponsor insists on the flagship. Negotiation?** Show the scoring, commit to flagship discovery and data approvals in parallel, and tie the quick win's credibility to flagship resourcing. If forced, shrink flagship scope to one lane/region with provable accuracy.
 
-## Rubric
+**Planners distrust AI drafts. Adoption plan?** Co-design templates with two respected planners, keep humans sending every message, publish quality sampling, and let sceptics join the pilot review.
 
-- **Structure and framing** — 20 pts
-- **Quantification and economics** — 25 pts
-- **Solution depth and trade-offs** — 25 pts
-- **Risk, evals and guardrails** — 15 pts
-- **Communication and recommendation** — 15 pts
+**Week eight: time saved 18%, under the 30% threshold. Verdict?** Report honestly, diagnose whether drafting or data quality limits gains, and agree one improvement cycle with a revised threshold — trust survives honesty, not spin.
 
-## 60-90 second closing
+## Scoring rubric
 
-"My recommendation is the layered path: rules for the safe slice, AI for the ambiguous middle, humans for the high-stakes tail, launched behind an eval gate with [primary metric] and [guardrail] reviewed weekly. The decision flips if [flip condition]. The first thing I would validate this week is [cheapest falsifying experiment]."
+| Criterion | Strong evidence |
+| --- | --- |
+| Discovery | Shadowing and task logging before use-case pitches |
+| Selection | Candidates scored on pain, data readiness, risk, visibility |
+| Pilot contract | Named users, baseline, threshold, review date on one page |
+| Platform discipline | Bespoke requests logged and classified from day one |
+
+## 60–90 second closing
+
+The first use case is a trust instrument, not a technology showcase. I would shadow planners, score candidates openly with the sponsor, and pick exception-triage drafting: approved data, human-sent outputs, and a hypothetical 144 planner-hours returned weekly at forty percent adoption of the time saving. The flagship is sequenced with its data approvals starting now, not rejected. A one-page pilot contract — named users, baseline, threshold, review date — makes week eight a measurement, not an argument. Earn trust small and visibly, then spend it on the ambitious build.

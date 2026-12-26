@@ -5,81 +5,85 @@ order: 19
 ---
 # Per-seat vs usage pricing for an AI platform
 
-> Company numbers are hypothetical teaching data, not internal or leaked figures.
+> All company numbers below are hypothetical teaching data, invented for this case.
 
+## Prompt, objective and constraints
+Your AI platform (APIs + workspace for building internal AI apps) must choose pricing: per-seat, usage-based, or hybrid. Objective: pricing that grows with customer value, protects margin against inference cost, and does not throttle adoption. Constraints: usage per seat varies 100×, enterprise procurement loves predictability, developers hate surprise bills, model costs fall over time.
 
-## Prompt
-
-You are the AI product management lead facing this situation: **Per-seat vs usage pricing for an AI platform**. The interviewer wants a decision, not a survey: clarify, structure, quantify with labelled hypothetical numbers, recommend, and defend the trade-off under follow-ups.
-
-## Clarifying questions to ask first
-
-- Who is affected, how many, and what does success look like in one metric plus one guardrail?
-- What is the time horizon and what is explicitly out of scope?
-- What data exists today, and where is it known to lie?
-- What constraints are hard: budget, latency, regulation, team size, existing contracts?
+## Clarifying questions
+- Who is the buyer: IT platform team, department, developers?
+- Value metric: seats, apps deployed, tasks automated, tokens?
+- Cost structure: inference per request, support per account, platform fixed costs?
+- Customer segments: SMB self-serve vs enterprise contracts?
+- Competitive pricing anchors customers will compare against?
 
 ## Structure
+1. Map value, cost, and predictability per segment.
+2. Model revenue/margin under seat, usage, hybrid with usage distribution.
+3. Design hybrid: platform fee + included usage + overage, with caps.
+4. Migration and grandfathering plan.
 
-1. **Frame** — restate the problem as an outcome gap with a measurable baseline.
-2. **Segment** — split users/requests by value and risk; the average hides the decision.
-3. **Options** — at least three: do nothing/minimal, the recommended path, and the aggressive path.
-4. **Economics** — cost per successful outcome, not cost per attempt; include human review and failure cost.
-5. **Risk and guardrails** — worst credible failure, detection, rollback, owner.
-6. **Rollout** — smallest measurable launch, eval gate, expansion criteria, kill criterion.
+## Model solution
+Hypothetical usage distribution across 1,000 accounts: median account 20 seats, 50k requests/month; p90 account 80 seats, 2M requests/month (automation-heavy); inference cost $0.004/request average. Median inference cost $200/month; p90 $8,000/month. Pure per-seat at $30: median account pays $600 (healthy margin), p90 pays $2,400 against $8,000 cost — the best customers bankrupt you. Pure usage at $0.01/request: median pays $500, p90 pays $20,000 — margin safe, but procurement cannot budget and developers ration experiments, killing platform adoption.
 
-## Model solution outline
+Hybrid design:
+- **Platform/seat base:** $25/seat/month for workspace, governance, support — predictable, aligns with human value.
+- **Included usage pool:** e.g. 2,000 requests/seat/month pooled at account level (pooling smooths individual variance).
+- **Overage:** $0.008/request, volume-tiered down to $0.005 at scale, with budget alerts, hard caps optional, and committed-use discounts (prepay pool at 20% off) for enterprise predictability.
+- **Outcome tier later:** per resolved task for agent products once attribution is trusted.
 
-Start from the metric tree: primary outcome, input metrics you control, guardrails you must not break. Hypothetical sizing example (labelled teaching numbers): if 100,000 monthly users hit this flow and 8% fail today, that is 8,000 failures; halving failure at a fully-loaded cost of 2 units per attempt costs 200,000 units to save 4,000 failures — 50 units per saved failure. Compare that with the value of a saved failure before recommending anything. Sensitivity-check the two numbers that flip the decision and say so out loud.
+Hypothetical revenue: median account 20×$25 + overage (50k − 40k included)×$0.008 = $500+$80=$580, cost $200 inference + support allocation — margin healthy. P90: 80×$25=$2,000 + (2M−160k)×~$0.006 tiered ≈ $11,040 → $13,040 revenue vs $8,000 inference — margin protected, customer still pays less than pure usage list. Adoption protected because included pool makes experimentation feel free at the margin for typical teams.
 
-Then design the intervention in layers: deterministic rules for the known-safe slice, model/AI for the ambiguous middle, human review for the high-stakes tail. Each layer needs an eval set, a quality bar, and monitoring that would catch silent degradation — acceptance rate alone lies, so pair it with outcome and complaint metrics.
+Governance features are pricing features: real-time usage dashboard, per-app/per-team budgets, alerts at 80%, sandbox credits. Enterprise: annual commit with true-up, price protection 12 months, model-cost pass-through clause capped.
 
-## Alternate solutions
+Test: new self-serve cohorts randomised seat-heavy vs hybrid framing; enterprise via deal-desk pilots. Metrics: revenue per account, gross margin by decile, adoption (apps deployed), bill-shock tickets, expansion rate.
 
-- **Minimal / rules-first** — wins when volume is low, stakes are high, or data is thin; loses on coverage and maintenance.
-- **Platform / build-for-reuse** — wins when three or more teams share the problem; loses on time-to-first-value.
-- **Buy / partner** — wins when the capability is undifferentiated and time matters; loses on unit cost at scale and roadmap control.
-State the evidence that would switch you between these.
+## Diagram
 
-## Scaling
+```text
+[Account] --> [Seat base: workspace + governance]
+                    |
+                    v
+        [Included usage pool, pooled per account]
+                    |
+          +---------+----------+
+          | within pool        | over pool
+          v                    v
+   [Experiment freely]  [Tiered overage + budget alerts + caps]
+                    |
+        [Margin by account decile] --> [Committed-use discounts]
+```
 
-At 10x: unit cost, latency tail, and review-queue capacity break first — automate triage, cache, and tier by risk. At 100x: data freshness, abuse, and organisational ownership break — you need platform guardrails, budgets per team, and evals in CI, not heroics.
+## Two alternates, and when each wins
+- **Pure per-seat, unlimited.** Wins if inference cost per seat is tiny and uniform (lightweight copilot); loses catastrophically with automation-heavy accounts.
+- **Pure usage (token/request).** Wins for developer APIs with no human workspace; loses predictability and experimentation incentives in enterprise platform sales.
 
-## Deployment — AWS / Google Cloud / Azure
+## Metrics and guardrails
+Gross margin by usage decile, revenue retention, apps per account, overage share of revenue, budget-alert engagement, churn by pricing cohort. Guardrail: no account margin-negative for 2 consecutive months without a plan conversation.
 
-| Layer | AWS | Google Cloud | Azure |
-| --- | --- | --- | --- |
-| Model serving | Bedrock / SageMaker | Vertex AI / Gemini Enterprise | Microsoft Foundry / Azure OpenAI |
-| Retrieval | OpenSearch / Kendra | Vertex AI Search | Azure AI Search |
-| Orchestration | Step Functions / Lambda | Cloud Run / Workflows | Container Apps / Functions |
-| Observability | CloudWatch / X-Ray | Cloud Monitoring / Trace | Azure Monitor / App Insights |
-| Identity & policy | IAM / SCPs | IAM / VPC-SC | Entra ID / Azure Policy |
-
-Pick based on data gravity and existing identity, not feature checklists; keep the eval and prompt layer portable.
+## Scaling and deployment — AWS / GCP / Azure
+Metering pipeline is core infrastructure: idempotent request counting, per-tenant attribution, near-real-time billing data. Cloud marketplaces (AWS/GCP/Azure) can be a channel for enterprise commits; model serving costs differ by cloud/region and must feed tier pricing.
 
 ## Traps
+- Pricing seats while costs scale with automation.
+- Token pricing customers cannot forecast or control.
+- No pooling, so one power user triggers overage resentment.
+- Unlimited promises in enterprise contracts without fair-use.
+- Ignoring falling model costs — build margin sharing into renewals.
 
-- Solving the stated symptom without checking the baseline or segment mix.
-- Quoting model quality without cost per successful outcome.
-- No guardrail metric, no rollback, no owner for silent degradation.
-- Treating hypothetical numbers as facts instead of labelled assumptions.
+## Follow-ups, with answers
+**Enterprise demands flat fee.** Offer committed pool with overage cap and true-up; flat unlimited only with usage ceiling in contract.
+**Developers ration usage anyway.** Included pool, sandbox credits, and per-team budgets with alerts reduce fear; show cost per app value.
+**Model costs drop 50%.** Share via larger included pools at renewal; keep margin, buy loyalty.
+**Competitor is pure seat.** Compete on total cost for automation-heavy accounts and governance; do not match a model that loses money on your best customers.
 
-## Follow-up questions
+## Rollout and decision timeline
+Month 1: metering and usage dashboards for existing accounts in shadow billing mode — show customers what hybrid pricing would have charged, gather reaction before money moves. Month 2: new self-serve signups on hybrid with framing test; enterprise pilots with committed pools and caps negotiated deal by deal. Month 3: migration offer for existing accounts with grandfathering window and margin analysis by decile; nobody's bill jumps without notice and a usage explanation. Gate metrics: gross margin by decile, adoption of apps per account, bill-shock tickets, expansion revenue. Sensitivity: if inference costs fall faster than expected, included pools grow at renewal rather than prices dropping mid-contract; if a few accounts dominate cost, committed-use tiers convert them from risk to anchor revenue. Pricing council reviews decile margins quarterly.
 
-- What metric would make you kill this after launch?
-- Where does a human stay in the loop, and what does that cost at 10x?
-- How do you eval this before launch and monitor it after?
-- What breaks first at 10x and 100x?
-- Build, buy, or partner — and what flips the answer?
+Pricing communication deserves the same rigour as pricing maths: customers should be able to predict next month's bill from this month's usage dashboard within a narrow band. Publish worked examples for small, median, and heavy accounts; show included-pool consumption in real time; and make overage opt-in with caps the default for self-serve. Every surprise bill creates a support ticket and a churn conversation, while predictable overage from genuine growth is usually accepted — the difference is whether the customer felt in control before the invoice arrived.
 
-## Rubric
+## Rubric (/100)
+Value/cost/predictability mapping 25 · distribution-based modelling 30 · hybrid design with pooling/caps 25 · testing and migration 10 · margin guardrails 10.
 
-- **Structure and framing** — 20 pts
-- **Quantification and economics** — 25 pts
-- **Solution depth and trade-offs** — 25 pts
-- **Risk, evals and guardrails** — 15 pts
-- **Communication and recommendation** — 15 pts
-
-## 60-90 second closing
-
-"My recommendation is the layered path: rules for the safe slice, AI for the ambiguous middle, humans for the high-stakes tail, launched behind an eval gate with [primary metric] and [guardrail] reviewed weekly. The decision flips if [flip condition]. The first thing I would validate this week is [cheapest falsifying experiment]."
+## 60–90 second closing
+"Seats predict revenue, usage predicts cost, and they vary independently — hypothetically a p90 account costs $8,000 a month in inference while paying $2,400 in seat fees, so pure seat pricing loses money on your best customers, while pure usage scares procurement and throttles experimentation. Hybrid wins: $25 per seat for the platform, a pooled included-usage allowance so typical teams experiment freely, tiered overage with budgets, alerts and optional caps, and committed-use discounts for enterprise predictability. Median and p90 accounts both stay margin-positive, adoption is protected, and metering plus dashboards make the bill feel controlled rather than surprising."

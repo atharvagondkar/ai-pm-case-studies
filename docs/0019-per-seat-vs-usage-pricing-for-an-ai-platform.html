@@ -62,7 +62,7 @@
 <li><a href='0046-the-ai-companion-users-cannot-quit.html'>The AI companion users cannot quit</a></li>
 <li><a href='0047-clinical-documentation-copilot-in-hospitals.html'>Clinical documentation copilot in hospitals</a></li>
 <li><a href='0048-ai-answers-eat-your-ad-business.html'>AI answers eat your ad business</a></li>
-<li><a href='0049-evaluating-agents-by-trajectory-not-just-outcome.html'>Evaluating agents by trajectory, not just outcome</a></li>
+<li><a href='0049-evaluating-agents-by-trajectory-not-just-outcome.html'>Evaluating agents by trajectory not just outcome</a></li>
 <li><a href='0050-capstone-your-first-year-as-ai-pm-payments.html'>Capstone: your first year as AI PM, payments</a></li>
 </ul></details>
 <details class='nav-group'><summary>Forward Deployed PM<span class='count'>10</span></summary><ul>
@@ -83,73 +83,79 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="per-seat-vs-usage-pricing-for-an-ai-platform">Per-seat vs usage pricing for an AI platform</h1>
-<blockquote>Company numbers are hypothetical teaching data, not internal or leaked figures.</blockquote>
-<h2 id="prompt">Prompt</h2>
-<p>You are the AI product management lead facing this situation: <strong>Per-seat vs usage pricing for an AI platform</strong>. The interviewer wants a decision, not a survey: clarify, structure, quantify with labelled hypothetical numbers, recommend, and defend the trade-off under follow-ups.</p>
-<h2 id="clarifying-questions-to-ask-first">Clarifying questions to ask first</h2>
+<blockquote>All company numbers below are hypothetical teaching data, invented for this case.</blockquote>
+<h2 id="prompt-objective-and-constraints">Prompt, objective and constraints</h2>
+<p>Your AI platform (APIs + workspace for building internal AI apps) must choose pricing: per-seat, usage-based, or hybrid. Objective: pricing that grows with customer value, protects margin against inference cost, and does not throttle adoption. Constraints: usage per seat varies 100×, enterprise procurement loves predictability, developers hate surprise bills, model costs fall over time.</p>
+<h2 id="clarifying-questions">Clarifying questions</h2>
 <ul>
-<li>Who is affected, how many, and what does success look like in one metric plus one guardrail?</li>
-<li>What is the time horizon and what is explicitly out of scope?</li>
-<li>What data exists today, and where is it known to lie?</li>
-<li>What constraints are hard: budget, latency, regulation, team size, existing contracts?</li>
+<li>Who is the buyer: IT platform team, department, developers?</li>
+<li>Value metric: seats, apps deployed, tasks automated, tokens?</li>
+<li>Cost structure: inference per request, support per account, platform fixed costs?</li>
+<li>Customer segments: SMB self-serve vs enterprise contracts?</li>
+<li>Competitive pricing anchors customers will compare against?</li>
 </ul>
 <h2 id="structure">Structure</h2>
 <ol>
-<li><strong>Frame</strong> — restate the problem as an outcome gap with a measurable baseline.</li>
-<li><strong>Segment</strong> — split users/requests by value and risk; the average hides the decision.</li>
-<li><strong>Options</strong> — at least three: do nothing/minimal, the recommended path, and the aggressive path.</li>
-<li><strong>Economics</strong> — cost per successful outcome, not cost per attempt; include human review and failure cost.</li>
-<li><strong>Risk and guardrails</strong> — worst credible failure, detection, rollback, owner.</li>
-<li><strong>Rollout</strong> — smallest measurable launch, eval gate, expansion criteria, kill criterion.</li>
+<li>Map value, cost, and predictability per segment.</li>
+<li>Model revenue/margin under seat, usage, hybrid with usage distribution.</li>
+<li>Design hybrid: platform fee + included usage + overage, with caps.</li>
+<li>Migration and grandfathering plan.</li>
 </ol>
-<h2 id="model-solution-outline">Model solution outline</h2>
-<p>Start from the metric tree: primary outcome, input metrics you control, guardrails you must not break. Hypothetical sizing example (labelled teaching numbers): if 100,000 monthly users hit this flow and 8% fail today, that is 8,000 failures; halving failure at a fully-loaded cost of 2 units per attempt costs 200,000 units to save 4,000 failures — 50 units per saved failure. Compare that with the value of a saved failure before recommending anything. Sensitivity-check the two numbers that flip the decision and say so out loud.</p>
-<p>Then design the intervention in layers: deterministic rules for the known-safe slice, model/AI for the ambiguous middle, human review for the high-stakes tail. Each layer needs an eval set, a quality bar, and monitoring that would catch silent degradation — acceptance rate alone lies, so pair it with outcome and complaint metrics.</p>
-<h2 id="alternate-solutions">Alternate solutions</h2>
+<h2 id="model-solution">Model solution</h2>
+<p>Hypothetical usage distribution across 1,000 accounts: median account 20 seats, 50k requests/month; p90 account 80 seats, 2M requests/month (automation-heavy); inference cost $0.004/request average. Median inference cost $200/month; p90 $8,000/month. Pure per-seat at $30: median account pays $600 (healthy margin), p90 pays $2,400 against $8,000 cost — the best customers bankrupt you. Pure usage at $0.01/request: median pays $500, p90 pays $20,000 — margin safe, but procurement cannot budget and developers ration experiments, killing platform adoption.</p>
+<p>Hybrid design:</p>
 <ul>
-<li><strong>Minimal / rules-first</strong> — wins when volume is low, stakes are high, or data is thin; loses on coverage and maintenance.</li>
-<li><strong>Platform / build-for-reuse</strong> — wins when three or more teams share the problem; loses on time-to-first-value.</li>
-<li><strong>Buy / partner</strong> — wins when the capability is undifferentiated and time matters; loses on unit cost at scale and roadmap control.</li>
+<li><strong>Platform/seat base:</strong> $25/seat/month for workspace, governance, support — predictable, aligns with human value.</li>
+<li><strong>Included usage pool:</strong> e.g. 2,000 requests/seat/month pooled at account level (pooling smooths individual variance).</li>
+<li><strong>Overage:</strong> $0.008/request, volume-tiered down to $0.005 at scale, with budget alerts, hard caps optional, and committed-use discounts (prepay pool at 20% off) for enterprise predictability.</li>
+<li><strong>Outcome tier later:</strong> per resolved task for agent products once attribution is trusted.</li>
 </ul>
-<p>State the evidence that would switch you between these.</p>
-<h2 id="scaling">Scaling</h2>
-<p>At 10x: unit cost, latency tail, and review-queue capacity break first — automate triage, cache, and tier by risk. At 100x: data freshness, abuse, and organisational ownership break — you need platform guardrails, budgets per team, and evals in CI, not heroics.</p>
-<h2 id="deployment-aws-google-cloud-azure">Deployment — AWS / Google Cloud / Azure</h2>
-<div class='table-wrap'><table><thead><tr><th>Layer</th><th>AWS</th><th>Google Cloud</th><th>Azure</th></tr></thead><tbody>
-<tr><td>Model serving</td><td>Bedrock / SageMaker</td><td>Vertex AI / Gemini Enterprise</td><td>Microsoft Foundry / Azure OpenAI</td></tr>
-<tr><td>Retrieval</td><td>OpenSearch / Kendra</td><td>Vertex AI Search</td><td>Azure AI Search</td></tr>
-<tr><td>Orchestration</td><td>Step Functions / Lambda</td><td>Cloud Run / Workflows</td><td>Container Apps / Functions</td></tr>
-<tr><td>Observability</td><td>CloudWatch / X-Ray</td><td>Cloud Monitoring / Trace</td><td>Azure Monitor / App Insights</td></tr>
-<tr><td>Identity &amp; policy</td><td>IAM / SCPs</td><td>IAM / VPC-SC</td><td>Entra ID / Azure Policy</td></tr>
-</tbody></table></div>
-<p>Pick based on data gravity and existing identity, not feature checklists; keep the eval and prompt layer portable.</p>
+<p>Hypothetical revenue: median account 20×$25 + overage (50k − 40k included)×$0.008 = $500+$80=$580, cost $200 inference + support allocation — margin healthy. P90: 80×$25=$2,000 + (2M−160k)×~$0.006 tiered ≈ $11,040 → $13,040 revenue vs $8,000 inference — margin protected, customer still pays less than pure usage list. Adoption protected because included pool makes experimentation feel free at the margin for typical teams.</p>
+<p>Governance features are pricing features: real-time usage dashboard, per-app/per-team budgets, alerts at 80%, sandbox credits. Enterprise: annual commit with true-up, price protection 12 months, model-cost pass-through clause capped.</p>
+<p>Test: new self-serve cohorts randomised seat-heavy vs hybrid framing; enterprise via deal-desk pilots. Metrics: revenue per account, gross margin by decile, adoption (apps deployed), bill-shock tickets, expansion rate.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>[Account] --&gt; [Seat base: workspace + governance]
+                    |
+                    v
+        [Included usage pool, pooled per account]
+                    |
+          +---------+----------+
+          | within pool        | over pool
+          v                    v
+   [Experiment freely]  [Tiered overage + budget alerts + caps]
+                    |
+        [Margin by account decile] --&gt; [Committed-use discounts]</code></pre>
+<h2 id="two-alternates-and-when-each-wins">Two alternates, and when each wins</h2>
+<ul>
+<li><strong>Pure per-seat, unlimited.</strong> Wins if inference cost per seat is tiny and uniform (lightweight copilot); loses catastrophically with automation-heavy accounts.</li>
+<li><strong>Pure usage (token/request).</strong> Wins for developer APIs with no human workspace; loses predictability and experimentation incentives in enterprise platform sales.</li>
+</ul>
+<h2 id="metrics-and-guardrails">Metrics and guardrails</h2>
+<p>Gross margin by usage decile, revenue retention, apps per account, overage share of revenue, budget-alert engagement, churn by pricing cohort. Guardrail: no account margin-negative for 2 consecutive months without a plan conversation.</p>
+<h2 id="scaling-and-deployment-aws-gcp-azure">Scaling and deployment — AWS / GCP / Azure</h2>
+<p>Metering pipeline is core infrastructure: idempotent request counting, per-tenant attribution, near-real-time billing data. Cloud marketplaces (AWS/GCP/Azure) can be a channel for enterprise commits; model serving costs differ by cloud/region and must feed tier pricing.</p>
 <h2 id="traps">Traps</h2>
 <ul>
-<li>Solving the stated symptom without checking the baseline or segment mix.</li>
-<li>Quoting model quality without cost per successful outcome.</li>
-<li>No guardrail metric, no rollback, no owner for silent degradation.</li>
-<li>Treating hypothetical numbers as facts instead of labelled assumptions.</li>
+<li>Pricing seats while costs scale with automation.</li>
+<li>Token pricing customers cannot forecast or control.</li>
+<li>No pooling, so one power user triggers overage resentment.</li>
+<li>Unlimited promises in enterprise contracts without fair-use.</li>
+<li>Ignoring falling model costs — build margin sharing into renewals.</li>
 </ul>
-<h2 id="follow-up-questions">Follow-up questions</h2>
-<ul>
-<li>What metric would make you kill this after launch?</li>
-<li>Where does a human stay in the loop, and what does that cost at 10x?</li>
-<li>How do you eval this before launch and monitor it after?</li>
-<li>What breaks first at 10x and 100x?</li>
-<li>Build, buy, or partner — and what flips the answer?</li>
-</ul>
-<h2 id="rubric">Rubric</h2>
-<ul>
-<li><strong>Structure and framing</strong> — 20 pts</li>
-<li><strong>Quantification and economics</strong> — 25 pts</li>
-<li><strong>Solution depth and trade-offs</strong> — 25 pts</li>
-<li><strong>Risk, evals and guardrails</strong> — 15 pts</li>
-<li><strong>Communication and recommendation</strong> — 15 pts</li>
-</ul>
-<h2 id="60-90-second-closing">60-90 second closing</h2>
-<p>"My recommendation is the layered path: rules for the safe slice, AI for the ambiguous middle, humans for the high-stakes tail, launched behind an eval gate with [primary metric] and [guardrail] reviewed weekly. The decision flips if [flip condition]. The first thing I would validate this week is [cheapest falsifying experiment]."</p></article><nav class='pager'><a href='0018-experiment-design-when-ai-affects-everyone.html'>&larr; Experiment design when AI affects everyone</a><a class='next' href='0020-the-model-upgrade-that-broke-your-product-quietly.html'>The model upgrade that broke your product quietly &rarr;</a></nav>
+<h2 id="follow-ups-with-answers">Follow-ups, with answers</h2>
+<p><strong>Enterprise demands flat fee.</strong> Offer committed pool with overage cap and true-up; flat unlimited only with usage ceiling in contract.</p>
+<p><strong>Developers ration usage anyway.</strong> Included pool, sandbox credits, and per-team budgets with alerts reduce fear; show cost per app value.</p>
+<p><strong>Model costs drop 50%.</strong> Share via larger included pools at renewal; keep margin, buy loyalty.</p>
+<p><strong>Competitor is pure seat.</strong> Compete on total cost for automation-heavy accounts and governance; do not match a model that loses money on your best customers.</p>
+<h2 id="rollout-and-decision-timeline">Rollout and decision timeline</h2>
+<p>Month 1: metering and usage dashboards for existing accounts in shadow billing mode — show customers what hybrid pricing would have charged, gather reaction before money moves. Month 2: new self-serve signups on hybrid with framing test; enterprise pilots with committed pools and caps negotiated deal by deal. Month 3: migration offer for existing accounts with grandfathering window and margin analysis by decile; nobody's bill jumps without notice and a usage explanation. Gate metrics: gross margin by decile, adoption of apps per account, bill-shock tickets, expansion revenue. Sensitivity: if inference costs fall faster than expected, included pools grow at renewal rather than prices dropping mid-contract; if a few accounts dominate cost, committed-use tiers convert them from risk to anchor revenue. Pricing council reviews decile margins quarterly.</p>
+<p>Pricing communication deserves the same rigour as pricing maths: customers should be able to predict next month's bill from this month's usage dashboard within a narrow band. Publish worked examples for small, median, and heavy accounts; show included-pool consumption in real time; and make overage opt-in with caps the default for self-serve. Every surprise bill creates a support ticket and a churn conversation, while predictable overage from genuine growth is usually accepted — the difference is whether the customer felt in control before the invoice arrived.</p>
+<h2 id="rubric-100">Rubric (/100)</h2>
+<p>Value/cost/predictability mapping 25 · distribution-based modelling 30 · hybrid design with pooling/caps 25 · testing and migration 10 · margin guardrails 10.</p>
+<h2 id="60-90-second-closing">60–90 second closing</h2>
+<p>"Seats predict revenue, usage predicts cost, and they vary independently — hypothetically a p90 account costs $8,000 a month in inference while paying $2,400 in seat fees, so pure seat pricing loses money on your best customers, while pure usage scares procurement and throttles experimentation. Hybrid wins: $25 per seat for the platform, a pooled included-usage allowance so typical teams experiment freely, tiered overage with budgets, alerts and optional caps, and committed-use discounts for enterprise predictability. Median and p90 accounts both stay margin-positive, adoption is protected, and metering plus dashboards make the bill feel controlled rather than surprising."</p></article><nav class='pager'><a href='0018-experiment-design-when-ai-affects-everyone.html'>&larr; Experiment design when AI affects everyone</a><a class='next' href='0020-the-model-upgrade-that-broke-your-product-quietly.html'>The model upgrade that broke your product quietly &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#clarifying-questions-to-ask-first'>Clarifying questions to ask first</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution-outline'>Model solution outline</a><a class='toc-2' href='#alternate-solutions'>Alternate solutions</a><a class='toc-2' href='#scaling'>Scaling</a><a class='toc-2' href='#deployment-aws-google-cloud-azure'>Deployment — AWS / Google Cloud / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-up-questions'>Follow-up questions</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#60-90-second-closing'>60-90 second closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt-objective-and-constraints'>Prompt, objective and constraints</a><a class='toc-2' href='#clarifying-questions'>Clarifying questions</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution'>Model solution</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#two-alternates-and-when-each-wins'>Two alternates, and when each wins</a><a class='toc-2' href='#metrics-and-guardrails'>Metrics and guardrails</a><a class='toc-2' href='#scaling-and-deployment-aws-gcp-azure'>Scaling and deployment — AWS / GCP / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-ups-with-answers'>Follow-ups, with answers</a><a class='toc-2' href='#rollout-and-decision-timeline'>Rollout and decision timeline</a><a class='toc-2' href='#rubric-100'>Rubric (/100)</a><a class='toc-2' href='#60-90-second-closing'>60–90 second closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

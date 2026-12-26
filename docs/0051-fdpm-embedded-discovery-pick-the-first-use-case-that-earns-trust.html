@@ -62,7 +62,7 @@
 <li><a href='0046-the-ai-companion-users-cannot-quit.html'>The AI companion users cannot quit</a></li>
 <li><a href='0047-clinical-documentation-copilot-in-hospitals.html'>Clinical documentation copilot in hospitals</a></li>
 <li><a href='0048-ai-answers-eat-your-ad-business.html'>AI answers eat your ad business</a></li>
-<li><a href='0049-evaluating-agents-by-trajectory-not-just-outcome.html'>Evaluating agents by trajectory, not just outcome</a></li>
+<li><a href='0049-evaluating-agents-by-trajectory-not-just-outcome.html'>Evaluating agents by trajectory not just outcome</a></li>
 <li><a href='0050-capstone-your-first-year-as-ai-pm-payments.html'>Capstone: your first year as AI PM, payments</a></li>
 </ul></details>
 <details class='nav-group' open><summary>Forward Deployed PM<span class='count'>10</span></summary><ul>
@@ -83,73 +83,67 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="fdpm-embedded-discovery-pick-the-first-use-case-that-earns-trust">FDPM: embedded discovery — pick the first use case that earns trust</h1>
-<blockquote>Company numbers are hypothetical teaching data, not internal or leaked figures.</blockquote>
-<h2 id="prompt">Prompt</h2>
-<p>You are the AI product management lead facing this situation: <strong>FDPM: embedded discovery — pick the first use case that earns trust</strong>. The interviewer wants a decision, not a survey: clarify, structure, quantify with labelled hypothetical numbers, recommend, and defend the trade-off under follow-ups.</p>
-<h2 id="clarifying-questions-to-ask-first">Clarifying questions to ask first</h2>
+<h2 id="prompt-objective-and-constraints">Prompt, objective and constraints</h2>
+<p>You are the forward-deployed PM embedded at a logistics enterprise that bought your AI platform. The sponsor wants a flagship forecasting agent; frontline planners want relief from spreadsheet drudgery; IT wants no new data flows. You have eight weeks to first value. Objective: pick a first use case that earns trust with users, sponsor and IT simultaneously. Constraints: data access approvals take weeks, the pod is you plus two engineers, and renewal depends on visible impact this quarter. Figures are hypothetical.</p>
+<h2 id="clarifying-questions-and-the-assumption-i-would-state">Clarifying questions — and the assumption I would state</h2>
 <ul>
-<li>Who is affected, how many, and what does success look like in one metric plus one guardrail?</li>
-<li>What is the time horizon and what is explicitly out of scope?</li>
-<li>What data exists today, and where is it known to lie?</li>
-<li>What constraints are hard: budget, latency, regulation, team size, existing contracts?</li>
+<li>Whose trust is scarcest — planners, sponsor, or IT/security? I assume planners, because unused flagships renew nothing.</li>
+<li>What data is already approved and accessible today, versus awaiting review?</li>
+<li>Where is pain measured in hours or money this quarter, not in strategy decks?</li>
+<li>What would make the sponsor look good internally by week eight?</li>
 </ul>
 <h2 id="structure">Structure</h2>
 <ol>
-<li><strong>Frame</strong> — restate the problem as an outcome gap with a measurable baseline.</li>
-<li><strong>Segment</strong> — split users/requests by value and risk; the average hides the decision.</li>
-<li><strong>Options</strong> — at least three: do nothing/minimal, the recommended path, and the aggressive path.</li>
-<li><strong>Economics</strong> — cost per successful outcome, not cost per attempt; include human review and failure cost.</li>
-<li><strong>Risk and guardrails</strong> — worst credible failure, detection, rollback, owner.</li>
-<li><strong>Rollout</strong> — smallest measurable launch, eval gate, expansion criteria, kill criterion.</li>
+<li>Shadow the work before pitching use cases. 2. Score candidates on pain, data readiness, risk and visibility. 3. Pick the smallest use case with a named user group and a measurable baseline. 4. Contract the pilot: users, metric, review date.</li>
 </ol>
-<h2 id="model-solution-outline">Model solution outline</h2>
-<p>Start from the metric tree: primary outcome, input metrics you control, guardrails you must not break. Hypothetical sizing example (labelled teaching numbers): if 100,000 monthly users hit this flow and 8% fail today, that is 8,000 failures; halving failure at a fully-loaded cost of 2 units per attempt costs 200,000 units to save 4,000 failures — 50 units per saved failure. Compare that with the value of a saved failure before recommending anything. Sensitivity-check the two numbers that flip the decision and say so out loud.</p>
-<p>Then design the intervention in layers: deterministic rules for the known-safe slice, model/AI for the ambiguous middle, human review for the high-stakes tail. Each layer needs an eval set, a quality bar, and monitoring that would catch silent degradation — acceptance rate alone lies, so pair it with outcome and complaint metrics.</p>
-<h2 id="alternate-solutions">Alternate solutions</h2>
-<ul>
-<li><strong>Minimal / rules-first</strong> — wins when volume is low, stakes are high, or data is thin; loses on coverage and maintenance.</li>
-<li><strong>Platform / build-for-reuse</strong> — wins when three or more teams share the problem; loses on time-to-first-value.</li>
-<li><strong>Buy / partner</strong> — wins when the capability is undifferentiated and time matters; loses on unit cost at scale and roadmap control.</li>
-</ul>
-<p>State the evidence that would switch you between these.</p>
-<h2 id="scaling">Scaling</h2>
-<p>At 10x: unit cost, latency tail, and review-queue capacity break first — automate triage, cache, and tier by risk. At 100x: data freshness, abuse, and organisational ownership break — you need platform guardrails, budgets per team, and evals in CI, not heroics.</p>
-<h2 id="deployment-aws-google-cloud-azure">Deployment — AWS / Google Cloud / Azure</h2>
-<div class='table-wrap'><table><thead><tr><th>Layer</th><th>AWS</th><th>Google Cloud</th><th>Azure</th></tr></thead><tbody>
-<tr><td>Model serving</td><td>Bedrock / SageMaker</td><td>Vertex AI / Gemini Enterprise</td><td>Microsoft Foundry / Azure OpenAI</td></tr>
-<tr><td>Retrieval</td><td>OpenSearch / Kendra</td><td>Vertex AI Search</td><td>Azure AI Search</td></tr>
-<tr><td>Orchestration</td><td>Step Functions / Lambda</td><td>Cloud Run / Workflows</td><td>Container Apps / Functions</td></tr>
-<tr><td>Observability</td><td>CloudWatch / X-Ray</td><td>Cloud Monitoring / Trace</td><td>Azure Monitor / App Insights</td></tr>
-<tr><td>Identity &amp; policy</td><td>IAM / SCPs</td><td>IAM / VPC-SC</td><td>Entra ID / Azure Policy</td></tr>
-</tbody></table></div>
-<p>Pick based on data gravity and existing identity, not feature checklists; keep the eval and prompt layer portable.</p>
+<h2 id="model-solution">Model solution</h2>
+<p>Spend week one shadowing planners and support staff, logging tasks, handoffs and spreadsheet archaeology. Hypothetical candidate list: (A) flagship demand-forecasting agent — sponsor's favourite, needs 14 data sources, 3 unapproved, accuracy unprovable in eight weeks; (B) exception-triage assistant that summarises delayed shipments and drafts customer updates from already-approved tracking data; (C) document extraction for customs forms — clear pain, but forms vary by country and error cost is regulatory.</p>
+<p>Score them openly with the sponsor: pain (hours/week), data readiness, delivery risk, visibility, and trust earned per week. B wins: planners spend a hypothetical 9 hours/week each assembling delay updates across 40 planners = 360 hours weekly; even a 40% reduction returns 144 hours, visible in the first month. Data is approved, outputs are drafts humans send, and failure mode is a mediocre draft — annoying, not dangerous. A is deferred explicitly with a data-approval workstream starting now, so the sponsor's flagship is sequenced, not rejected.</p>
+<p>Contract the pilot in one page: 12 named planners, baseline measured week two (time per update, updates per day, customer response quality sampled), success threshold agreed (30% time reduction, no quality drop), review at week eight with sponsor and planner lead. Embed rituals: daily 20 minutes with pilot users, fixes shipped twice weekly, and a visible changelog in their channel. Trust is earned by responsiveness to small frictions — the template wording, the missing field — more than by model quality leaps.</p>
+<p>Protect the platform: build B on standard connectors and prompts, log every bespoke request, and classify each as configuration, platform gap, or one-off. That log becomes evidence for roadmap conversations later, instead of anecdotes.</p>
+<h2 id="sensitivity-what-would-change-the-decision">Sensitivity — what would change the decision</h2>
+<p>Sensitivity check: if tracking data quality is worse than assumed, the triage assistant's drafts disappoint and trust burns instead of building — so week two includes a data-quality audit on real exceptions before committing the threshold. If planners' pain is actually staffing shortage rather than update assembly, no drafting tool fixes it and the honest recommendation changes. Discovery earns its keep by surfacing these flips while they are still cheap to act on.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>[Embedded pod] --&gt; [Shadow the work before pitching]
+                              |
+                    [Candidate use cases scored openly:
+                     pain | data readiness | risk | visibility]
+                              |
+              +---------------+---------------+
+              | flagship,     | small, trusted,
+              | data blocked  | measurable
+              v               v
+        [Sequence later,  [FIRST pilot: named users,
+         approval work-    baseline, review date]
+         stream starts]          |
+                              v
+                    [Trust earned --&gt; next use case]</code></pre>
+<h2 id="two-alternates-when-each-wins">Two alternates — when each wins</h2>
+<p><strong>Flagship first, as the sponsor asked.</strong> Wins on executive excitement; loses if data approvals or accuracy stall, burning the quarter and the renewal. Choose only if data is ready and a fallback win is bundled. <strong>IT-led infrastructure first (identity, connectors, governance).</strong> Wins on security trust; loses user trust through invisibility. Choose when security is the true blocker, paired with one tiny user-visible win.</p>
+<h2 id="scaling-and-deployment-aws-google-cloud-azure">Scaling and deployment — AWS / Google Cloud / Azure</h2>
+<p>Deployment inside the customer's boundary from day one: their AWS account with Bedrock/SageMaker, Google Cloud project with Vertex AI, or Azure subscription with Azure OpenAI, using their identity provider and logging. Keep the pod's tooling portable — prompts, eval sets and connectors versioned in git — so the second customer inherits the pattern, and keep customer data out of your own cloud unless contractually approved.</p>
 <h2 id="traps">Traps</h2>
 <ul>
-<li>Solving the stated symptom without checking the baseline or segment mix.</li>
-<li>Quoting model quality without cost per successful outcome.</li>
-<li>No guardrail metric, no rollback, no owner for silent degradation.</li>
-<li>Treating hypothetical numbers as facts instead of labelled assumptions.</li>
+<li>Picking the sponsor's flagship while users keep their spreadsheets.</li>
+<li>Discovery by interview only; stated pain and observed pain differ.</li>
+<li>No baseline, so week-eight impact is a matter of opinion.</li>
+<li>Building bespoke plumbing that the next customer cannot reuse.</li>
 </ul>
-<h2 id="follow-up-questions">Follow-up questions</h2>
-<ul>
-<li>What metric would make you kill this after launch?</li>
-<li>Where does a human stay in the loop, and what does that cost at 10x?</li>
-<li>How do you eval this before launch and monitor it after?</li>
-<li>What breaks first at 10x and 100x?</li>
-<li>Build, buy, or partner — and what flips the answer?</li>
-</ul>
-<h2 id="rubric">Rubric</h2>
-<ul>
-<li><strong>Structure and framing</strong> — 20 pts</li>
-<li><strong>Quantification and economics</strong> — 25 pts</li>
-<li><strong>Solution depth and trade-offs</strong> — 25 pts</li>
-<li><strong>Risk, evals and guardrails</strong> — 15 pts</li>
-<li><strong>Communication and recommendation</strong> — 15 pts</li>
-</ul>
-<h2 id="60-90-second-closing">60-90 second closing</h2>
-<p>"My recommendation is the layered path: rules for the safe slice, AI for the ambiguous middle, humans for the high-stakes tail, launched behind an eval gate with [primary metric] and [guardrail] reviewed weekly. The decision flips if [flip condition]. The first thing I would validate this week is [cheapest falsifying experiment]."</p></article><nav class='pager'><a href='0050-capstone-your-first-year-as-ai-pm-payments.html'>&larr; Capstone: your first year as AI PM, payments</a><a class='next' href='0052-fdpm-pilot-success-metrics-and-eval-gates-the-customer-signs.html'>FDPM: pilot success metrics and eval gates the customer signs &rarr;</a></nav>
+<h2 id="follow-ups-with-model-answers">Follow-ups with model answers</h2>
+<p><strong>Sponsor insists on the flagship. Negotiation?</strong> Show the scoring, commit to flagship discovery and data approvals in parallel, and tie the quick win's credibility to flagship resourcing. If forced, shrink flagship scope to one lane/region with provable accuracy.</p>
+<p><strong>Planners distrust AI drafts. Adoption plan?</strong> Co-design templates with two respected planners, keep humans sending every message, publish quality sampling, and let sceptics join the pilot review.</p>
+<p><strong>Week eight: time saved 18%, under the 30% threshold. Verdict?</strong> Report honestly, diagnose whether drafting or data quality limits gains, and agree one improvement cycle with a revised threshold — trust survives honesty, not spin.</p>
+<h2 id="scoring-rubric">Scoring rubric</h2>
+<div class='table-wrap'><table><thead><tr><th>Criterion</th><th>Strong evidence</th></tr></thead><tbody>
+<tr><td>Discovery</td><td>Shadowing and task logging before use-case pitches</td></tr>
+<tr><td>Selection</td><td>Candidates scored on pain, data readiness, risk, visibility</td></tr>
+<tr><td>Pilot contract</td><td>Named users, baseline, threshold, review date on one page</td></tr>
+<tr><td>Platform discipline</td><td>Bespoke requests logged and classified from day one</td></tr>
+</tbody></table></div>
+<h2 id="60-90-second-closing">60–90 second closing</h2>
+<p>The first use case is a trust instrument, not a technology showcase. I would shadow planners, score candidates openly with the sponsor, and pick exception-triage drafting: approved data, human-sent outputs, and a hypothetical 144 planner-hours returned weekly at forty percent adoption of the time saving. The flagship is sequenced with its data approvals starting now, not rejected. A one-page pilot contract — named users, baseline, threshold, review date — makes week eight a measurement, not an argument. Earn trust small and visibly, then spend it on the ambitious build.</p></article><nav class='pager'><a href='0050-capstone-your-first-year-as-ai-pm-payments.html'>&larr; Capstone: your first year as AI PM, payments</a><a class='next' href='0052-fdpm-pilot-success-metrics-and-eval-gates-the-customer-signs.html'>FDPM: pilot success metrics and eval gates the customer signs &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#clarifying-questions-to-ask-first'>Clarifying questions to ask first</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution-outline'>Model solution outline</a><a class='toc-2' href='#alternate-solutions'>Alternate solutions</a><a class='toc-2' href='#scaling'>Scaling</a><a class='toc-2' href='#deployment-aws-google-cloud-azure'>Deployment — AWS / Google Cloud / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-up-questions'>Follow-up questions</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#60-90-second-closing'>60-90 second closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt-objective-and-constraints'>Prompt, objective and constraints</a><a class='toc-2' href='#clarifying-questions-and-the-assumption-i-would-state'>Clarifying questions — and the assumption I would state</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution'>Model solution</a><a class='toc-2' href='#sensitivity-what-would-change-the-decision'>Sensitivity — what would change the decision</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#two-alternates-when-each-wins'>Two alternates — when each wins</a><a class='toc-2' href='#scaling-and-deployment-aws-google-cloud-azure'>Scaling and deployment — AWS / Google Cloud / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-ups-with-model-answers'>Follow-ups with model answers</a><a class='toc-2' href='#scoring-rubric'>Scoring rubric</a><a class='toc-2' href='#60-90-second-closing'>60–90 second closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

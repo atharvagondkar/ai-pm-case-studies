@@ -5,81 +5,83 @@ order: 7
 ---
 # Should AI email drafts auto-send?
 
-> Company numbers are hypothetical teaching data, not internal or leaked figures.
+> All company numbers below are hypothetical teaching data, invented for this case.
 
+## Prompt, objective and constraints
+Your product drafts email replies; users accept 68% with minor edits. Leadership asks: why not auto-send the confident ones and save even more time? Objective: decide an autonomy policy that captures time savings without a trust-destroying incident. Constraints: emails are irreversible and attributable to the user, some contain commitments (price, dates, legal), users vary from support agents to executives.
 
-## Prompt
-
-You are the AI product management lead facing this situation: **Should AI email drafts auto-send?**. The interviewer wants a decision, not a survey: clarify, structure, quantify with labelled hypothetical numbers, recommend, and defend the trade-off under follow-ups.
-
-## Clarifying questions to ask first
-
-- Who is affected, how many, and what does success look like in one metric plus one guardrail?
-- What is the time horizon and what is explicitly out of scope?
-- What data exists today, and where is it known to lie?
-- What constraints are hard: budget, latency, regulation, team size, existing contracts?
+## Clarifying questions
+- Which email categories: internal, customer support, sales, executive/external?
+- What error rate do accepted drafts contain today — factual, tone, commitment?
+- Who bears liability for a wrong auto-sent promise?
+- Can auto-send be scoped by sender, recipient, and topic, with undo windows?
+- What time is actually saved vs one-click approve?
 
 ## Structure
+1. Classify emails by stakes × reversibility × verifiability.
+2. Quantify time saved vs expected incident cost per category.
+3. Design graduated autonomy with explicit user opt-in per category.
+4. Monitoring and instant revocation.
 
-1. **Frame** — restate the problem as an outcome gap with a measurable baseline.
-2. **Segment** — split users/requests by value and risk; the average hides the decision.
-3. **Options** — at least three: do nothing/minimal, the recommended path, and the aggressive path.
-4. **Economics** — cost per successful outcome, not cost per attempt; include human review and failure cost.
-5. **Risk and guardrails** — worst credible failure, detection, rollback, owner.
-6. **Rollout** — smallest measurable launch, eval gate, expansion criteria, kill criterion.
+## Model solution
+The key insight: acceptance rate measures drafts users *reviewed and fixed*; it says nothing about errors in drafts they would not have caught, and auto-send removes the reviewer who created that 68% statistic. Hypothetical audit of 1,000 accepted drafts: 4% contained a factual slip the user corrected, 1.5% a wrong commitment (date/price), 6% tone adjustments. Auto-sending that stream sends ~55 flawed emails per 1,000, including 15 false commitments.
 
-## Model solution outline
+Time maths: review-and-approve takes ~20 seconds; auto-send saves that. At 30 drafts/day, saving is 10 minutes/day/user. Value at $40/hour loaded ≈ $6.70/day. Incident cost: one false price commitment can cost hundreds to thousands in concessions plus trust; if probability is 1.5% per email and average cost $300, expected cost is $4.50/email — $135/day at 30 emails. Auto-send for commitment-bearing mail is wildly negative. For low-stakes categories the maths flips.
 
-Start from the metric tree: primary outcome, input metrics you control, guardrails you must not break. Hypothetical sizing example (labelled teaching numbers): if 100,000 monthly users hit this flow and 8% fail today, that is 8,000 failures; halving failure at a fully-loaded cost of 2 units per attempt costs 200,000 units to save 4,000 failures — 50 units per saved failure. Compare that with the value of a saved failure before recommending anything. Sensitivity-check the two numbers that flip the decision and say so out loud.
+Graduated autonomy policy:
+- **Tier 0 — never auto-send:** external commitments, pricing, legal, HR, apologies for failures, first contact with a new recipient.
+- **Tier 1 — one-click approve (default):** most customer/sales mail; draft pre-filled, send button prominent, edits tracked.
+- **Tier 2 — auto-send with 60-second undo and daily digest:** only user-opted-in categories with proven quality, e.g. meeting confirmations, document acknowledgements, internal status replies with no numbers. Requirements: category eval error <0.2%, no detected commitments/numbers/named dates, recipient previously emailed.
+- **Tier 3 — full auto-send:** maybe never for person-attributed mail; reserve for clearly-labelled system notifications.
 
-Then design the intervention in layers: deterministic rules for the known-safe slice, model/AI for the ambiguous middle, human review for the high-stakes tail. Each layer needs an eval set, a quality bar, and monitoring that would catch silent degradation — acceptance rate alone lies, so pair it with outcome and complaint metrics.
+Earn autonomy per user-category: after 50 consecutive approvals with zero substantive edits in a Tier-2-eligible category, *offer* auto-send; any incident or substantive edit resets the counter. Show users a weekly digest of what was auto-sent; transparency sustains consent. Kill switch per category and global, effective immediately.
 
-## Alternate solutions
+Hypothetical outcome: 25% of volume qualifies for Tier 2, saving ~2.5 min/day/user with expected incident cost near zero; Tier 1 keeps the trust and most of the time saving (drafting was the slow part, not clicking send).
 
-- **Minimal / rules-first** — wins when volume is low, stakes are high, or data is thin; loses on coverage and maintenance.
-- **Platform / build-for-reuse** — wins when three or more teams share the problem; loses on time-to-first-value.
-- **Buy / partner** — wins when the capability is undifferentiated and time matters; loses on unit cost at scale and roadmap control.
-State the evidence that would switch you between these.
+## Diagram
 
-## Scaling
+```text
+[AI email draft] --> [Classify: stakes x reversibility x verifiability]
+                              |
+        +---------------------+----------------------+
+        | low stakes          | commitment-bearing   | sensitive
+        v                     v                      v
+ [Auto-send, opt-in,   [Human approve;        [Human writes;
+  undo window]          price/date flags]      AI assists only]
+        |                     |
+        +----------+----------+
+                   v
+        [Audit log + incident monitor] --> [Revoke category instantly]
+```
 
-At 10x: unit cost, latency tail, and review-queue capacity break first — automate triage, cache, and tier by risk. At 100x: data freshness, abuse, and organisational ownership break — you need platform guardrails, budgets per team, and evals in CI, not heroics.
+## Two alternates, and when each wins
+- **Auto-send everything above a confidence threshold.** Wins only if confidence is calibrated per category and stakes are uniformly low (e.g. internal IT ticket replies); loses catastrophically on the first screenshot of a false commitment.
+- **Never auto-send anything.** Wins in regulated or executive contexts and as a trust brand; loses some efficiency and may cede power users to competitors — mitigated by excellent one-click flow.
 
-## Deployment — AWS / Google Cloud / Azure
+## Metrics and guardrails
+Substantive-edit rate by category, auto-send incident rate, undo usage, digest open rate, opt-out rate, complaints referencing auto-sent mail. Guardrails: commitment/number detector blocks Tier 2, any Tier-2 incident pauses that category pending review.
 
-| Layer | AWS | Google Cloud | Azure |
-| --- | --- | --- | --- |
-| Model serving | Bedrock / SageMaker | Vertex AI / Gemini Enterprise | Microsoft Foundry / Azure OpenAI |
-| Retrieval | OpenSearch / Kendra | Vertex AI Search | Azure AI Search |
-| Orchestration | Step Functions / Lambda | Cloud Run / Workflows | Container Apps / Functions |
-| Observability | CloudWatch / X-Ray | Cloud Monitoring / Trace | Azure Monitor / App Insights |
-| Identity & policy | IAM / SCPs | IAM / VPC-SC | Entra ID / Azure Policy |
-
-Pick based on data gravity and existing identity, not feature checklists; keep the eval and prompt layer portable.
+## Scaling and deployment — AWS / GCP / Azure
+Commitment detection and category classification run as small fast models; drafting on larger model. Bedrock/Vertex/Azure OpenAI equivalent; the audit log (draft, model version, detectors fired, undo window) is the product requirement — store immutably, e.g. S3 Object Lock, Cloud Storage retention, Azure Blob immutable storage.
 
 ## Traps
+- Using reviewed acceptance rate to justify removing review.
+- Treating model confidence as calibrated probability.
+- Averaging stakes across categories; one legal email outweighs 500 confirmations.
+- Opt-in buried in settings; consent must be per category and revocable.
+- No digest — users discover auto-sends from recipients, not from you.
 
-- Solving the stated symptom without checking the baseline or segment mix.
-- Quoting model quality without cost per successful outcome.
-- No guardrail metric, no rollback, no owner for silent degradation.
-- Treating hypothetical numbers as facts instead of labelled assumptions.
+## Follow-ups, with answers
+**Competitor auto-sends and markets speed.** Compete on trusted speed: one-click approve, batch approve for low-stakes; let their incident be your sales asset.
+**Power users demand full auto.** Offer Tier 2 expansion with explicit risk acknowledgement for their own mailbox, still excluding commitment detection hits.
+**Detector misses a commitment.** Incident process: pause category, notify affected users with the sent text, offer correction draft, add case to eval before re-enabling.
+**Exec sponsor wants it for their inbox.** Their mail is highest stakes; propose chief-of-staff approve queue instead.
 
-## Follow-up questions
+## Rollout and decision timeline
+Phase 1 (weeks 1–3): category classification and commitment detection run in shadow on drafts, measuring detector precision/recall against human labels; no behaviour change yet. Phase 2: one-click approve becomes the polished default everywhere, with edit tracking by category to identify Tier-2 candidates from real data rather than opinions. Phase 3: invite opt-in users whose categories show fifty clean approvals; auto-send with undo and digest for meeting confirmations and acknowledgements only, capped at 5% of volume. Gate to expand categories: incident rate zero in pilot, undo rate under 2%, digest open rate above 40% proving users actually monitor. Sensitivity: if commitment detector recall is under 99% on labelled data, Tier 2 does not launch at all — the expected-value maths depends on that detector. Any incident pauses the category automatically and triggers user notification with the sent text; trust recovery is designed before it is needed.
 
-- What metric would make you kill this after launch?
-- Where does a human stay in the loop, and what does that cost at 10x?
-- How do you eval this before launch and monitor it after?
-- What breaks first at 10x and 100x?
-- Build, buy, or partner — and what flips the answer?
+## Rubric (/100)
+Stakes classification 25 · expected-value maths 25 · graduated autonomy design 25 · consent/transparency/revocation 15 · monitoring and incident plan 10.
 
-## Rubric
-
-- **Structure and framing** — 20 pts
-- **Quantification and economics** — 25 pts
-- **Solution depth and trade-offs** — 25 pts
-- **Risk, evals and guardrails** — 15 pts
-- **Communication and recommendation** — 15 pts
-
-## 60-90 second closing
-
-"My recommendation is the layered path: rules for the safe slice, AI for the ambiguous middle, humans for the high-stakes tail, launched behind an eval gate with [primary metric] and [guardrail] reviewed weekly. The decision flips if [flip condition]. The first thing I would validate this week is [cheapest falsifying experiment]."
+## 60–90 second closing
+"Acceptance rate is the wrong evidence: it exists because a human reviewed and fixed drafts. Hypothetically, 1.5% of accepted drafts had a wrong commitment corrected by the user; auto-sending converts that into false promises costing far more than the twenty seconds saved per email. So autonomy graduates by stakes: commitments, pricing, legal and apologies never auto-send; most mail gets one-click approve; only proven low-stakes categories like meeting confirmations can auto-send, after fifty clean approvals, with a sixty-second undo and a daily digest. That captures the safe quarter of volume, keeps trust intact, and any incident pauses the category automatically."

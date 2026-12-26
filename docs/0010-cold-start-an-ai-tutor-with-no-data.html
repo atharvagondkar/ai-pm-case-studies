@@ -62,7 +62,7 @@
 <li><a href='0046-the-ai-companion-users-cannot-quit.html'>The AI companion users cannot quit</a></li>
 <li><a href='0047-clinical-documentation-copilot-in-hospitals.html'>Clinical documentation copilot in hospitals</a></li>
 <li><a href='0048-ai-answers-eat-your-ad-business.html'>AI answers eat your ad business</a></li>
-<li><a href='0049-evaluating-agents-by-trajectory-not-just-outcome.html'>Evaluating agents by trajectory, not just outcome</a></li>
+<li><a href='0049-evaluating-agents-by-trajectory-not-just-outcome.html'>Evaluating agents by trajectory not just outcome</a></li>
 <li><a href='0050-capstone-your-first-year-as-ai-pm-payments.html'>Capstone: your first year as AI PM, payments</a></li>
 </ul></details>
 <details class='nav-group'><summary>Forward Deployed PM<span class='count'>10</span></summary><ul>
@@ -83,73 +83,74 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="cold-start-an-ai-tutor-with-no-data">Cold start: an AI tutor with no data</h1>
-<blockquote>Company numbers are hypothetical teaching data, not internal or leaked figures.</blockquote>
-<h2 id="prompt">Prompt</h2>
-<p>You are the AI product management lead facing this situation: <strong>Cold start: an AI tutor with no data</strong>. The interviewer wants a decision, not a survey: clarify, structure, quantify with labelled hypothetical numbers, recommend, and defend the trade-off under follow-ups.</p>
-<h2 id="clarifying-questions-to-ask-first">Clarifying questions to ask first</h2>
+<blockquote>All company numbers below are hypothetical teaching data, invented for this case.</blockquote>
+<h2 id="prompt-objective-and-constraints">Prompt, objective and constraints</h2>
+<p>Launch an AI tutor for school maths with no proprietary data, no users, and entrenched free alternatives. Objective: first 10,000 retained learners and evidence of actual learning, within two terms. Constraints: child safety and curriculum alignment are non-negotiable, parents/teachers are gatekeepers, you cannot train on children's data casually, budget is startup-scale.</p>
+<h2 id="clarifying-questions">Clarifying questions</h2>
 <ul>
-<li>Who is affected, how many, and what does success look like in one metric plus one guardrail?</li>
-<li>What is the time horizon and what is explicitly out of scope?</li>
-<li>What data exists today, and where is it known to lie?</li>
-<li>What constraints are hard: budget, latency, regulation, team size, existing contracts?</li>
+<li>Which age band and curriculum, and which topic slice first (e.g. fractions, algebra)?</li>
+<li>Buyer/user split: parents, schools, or students directly?</li>
+<li>What evidence of learning will gatekeepers demand?</li>
+<li>Devices and connectivity in target homes/schools?</li>
+<li>Safeguarding, privacy, and content-approval requirements?</li>
 </ul>
 <h2 id="structure">Structure</h2>
 <ol>
-<li><strong>Frame</strong> — restate the problem as an outcome gap with a measurable baseline.</li>
-<li><strong>Segment</strong> — split users/requests by value and risk; the average hides the decision.</li>
-<li><strong>Options</strong> — at least three: do nothing/minimal, the recommended path, and the aggressive path.</li>
-<li><strong>Economics</strong> — cost per successful outcome, not cost per attempt; include human review and failure cost.</li>
-<li><strong>Risk and guardrails</strong> — worst credible failure, detection, rollback, owner.</li>
-<li><strong>Rollout</strong> — smallest measurable launch, eval gate, expansion criteria, kill criterion.</li>
+<li>Narrow wedge: one age band, one painful topic, one gatekeeper.</li>
+<li>Content from curriculum structure, not user data.</li>
+<li>Pedagogy: diagnose → hint ladder → practice → mastery check.</li>
+<li>Cold-start distribution and evidence generation.</li>
 </ol>
-<h2 id="model-solution-outline">Model solution outline</h2>
-<p>Start from the metric tree: primary outcome, input metrics you control, guardrails you must not break. Hypothetical sizing example (labelled teaching numbers): if 100,000 monthly users hit this flow and 8% fail today, that is 8,000 failures; halving failure at a fully-loaded cost of 2 units per attempt costs 200,000 units to save 4,000 failures — 50 units per saved failure. Compare that with the value of a saved failure before recommending anything. Sensitivity-check the two numbers that flip the decision and say so out loud.</p>
-<p>Then design the intervention in layers: deterministic rules for the known-safe slice, model/AI for the ambiguous middle, human review for the high-stakes tail. Each layer needs an eval set, a quality bar, and monitoring that would catch silent degradation — acceptance rate alone lies, so pair it with outcome and complaint metrics.</p>
-<h2 id="alternate-solutions">Alternate solutions</h2>
+<h2 id="model-solution">Model solution</h2>
+<p>Wedge: ages 10–12, fractions-to-algebra bridge — where hypothetical teacher surveys say confidence collapses and parents cannot help. Narrow beats broad: a tutor that is excellent at one term's maths earns trust; a shallow everything-tutor competes with free chatbots and loses.</p>
+<p>No-data content strategy: the curriculum is public structure. Build a skill graph (e.g. 120 micro-skills from equivalent fractions to linear equations), each with: diagnostic items, worked examples, common misconceptions (adding denominators!), hint ladders, and mastery checks. Items are generated from templates with parameterised numbers, then reviewed by two teachers — template generation gives thousands of items with known answers, no user data needed. The LLM's job is Socratic dialogue constrained to the current skill: ask, hint, never just answer; a verifier checks any maths the model states against symbolic computation before display.</p>
+<p>Pedagogy loop: 8-minute diagnostic places the learner on the skill graph; sessions are 10 minutes, one skill, retrieval practice mixed with new material (spaced repetition); mastery = 4/5 correct across two sessions, not one lucky streak. Parent dashboard shows skills mastered and misconceptions fixed — the retention artefact parents pay for. Teacher mode: assign skill, see class misconception heatmap.</p>
+<p>Hypothetical funnel: partner with 40 schools/tutoring centres for free pilot (gatekeeper distribution beats ads); 40 × 150 students = 6,000 learners; if 55% weekly active in pilot and parent conversion to $9/month is 12% of active households, ≈ 400 paying families initially — small revenue, but the asset is evidence: pre/post assessment on aligned items, target effect size +0.25 SD vs waitlist classes over 8 weeks. That evidence unlocks school contracts (hypothetical $6/student/year × 5,000 students = $30k per district) and parent trust.</p>
+<p>Safety by design: no open chat, topic-constrained dialogue, no personal data collection beyond progress, parental consent, human-reviewed content templates, escalation if a child discloses harm (route to safeguarding guidance, never counsel). Data flywheel later: misconception frequencies improve hint ladders — aggregated, consented, never raw child text training by default.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>[8-min diagnostic] --&gt; [Skill graph placement]
+                              |
+                              v
+              [10-min session: one skill, hint ladder]
+                              |
+                    [Retrieval practice + new material]
+                              |
+                    [Mastery: 4/5 across 2 sessions]
+                       | yes              | no
+                       v                  v
+                [Next skill]      [Misconception targeted]
+                              |
+              [Parent/teacher dashboard: skills + evidence]</code></pre>
+<h2 id="two-alternates-and-when-each-wins">Two alternates, and when each wins</h2>
 <ul>
-<li><strong>Minimal / rules-first</strong> — wins when volume is low, stakes are high, or data is thin; loses on coverage and maintenance.</li>
-<li><strong>Platform / build-for-reuse</strong> — wins when three or more teams share the problem; loses on time-to-first-value.</li>
-<li><strong>Buy / partner</strong> — wins when the capability is undifferentiated and time matters; loses on unit cost at scale and roadmap control.</li>
+<li><strong>General homework helper (photo a question, get steps).</strong> Wins on viral acquisition; loses on learning evidence, school trust, and cheating concerns.</li>
+<li><strong>Sell to schools first, top-down.</strong> Wins on contract size; loses on sales cycle length — a startup dies waiting for procurement without pilot evidence.</li>
 </ul>
-<p>State the evidence that would switch you between these.</p>
-<h2 id="scaling">Scaling</h2>
-<p>At 10x: unit cost, latency tail, and review-queue capacity break first — automate triage, cache, and tier by risk. At 100x: data freshness, abuse, and organisational ownership break — you need platform guardrails, budgets per team, and evals in CI, not heroics.</p>
-<h2 id="deployment-aws-google-cloud-azure">Deployment — AWS / Google Cloud / Azure</h2>
-<div class='table-wrap'><table><thead><tr><th>Layer</th><th>AWS</th><th>Google Cloud</th><th>Azure</th></tr></thead><tbody>
-<tr><td>Model serving</td><td>Bedrock / SageMaker</td><td>Vertex AI / Gemini Enterprise</td><td>Microsoft Foundry / Azure OpenAI</td></tr>
-<tr><td>Retrieval</td><td>OpenSearch / Kendra</td><td>Vertex AI Search</td><td>Azure AI Search</td></tr>
-<tr><td>Orchestration</td><td>Step Functions / Lambda</td><td>Cloud Run / Workflows</td><td>Container Apps / Functions</td></tr>
-<tr><td>Observability</td><td>CloudWatch / X-Ray</td><td>Cloud Monitoring / Trace</td><td>Azure Monitor / App Insights</td></tr>
-<tr><td>Identity &amp; policy</td><td>IAM / SCPs</td><td>IAM / VPC-SC</td><td>Entra ID / Azure Policy</td></tr>
-</tbody></table></div>
-<p>Pick based on data gravity and existing identity, not feature checklists; keep the eval and prompt layer portable.</p>
+<h2 id="metrics-and-guardrails">Metrics and guardrails</h2>
+<p>Learning: mastery progression, pre/post gain vs control, misconception resolution rate. Engagement: weekly active learners, session completion, streaks (careful: streak pressure on children). Business: parent conversion, school pilot→contract. Guardrails: off-topic/safeguarding incidents, wrong-maths display rate (verifier catches), time-on-app caps.</p>
+<h2 id="scaling-and-deployment-aws-gcp-azure">Scaling and deployment — AWS / GCP / Azure</h2>
+<p>Template item generation and symbolic verification run cheaply anywhere; LLM dialogue is the cost — small model with tight prompts, cached hints. AWS/GCP/Azure choice follows school data-residency demands; keep student data minimal, encrypted, deletable, with region pinning. Offline worksheets export helps low-connectivity classrooms.</p>
 <h2 id="traps">Traps</h2>
 <ul>
-<li>Solving the stated symptom without checking the baseline or segment mix.</li>
-<li>Quoting model quality without cost per successful outcome.</li>
-<li>No guardrail metric, no rollback, no owner for silent degradation.</li>
-<li>Treating hypothetical numbers as facts instead of labelled assumptions.</li>
+<li>Broad curriculum coverage with shallow pedagogy.</li>
+<li>Giving answers instead of hints — engagement up, learning down.</li>
+<li>Open-ended chat for children without safeguarding design.</li>
+<li>Measuring time-on-app as success for kids.</li>
+<li>Building for students while ignoring parent/teacher gatekeepers.</li>
 </ul>
-<h2 id="follow-up-questions">Follow-up questions</h2>
-<ul>
-<li>What metric would make you kill this after launch?</li>
-<li>Where does a human stay in the loop, and what does that cost at 10x?</li>
-<li>How do you eval this before launch and monitor it after?</li>
-<li>What breaks first at 10x and 100x?</li>
-<li>Build, buy, or partner — and what flips the answer?</li>
-</ul>
-<h2 id="rubric">Rubric</h2>
-<ul>
-<li><strong>Structure and framing</strong> — 20 pts</li>
-<li><strong>Quantification and economics</strong> — 25 pts</li>
-<li><strong>Solution depth and trade-offs</strong> — 25 pts</li>
-<li><strong>Risk, evals and guardrails</strong> — 15 pts</li>
-<li><strong>Communication and recommendation</strong> — 15 pts</li>
-</ul>
-<h2 id="60-90-second-closing">60-90 second closing</h2>
-<p>"My recommendation is the layered path: rules for the safe slice, AI for the ambiguous middle, humans for the high-stakes tail, launched behind an eval gate with [primary metric] and [guardrail] reviewed weekly. The decision flips if [flip condition]. The first thing I would validate this week is [cheapest falsifying experiment]."</p></article><nav class='pager'><a href='0009-a-travel-booking-agent-with-human-checkpoints.html'>&larr; A travel-booking agent with human checkpoints</a><a class='next' href='0011-search-got-worse-after-the-embeddings-upgrade.html'>Search got worse after the embeddings upgrade &rarr;</a></nav>
+<h2 id="follow-ups-with-answers">Follow-ups, with answers</h2>
+<p><strong>Free chatbot does maths already.</strong> It answers; we diagnose, sequence, and prove mastery to parents/teachers within curriculum and safety constraints.</p>
+<p><strong>Pilot learning gains are small.</strong> Check dosage (sessions/week) and placement accuracy before blaming pedagogy; narrow skill scope and increase retrieval practice.</p>
+<p><strong>Schools want whole-curriculum coverage.</strong> Roadmap by term, expanding skill graph with teacher review; sell depth plus evidence, not coverage claims.</p>
+<p><strong>Parents churn after exam season.</strong> Position around confidence and next-term readiness; pause-not-cancel option for holidays.</p>
+<h2 id="rollout-and-decision-timeline">Rollout and decision timeline</h2>
+<p>Term 1 is evidence, not scale: recruit 40 pilot schools or tutoring centres through teacher champions, run pre-assessments, and place learners with the diagnostic before any marketing claims exist. Weekly teacher feedback reviews misconception heatmaps and hint quality; content templates are revised where learners stall, because early stall data is the real curriculum research. Mid-pilot check at week 4: session completion and placement accuracy; if dosage is under two sessions a week, fix scheduling with teachers before judging learning impact. End of term: post-assessment against waitlist classes, parent conversion test at $9/month, and school contract conversations armed with effect-size evidence. Sensitivity: if gains concentrate in already-confident learners, the wedge topic or placement is wrong for struggling students — the segment that matters most. Expansion to a second topic only after mastery progression in the first is proven; breadth before evidence repeats the everything-tutor trap.</p>
+<h2 id="rubric-100">Rubric (/100)</h2>
+<p>Wedge selection 20 · no-data content strategy 25 · pedagogy loop 25 · distribution and evidence plan 20 · safety/privacy 10.</p>
+<h2 id="60-90-second-closing">60–90 second closing</h2>
+<p>"Cold start is solved by narrowing, not by data. I would pick ages ten to twelve and the fractions-to-algebra bridge, build a 120-skill graph from the public curriculum, and generate practice from teacher-reviewed templates with known answers — no user data required. The tutor diagnoses, hints Socratically, and checks mastery across sessions, with a verifier ensuring displayed maths is correct and no open chat for children. Distribution comes through forty pilot schools; hypothetically six thousand learners producing pre/post evidence of a quarter standard-deviation gain is worth more than ads. That evidence converts parents and unlocks school contracts, and aggregated misconception data improves hints later."</p></article><nav class='pager'><a href='0009-a-travel-booking-agent-with-human-checkpoints.html'>&larr; A travel-booking agent with human checkpoints</a><a class='next' href='0011-search-got-worse-after-the-embeddings-upgrade.html'>Search got worse after the embeddings upgrade &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#clarifying-questions-to-ask-first'>Clarifying questions to ask first</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution-outline'>Model solution outline</a><a class='toc-2' href='#alternate-solutions'>Alternate solutions</a><a class='toc-2' href='#scaling'>Scaling</a><a class='toc-2' href='#deployment-aws-google-cloud-azure'>Deployment — AWS / Google Cloud / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-up-questions'>Follow-up questions</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#60-90-second-closing'>60-90 second closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt-objective-and-constraints'>Prompt, objective and constraints</a><a class='toc-2' href='#clarifying-questions'>Clarifying questions</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution'>Model solution</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#two-alternates-and-when-each-wins'>Two alternates, and when each wins</a><a class='toc-2' href='#metrics-and-guardrails'>Metrics and guardrails</a><a class='toc-2' href='#scaling-and-deployment-aws-gcp-azure'>Scaling and deployment — AWS / GCP / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-ups-with-answers'>Follow-ups, with answers</a><a class='toc-2' href='#rollout-and-decision-timeline'>Rollout and decision timeline</a><a class='toc-2' href='#rubric-100'>Rubric (/100)</a><a class='toc-2' href='#60-90-second-closing'>60–90 second closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

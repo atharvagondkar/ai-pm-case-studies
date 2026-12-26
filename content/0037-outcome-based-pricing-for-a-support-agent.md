@@ -5,81 +5,82 @@ order: 37
 ---
 # Outcome-based pricing for a support agent
 
-> Company numbers are hypothetical teaching data, not internal or leaked figures.
+## Prompt, objective and constraints
 
+You sell an AI support agent to mid-market SaaS companies. Prospects resist per-seat pricing ('your agent replaces seats') and per-conversation pricing ('you profit when our product breaks'). Sales proposes charging per resolved ticket. You own pricing design. Objective: align price with customer value while keeping revenue predictable and the metric ungameable — by either side. Constraints: resolution is partly outside your control, customers' ticket mixes differ wildly, and finance needs forecastable ARR. Figures are hypothetical.
 
-## Prompt
+## Clarifying questions — and the assumption I would state
 
-You are the AI product management lead facing this situation: **Outcome-based pricing for a support agent**. The interviewer wants a decision, not a survey: clarify, structure, quantify with labelled hypothetical numbers, recommend, and defend the trade-off under follow-ups.
-
-## Clarifying questions to ask first
-
-- Who is affected, how many, and what does success look like in one metric plus one guardrail?
-- What is the time horizon and what is explicitly out of scope?
-- What data exists today, and where is it known to lie?
-- What constraints are hard: budget, latency, regulation, team size, existing contracts?
+- How is 'resolved' defined and verified — customer confirmation, no reopen in 7 days, agent action completed? I assume a composite with a reopen window.
+- What share of tickets can the agent plausibly resolve per customer? Pricing must survive mix differences.
+- What does a human-resolved ticket cost the customer today? That anchors willingness to pay.
+- Who bears risk when the customer's product outage floods tickets? Pure outcome pricing can punish or enrich randomly.
 
 ## Structure
 
-1. **Frame** — restate the problem as an outcome gap with a measurable baseline.
-2. **Segment** — split users/requests by value and risk; the average hides the decision.
-3. **Options** — at least three: do nothing/minimal, the recommended path, and the aggressive path.
-4. **Economics** — cost per successful outcome, not cost per attempt; include human review and failure cost.
-5. **Risk and guardrails** — worst credible failure, detection, rollback, owner.
-6. **Rollout** — smallest measurable launch, eval gate, expansion criteria, kill criterion.
+1. Define a resolution both sides can audit. 2. Price against the customer's avoided cost, with floors and caps. 3. Segment by ticket complexity so easy tickets do not subsidise hard ones. 4. Pilot with shadow billing before contracts depend on it.
 
-## Model solution outline
+## Model solution
 
-Start from the metric tree: primary outcome, input metrics you control, guardrails you must not break. Hypothetical sizing example (labelled teaching numbers): if 100,000 monthly users hit this flow and 8% fail today, that is 8,000 failures; halving failure at a fully-loaded cost of 2 units per attempt costs 200,000 units to save 4,000 failures — 50 units per saved failure. Compare that with the value of a saved failure before recommending anything. Sensitivity-check the two numbers that flip the decision and say so out loud.
+Define resolution contractually: ticket closed by agent action or answer, no customer reopen within 7 days, no human agent touch, and CSAT not negative where surveyed. Each clause blocks a gaming path — closing fast and hoping, deflecting to a help article, or resolving angrily. Publish a per-ticket audit log the customer can sample; disputes get credited automatically below a threshold rather than argued.
 
-Then design the intervention in layers: deterministic rules for the known-safe slice, model/AI for the ambiguous middle, human review for the high-stakes tail. Each layer needs an eval set, a quality bar, and monitoring that would catch silent degradation — acceptance rate alone lies, so pair it with outcome and complaint metrics.
+Price against avoided cost. Hypothetical customer: 20,000 tickets/month, fully loaded human cost $14 per ticket, agent resolves 45% = 9,000 tickets. At $5 per resolution, customer pays $45,000 versus $126,000 human cost for those tickets — a clear win — while your delivery cost at $0.85 per attempted conversation across 20,000 attempts is $17,000, leaving healthy margin. But mix matters: password resets and complex billing disputes cannot share one price, or you will cherry-pick easy intents and the customer will route hard ones to you. Tier by intent complexity agreed at onboarding: $2 simple, $5 standard, $11 complex, with the tier mix re-baselined quarterly from actuals.
 
-## Alternate solutions
+Predictability: add a platform fee (hypothetical $4,000/month) covering integration and minimums, plus a monthly cap at, say, 130% of forecast so an outage-driven ticket flood does not produce a shocking invoice — and a floor at 70% so your revenue survives their quiet month. Cap and floor convert outcome pricing from a gamble into a band both finance teams can model. Expansion then comes from resolution-rate improvement you can prove: if tuning lifts resolution from 45% to 52%, revenue grows because value grew, which is the story sales wants to tell.
 
-- **Minimal / rules-first** — wins when volume is low, stakes are high, or data is thin; loses on coverage and maintenance.
-- **Platform / build-for-reuse** — wins when three or more teams share the problem; loses on time-to-first-value.
-- **Buy / partner** — wins when the capability is undifferentiated and time matters; loses on unit cost at scale and roadmap control.
-State the evidence that would switch you between these.
+Shadow-bill for one quarter: invoice on the old model, report the outcome model alongside, reconcile discrepancies with the customer weekly. Most pricing disputes are definition disputes discovered too late; shadow billing surfaces them while they are cheap.
 
-## Scaling
+## Sensitivity — what would change the decision
 
-At 10x: unit cost, latency tail, and review-queue capacity break first — automate triage, cache, and tier by risk. At 100x: data freshness, abuse, and organisational ownership break — you need platform guardrails, budgets per team, and evals in CI, not heroics.
+Sensitivity check: if resolution rate plateaus at 30% rather than 45%, outcome revenue per customer falls by a third while delivery cost barely moves, so the platform fee and floor carry the model. If human ticket cost is $6 rather than $14 — offshore or heavily templated support — willingness to pay per resolution compresses and tier prices must fall or the segment is wrong. Validate both numbers per prospect during discovery; pricing designed on the average customer fails at both tails of the mix.
 
-## Deployment — AWS / Google Cloud / Azure
+## Diagram
 
-| Layer | AWS | Google Cloud | Azure |
-| --- | --- | --- | --- |
-| Model serving | Bedrock / SageMaker | Vertex AI / Gemini Enterprise | Microsoft Foundry / Azure OpenAI |
-| Retrieval | OpenSearch / Kendra | Vertex AI Search | Azure AI Search |
-| Orchestration | Step Functions / Lambda | Cloud Run / Workflows | Container Apps / Functions |
-| Observability | CloudWatch / X-Ray | Cloud Monitoring / Trace | Azure Monitor / App Insights |
-| Identity & policy | IAM / SCPs | IAM / VPC-SC | Entra ID / Azure Policy |
+```text
+[Customer tickets] --> [Agent attempts resolution]
+                              |
+                    [Auditable resolution definition:
+                     resolved + no reopen in window]
+                              |
+                    [Tiered price: simple / standard / complex]
+                              |
+                    [Platform fee + cap/floor band]
+                              |
+                    [Shadow billing pilot] --> [Contract on outcomes]
+```
 
-Pick based on data gravity and existing identity, not feature checklists; keep the eval and prompt layer portable.
+## Two alternates — when each wins
+
+**Per-conversation pricing with resolution SLA.** Wins on simplicity and forecastability; loses the alignment story and invites 'you profit from our failures'. Choose for customers whose finance teams refuse variability. **Hybrid: platform fee plus outcome tiers (my recommendation).** Wins on alignment with bounded variance; loses on contract complexity and needs audit tooling. Pure outcome with no floor wins only when landing a flagship logo whose reference value exceeds revenue risk.
+
+## Scaling and deployment — AWS / Google Cloud / Azure
+
+At 10× customers, metering integrity is the product: immutable event logs per resolution, idempotent billing keys, and anomaly alerts when a customer's resolution rate jumps implausibly (gaming or a broken integration). Deployment: event pipeline through Kinesis/EventBridge, Pub/Sub, or Event Hubs into S3/GCS/Blob-backed billing stores; agent serving on Bedrock/Vertex/Azure OpenAI with per-customer cost attribution so margin per account is visible before the invoice is.
 
 ## Traps
 
-- Solving the stated symptom without checking the baseline or segment mix.
-- Quoting model quality without cost per successful outcome.
-- No guardrail metric, no rollback, no owner for silent degradation.
-- Treating hypothetical numbers as facts instead of labelled assumptions.
+- Defining resolution as 'chat ended', which rewards abandonment and deflection.
+- One flat price across intents, guaranteeing cherry-picking accusations and mix disputes.
+- No cap, so the customer's worst outage month becomes your best revenue month — and churn trigger.
+- Letting the agent mark its own homework without customer-auditable logs.
 
-## Follow-up questions
+## Follow-ups with model answers
 
-- What metric would make you kill this after launch?
-- Where does a human stay in the loop, and what does that cost at 10x?
-- How do you eval this before launch and monitor it after?
-- What breaks first at 10x and 100x?
-- Build, buy, or partner — and what flips the answer?
+**Customer routes only hard tickets to the agent, keeping easy ones for humans. Fair?** That is their right; tiered pricing and quarterly re-baselining handle it, and resolution rate by tier keeps the value story honest.
 
-## Rubric
+**Resolution rate drops because the customer's product shipped a bug. Who pays?** The floor protects you partially; beyond that, a shared-fate clause pausing outcome fees for declared incidents builds the trust that renewals need.
 
-- **Structure and framing** — 20 pts
-- **Quantification and economics** — 25 pts
-- **Solution depth and trade-offs** — 25 pts
-- **Risk, evals and guardrails** — 15 pts
-- **Communication and recommendation** — 15 pts
+**How do you prevent your own team gaming resolution?** Reopen window, CSAT clause, customer audit rights and internal incentives tied to retained revenue, not raw resolution count.
 
-## 60-90 second closing
+## Scoring rubric
 
-"My recommendation is the layered path: rules for the safe slice, AI for the ambiguous middle, humans for the high-stakes tail, launched behind an eval gate with [primary metric] and [guardrail] reviewed weekly. The decision flips if [flip condition]. The first thing I would validate this week is [cheapest falsifying experiment]."
+| Criterion | Strong evidence |
+| --- | --- |
+| Resolution definition | Auditable composite with reopen window and no-human-touch clause |
+| Value pricing | Priced vs avoided human cost, tiered by complexity |
+| Risk bounds | Platform fee, floor and cap making revenue forecastable |
+| Trust mechanics | Shadow billing, audit logs, automatic dispute credits |
+
+## 60–90 second closing
+
+Outcome pricing works only if 'outcome' survives audit. I would define resolution with a reopen window and no human touch, tier price by ticket complexity, and bound the whole thing with a platform fee, floor and cap so neither finance team is gambling. On hypothetical numbers the customer pays $45,000 for work that cost $126,000, and we earn margin that grows when resolution improves. Shadow-bill a quarter first, publish the audit log, and let the definition earn trust before the contract depends on it.

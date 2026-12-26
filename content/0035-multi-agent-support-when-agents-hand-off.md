@@ -5,81 +5,84 @@ order: 35
 ---
 # Multi-agent support: when agents hand off
 
-> Company numbers are hypothetical teaching data, not internal or leaked figures.
+## Prompt, objective and constraints
 
+A support organisation runs specialist agents — billing, technical, orders — behind one chat window. Resolution looks fine in aggregate, but customers repeat themselves at every handoff, agents loop tickets between queues, and 12% of conversations need three or more transfers. You own the orchestration layer. Objective: cut transfers and repetition without losing specialisation. Constraints: regulated billing actions need verified identity, agents have different tool permissions, and human escalation must stay one tap away. Figures are hypothetical.
 
-## Prompt
+## Clarifying questions — and the assumption I would state
 
-You are the AI product management lead facing this situation: **Multi-agent support: when agents hand off**. The interviewer wants a decision, not a survey: clarify, structure, quantify with labelled hypothetical numbers, recommend, and defend the trade-off under follow-ups.
-
-## Clarifying questions to ask first
-
-- Who is affected, how many, and what does success look like in one metric plus one guardrail?
-- What is the time horizon and what is explicitly out of scope?
-- What data exists today, and where is it known to lie?
-- What constraints are hard: budget, latency, regulation, team size, existing contracts?
+- What share of contacts genuinely need two specialisms versus being misrouted once? I assume misrouting dominates, which points at the router, not the specialists.
+- What context may pass between agents — full transcript, summary, verified identity state? Privacy and token cost both bite.
+- Who owns the conversation when agents disagree? Without a named owner, loops are inevitable.
+- What is a resolved contact worth, and what does a transfer cost in handle time and CSAT?
 
 ## Structure
 
-1. **Frame** — restate the problem as an outcome gap with a measurable baseline.
-2. **Segment** — split users/requests by value and risk; the average hides the decision.
-3. **Options** — at least three: do nothing/minimal, the recommended path, and the aggressive path.
-4. **Economics** — cost per successful outcome, not cost per attempt; include human review and failure cost.
-5. **Risk and guardrails** — worst credible failure, detection, rollback, owner.
-6. **Rollout** — smallest measurable launch, eval gate, expansion criteria, kill criterion.
+1. Diagnose transfer reasons before redesigning. 2. Give every conversation one owner and a structured context packet. 3. Let specialists consult without transferring ownership. 4. Measure transfers, repetition and resolution jointly.
 
-## Model solution outline
+## Model solution
 
-Start from the metric tree: primary outcome, input metrics you control, guardrails you must not break. Hypothetical sizing example (labelled teaching numbers): if 100,000 monthly users hit this flow and 8% fail today, that is 8,000 failures; halving failure at a fully-loaded cost of 2 units per attempt costs 200,000 units to save 4,000 failures — 50 units per saved failure. Compare that with the value of a saved failure before recommending anything. Sensitivity-check the two numbers that flip the decision and say so out loud.
+Instrument first. Hypothetical audit of 10,000 transferred conversations: 46% initial misroute, 27% genuine multi-issue, 15% permission boundary (agent could diagnose but not act), 12% loop or abandonment by an agent that hit its limits. Each cause has a different cure, so a single 'better router' programme would fix under half.
 
-Then design the intervention in layers: deterministic rules for the known-safe slice, model/AI for the ambiguous middle, human review for the high-stakes tail. Each layer needs an eval set, a quality bar, and monitoring that would catch silent degradation — acceptance rate alone lies, so pair it with outcome and complaint metrics.
+Design: a thin orchestrator owns the conversation end-to-end. It classifies intent with a confidence score; below threshold it asks one disambiguating question instead of guessing. Specialists are invoked as tools — the billing specialist returns a proposed action and explanation, the orchestrator presents it — so the customer experiences one voice and never re-authenticates. When a true transfer is unavoidable (regulated action, human request), it carries a context packet: verified identity state, issue summary, actions already taken, promises made, and sentiment flag. The receiving agent's first message must reference that packet, which is testable in QA.
 
-## Alternate solutions
+Loops die by rule: maximum two specialist invocations per issue, then human escalation with the packet; an agent may not return a conversation to a previous owner without new information; every handoff logs a reason code from a fixed taxonomy so the audit above becomes a weekly dashboard.
 
-- **Minimal / rules-first** — wins when volume is low, stakes are high, or data is thin; loses on coverage and maintenance.
-- **Platform / build-for-reuse** — wins when three or more teams share the problem; loses on time-to-first-value.
-- **Buy / partner** — wins when the capability is undifferentiated and time matters; loses on unit cost at scale and roadmap control.
-State the evidence that would switch you between these.
+Economics, hypothetical: 900,000 conversations a month, 12% with 3+ transfers today, each extra transfer adding 4 minutes of customer effort and dropping CSAT by 9 points in survey data. Cutting multi-transfer conversations to 5% saves 63,000 × 8 minutes ≈ 8,400 customer-hours monthly and, if 20% of those would otherwise have escalated to a $7 human contact, roughly $88k a month in avoided escalation — against orchestrator inference of about $0.03 per conversation, $27k monthly. Resolution rate must hold or improve; a transfer cut achieved by trapping customers with the wrong agent is failure wearing a metric's clothes.
 
-## Scaling
+## Sensitivity — what would change the decision
 
-At 10x: unit cost, latency tail, and review-queue capacity break first — automate triage, cache, and tier by risk. At 100x: data freshness, abuse, and organisational ownership break — you need platform guardrails, budgets per team, and evals in CI, not heroics.
+Sensitivity check: if genuine multi-issue contacts were 60% of transfers rather than 27%, specialist-as-tool orchestration matters even more, because ownership continuity is the only way multi-issue work feels coherent. If misrouting were under 10%, router investment should shrink and permission-boundary fixes take priority. The deciding evidence is the reason-coded transfer audit, refreshed monthly, because product launches shift intent mix quickly. I would set a tripwire: any week where loop-coded transfers exceed 3% of conversations triggers orchestrator review before new specialist features ship.
 
-## Deployment — AWS / Google Cloud / Azure
+## Diagram
 
-| Layer | AWS | Google Cloud | Azure |
-| --- | --- | --- | --- |
-| Model serving | Bedrock / SageMaker | Vertex AI / Gemini Enterprise | Microsoft Foundry / Azure OpenAI |
-| Retrieval | OpenSearch / Kendra | Vertex AI Search | Azure AI Search |
-| Orchestration | Step Functions / Lambda | Cloud Run / Workflows | Container Apps / Functions |
-| Observability | CloudWatch / X-Ray | Cloud Monitoring / Trace | Azure Monitor / App Insights |
-| Identity & policy | IAM / SCPs | IAM / VPC-SC | Entra ID / Azure Policy |
+```text
+[Customer] --> [Orchestrator: one conversation owner]
+                        |
+              [Structured context packet travels with case]
+                        |
+        +---------------+---------------+---------------+
+        v               v               v               v
+   [Billing        [Technical      [Retention      [Human]
+    specialist]     specialist]     specialist]     |
+        |  consult without transferring ownership   |
+        +---------------+---------------+-----------+
+                        v
+        [Transfers + repetition + resolution measured jointly]
+```
 
-Pick based on data gravity and existing identity, not feature checklists; keep the eval and prompt layer portable.
+## Two alternates — when each wins
+
+**One generalist agent with all tools.** Wins on simplicity and zero handoffs; loses on permission scoping, prompt bloat and specialist accuracy for regulated actions. Viable for small catalogues of intents. **Human-first triage, agents assist.** Wins on trust for high-value segments; loses on cost and scale. Choose it where contact value is high and volume low — enterprise accounts, not consumer chat.
+
+## Scaling and deployment — AWS / Google Cloud / Azure
+
+At 10× volume, orchestrator latency and context-packet size dominate; summarise incrementally, cache identity verification, and shard specialist capacity by queue. Deployment: Step Functions/Lambda or Bedrock Agents on AWS, Vertex AI Agent Builder with Cloud Run services on Google Cloud, Azure AI Foundry agents with Container Apps on Azure; enforce tool permissions per specialist via IAM roles, service accounts or managed identities, and log every handoff reason to CloudWatch/Cloud Logging/Azure Monitor for the weekly transfer audit.
 
 ## Traps
 
-- Solving the stated symptom without checking the baseline or segment mix.
-- Quoting model quality without cost per successful outcome.
-- No guardrail metric, no rollback, no owner for silent degradation.
-- Treating hypothetical numbers as facts instead of labelled assumptions.
+- Optimising transfer rate alone, incentivising agents to hoard conversations they cannot resolve.
+- Passing raw transcripts between agents — costly, leaky, and the customer still repeats themselves.
+- No loop breaker, so two polite agents can bounce a customer until abandonment.
+- Specialists with overlapping tool permissions, making accountability for actions untraceable.
 
-## Follow-up questions
+## Follow-ups with model answers
 
-- What metric would make you kill this after launch?
-- Where does a human stay in the loop, and what does that cost at 10x?
-- How do you eval this before launch and monitor it after?
-- What breaks first at 10x and 100x?
-- Build, buy, or partner — and what flips the answer?
+**Router confidence is low on a new product launch's issues. Then what?** Fall back to a clarifying question and a generalist path, feed those transcripts into intent taxonomy updates daily during launch, and accept higher human escalation until classification recovers.
 
-## Rubric
+**A specialist proposes a refund the orchestrator should not offer. Who decides?** Policy layer, not either agent: deterministic rules on amount, tenure and fraud signals approve, cap or block the action before it reaches the customer.
 
-- **Structure and framing** — 20 pts
-- **Quantification and economics** — 25 pts
-- **Solution depth and trade-offs** — 25 pts
-- **Risk, evals and guardrails** — 15 pts
-- **Communication and recommendation** — 15 pts
+**How do you test handoffs before launch?** Simulated multi-issue conversations with scripted customers, scored on repetition, loop count and packet completeness, plus shadow mode on live traffic comparing proposed vs actual routing.
 
-## 60-90 second closing
+## Scoring rubric
 
-"My recommendation is the layered path: rules for the safe slice, AI for the ambiguous middle, humans for the high-stakes tail, launched behind an eval gate with [primary metric] and [guardrail] reviewed weekly. The decision flips if [flip condition]. The first thing I would validate this week is [cheapest falsifying experiment]."
+| Criterion | Strong evidence |
+| --- | --- |
+| Diagnosis | Transfer causes split into misroute, multi-issue, permission and loop |
+| Orchestration | Single owner, specialists as tools, structured context packet |
+| Guardrails | Loop caps, reason-coded handoffs, one-tap human escalation |
+| Economics | Customer effort and avoided escalation vs orchestration cost |
+
+## 60–90 second closing
+
+The problem is not that specialists exist; it is that nobody owns the conversation. My design puts a thin orchestrator in charge, invokes specialists behind it, and makes any real transfer carry a context packet the next agent must visibly use. Loop caps and reason-coded handoffs turn today's anecdotes into a weekly dashboard. On hypothetical numbers, cutting multi-transfer conversations from 12% to 5% returns thousands of customer-hours a month and pays for the orchestration several times over — provided resolution holds, which is the guardrail I would watch first.

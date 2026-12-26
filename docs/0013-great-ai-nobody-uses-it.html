@@ -62,7 +62,7 @@
 <li><a href='0046-the-ai-companion-users-cannot-quit.html'>The AI companion users cannot quit</a></li>
 <li><a href='0047-clinical-documentation-copilot-in-hospitals.html'>Clinical documentation copilot in hospitals</a></li>
 <li><a href='0048-ai-answers-eat-your-ad-business.html'>AI answers eat your ad business</a></li>
-<li><a href='0049-evaluating-agents-by-trajectory-not-just-outcome.html'>Evaluating agents by trajectory, not just outcome</a></li>
+<li><a href='0049-evaluating-agents-by-trajectory-not-just-outcome.html'>Evaluating agents by trajectory not just outcome</a></li>
 <li><a href='0050-capstone-your-first-year-as-ai-pm-payments.html'>Capstone: your first year as AI PM, payments</a></li>
 </ul></details>
 <details class='nav-group'><summary>Forward Deployed PM<span class='count'>10</span></summary><ul>
@@ -83,73 +83,77 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="great-ai-nobody-uses-it">Great AI, nobody uses it</h1>
-<blockquote>Company numbers are hypothetical teaching data, not internal or leaked figures.</blockquote>
-<h2 id="prompt">Prompt</h2>
-<p>You are the AI product management lead facing this situation: <strong>Great AI, nobody uses it</strong>. The interviewer wants a decision, not a survey: clarify, structure, quantify with labelled hypothetical numbers, recommend, and defend the trade-off under follow-ups.</p>
-<h2 id="clarifying-questions-to-ask-first">Clarifying questions to ask first</h2>
+<blockquote>All company numbers below are hypothetical teaching data, invented for this case.</blockquote>
+<h2 id="prompt-objective-and-constraints">Prompt, objective and constraints</h2>
+<p>Your AI feature demos beautifully, eval scores are strong, yet weekly usage is 4% of target users and falling. Objective: diagnose adoption failure and decide fix, reposition, or kill. Constraints: team morale and sunk cost, leadership visibility, no budget for a big relaunch campaign.</p>
+<h2 id="clarifying-questions">Clarifying questions</h2>
 <ul>
-<li>Who is affected, how many, and what does success look like in one metric plus one guardrail?</li>
-<li>What is the time horizon and what is explicitly out of scope?</li>
-<li>What data exists today, and where is it known to lie?</li>
-<li>What constraints are hard: budget, latency, regulation, team size, existing contracts?</li>
+<li>Funnel: awareness → tried once → repeat use; where is the cliff?</li>
+<li>Who was it built for, and did they ask for it or was it pushed?</li>
+<li>What workflow moment should trigger use, and what do users do instead today?</li>
+<li>Quality in production vs demo: latency, failure modes, trust incidents?</li>
+<li>What would kill criteria have been at launch?</li>
 </ul>
 <h2 id="structure">Structure</h2>
 <ol>
-<li><strong>Frame</strong> — restate the problem as an outcome gap with a measurable baseline.</li>
-<li><strong>Segment</strong> — split users/requests by value and risk; the average hides the decision.</li>
-<li><strong>Options</strong> — at least three: do nothing/minimal, the recommended path, and the aggressive path.</li>
-<li><strong>Economics</strong> — cost per successful outcome, not cost per attempt; include human review and failure cost.</li>
-<li><strong>Risk and guardrails</strong> — worst credible failure, detection, rollback, owner.</li>
-<li><strong>Rollout</strong> — smallest measurable launch, eval gate, expansion criteria, kill criterion.</li>
+<li>Funnel diagnosis with cohort data, not opinions.</li>
+<li>Talk to non-users, one-time users, and retained users separately.</li>
+<li>Classify cause: discovery, activation, value, trust, or workflow fit.</li>
+<li>Smallest intervention per cause; pre-agreed kill/continue gate.</li>
 </ol>
-<h2 id="model-solution-outline">Model solution outline</h2>
-<p>Start from the metric tree: primary outcome, input metrics you control, guardrails you must not break. Hypothetical sizing example (labelled teaching numbers): if 100,000 monthly users hit this flow and 8% fail today, that is 8,000 failures; halving failure at a fully-loaded cost of 2 units per attempt costs 200,000 units to save 4,000 failures — 50 units per saved failure. Compare that with the value of a saved failure before recommending anything. Sensitivity-check the two numbers that flip the decision and say so out loud.</p>
-<p>Then design the intervention in layers: deterministic rules for the known-safe slice, model/AI for the ambiguous middle, human review for the high-stakes tail. Each layer needs an eval set, a quality bar, and monitoring that would catch silent degradation — acceptance rate alone lies, so pair it with outcome and complaint metrics.</p>
-<h2 id="alternate-solutions">Alternate solutions</h2>
+<h2 id="model-solution">Model solution</h2>
+<p>Hypothetical funnel of 100,000 target users: 38% aware, 19% tried once, 6% used in week 2, 4% weekly by week 6. Retained 4% love it (NPS 62) and use it 9×/week. So the product works for a niche; the failure is breadth. Interviews (hypothetical pattern): non-users "didn't know it existed in our plan"; one-timers "tried it on a hard case, it failed, never returned"; retained users share a specific job — drafting first responses to routine tickets.</p>
+<p>Diagnosis by segment: value is concentrated in one job and one persona; marketing sold a general assistant, so users tested it on hard, unsuitable cases, failed publicly, and generalised distrust. Discovery inside the workflow is weak: feature lives in a separate tab, while the job happens in the ticket screen.</p>
+<p>Interventions, sequenced:</p>
 <ul>
-<li><strong>Minimal / rules-first</strong> — wins when volume is low, stakes are high, or data is thin; loses on coverage and maintenance.</li>
-<li><strong>Platform / build-for-reuse</strong> — wins when three or more teams share the problem; loses on time-to-first-value.</li>
-<li><strong>Buy / partner</strong> — wins when the capability is undifferentiated and time matters; loses on unit cost at scale and roadmap control.</li>
+<li><strong>Reposition to the proven job:</strong> "first-draft responses for routine tickets", in the ticket screen, one click, with the 5 routine categories it handles at ≥90% acceptance pre-selected; hard categories show "not recommended" honestly.</li>
+<li><strong>Fix first-use experience:</strong> guided first success on an easy case; never let the first trial be the hardest ticket in the queue.</li>
+<li><strong>Distribution in workflow:</strong> keyboard shortcut, default-on draft for eligible categories (review before send), manager dashboard showing team time saved.</li>
+<li><strong>Trust repair:</strong> show sources, confidence, and easy correction; publish category-level quality honestly.</li>
 </ul>
-<p>State the evidence that would switch you between these.</p>
-<h2 id="scaling">Scaling</h2>
-<p>At 10x: unit cost, latency tail, and review-queue capacity break first — automate triage, cache, and tier by risk. At 100x: data freshness, abuse, and organisational ownership break — you need platform guardrails, budgets per team, and evals in CI, not heroics.</p>
-<h2 id="deployment-aws-google-cloud-azure">Deployment — AWS / Google Cloud / Azure</h2>
-<div class='table-wrap'><table><thead><tr><th>Layer</th><th>AWS</th><th>Google Cloud</th><th>Azure</th></tr></thead><tbody>
-<tr><td>Model serving</td><td>Bedrock / SageMaker</td><td>Vertex AI / Gemini Enterprise</td><td>Microsoft Foundry / Azure OpenAI</td></tr>
-<tr><td>Retrieval</td><td>OpenSearch / Kendra</td><td>Vertex AI Search</td><td>Azure AI Search</td></tr>
-<tr><td>Orchestration</td><td>Step Functions / Lambda</td><td>Cloud Run / Workflows</td><td>Container Apps / Functions</td></tr>
-<tr><td>Observability</td><td>CloudWatch / X-Ray</td><td>Cloud Monitoring / Trace</td><td>Azure Monitor / App Insights</td></tr>
-<tr><td>Identity &amp; policy</td><td>IAM / SCPs</td><td>IAM / VPC-SC</td><td>Entra ID / Azure Policy</td></tr>
-</tbody></table></div>
-<p>Pick based on data gravity and existing identity, not feature checklists; keep the eval and prompt layer portable.</p>
+<p>Hypothetical target: eligible-category adoption from 4% of all users to 35% of support agents handling routine tickets within 6 weeks; weekly retained users triple; acceptance ≥80% in positioned categories. Cost: mostly repositioning and placement — 3 engineer-weeks, no new model work.</p>
+<p>Kill/continue gate agreed now: if positioned adoption stays under 15% of eligible agents after 6 weeks despite placement and onboarding, the job value is weaker than interviews suggest; cut to maintenance and redeploy team. Sunk cost is not a strategy.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>[100k target users] --&gt; [Aware] --&gt; [Tried once] --&gt; [Week-2 use]
+                                                            |
+                                                     [Weekly retained]
+                              |
+              [Diagnose drop: discovery / activation / value /
+               trust / workflow fit]  (interview each cohort)
+                              |
+              [Reposition to proven job, in-flow placement]
+                              |
+                    [Kill / continue gate at 6 weeks]</code></pre>
+<h2 id="two-alternates-and-when-each-wins">Two alternates, and when each wins</h2>
+<ul>
+<li><strong>Big relaunch campaign, same positioning.</strong> Wins if funnel shows pure awareness failure with strong trial→retention; loses here because trial already happened and disappointed.</li>
+<li><strong>Add more AI capabilities to broaden appeal.</strong> Wins if retained users churn for missing features; loses when core job adoption is unproven — breadth before depth repeats the original error.</li>
+</ul>
+<h2 id="metrics-and-guardrails">Metrics and guardrails</h2>
+<p>Funnel by persona/job category, week-2/4 retention of triallists, acceptance in positioned categories, time-to-first-success, repeat-use frequency. Guardrails: quality complaints in newly exposed categories, opt-out rate of default-on drafts.</p>
+<h2 id="scaling-and-deployment-aws-gcp-azure">Scaling and deployment — AWS / GCP / Azure</h2>
+<p>Adoption work is product-surface, not infrastructure; keep model serving as is (Bedrock/Vertex/Azure OpenAI). Instrument events per category/persona in your analytics warehouse; ensure feature flags allow per-team rollout and quick rollback of default-on behaviour.</p>
 <h2 id="traps">Traps</h2>
 <ul>
-<li>Solving the stated symptom without checking the baseline or segment mix.</li>
-<li>Quoting model quality without cost per successful outcome.</li>
-<li>No guardrail metric, no rollback, no owner for silent degradation.</li>
-<li>Treating hypothetical numbers as facts instead of labelled assumptions.</li>
+<li>Demo quality mistaken for production value.</li>
+<li>Interviewing only fans; non-users hold the diagnosis.</li>
+<li>General-assistant positioning inviting hardest-case trials.</li>
+<li>Feature in a separate destination from the job.</li>
+<li>No kill criteria because the team built it with love.</li>
 </ul>
-<h2 id="follow-up-questions">Follow-up questions</h2>
-<ul>
-<li>What metric would make you kill this after launch?</li>
-<li>Where does a human stay in the loop, and what does that cost at 10x?</li>
-<li>How do you eval this before launch and monitor it after?</li>
-<li>What breaks first at 10x and 100x?</li>
-<li>Build, buy, or partner — and what flips the answer?</li>
-</ul>
-<h2 id="rubric">Rubric</h2>
-<ul>
-<li><strong>Structure and framing</strong> — 20 pts</li>
-<li><strong>Quantification and economics</strong> — 25 pts</li>
-<li><strong>Solution depth and trade-offs</strong> — 25 pts</li>
-<li><strong>Risk, evals and guardrails</strong> — 15 pts</li>
-<li><strong>Communication and recommendation</strong> — 15 pts</li>
-</ul>
-<h2 id="60-90-second-closing">60-90 second closing</h2>
-<p>"My recommendation is the layered path: rules for the safe slice, AI for the ambiguous middle, humans for the high-stakes tail, launched behind an eval gate with [primary metric] and [guardrail] reviewed weekly. The decision flips if [flip condition]. The first thing I would validate this week is [cheapest falsifying experiment]."</p></article><nav class='pager'><a href='0012-ai-costs-doubled-overnight.html'>&larr; AI costs doubled overnight</a><a class='next' href='0014-the-wellness-chatbot-crosses-into-medical-advice.html'>The wellness chatbot crosses into medical advice &rarr;</a></nav>
+<h2 id="follow-ups-with-answers">Follow-ups, with answers</h2>
+<p><strong>Leadership wants more marketing.</strong> Show funnel: awareness is not the cliff, trial→repeat is; marketing more trials into a disappointing first use burns trust faster.</p>
+<p><strong>Retained niche is small but valuable.</strong> Price/position for the niche (team plan for support orgs) — a profitable wedge beats a failed platform.</p>
+<p><strong>Users say they don't trust AI generally.</strong> Trust is category-specific: prove it on routine cases with sources and corrections; do not argue philosophy.</p>
+<p><strong>Competitor usage is high.</strong> Study their placement and job focus, not their model; adoption is usually workflow position.</p>
+<h2 id="rollout-and-decision-timeline">Rollout and decision timeline</h2>
+<p>Weeks 1–2: funnel and cohort analysis plus fifteen interviews split across non-users, one-timers, and retained users; no roadmap commitments until the cliff is located. Weeks 3–5: repositioning sprint — in-ticket placement, eligible-category defaults, guided first success, honest category quality labels — shipped to half of support teams as a controlled rollout. Week 6: read adoption among eligible agents, acceptance in positioned categories, and opt-out rates against pre-agreed gates. If gates pass, expand and let manager dashboards spread the practice; if they fail, maintenance mode and team redeployment are executed without a second relaunch debate. Sensitivity: if interviews show retained users value a different job than data suggests, trust behaviour over testimony and test both positionings in small cells. Sunk-cost language is banned from the decision meeting; the question is future value per future engineer-week.</p>
+<h2 id="rubric-100">Rubric (/100)</h2>
+<p>Funnel/cohort diagnosis 30 · user-segment evidence 20 · repositioning and placement 25 · measurable target and kill gate 15 · sunk-cost handling 10.</p>
+<h2 id="60-90-second-closing">60–90 second closing</h2>
+<p>"Great AI, no usage, usually means wrong job or wrong place, not wrong model. Hypothetically, 19% tried it, 4% stayed — and the stayers share one job: first drafts for routine tickets, while general-assistant marketing invited users to test it on their hardest cases and lose trust. I would reposition narrowly to that proven job, embed it in the ticket screen with default-on drafts for categories where acceptance exceeds 90%, engineer a successful first use, and be honest about categories it should not touch. Six weeks to reach 35% of eligible agents, or we cut to maintenance and redeploy the team. Adoption is a positioning and workflow problem until proven otherwise."</p></article><nav class='pager'><a href='0012-ai-costs-doubled-overnight.html'>&larr; AI costs doubled overnight</a><a class='next' href='0014-the-wellness-chatbot-crosses-into-medical-advice.html'>The wellness chatbot crosses into medical advice &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#clarifying-questions-to-ask-first'>Clarifying questions to ask first</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution-outline'>Model solution outline</a><a class='toc-2' href='#alternate-solutions'>Alternate solutions</a><a class='toc-2' href='#scaling'>Scaling</a><a class='toc-2' href='#deployment-aws-google-cloud-azure'>Deployment — AWS / Google Cloud / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-up-questions'>Follow-up questions</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#60-90-second-closing'>60-90 second closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt-objective-and-constraints'>Prompt, objective and constraints</a><a class='toc-2' href='#clarifying-questions'>Clarifying questions</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution'>Model solution</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#two-alternates-and-when-each-wins'>Two alternates, and when each wins</a><a class='toc-2' href='#metrics-and-guardrails'>Metrics and guardrails</a><a class='toc-2' href='#scaling-and-deployment-aws-gcp-azure'>Scaling and deployment — AWS / GCP / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-ups-with-answers'>Follow-ups, with answers</a><a class='toc-2' href='#rollout-and-decision-timeline'>Rollout and decision timeline</a><a class='toc-2' href='#rubric-100'>Rubric (/100)</a><a class='toc-2' href='#60-90-second-closing'>60–90 second closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

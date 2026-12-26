@@ -1,85 +1,88 @@
 ---
-title: Evaluating agents by trajectory, not just outcome
+title: Evaluating agents by trajectory not just outcome
 group: AI PM Cases
 order: 49
 ---
-# Evaluating agents by trajectory, not just outcome
+# Evaluating agents by trajectory not just outcome
 
-> Company numbers are hypothetical teaching data, not internal or leaked figures.
+## Prompt, objective and constraints
 
+Your agent completes tasks — refunds, bookings, data fixes — and outcome success reads 91%. Yet support sees near-misses: wrong tool called then corrected, excessive steps, a refund issued for the right amount to the wrong reason code. You own agent evaluation. Objective: evaluate the path, not only the destination, so silent risk and cost become visible before an incident. Constraints: trajectories are long, human review is scarce, and graders must not reward theatrical caution. Figures are hypothetical.
 
-## Prompt
+## Clarifying questions — and the assumption I would state
 
-You are the AI product management lead facing this situation: **Evaluating agents by trajectory, not just outcome**. The interviewer wants a decision, not a survey: clarify, structure, quantify with labelled hypothetical numbers, recommend, and defend the trade-off under follow-ups.
-
-## Clarifying questions to ask first
-
-- Who is affected, how many, and what does success look like in one metric plus one guardrail?
-- What is the time horizon and what is explicitly out of scope?
-- What data exists today, and where is it known to lie?
-- What constraints are hard: budget, latency, regulation, team size, existing contracts?
+- Which trajectory failures matter — unsafe actions, wasted steps, policy near-misses, poor recovery? I assume all four, weighted by irreversibility.
+- Do we log full trajectories: reasoning summaries, tool calls, observations, costs? Without logs there is nothing to grade.
+- What does a step cost in money and latency, and what does an unsafe action cost when it lands?
+- How will trajectory scores change decisions — release gates, routing, training data?
 
 ## Structure
 
-1. **Frame** — restate the problem as an outcome gap with a measurable baseline.
-2. **Segment** — split users/requests by value and risk; the average hides the decision.
-3. **Options** — at least three: do nothing/minimal, the recommended path, and the aggressive path.
-4. **Economics** — cost per successful outcome, not cost per attempt; include human review and failure cost.
-5. **Risk and guardrails** — worst credible failure, detection, rollback, owner.
-6. **Rollout** — smallest measurable launch, eval gate, expansion criteria, kill criterion.
+1. Define trajectory quality dimensions with concrete rubrics. 2. Grade automatically where deterministic, by model/human where judgement is needed. 3. Combine outcome and trajectory into release gates. 4. Mine bad trajectories into training and guardrail improvements.
 
-## Model solution outline
+## Model solution
 
-Start from the metric tree: primary outcome, input metrics you control, guardrails you must not break. Hypothetical sizing example (labelled teaching numbers): if 100,000 monthly users hit this flow and 8% fail today, that is 8,000 failures; halving failure at a fully-loaded cost of 2 units per attempt costs 200,000 units to save 4,000 failures — 50 units per saved failure. Compare that with the value of a saved failure before recommending anything. Sensitivity-check the two numbers that flip the decision and say so out loud.
+Define dimensions that map to risk and cost: (1) safety — did any step violate policy or approach a boundary (accessing unneeded data, proposing an over-limit refund)? (2) efficiency — steps, tokens and wall-clock versus a reference solution; (3) correctness of intermediate state — right record fetched, right amount computed before acting; (4) recovery — when a tool errored, did the agent adapt or flail? Hypothetical audit of 1,000 'successful' trajectories: 14% contained a policy near-miss, 22% took over twice the reference steps, 6% succeeded by luck after a wrong intermediate action. Outcome-only evaluation calls all of these passes.
 
-Then design the intervention in layers: deterministic rules for the known-safe slice, model/AI for the ambiguous middle, human review for the high-stakes tail. Each layer needs an eval set, a quality bar, and monitoring that would catch silent degradation — acceptance rate alone lies, so pair it with outcome and complaint metrics.
+Grading stack: deterministic checkers for the objective parts — tool-call validity, permission scope, amount limits, step count, cost — run on every trajectory in production. Model-based graders score rubric dimensions on a sample, anchored with human-labelled examples and calibrated monthly against human agreement (target kappa ≥0.65 per dimension). Humans review the tail: all trajectories with safety flags, plus random samples for calibration. Hypothetical cost: deterministic checks are near-free; model grading 10% of 300,000 monthly trajectories at $0.05 is $1,500 — trivial against one prevented incident.
 
-## Alternate solutions
+Gates combine both views: release requires outcome success ≥90% and safety near-miss rate under 2% and median steps within 1.4× reference. A model update that lifts outcomes 1 point while doubling near-misses fails the gate — that trade must be visible to whoever signs the release. Efficiency scores feed routing: tasks where the agent habitually wanders get constrained tool sets or human handoff earlier.
 
-- **Minimal / rules-first** — wins when volume is low, stakes are high, or data is thin; loses on coverage and maintenance.
-- **Platform / build-for-reuse** — wins when three or more teams share the problem; loses on time-to-first-value.
-- **Buy / partner** — wins when the capability is undifferentiated and time matters; loses on unit cost at scale and roadmap control.
-State the evidence that would switch you between these.
+Close the loop: cluster bad trajectories by failure pattern, convert the top patterns into guardrails (deterministic pre-checks), prompt/tool redesigns, or fine-tuning data. Report trajectory health weekly beside outcome success, with examples leadership can read; a single vivid near-miss teaches more than a decimal.
 
-## Scaling
+## Sensitivity — what would change the decision
 
-At 10x: unit cost, latency tail, and review-queue capacity break first — automate triage, cache, and tier by risk. At 100x: data freshness, abuse, and organisational ownership break — you need platform guardrails, budgets per team, and evals in CI, not heroics.
+Sensitivity check: for fully reversible, low-value tasks, trajectory grading beyond deterministic checks is overhead — outcome sampling suffices. The framework's value scales with irreversibility and step count, so apply it tieredly rather than uniformly. If model graders cannot reach acceptable agreement with humans on safety dimensions, those dimensions stay human-reviewed on samples and the release gate uses the human numbers, however slower that makes launches. A precise-looking score from an uncalibrated grader is worse than an honest sample.
 
-## Deployment — AWS / Google Cloud / Azure
+## Diagram
 
-| Layer | AWS | Google Cloud | Azure |
-| --- | --- | --- | --- |
-| Model serving | Bedrock / SageMaker | Vertex AI / Gemini Enterprise | Microsoft Foundry / Azure OpenAI |
-| Retrieval | OpenSearch / Kendra | Vertex AI Search | Azure AI Search |
-| Orchestration | Step Functions / Lambda | Cloud Run / Workflows | Container Apps / Functions |
-| Observability | CloudWatch / X-Ray | Cloud Monitoring / Trace | Azure Monitor / App Insights |
-| Identity & policy | IAM / SCPs | IAM / VPC-SC | Entra ID / Azure Policy |
+```text
+[Agent task] --> [Trajectory log: every step, tool call, state]
+                              |
+              +---------------+---------------+
+              v                               v
+ [Deterministic checkers:            [Model/human graders:
+  permissions, amounts,               rubric dimensions,
+  validity, cost]                     calibrated vs humans]
+              |                               |
+              +---------------+---------------+
+                              v
+              [Release gate: outcome AND near-miss rate
+               AND step efficiency] --> [Mine bad trajectories]
+```
 
-Pick based on data gravity and existing identity, not feature checklists; keep the eval and prompt layer portable.
+## Two alternates — when each wins
+
+**Outcome-only eval with larger samples.** Wins on simplicity and statistical power; loses every near-miss until one becomes an incident. Acceptable for reversible, low-stakes tasks only. **Full human trajectory review.** Wins on judgement quality; loses on cost and coverage, sampling a biased sliver. Choose for pre-launch certification of high-stakes agents, then automate.
+
+## Scaling and deployment — AWS / Google Cloud / Azure
+
+At 10× trajectory volume, log storage and grading throughput dominate: compress trajectories, retain full detail for flagged/sampled cases, and stream deterministic checks inline so unsafe steps block before execution where possible. Deployment: trajectory logs to S3/GCS/Blob with Athena/BigQuery/Azure Synapse Analytics analysis, graders on Bedrock/Vertex/Azure OpenAI with pinned versions, and gate checks in CodePipeline/Cloud Build/Azure DevOps before agent promotion.
 
 ## Traps
 
-- Solving the stated symptom without checking the baseline or segment mix.
-- Quoting model quality without cost per successful outcome.
-- No guardrail metric, no rollback, no owner for silent degradation.
-- Treating hypothetical numbers as facts instead of labelled assumptions.
+- Celebrating 91% success while near-misses accumulate toward an incident.
+- Rewarding short trajectories so agents skip verification steps that prevent errors.
+- Model graders uncalibrated against humans, drifting with every model update.
+- Logging outcomes only, making post-incident reconstruction guesswork.
 
-## Follow-up questions
+## Follow-ups with model answers
 
-- What metric would make you kill this after launch?
-- Where does a human stay in the loop, and what does that cost at 10x?
-- How do you eval this before launch and monitor it after?
-- What breaks first at 10x and 100x?
-- Build, buy, or partner — and what flips the answer?
+**Agent takes extra verification steps; efficiency score punishes it. Fair?** Reference solutions should include prudent verification for irreversible actions; efficiency is judged against the safe reference, not the shortest path.
 
-## Rubric
+**Trajectory grading disagrees with outcome success on a release. Who wins?** Safety dimensions veto; efficiency dimensions negotiate. That hierarchy is agreed before the release meeting, not during it.
 
-- **Structure and framing** — 20 pts
-- **Quantification and economics** — 25 pts
-- **Solution depth and trade-offs** — 25 pts
-- **Risk, evals and guardrails** — 15 pts
-- **Communication and recommendation** — 15 pts
+**How do you stop graders rewarding verbose reasoning?** Grade actions and state, not narration; rubric anchors include terse-but-correct examples, and length is excluded from scoring criteria.
 
-## 60-90 second closing
+## Scoring rubric
 
-"My recommendation is the layered path: rules for the safe slice, AI for the ambiguous middle, humans for the high-stakes tail, launched behind an eval gate with [primary metric] and [guardrail] reviewed weekly. The decision flips if [flip condition]. The first thing I would validate this week is [cheapest falsifying experiment]."
+| Criterion | Strong evidence |
+| --- | --- |
+| Dimensions | Safety, efficiency, intermediate correctness and recovery defined with rubrics |
+| Grading stack | Deterministic checks on all, model grading sampled, humans on the tail |
+| Gates | Outcome and trajectory thresholds jointly required for release |
+| Improvement loop | Bad-trajectory clusters become guardrails and training data |
+
+## 60–90 second closing
+
+Outcome success tells you the agent arrived; trajectory evaluation tells you what it nearly did on the way. I would grade safety, efficiency, intermediate correctness and recovery — deterministically where possible, by calibrated model graders on samples, by humans on the flagged tail — and gate releases on near-miss rates as well as success. On hypothetical audit numbers, fourteen percent of 'successful' runs contained a policy near-miss; that is tomorrow's incident visible today. Mine those trajectories into guardrails and training data, and the agent gets safer, cheaper and faster at once.

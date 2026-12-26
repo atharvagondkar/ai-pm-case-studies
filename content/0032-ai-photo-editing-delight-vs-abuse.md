@@ -5,81 +5,80 @@ order: 32
 ---
 # AI photo editing: delight vs abuse
 
-> Company numbers are hypothetical teaching data, not internal or leaked figures.
+## Prompt, objective and constraints
 
+A photo app with 50 million monthly users wants one-tap generative editing: remove objects, extend backgrounds, restyle portraits. Growth forecasts a step-change in sharing; Trust & Safety warns the same tools enable non-consensual intimate imagery, impersonation and synthetic evidence. You own the launch. Objective: ship editing people love while making the harmful uses hard, detectable and reversible. Constraints: edits must feel instant on mid-range phones, minors use the app, and several jurisdictions are tightening synthetic-media law. Figures are hypothetical.
 
-## Prompt
+## Clarifying questions — and the assumption I would state
 
-You are the AI product management lead facing this situation: **AI photo editing: delight vs abuse**. The interviewer wants a decision, not a survey: clarify, structure, quantify with labelled hypothetical numbers, recommend, and defend the trade-off under follow-ups.
-
-## Clarifying questions to ask first
-
-- Who is affected, how many, and what does success look like in one metric plus one guardrail?
-- What is the time horizon and what is explicitly out of scope?
-- What data exists today, and where is it known to lie?
-- What constraints are hard: budget, latency, regulation, team size, existing contracts?
+- Which edits are in scope at launch? I assume object removal, background extension and style transfer on the user's own photos — not face-swap onto other people.
+- Who can be depicted? Editing your own selfie and editing a stranger's photo are different products with different consent requirements.
+- What is today's abuse baseline — reports per 10,000 shares, takedown time? Without it, 'safe enough' is unmeasurable.
+- Must edits work offline? On-device inference changes what screening is possible before an image leaves the phone.
 
 ## Structure
 
-1. **Frame** — restate the problem as an outcome gap with a measurable baseline.
-2. **Segment** — split users/requests by value and risk; the average hides the decision.
-3. **Options** — at least three: do nothing/minimal, the recommended path, and the aggressive path.
-4. **Economics** — cost per successful outcome, not cost per attempt; include human review and failure cost.
-5. **Risk and guardrails** — worst credible failure, detection, rollback, owner.
-6. **Rollout** — smallest measurable launch, eval gate, expansion criteria, kill criterion.
+1. Tier edits by harm potential, not by technical novelty. 2. Put screening before generation, provenance after it. 3. Price the safety stack into unit economics. 4. Launch to a cohort where report rates, not just delight, gate expansion.
 
-## Model solution outline
+## Model solution
 
-Start from the metric tree: primary outcome, input metrics you control, guardrails you must not break. Hypothetical sizing example (labelled teaching numbers): if 100,000 monthly users hit this flow and 8% fail today, that is 8,000 failures; halving failure at a fully-loaded cost of 2 units per attempt costs 200,000 units to save 4,000 failures — 50 units per saved failure. Compare that with the value of a saved failure before recommending anything. Sensitivity-check the two numbers that flip the decision and say so out loud.
+Tier the feature set. Tier 1 (launch): object removal, background extend, colour/style on any photo. Tier 2 (gated): portrait retouching of the account holder, verified by a liveness-matched selfie. Tier 3 (not shipping): face-swap, undress-adjacent body edits, editing identifiable third parties. This is a product decision disguised as a policy one: most delight lives in Tier 1, most catastrophic harm in Tier 3.
 
-Then design the intervention in layers: deterministic rules for the known-safe slice, model/AI for the ambiguous middle, human review for the high-stakes tail. Each layer needs an eval set, a quality bar, and monitoring that would catch silent degradation — acceptance rate alone lies, so pair it with outcome and complaint metrics.
+Screening happens at three points. Input: hash-matching against known CSAM databases (PhotoDNA-style) plus classifiers for nudity involving apparent minors — any hit blocks and routes to the legally required reporting path, no appeal to a growth metric. Prompt/instruction: block sexualised edits of real people and instructions targeting protected contexts (elections, emergencies) with a maintained policy list. Output: re-screen the generated image, because inpainting can create what the input did not contain; attach C2PA content credentials and an invisible watermark so downstream platforms can detect AI origin. Rate-limit by account age and behaviour: hypothetical new accounts get 5 generative edits a day, established accounts 100, and burst patterns trigger step-up verification — abuse at scale needs volume, so make volume expensive.
 
-## Alternate solutions
+Economics, hypothetical: 8 million users try editing monthly, 6 edits each = 48m generations. At $0.012 inference plus $0.004 screening/provenance per edit, monthly cost is 48m × $0.016 = $768k. If editing lifts 30-day retention by 1.2 percentage points among triers and a retained user is worth $3.50/month in ads/subscription, incremental value is 8m × 1.2% × $3.50 = $336k/month — less than cost. So either inference must fall (smaller model, on-device for Tier 1), editing must sit partly behind subscription, or retention lift must be proven larger. That arithmetic, not enthusiasm, sets the free quota: cap free edits where marginal cost meets marginal retention value, and sell headroom.
 
-- **Minimal / rules-first** — wins when volume is low, stakes are high, or data is thin; loses on coverage and maintenance.
-- **Platform / build-for-reuse** — wins when three or more teams share the problem; loses on time-to-first-value.
-- **Buy / partner** — wins when the capability is undifferentiated and time matters; loses on unit cost at scale and roadmap control.
-State the evidence that would switch you between these.
+Measurement pairs delight with harm on one dashboard: edit completion, share rate and 7-day return beside reports per 10,000 edited shares, confirmed-violation rate, median takedown time and watermark-detection rate on re-uploads. Expansion gates pre-commit: confirmed non-consensual imagery above a near-zero threshold pauses Tier 2 automatically.
 
-## Scaling
+## Diagram
 
-At 10x: unit cost, latency tail, and review-queue capacity break first — automate triage, cache, and tier by risk. At 100x: data freshness, abuse, and organisational ownership break — you need platform guardrails, budgets per team, and evals in CI, not heroics.
+```text
+[Photo + edit request] --> [Tier by harm potential]
+                                        |
+                    [Input screening BEFORE generation]
+                              | pass            | blocked
+                              v                 v
+                    [Generate edit]       [Refuse / safe alternative]
+                              |
+                    [Provenance manifest attached]
+                              |
+                    [Report rate + retention gate expansion]
+                              |
+                    [Quota priced from inference + screening cost]
+```
 
-## Deployment — AWS / Google Cloud / Azure
+## Two alternates — when each wins
 
-| Layer | AWS | Google Cloud | Azure |
-| --- | --- | --- | --- |
-| Model serving | Bedrock / SageMaker | Vertex AI / Gemini Enterprise | Microsoft Foundry / Azure OpenAI |
-| Retrieval | OpenSearch / Kendra | Vertex AI Search | Azure AI Search |
-| Orchestration | Step Functions / Lambda | Cloud Run / Workflows | Container Apps / Functions |
-| Observability | CloudWatch / X-Ray | Cloud Monitoring / Trace | Azure Monitor / App Insights |
-| Identity & policy | IAM / SCPs | IAM / VPC-SC | Entra ID / Azure Policy |
+**On-device-only editing with a small model.** Wins on privacy, latency and marginal cost, and nothing leaves the phone to screen; loses on quality, and you cannot update safety classifiers quickly or see abuse patterns. Best if Tier 1 quality is good enough. **Server-side with heavy screening (my recommendation).** Wins on model quality and central policy updates within hours; loses on cost and creates a data-protection burden for uploaded photos. Switch if inference cost per edit falls below roughly $0.003 or regulators require on-device processing for minors.
 
-Pick based on data gravity and existing identity, not feature checklists; keep the eval and prompt layer portable.
+## Scaling and deployment — AWS / Google Cloud / Azure
+
+At 10×, generation queues and screening classifiers become the latency budget; cache style models at the edge and run input screening asynchronously only for low-risk tiers — never for minor-safety checks. Deployment: AWS Bedrock/SageMaker or Rekognition moderation, Google Vertex AI with Vision AI SafeSearch, or Azure AI Foundry with AI Content Safety; store provenance manifests alongside media in S3/GCS/Azure Blob, and keep hash-matching in an isolated account/project/subscription with strict access logging.
 
 ## Traps
 
-- Solving the stated symptom without checking the baseline or segment mix.
-- Quoting model quality without cost per successful outcome.
-- No guardrail metric, no rollback, no owner for silent degradation.
-- Treating hypothetical numbers as facts instead of labelled assumptions.
+- Launching face-swap because competitors did, then discovering consent cannot be retrofitted.
+- Watermarking as the whole strategy: crops and screenshots strip metadata, so detection needs multiple signals.
+- Measuring shares while reports lag by days; harm metrics need leading indicators like blocked-attempt rates.
+- Free unlimited generation, which subsidises abuse farms and burns the inference budget on non-users.
 
-## Follow-up questions
+## Follow-ups with model answers
 
-- What metric would make you kill this after launch?
-- Where does a human stay in the loop, and what does that cost at 10x?
-- How do you eval this before launch and monitor it after?
-- What breaks first at 10x and 100x?
-- Build, buy, or partner — and what flips the answer?
+**A viral trend uses edits to mock a private individual. Response?** Treat as a policy incident: detect the template/prompt pattern, block the specific transformation, expedite reports from the depicted person, and publish what changed. Speed matters more than perfect classification.
 
-## Rubric
+**How do you protect minors specifically?** Default private accounts, no portrait editing of apparent minors beyond basic filters, stricter rate limits, and no generative edits on photos flagged as containing minors. When age is uncertain, apply the stricter rule.
 
-- **Structure and framing** — 20 pts
-- **Quantification and economics** — 25 pts
-- **Solution depth and trade-offs** — 25 pts
-- **Risk, evals and guardrails** — 15 pts
-- **Communication and recommendation** — 15 pts
+**What would make you pull the feature?** Confirmed CSAM generation, a bypass that produces non-consensual imagery at scale, or takedown times breaching our published commitment. Pre-commit these so the decision is execution, not debate.
 
-## 60-90 second closing
+## Scoring rubric
 
-"My recommendation is the layered path: rules for the safe slice, AI for the ambiguous middle, humans for the high-stakes tail, launched behind an eval gate with [primary metric] and [guardrail] reviewed weekly. The decision flips if [flip condition]. The first thing I would validate this week is [cheapest falsifying experiment]."
+| Criterion | Strong evidence |
+| --- | --- |
+| Harm tiering | Edits segmented by abuse potential with explicit not-shipping list |
+| Safety stack | Input, instruction and output screening plus provenance and rate limits |
+| Economics | Cost per edit vs retention value setting quotas and paywall |
+| Gates | Harm metrics with automatic pause thresholds beside delight metrics |
+
+## 60–90 second closing
+
+My launch is deliberately narrower than the demo: object removal, background extension and styles for everyone; portrait edits only of the verified account holder; no face-swap. Screening runs before and after generation, every output carries provenance, and volume limits make abuse farms uneconomic. The hypothetical maths says unlimited free editing loses money, so quotas and a subscription tier fund the safety stack. We expand only while report rates and takedown times stay inside pre-committed gates. Delight that depends on ignoring the worst use is not a feature; it is a liability with good engagement.

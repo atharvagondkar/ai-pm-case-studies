@@ -5,81 +5,85 @@ order: 55
 ---
 # FDPM: from one department's win to enterprise expansion
 
-> Company numbers are hypothetical teaching data, not internal or leaked figures.
+## Prompt, objective and constraints
 
+Your pilot in claims operations beat its gates: cycle time down 62%, error rate inside guardrails, adjusters asking for more. Now the enterprise wants a rollout plan across underwriting, billing and customer service — each with different data, risk and politics. You own expansion. Objective: scale the win without diluting what made it work or promising the same numbers everywhere. Constraints: security review per department, two pods available, and the original sponsor wants credit and control. Figures are hypothetical.
 
-## Prompt
+## Clarifying questions — and the assumption I would state
 
-You are the AI product management lead facing this situation: **FDPM: from one department's win to enterprise expansion**. The interviewer wants a decision, not a survey: clarify, structure, quantify with labelled hypothetical numbers, recommend, and defend the trade-off under follow-ups.
-
-## Clarifying questions to ask first
-
-- Who is affected, how many, and what does success look like in one metric plus one guardrail?
-- What is the time horizon and what is explicitly out of scope?
-- What data exists today, and where is it known to lie?
-- What constraints are hard: budget, latency, regulation, team size, existing contracts?
+- What exactly made the pilot work — use case, data quality, champion, pod attention? I assume all four, and pod attention does not scale for free.
+- Which department is closest in data and workflow to claims? Expansion order should follow similarity, not enthusiasm.
+- What must be productised before scale: connectors, eval templates, training, support model?
+- Who owns the enterprise relationship now — original sponsor or a new platform owner?
 
 ## Structure
 
-1. **Frame** — restate the problem as an outcome gap with a measurable baseline.
-2. **Segment** — split users/requests by value and risk; the average hides the decision.
-3. **Options** — at least three: do nothing/minimal, the recommended path, and the aggressive path.
-4. **Economics** — cost per successful outcome, not cost per attempt; include human review and failure cost.
-5. **Risk and guardrails** — worst credible failure, detection, rollback, owner.
-6. **Rollout** — smallest measurable launch, eval gate, expansion criteria, kill criterion.
+1. Codify the pilot into a repeatable playbook with honest prerequisites. 2. Sequence departments by similarity and readiness. 3. Productise the repeated 80%, configure the rest. 4. Govern expansion with per-department gates, not enterprise promises.
 
-## Model solution outline
+## Model solution
 
-Start from the metric tree: primary outcome, input metrics you control, guardrails you must not break. Hypothetical sizing example (labelled teaching numbers): if 100,000 monthly users hit this flow and 8% fail today, that is 8,000 failures; halving failure at a fully-loaded cost of 2 units per attempt costs 200,000 units to save 4,000 failures — 50 units per saved failure. Compare that with the value of a saved failure before recommending anything. Sensitivity-check the two numbers that flip the decision and say so out loud.
+Codify before scaling. The playbook documents: data prerequisites (document types, quality thresholds), integration pattern, eval-set construction, training clinics, champion model, and the metrics scorecard — with the pilot's actual numbers and the conditions that produced them. Hypothetical pilot economics: 1,800 claims/day, cycle time 26→10 hours, cost per claim $11→$4.60, saving roughly $11,500/day at full volume. Expansion business cases use each department's own baseline; importing claims numbers into underwriting is how credibility dies.
 
-Then design the intervention in layers: deterministic rules for the known-safe slice, model/AI for the ambiguous middle, human review for the high-stakes tail. Each layer needs an eval set, a quality bar, and monitoring that would catch silent degradation — acceptance rate alone lies, so pair it with outcome and complaint metrics.
+Sequence by similarity: billing document processing shares document types and error tolerance — next. Customer service summarisation is adjacent but user-facing risk differs — third, with tighter guardrails. Underwriting needs different data and model-risk review — last, with its own discovery. Each department gets a mini-pilot with signed gates (the pattern from the first pilot), a named champion, and a baseline before build. Two pods run two departments in parallel; the original claims pod transitions to a centre-of-excellence role — eval templates, training, escalation — so knowledge scales without cloning heroes.
 
-## Alternate solutions
+Productise the repeated 80%: document connectors, extraction schemas as configuration, eval harness, audit logging, admin console. Department-specific needs enter the bespoke classification process; expansion is exactly when forks sneak in wearing urgency. Commercially, move from pilot pricing to enterprise agreement with per-department activation fees and usage tiers, so expansion is a contract exercise, not a renegotiation each time.
 
-- **Minimal / rules-first** — wins when volume is low, stakes are high, or data is thin; loses on coverage and maintenance.
-- **Platform / build-for-reuse** — wins when three or more teams share the problem; loses on time-to-first-value.
-- **Buy / partner** — wins when the capability is undifferentiated and time matters; loses on unit cost at scale and roadmap control.
-State the evidence that would switch you between these.
+Governance: monthly steering with sponsor and department leads, scorecards per department, and a shared risk register. Protect the original win: claims metrics keep reporting, and regression there pauses expansion — the reference site must stay reference-worthy.
 
-## Scaling
+## Sensitivity — what would change the decision
 
-At 10x: unit cost, latency tail, and review-queue capacity break first — automate triage, cache, and tier by risk. At 100x: data freshness, abuse, and organisational ownership break — you need platform guardrails, budgets per team, and evals in CI, not heroics.
+Sensitivity check: if billing's document quality is far worse than claims', its mini-pilot gates must reflect remediation time or the expansion narrative stalls on an unfair comparison. If enterprise leadership changes mid-rollout, the playbook and per-department scorecards become the continuity asset. Expansion plans that depend on specific executives rather than documented evidence are fragile; write everything down as if the sponsor leaves next quarter.
 
-## Deployment — AWS / Google Cloud / Azure
+Commercially, expansion pricing should reward the enterprise for standardising: lower per-department activation when they adopt the playbook unchanged, higher when they demand variants. That price signal does governance work no steering committee can, because departments feel the cost of uniqueness in their own budgets rather than debating it abstractly.
 
-| Layer | AWS | Google Cloud | Azure |
-| --- | --- | --- | --- |
-| Model serving | Bedrock / SageMaker | Vertex AI / Gemini Enterprise | Microsoft Foundry / Azure OpenAI |
-| Retrieval | OpenSearch / Kendra | Vertex AI Search | Azure AI Search |
-| Orchestration | Step Functions / Lambda | Cloud Run / Workflows | Container Apps / Functions |
-| Observability | CloudWatch / X-Ray | Cloud Monitoring / Trace | Azure Monitor / App Insights |
-| Identity & policy | IAM / SCPs | IAM / VPC-SC | Entra ID / Azure Policy |
+## Diagram
 
-Pick based on data gravity and existing identity, not feature checklists; keep the eval and prompt layer portable.
+```text
+[Department 1 pilot win] --> [Codify playbook: prerequisites,
+                               integration, evals, training, scorecard]
+                                        |
+                    [Sequence departments by similarity + readiness]
+                                        |
+                    [Productise repeated 80%, configure rest]
+                                        |
+                    [Per-department baseline + gates
+                     (never import pilot numbers)]
+                                        |
+                    [Enterprise expansion, department by department]
+```
+
+## Two alternates — when each wins
+
+**Big-bang enterprise rollout on a fixed date.** Wins on executive simplicity; loses on per-department readiness and turns local issues into enterprise failure. Choose only where departments are near-identical. **Let each department buy independently.** Wins on local fit; loses platform leverage, pricing and shared learning. Choose if the enterprise genuinely has no central authority.
+
+## Scaling and deployment — AWS / Google Cloud / Azure
+
+Enterprise scale means identity, audit and data-residency consistency across departments: single sign-on, role-based access per department, central audit export, and deployment in the customer's cloud tenancy (AWS/GCP/Azure) with department-level data isolation. Version prompts, schemas and eval sets per department so one team's change cannot silently alter another's behaviour.
 
 ## Traps
 
-- Solving the stated symptom without checking the baseline or segment mix.
-- Quoting model quality without cost per successful outcome.
-- No guardrail metric, no rollback, no owner for silent degradation.
-- Treating hypothetical numbers as facts instead of labelled assumptions.
+- Promising claims numbers to underwriting before measuring its baseline.
+- Scaling pod heroics instead of productising the repeated work.
+- Expansion forks per department, discovered at upgrade time.
+- Neglecting the original department until the reference win decays.
 
-## Follow-up questions
+## Follow-ups with model answers
 
-- What metric would make you kill this after launch?
-- Where does a human stay in the loop, and what does that cost at 10x?
-- How do you eval this before launch and monitor it after?
-- What breaks first at 10x and 100x?
-- Build, buy, or partner — and what flips the answer?
+**A department head wants to skip the mini-pilot gates. Response?** Offer a compressed gate set using the playbook's eval templates; skipping measurement entirely converts expansion into faith, and the first incident will re-litigate everything.
 
-## Rubric
+**Original sponsor resists losing control. Handling?** Give them the centre-of-excellence chair and public credit; expansion governance needs their sponsorship, not their bottleneck.
 
-- **Structure and framing** — 20 pts
-- **Quantification and economics** — 25 pts
-- **Solution depth and trade-offs** — 25 pts
-- **Risk, evals and guardrails** — 15 pts
-- **Communication and recommendation** — 15 pts
+**Second department's results are half the pilot's. Failure?** Compare against its own baseline and prerequisites; half of claims' gain may still clear its business case, and the gap teaches where the playbook needs strengthening.
 
-## 60-90 second closing
+## Scoring rubric
 
-"My recommendation is the layered path: rules for the safe slice, AI for the ambiguous middle, humans for the high-stakes tail, launched behind an eval gate with [primary metric] and [guardrail] reviewed weekly. The decision flips if [flip condition]. The first thing I would validate this week is [cheapest falsifying experiment]."
+| Criterion | Strong evidence |
+| --- | --- |
+| Playbook | Pilot codified with prerequisites and honest conditions |
+| Sequencing | Departments ordered by similarity and readiness |
+| Productisation | Repeated 80% built once, configuration over forks |
+| Governance | Per-department gates and scorecards, original win protected |
+
+## 60–90 second closing
+
+Expansion fails when companies scale the story instead of the system. I would codify the claims pilot into a playbook with prerequisites, sequence departments by similarity — billing next, underwriting last — and give each its own baseline and signed gates rather than borrowed numbers. The repeated eighty percent gets productised, the original pod becomes a centre of excellence, and claims metrics keep reporting so the reference stays true. Hypothetical savings of eleven thousand dollars a day in claims fund the journey, but each department earns its own business case. That is how a win becomes an enterprise platform.

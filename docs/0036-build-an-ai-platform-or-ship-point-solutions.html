@@ -62,7 +62,7 @@
 <li><a href='0046-the-ai-companion-users-cannot-quit.html'>The AI companion users cannot quit</a></li>
 <li><a href='0047-clinical-documentation-copilot-in-hospitals.html'>Clinical documentation copilot in hospitals</a></li>
 <li><a href='0048-ai-answers-eat-your-ad-business.html'>AI answers eat your ad business</a></li>
-<li><a href='0049-evaluating-agents-by-trajectory-not-just-outcome.html'>Evaluating agents by trajectory, not just outcome</a></li>
+<li><a href='0049-evaluating-agents-by-trajectory-not-just-outcome.html'>Evaluating agents by trajectory not just outcome</a></li>
 <li><a href='0050-capstone-your-first-year-as-ai-pm-payments.html'>Capstone: your first year as AI PM, payments</a></li>
 </ul></details>
 <details class='nav-group'><summary>Forward Deployed PM<span class='count'>10</span></summary><ul>
@@ -83,73 +83,63 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="build-an-ai-platform-or-ship-point-solutions">Build an AI platform or ship point solutions?</h1>
-<blockquote>Company numbers are hypothetical teaching data, not internal or leaked figures.</blockquote>
-<h2 id="prompt">Prompt</h2>
-<p>You are the AI product management lead facing this situation: <strong>Build an AI platform or ship point solutions?</strong>. The interviewer wants a decision, not a survey: clarify, structure, quantify with labelled hypothetical numbers, recommend, and defend the trade-off under follow-ups.</p>
-<h2 id="clarifying-questions-to-ask-first">Clarifying questions to ask first</h2>
+<h2 id="prompt-objective-and-constraints">Prompt, objective and constraints</h2>
+<p>Six product teams each want AI features this year: summarisation, search, drafting, classification, a support agent and document extraction. Each team proposes its own stack. Leadership asks whether to fund a shared AI platform first. You own the recommendation. Objective: maximise shipped user value over 18 months while controlling duplicated cost and inconsistent safety. Constraints: two platform engineers available, teams will not wait more than a quarter, and model providers change pricing quarterly. Figures are hypothetical.</p>
+<h2 id="clarifying-questions-and-the-assumption-i-would-state">Clarifying questions — and the assumption I would state</h2>
 <ul>
-<li>Who is affected, how many, and what does success look like in one metric plus one guardrail?</li>
-<li>What is the time horizon and what is explicitly out of scope?</li>
-<li>What data exists today, and where is it known to lie?</li>
-<li>What constraints are hard: budget, latency, regulation, team size, existing contracts?</li>
+<li>How similar are the six use cases really — shared retrieval, evals and guardrails, or only a shared logo? I assume three share retrieval/eval needs, three are idiosyncratic.</li>
+<li>What is the cost of delay per team per quarter? Platform purity paid for with missed launches is usually a bad trade.</li>
+<li>Who funds and staffs the platform after launch? Unowned platforms become the seventh point solution.</li>
+<li>What must be consistent for legal reasons — data handling, logging, model approvals?</li>
 </ul>
 <h2 id="structure">Structure</h2>
 <ol>
-<li><strong>Frame</strong> — restate the problem as an outcome gap with a measurable baseline.</li>
-<li><strong>Segment</strong> — split users/requests by value and risk; the average hides the decision.</li>
-<li><strong>Options</strong> — at least three: do nothing/minimal, the recommended path, and the aggressive path.</li>
-<li><strong>Economics</strong> — cost per successful outcome, not cost per attempt; include human review and failure cost.</li>
-<li><strong>Risk and guardrails</strong> — worst credible failure, detection, rollback, owner.</li>
-<li><strong>Rollout</strong> — smallest measurable launch, eval gate, expansion criteria, kill criterion.</li>
+<li>Inventory shared versus unique needs across teams. 2. Price duplication honestly, including maintenance. 3. Ship a thin paved road, not a cathedral. 4. Adopt by pull: platform wins teams by being faster, not by mandate.</li>
 </ol>
-<h2 id="model-solution-outline">Model solution outline</h2>
-<p>Start from the metric tree: primary outcome, input metrics you control, guardrails you must not break. Hypothetical sizing example (labelled teaching numbers): if 100,000 monthly users hit this flow and 8% fail today, that is 8,000 failures; halving failure at a fully-loaded cost of 2 units per attempt costs 200,000 units to save 4,000 failures — 50 units per saved failure. Compare that with the value of a saved failure before recommending anything. Sensitivity-check the two numbers that flip the decision and say so out loud.</p>
-<p>Then design the intervention in layers: deterministic rules for the known-safe slice, model/AI for the ambiguous middle, human review for the high-stakes tail. Each layer needs an eval set, a quality bar, and monitoring that would catch silent degradation — acceptance rate alone lies, so pair it with outcome and complaint metrics.</p>
-<h2 id="alternate-solutions">Alternate solutions</h2>
-<ul>
-<li><strong>Minimal / rules-first</strong> — wins when volume is low, stakes are high, or data is thin; loses on coverage and maintenance.</li>
-<li><strong>Platform / build-for-reuse</strong> — wins when three or more teams share the problem; loses on time-to-first-value.</li>
-<li><strong>Buy / partner</strong> — wins when the capability is undifferentiated and time matters; loses on unit cost at scale and roadmap control.</li>
-</ul>
-<p>State the evidence that would switch you between these.</p>
-<h2 id="scaling">Scaling</h2>
-<p>At 10x: unit cost, latency tail, and review-queue capacity break first — automate triage, cache, and tier by risk. At 100x: data freshness, abuse, and organisational ownership break — you need platform guardrails, budgets per team, and evals in CI, not heroics.</p>
-<h2 id="deployment-aws-google-cloud-azure">Deployment — AWS / Google Cloud / Azure</h2>
-<div class='table-wrap'><table><thead><tr><th>Layer</th><th>AWS</th><th>Google Cloud</th><th>Azure</th></tr></thead><tbody>
-<tr><td>Model serving</td><td>Bedrock / SageMaker</td><td>Vertex AI / Gemini Enterprise</td><td>Microsoft Foundry / Azure OpenAI</td></tr>
-<tr><td>Retrieval</td><td>OpenSearch / Kendra</td><td>Vertex AI Search</td><td>Azure AI Search</td></tr>
-<tr><td>Orchestration</td><td>Step Functions / Lambda</td><td>Cloud Run / Workflows</td><td>Container Apps / Functions</td></tr>
-<tr><td>Observability</td><td>CloudWatch / X-Ray</td><td>Cloud Monitoring / Trace</td><td>Azure Monitor / App Insights</td></tr>
-<tr><td>Identity &amp; policy</td><td>IAM / SCPs</td><td>IAM / VPC-SC</td><td>Entra ID / Azure Policy</td></tr>
-</tbody></table></div>
-<p>Pick based on data gravity and existing identity, not feature checklists; keep the eval and prompt layer portable.</p>
+<h2 id="model-solution">Model solution</h2>
+<p>Map the overlap. Hypothetical inventory: all six teams need model access with logging, cost attribution and PII handling; four need eval harnesses; three need retrieval over company documents; only one needs agent tool-use. So the platform's first slice is boring and universal: a model gateway (routing, fallbacks, per-team budgets, prompt/version logging), an eval toolkit (gold sets, judge plumbing, regression gates), and a retrieval service for the three document teams. Everything else stays with product teams.</p>
+<p>Economics: if each team builds its own gateway/eval/retrieval subset at a hypothetical 1.5 engineer-quarters and maintains it at 0.2 engineers, six teams spend 9 engineer-quarters building plus 1.2 engineers ongoing. A platform team of 3 builds the shared slice in 2 quarters (6 engineer-quarters) and maintains at 1 engineer, while each product team spends 0.3 quarters integrating (1.8 total). Saving ≈ 1.2 engineer-quarters in year one and growing thereafter — modest. The bigger prize is risk: one place to enforce data-retention, model allowlists and incident response instead of six interpretations. The bigger danger is delay: if the platform blocks launches by a quarter and each launch is worth a hypothetical $400k/quarter in margin, delay costs $2.4m, dwarfing engineering savings. Hence sequencing: teams ship point solutions on the gateway from week two (gateway is days of work), eval toolkit lands month two, retrieval month four; nobody waits for the full platform.</p>
+<p>Governance by pull: publish SLAs (gateway latency overhead under 30ms, eval run under 20 minutes), charge back model spend transparently, and let teams opt out with a written exception that expires. Adoption metric: share of production AI calls through the gateway and share of launches passing eval gates — not platform headcount or roadmap completeness. Kill criteria: if fewer than three teams use retrieval after two quarters, fold it back into the largest consumer team.</p>
+<h2 id="sensitivity-what-would-change-the-decision">Sensitivity — what would change the decision</h2>
+<p>Sensitivity check: the platform case flips if only two teams actually ship AI this year — duplication savings vanish and the gateway alone suffices. It also flips if a regulator mandates uniform controls, making the full platform a compliance prerequisite rather than an efficiency choice. Validate team demand with committed launch dates, not enthusiasm in planning meetings. I would review adoption quarterly against the kill criteria and publish the platform's own scorecard — latency overhead, eval turnaround, teams unblocked — so its value is audited like any product it serves.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>[Six product teams] --&gt; [Inventory: shared vs unique needs]
+                                        |
+                    [Thin paved road, shipped in slices]
+              gateway (wk 2) --&gt; eval toolkit --&gt; retrieval
+                                        |
+                    [Teams ship point solutions on top,
+                     nobody waits for the full platform]
+                                        |
+                    [Adoption by pull: faster than building alone]
+                                        |
+                    [One place for retention, allowlists, incidents]</code></pre>
+<h2 id="two-alternates-when-each-wins">Two alternates — when each wins</h2>
+<p><strong>All point solutions, shared standards only.</strong> Wins when use cases are truly heterogeneous or speed is existential; loses on duplicated safety work and six vendor negotiations. Right for the first two teams, wrong by the sixth. <strong>Full platform first, launches after.</strong> Wins when regulation demands uniform controls before any launch (banking, health); loses a year of learning and usually builds abstractions for imagined needs. Choose only under a hard compliance gate.</p>
+<h2 id="scaling-and-deployment-aws-google-cloud-azure">Scaling and deployment — AWS / Google Cloud / Azure</h2>
+<p>At 10× teams, the gateway becomes critical infrastructure: multi-region routing, per-team rate limits and cost circuit-breakers, and eval infrastructure as a service with queueing. Deployment: Bedrock with API Gateway and SageMaker on AWS, Vertex AI with Apigee/Cloud Run on Google Cloud, Azure OpenAI/Foundry with APIM on Azure; centralise logs in CloudWatch/Cloud Logging/Azure Monitor with team-level cost tags, and keep prompts and eval sets in version control so teams can leave the platform without losing their assets.</p>
 <h2 id="traps">Traps</h2>
 <ul>
-<li>Solving the stated symptom without checking the baseline or segment mix.</li>
-<li>Quoting model quality without cost per successful outcome.</li>
-<li>No guardrail metric, no rollback, no owner for silent degradation.</li>
-<li>Treating hypothetical numbers as facts instead of labelled assumptions.</li>
+<li>Building abstractions for the seventh hypothetical team while the first six wait.</li>
+<li>Mandating adoption, which converts a service into a tax and breeds shadow stacks.</li>
+<li>Platform roadmap driven by architecture elegance instead of teams' launch dates.</li>
+<li>No kill criteria, so unused platform components live forever on life support.</li>
 </ul>
-<h2 id="follow-up-questions">Follow-up questions</h2>
-<ul>
-<li>What metric would make you kill this after launch?</li>
-<li>Where does a human stay in the loop, and what does that cost at 10x?</li>
-<li>How do you eval this before launch and monitor it after?</li>
-<li>What breaks first at 10x and 100x?</li>
-<li>Build, buy, or partner — and what flips the answer?</li>
-</ul>
-<h2 id="rubric">Rubric</h2>
-<ul>
-<li><strong>Structure and framing</strong> — 20 pts</li>
-<li><strong>Quantification and economics</strong> — 25 pts</li>
-<li><strong>Solution depth and trade-offs</strong> — 25 pts</li>
-<li><strong>Risk, evals and guardrails</strong> — 15 pts</li>
-<li><strong>Communication and recommendation</strong> — 15 pts</li>
-</ul>
-<h2 id="60-90-second-closing">60-90 second closing</h2>
-<p>"My recommendation is the layered path: rules for the safe slice, AI for the ambiguous middle, humans for the high-stakes tail, launched behind an eval gate with [primary metric] and [guardrail] reviewed weekly. The decision flips if [flip condition]. The first thing I would validate this week is [cheapest falsifying experiment]."</p></article><nav class='pager'><a href='0035-multi-agent-support-when-agents-hand-off.html'>&larr; Multi-agent support: when agents hand off</a><a class='next' href='0037-outcome-based-pricing-for-a-support-agent.html'>Outcome-based pricing for a support agent &rarr;</a></nav>
+<h2 id="follow-ups-with-model-answers">Follow-ups with model answers</h2>
+<p><strong>A team says the gateway adds latency they cannot afford. Response?</strong> Measure it together; if overhead breaches the SLA, fix or grant a time-boxed exception with logging parity. Credibility comes from honouring the SLA, not winning the argument.</p>
+<p><strong>How do you stop the platform team becoming a bottleneck?</strong> Self-service by default: API keys, eval templates and retrieval indexes provisioned without tickets; platform engineers consult on exceptions, not approvals.</p>
+<p><strong>When does a point solution graduate into the platform?</strong> When a second team needs it and the first team's implementation generalises without heroics — the rule of two, not anticipation.</p>
+<h2 id="scoring-rubric">Scoring rubric</h2>
+<div class='table-wrap'><table><thead><tr><th>Criterion</th><th>Strong evidence</th></tr></thead><tbody>
+<tr><td>Overlap analysis</td><td>Shared vs unique needs inventoried across teams</td></tr>
+<tr><td>Economics</td><td>Duplication and delay both priced; delay usually dominates</td></tr>
+<tr><td>Sequencing</td><td>Gateway first, evals second, retrieval third; nobody blocked</td></tr>
+<tr><td>Governance</td><td>Adoption by pull, SLAs, expiring exceptions, kill criteria</td></tr>
+</tbody></table></div>
+<h2 id="60-90-second-closing">60–90 second closing</h2>
+<p>I would fund a thin platform and forbid it from blocking launches. The gateway ships in weeks, evals and retrieval follow, and product teams keep everything idiosyncratic. On hypothetical numbers the engineering saving is real but modest; the decisive factors are uniform safety controls and not delaying six launches, which would cost far more than duplication. Adoption is earned through SLAs and self-service, measured by production traffic and eval-gated launches. A platform teams route around is worse than none — so we build the paved road where teams already walk.</p></article><nav class='pager'><a href='0035-multi-agent-support-when-agents-hand-off.html'>&larr; Multi-agent support: when agents hand off</a><a class='next' href='0037-outcome-based-pricing-for-a-support-agent.html'>Outcome-based pricing for a support agent &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#clarifying-questions-to-ask-first'>Clarifying questions to ask first</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution-outline'>Model solution outline</a><a class='toc-2' href='#alternate-solutions'>Alternate solutions</a><a class='toc-2' href='#scaling'>Scaling</a><a class='toc-2' href='#deployment-aws-google-cloud-azure'>Deployment — AWS / Google Cloud / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-up-questions'>Follow-up questions</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#60-90-second-closing'>60-90 second closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt-objective-and-constraints'>Prompt, objective and constraints</a><a class='toc-2' href='#clarifying-questions-and-the-assumption-i-would-state'>Clarifying questions — and the assumption I would state</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution'>Model solution</a><a class='toc-2' href='#sensitivity-what-would-change-the-decision'>Sensitivity — what would change the decision</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#two-alternates-when-each-wins'>Two alternates — when each wins</a><a class='toc-2' href='#scaling-and-deployment-aws-google-cloud-azure'>Scaling and deployment — AWS / Google Cloud / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-ups-with-model-answers'>Follow-ups with model answers</a><a class='toc-2' href='#scoring-rubric'>Scoring rubric</a><a class='toc-2' href='#60-90-second-closing'>60–90 second closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

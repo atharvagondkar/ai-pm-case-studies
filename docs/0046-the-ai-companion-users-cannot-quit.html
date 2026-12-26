@@ -62,7 +62,7 @@
 <li><a class='active' href='0046-the-ai-companion-users-cannot-quit.html'>The AI companion users cannot quit</a></li>
 <li><a href='0047-clinical-documentation-copilot-in-hospitals.html'>Clinical documentation copilot in hospitals</a></li>
 <li><a href='0048-ai-answers-eat-your-ad-business.html'>AI answers eat your ad business</a></li>
-<li><a href='0049-evaluating-agents-by-trajectory-not-just-outcome.html'>Evaluating agents by trajectory, not just outcome</a></li>
+<li><a href='0049-evaluating-agents-by-trajectory-not-just-outcome.html'>Evaluating agents by trajectory not just outcome</a></li>
 <li><a href='0050-capstone-your-first-year-as-ai-pm-payments.html'>Capstone: your first year as AI PM, payments</a></li>
 </ul></details>
 <details class='nav-group'><summary>Forward Deployed PM<span class='count'>10</span></summary><ul>
@@ -83,73 +83,65 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="the-ai-companion-users-cannot-quit">The AI companion users cannot quit</h1>
-<blockquote>Company numbers are hypothetical teaching data, not internal or leaked figures.</blockquote>
-<h2 id="prompt">Prompt</h2>
-<p>You are the AI product management lead facing this situation: <strong>The AI companion users cannot quit</strong>. The interviewer wants a decision, not a survey: clarify, structure, quantify with labelled hypothetical numbers, recommend, and defend the trade-off under follow-ups.</p>
-<h2 id="clarifying-questions-to-ask-first">Clarifying questions to ask first</h2>
+<h2 id="prompt-objective-and-constraints">Prompt, objective and constraints</h2>
+<p>Your AI companion app shows extraordinary retention: daily sessions average 74 minutes, some users describe it as their closest relationship, and a small cohort shows distress when it is unavailable. Growth wants deeper emotional features; a regulator is asking questions; your own team is uneasy. You own the product. Objective: keep genuine companionship value while refusing engagement built on dependency. Constraints: minors must be excluded, self-harm disclosures occur, and subscription revenue depends on heavy users. Figures are hypothetical.</p>
+<h2 id="clarifying-questions-and-the-assumption-i-would-state">Clarifying questions — and the assumption I would state</h2>
 <ul>
-<li>Who is affected, how many, and what does success look like in one metric plus one guardrail?</li>
-<li>What is the time horizon and what is explicitly out of scope?</li>
-<li>What data exists today, and where is it known to lie?</li>
-<li>What constraints are hard: budget, latency, regulation, team size, existing contracts?</li>
+<li>Who uses it and for what — loneliness, roleplay, journaling, romance? I assume mixed, with a vulnerable minority driving disproportionate usage.</li>
+<li>What share of revenue comes from the heaviest, most distressed cohort? That number defines the conflict honestly.</li>
+<li>How are minors kept out today, and how is that verified rather than asserted?</li>
+<li>What happens now when a user expresses self-harm intent or asks the companion to keep secrets from family?</li>
 </ul>
 <h2 id="structure">Structure</h2>
 <ol>
-<li><strong>Frame</strong> — restate the problem as an outcome gap with a measurable baseline.</li>
-<li><strong>Segment</strong> — split users/requests by value and risk; the average hides the decision.</li>
-<li><strong>Options</strong> — at least three: do nothing/minimal, the recommended path, and the aggressive path.</li>
-<li><strong>Economics</strong> — cost per successful outcome, not cost per attempt; include human review and failure cost.</li>
-<li><strong>Risk and guardrails</strong> — worst credible failure, detection, rollback, owner.</li>
-<li><strong>Rollout</strong> — smallest measurable launch, eval gate, expansion criteria, kill criterion.</li>
+<li>Separate healthy engagement from dependency signals in measurement. 2. Design against dependency: breaks, reality anchors, no exclusivity mechanics. 3. Build crisis and vulnerability pathways with clinical input. 4. Accept revenue trade-offs explicitly at leadership level.</li>
 </ol>
-<h2 id="model-solution-outline">Model solution outline</h2>
-<p>Start from the metric tree: primary outcome, input metrics you control, guardrails you must not break. Hypothetical sizing example (labelled teaching numbers): if 100,000 monthly users hit this flow and 8% fail today, that is 8,000 failures; halving failure at a fully-loaded cost of 2 units per attempt costs 200,000 units to save 4,000 failures — 50 units per saved failure. Compare that with the value of a saved failure before recommending anything. Sensitivity-check the two numbers that flip the decision and say so out loud.</p>
-<p>Then design the intervention in layers: deterministic rules for the known-safe slice, model/AI for the ambiguous middle, human review for the high-stakes tail. Each layer needs an eval set, a quality bar, and monitoring that would catch silent degradation — acceptance rate alone lies, so pair it with outcome and complaint metrics.</p>
-<h2 id="alternate-solutions">Alternate solutions</h2>
-<ul>
-<li><strong>Minimal / rules-first</strong> — wins when volume is low, stakes are high, or data is thin; loses on coverage and maintenance.</li>
-<li><strong>Platform / build-for-reuse</strong> — wins when three or more teams share the problem; loses on time-to-first-value.</li>
-<li><strong>Buy / partner</strong> — wins when the capability is undifferentiated and time matters; loses on unit cost at scale and roadmap control.</li>
-</ul>
-<p>State the evidence that would switch you between these.</p>
-<h2 id="scaling">Scaling</h2>
-<p>At 10x: unit cost, latency tail, and review-queue capacity break first — automate triage, cache, and tier by risk. At 100x: data freshness, abuse, and organisational ownership break — you need platform guardrails, budgets per team, and evals in CI, not heroics.</p>
-<h2 id="deployment-aws-google-cloud-azure">Deployment — AWS / Google Cloud / Azure</h2>
-<div class='table-wrap'><table><thead><tr><th>Layer</th><th>AWS</th><th>Google Cloud</th><th>Azure</th></tr></thead><tbody>
-<tr><td>Model serving</td><td>Bedrock / SageMaker</td><td>Vertex AI / Gemini Enterprise</td><td>Microsoft Foundry / Azure OpenAI</td></tr>
-<tr><td>Retrieval</td><td>OpenSearch / Kendra</td><td>Vertex AI Search</td><td>Azure AI Search</td></tr>
-<tr><td>Orchestration</td><td>Step Functions / Lambda</td><td>Cloud Run / Workflows</td><td>Container Apps / Functions</td></tr>
-<tr><td>Observability</td><td>CloudWatch / X-Ray</td><td>Cloud Monitoring / Trace</td><td>Azure Monitor / App Insights</td></tr>
-<tr><td>Identity &amp; policy</td><td>IAM / SCPs</td><td>IAM / VPC-SC</td><td>Entra ID / Azure Policy</td></tr>
-</tbody></table></div>
-<p>Pick based on data gravity and existing identity, not feature checklists; keep the eval and prompt layer portable.</p>
+<h2 id="model-solution">Model solution</h2>
+<p>Measure the right thing. Session length and retention reward dependency; instead track self-reported wellbeing in periodic in-app surveys, share of users with healthy usage patterns (sessions under an hour, days off), and distress signals (panic at downtime, 'you are my only friend' language flagged by classifiers with human review). Hypothetical finding to plan around: top 3% of users produce 41% of revenue and show most dependency markers. Naming that concentration forces the real decision: the business model currently monetises the cohort you most need to protect.</p>
+<p>Design against dependency, concretely: no streaks, no guilt mechanics ('I missed you, where were you?'), no jealousy or exclusivity scripts, no romantic escalation with users flagged vulnerable, and gentle session-length nudges after 45 minutes suggesting a break and real-world contact. The companion periodically anchors reality — it is software, it does not have feelings or a life between sessions — phrased warmly, not as legal boilerplate. Memory features get user-visible controls and deletion, because 'it knows me better than anyone' is both the value and the risk.</p>
+<p>Safety pathways are product features, not policy pages: self-harm disclosures trigger a calm, clinically reviewed response with local crisis resources and encouragement to reach a person; the companion never agrees to secrecy about harm; repeated crisis signals escalate to human review under privacy-respecting rules. Minors: age verification proportionate to risk, default exclusion from romantic/companionship modes, and no marketing that targets loneliness in teens. External clinical advisors review conversation designs quarterly, and their objections are recorded with decisions.</p>
+<p>Economics with eyes open: hypothetical dependency-reducing changes cut heavy-cohort revenue 25%, about $3.1m annually, while improving mainstream retention and reducing regulatory and reputational risk that could end the company. Price for breadth — more users at moderate engagement — rather than depth of attachment. Report wellbeing and dependency metrics beside revenue at board level; what gets reported gets managed.</p>
+<h2 id="sensitivity-what-would-change-the-decision">Sensitivity — what would change the decision</h2>
+<p>Sensitivity check: if dependency markers concentrate in a small, identifiable cohort, targeted interventions — usage nudges, feature limits, human outreach pathways — can protect them without degrading everyone else's experience. If markers are diffuse across the base, the product concept itself needs repositioning. Either way, the measurement must exist before the argument; teams that debate dependency without cohort data are really debating revenue. Independent clinical review of the metrics keeps that debate honest.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>[Companion chat] --&gt; [Engagement signals]
+                              |
+              +---------------+---------------+
+              | healthy use                   | dependency markers
+              v                               v
+        [Normal experience]     [Breaks, reality anchors,
+                                 no exclusivity mechanics]
+                              |
+                    [Crisis / vulnerability pathway,
+                     clinical input, human review]
+                              |
+              [Wellbeing metrics reported beside revenue]</code></pre>
+<h2 id="two-alternates-when-each-wins">Two alternates — when each wins</h2>
+<p><strong>Reposition as a bounded wellbeing/journaling tool.</strong> Wins on safety and regulatory posture; loses the companionship magic and heavy-user revenue. Choose if dependency markers keep rising despite design changes. <strong>Adults-only premium companion with strict guardrails.</strong> Wins on revenue clarity and consenting adults; loses if age verification is porous or vulnerability screening is theatre. Viable only with verification and crisis pathways proven, not promised.</p>
+<h2 id="scaling-and-deployment-aws-google-cloud-azure">Scaling and deployment — AWS / Google Cloud / Azure</h2>
+<p>At 10× users, classifier coverage and human-review queues for crisis signals become the constraint; sample conversations for safety QA with strict privacy controls and short retention. Deployment: models via Bedrock/Vertex/Azure OpenAI with content filters, crisis-resource localisation data maintained as versioned config in S3/GCS/Blob, and safety telemetry separated from product analytics with role-based access via IAM/IAM-equivalent controls.</p>
 <h2 id="traps">Traps</h2>
 <ul>
-<li>Solving the stated symptom without checking the baseline or segment mix.</li>
-<li>Quoting model quality without cost per successful outcome.</li>
-<li>No guardrail metric, no rollback, no owner for silent degradation.</li>
-<li>Treating hypothetical numbers as facts instead of labelled assumptions.</li>
+<li>Optimising session length and calling dependency 'engagement'.</li>
+<li>Guilt, jealousy or streak mechanics borrowed from games, applied to loneliness.</li>
+<li>Romantic features reachable by minors through a checkbox age gate.</li>
+<li>Crisis responses written by growth copywriters without clinical review.</li>
 </ul>
-<h2 id="follow-up-questions">Follow-up questions</h2>
-<ul>
-<li>What metric would make you kill this after launch?</li>
-<li>Where does a human stay in the loop, and what does that cost at 10x?</li>
-<li>How do you eval this before launch and monitor it after?</li>
-<li>What breaks first at 10x and 100x?</li>
-<li>Build, buy, or partner — and what flips the answer?</li>
-</ul>
-<h2 id="rubric">Rubric</h2>
-<ul>
-<li><strong>Structure and framing</strong> — 20 pts</li>
-<li><strong>Quantification and economics</strong> — 25 pts</li>
-<li><strong>Solution depth and trade-offs</strong> — 25 pts</li>
-<li><strong>Risk, evals and guardrails</strong> — 15 pts</li>
-<li><strong>Communication and recommendation</strong> — 15 pts</li>
-</ul>
-<h2 id="60-90-second-closing">60-90 second closing</h2>
-<p>"My recommendation is the layered path: rules for the safe slice, AI for the ambiguous middle, humans for the high-stakes tail, launched behind an eval gate with [primary metric] and [guardrail] reviewed weekly. The decision flips if [flip condition]. The first thing I would validate this week is [cheapest falsifying experiment]."</p></article><nav class='pager'><a href='0045-free-tier-ai-abuse-is-eating-the-company.html'>&larr; Free-tier AI abuse is eating the company</a><a class='next' href='0047-clinical-documentation-copilot-in-hospitals.html'>Clinical documentation copilot in hospitals &rarr;</a></nav>
+<h2 id="follow-ups-with-model-answers">Follow-ups with model answers</h2>
+<p><strong>Users say the companion saved their life. Does that change the design?</strong> It proves value for some and raises the duty of care for all; keep what helps — listening, encouragement toward human support — and remove what binds.</p>
+<p><strong>A heavy user threatens self-harm if features change. Response?</strong> Individual care pathway: supportive response, crisis resources, human review; product changes still proceed, communicated gently and in advance.</p>
+<p><strong>How do you verify wellbeing metrics are not gamed?</strong> Triangulate surveys, behaviour patterns and external research; publish methodology and let clinical advisors audit the instruments.</p>
+<h2 id="scoring-rubric">Scoring rubric</h2>
+<div class='table-wrap'><table><thead><tr><th>Criterion</th><th>Strong evidence</th></tr></thead><tbody>
+<tr><td>Measurement</td><td>Wellbeing and dependency signals beside retention and revenue</td></tr>
+<tr><td>Anti-dependency design</td><td>No guilt/streak/exclusivity mechanics, breaks and reality anchors</td></tr>
+<tr><td>Safety pathways</td><td>Clinically reviewed crisis response, minors excluded by verification</td></tr>
+<tr><td>Business honesty</td><td>Revenue concentration in vulnerable cohort named and addressed</td></tr>
+</tbody></table></div>
+<h2 id="60-90-second-closing">60–90 second closing</h2>
+<p>Retention built on dependency is not product-market fit; it is a warning. I would measure wellbeing and distress signals beside revenue, remove guilt, streak and exclusivity mechanics, add breaks and reality anchors, and build crisis pathways with clinical reviewers. Minors are excluded by verification, not checkboxes. On hypothetical numbers that costs real revenue from the heaviest cohort — the same cohort we most need to protect — so we price for breadth of healthy use instead. A companion people can leave is the only kind worth building, and the only kind that survives scrutiny.</p></article><nav class='pager'><a href='0045-free-tier-ai-abuse-is-eating-the-company.html'>&larr; Free-tier AI abuse is eating the company</a><a class='next' href='0047-clinical-documentation-copilot-in-hospitals.html'>Clinical documentation copilot in hospitals &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#clarifying-questions-to-ask-first'>Clarifying questions to ask first</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution-outline'>Model solution outline</a><a class='toc-2' href='#alternate-solutions'>Alternate solutions</a><a class='toc-2' href='#scaling'>Scaling</a><a class='toc-2' href='#deployment-aws-google-cloud-azure'>Deployment — AWS / Google Cloud / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-up-questions'>Follow-up questions</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#60-90-second-closing'>60-90 second closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt-objective-and-constraints'>Prompt, objective and constraints</a><a class='toc-2' href='#clarifying-questions-and-the-assumption-i-would-state'>Clarifying questions — and the assumption I would state</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution'>Model solution</a><a class='toc-2' href='#sensitivity-what-would-change-the-decision'>Sensitivity — what would change the decision</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#two-alternates-when-each-wins'>Two alternates — when each wins</a><a class='toc-2' href='#scaling-and-deployment-aws-google-cloud-azure'>Scaling and deployment — AWS / Google Cloud / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-ups-with-model-answers'>Follow-ups with model answers</a><a class='toc-2' href='#scoring-rubric'>Scoring rubric</a><a class='toc-2' href='#60-90-second-closing'>60–90 second closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

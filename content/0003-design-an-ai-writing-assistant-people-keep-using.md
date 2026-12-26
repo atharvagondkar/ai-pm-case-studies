@@ -5,81 +5,79 @@ order: 3
 ---
 # Design an AI writing assistant people keep using
 
-> Company numbers are hypothetical teaching data, not internal or leaked figures.
+> All company numbers below are hypothetical teaching data, invented for this case.
 
+## Prompt, objective and constraints
+Design an AI writing assistant for professionals that people still use in week 8, not just week 1. The market is crowded with generate-from-scratch tools whose novelty fades. Objective: a product with a repeatable weekly habit and defensible retention. Constraints: works inside existing tools (email, docs), latency under ~2 seconds for inline help, no training on user text without consent, small team.
 
-## Prompt
-
-You are the AI product management lead facing this situation: **Design an AI writing assistant people keep using**. The interviewer wants a decision, not a survey: clarify, structure, quantify with labelled hypothetical numbers, recommend, and defend the trade-off under follow-ups.
-
-## Clarifying questions to ask first
-
-- Who is affected, how many, and what does success look like in one metric plus one guardrail?
-- What is the time horizon and what is explicitly out of scope?
-- What data exists today, and where is it known to lie?
-- What constraints are hard: budget, latency, regulation, team size, existing contracts?
+## Clarifying questions
+- Which writer first: support agents, sales reps, managers, founders? Their repeat tasks differ.
+- What writing moment recurs weekly and is painful enough to change behaviour?
+- Where does text live, and what context (thread, CRM, prior tone) may we use?
+- Success metric: weekly retained writers, accepted suggestions, or time saved?
+- What must it never do — invent facts, change meaning, sound like everyone else?
 
 ## Structure
+1. Pick a beachhead persona and a recurring job, not "writing" in general.
+2. Design the loop: trigger → draft help → user edit → learn preferences → faster next time.
+3. Define quality: voice match, factual safety, edit distance.
+4. Retention mechanics and pricing aligned to habit.
 
-1. **Frame** — restate the problem as an outcome gap with a measurable baseline.
-2. **Segment** — split users/requests by value and risk; the average hides the decision.
-3. **Options** — at least three: do nothing/minimal, the recommended path, and the aggressive path.
-4. **Economics** — cost per successful outcome, not cost per attempt; include human review and failure cost.
-5. **Risk and guardrails** — worst credible failure, detection, rollback, owner.
-6. **Rollout** — smallest measurable launch, eval gate, expansion criteria, kill criterion.
+## Model solution
+Beachhead: customer-facing professionals (sales, success, support leads) writing 15–30 consequential emails a week. Their pain is not blank-page creativity; it is the awkward follow-up, the price-pushback reply, the escalation apology — high-stakes, repetitive, tone-sensitive. A general "write anything" box competes with every chatbot; an in-inbox assistant that knows the thread, the account, and your voice competes with doing nothing.
 
-## Model solution outline
+Core experience:
+- **Reply intents, not prompts:** buttons like "nudge politely", "hold price, add value", "apologise + fix" generate a draft in the user's voice from the thread. One click, editable inline, never auto-sent.
+- **Voice profile from sent mail** (opt-in): greeting style, sign-off, sentence length, formality per audience. Show the profile; let users correct it. This is the retention asset — it improves with use and is painful to rebuild elsewhere.
+- **Guardrails:** factual claims pulled only from thread/CRM fields and highlighted; numbers and dates flagged for confirmation; tone check warns "this reads colder than your usual style".
+- **Learning loop:** every edit is a preference signal (with consent): shortened drafts teach brevity; deleted hedging teaches directness. Weekly "your assistant learned 3 things" summary makes progress visible.
 
-Start from the metric tree: primary outcome, input metrics you control, guardrails you must not break. Hypothetical sizing example (labelled teaching numbers): if 100,000 monthly users hit this flow and 8% fail today, that is 8,000 failures; halving failure at a fully-loaded cost of 2 units per attempt costs 200,000 units to save 4,000 failures — 50 units per saved failure. Compare that with the value of a saved failure before recommending anything. Sensitivity-check the two numbers that flip the decision and say so out loud.
+Hypothetical sizing: 100,000 target professionals in reachable channels; if 8% activate and week-8 retention of activated is 45%, that is 3,600 habitual users; at $16/month, $57.6k MRR — small, so expansion is team plans: if each retained user pulls in 2 teammates within a quarter, seats triple. Retention maths drives roadmap: lifting week-8 retention 45% → 55% is worth more than doubling top-of-funnel activation, because retained users expand and churn less. Hence roadmap order: voice quality and reply-intent coverage before new surfaces.
 
-Then design the intervention in layers: deterministic rules for the known-safe slice, model/AI for the ambiguous middle, human review for the high-stakes tail. Each layer needs an eval set, a quality bar, and monitoring that would catch silent degradation — acceptance rate alone lies, so pair it with outcome and complaint metrics.
+Quality targets: acceptance with minor edits ≥60% of drafts, median edit distance under 25% of characters, factual-flag precision high enough that flags are trusted (false alarms under 10%). Latency: first tokens under 800ms, full draft under 2.5s; longer drafts stream.
 
-## Alternate solutions
+## Diagram
 
-- **Minimal / rules-first** — wins when volume is low, stakes are high, or data is thin; loses on coverage and maintenance.
-- **Platform / build-for-reuse** — wins when three or more teams share the problem; loses on time-to-first-value.
-- **Buy / partner** — wins when the capability is undifferentiated and time matters; loses on unit cost at scale and roadmap control.
-State the evidence that would switch you between these.
+```text
+[Inbox thread] --> [Reply-intent button: nudge / hold price / apologise]
+                         |
+        [Voice profile]--+--> [Draft in user voice + fact flags]
+                         |              |
+                         |        [User edits, never auto-send]
+                         |              |
+                         +<-- [Edit = preference signal, with consent]
+                                        |
+                              [Faster, better next draft]
+```
 
-## Scaling
+## Two alternates, and when each wins
+- **Standalone AI document editor.** Wins for long-form creators and marketing teams; loses for email-heavy professionals because it adds a destination instead of removing friction.
+- **Grammar/style checker with AI rewrite.** Wins as a broad, low-trust-barrier wedge; loses on differentiation and willingness to pay — correction is a feature, judgement is a product.
 
-At 10x: unit cost, latency tail, and review-queue capacity break first — automate triage, cache, and tier by risk. At 100x: data freshness, abuse, and organisational ownership break — you need platform guardrails, budgets per team, and evals in CI, not heroics.
+## Metrics and guardrails
+North star: weekly retained writers completing ≥3 assisted sends. Supporting: draft acceptance, edit distance, time-to-send vs baseline, voice-profile corrections. Guardrails: factual errors reaching send, complaints about tone, privacy incidents, percentage of drafts sent unedited (too high signals over-trust).
 
-## Deployment — AWS / Google Cloud / Azure
-
-| Layer | AWS | Google Cloud | Azure |
-| --- | --- | --- | --- |
-| Model serving | Bedrock / SageMaker | Vertex AI / Gemini Enterprise | Microsoft Foundry / Azure OpenAI |
-| Retrieval | OpenSearch / Kendra | Vertex AI Search | Azure AI Search |
-| Orchestration | Step Functions / Lambda | Cloud Run / Workflows | Container Apps / Functions |
-| Observability | CloudWatch / X-Ray | Cloud Monitoring / Trace | Azure Monitor / App Insights |
-| Identity & policy | IAM / SCPs | IAM / VPC-SC | Entra ID / Azure Policy |
-
-Pick based on data gravity and existing identity, not feature checklists; keep the eval and prompt layer portable.
+## Scaling and deployment — AWS / GCP / Azure
+Per-user voice profiles and thread context are the sensitive data: encrypt at rest, region-pin, delete on request. Small model for tone scoring, larger for drafting; cache voice profile embeddings. AWS (Bedrock + KMS), GCP (Vertex AI + Cloud KMS), Azure (Azure OpenAI + Key Vault) are equivalent here; pick by enterprise customers' identity stack — SSO/SCIM matters more than model choice.
 
 ## Traps
+- Building for "everyone who writes" and retaining no one.
+- Optimising generation wow instead of edit-distance and repeat use.
+- Sounding polished but generic — voice flattening kills trust.
+- Training on user mail by default; one headline ends the company.
+- Auto-send or send-without-review for consequential mail.
 
-- Solving the stated symptom without checking the baseline or segment mix.
-- Quoting model quality without cost per successful outcome.
-- No guardrail metric, no rollback, no owner for silent degradation.
-- Treating hypothetical numbers as facts instead of labelled assumptions.
+## Follow-ups, with answers
+**Chatbots already do this free.** They lack thread context, voice profile, and in-flow placement; our moat is accumulated preference and workflow position, not raw generation.
+**Users accept drafts but retention still falls.** Acceptance measures politeness, not value; check assisted sends per week and whether specific intents repeat — maybe we solved a monthly pain, not a weekly one.
+**Voice profile feels creepy.** Make it visible, editable, opt-in, and deletable; transparency converts creepiness into control.
+**Enterprise wants admin controls.** Add retention policies, DLP redaction, audit logs — but only after the individual habit is proven.
 
-## Follow-up questions
+## Rollout and decision timeline
+Start with 200 design partners recruited from customer-facing roles, not a public launch: their sent-mail voice profiles and reply-intent usage tell us which five intents cover most weekly pain. Weeks 1–4 focus only on follow-up nudges and price-pushback replies, because narrow excellence creates the first habit; measure assisted sends per week, not signups. Weeks 5–8 add escalation apologies and internal updates, plus the weekly "what your assistant learned" summary, and test whether visible learning lifts week-8 retention. Pricing experiment runs after habit is proven: $12 vs $16 individual, team plan seeded by inviting the user's manager only after the user has three assisted sends. Sensitivity: if voice match does not beat a generic draft in blind user preference tests by week 4, the moat story is false and we pivot to intent coverage and workflow placement as differentiators. Kill criterion: week-8 retention of activated users under 30% despite intent and placement fixes means the job is monthly, not weekly, and the product needs a different beachhead.
 
-- What metric would make you kill this after launch?
-- Where does a human stay in the loop, and what does that cost at 10x?
-- How do you eval this before launch and monitor it after?
-- What breaks first at 10x and 100x?
-- Build, buy, or partner — and what flips the answer?
+## Rubric (/100)
+Persona/job specificity 20 · retention loop and moat 25 · quality/voice/factual design 20 · quantified retention economics 15 · metrics, guardrails, privacy 20.
 
-## Rubric
-
-- **Structure and framing** — 20 pts
-- **Quantification and economics** — 25 pts
-- **Solution depth and trade-offs** — 25 pts
-- **Risk, evals and guardrails** — 15 pts
-- **Communication and recommendation** — 15 pts
-
-## 60-90 second closing
-
-"My recommendation is the layered path: rules for the safe slice, AI for the ambiguous middle, humans for the high-stakes tail, launched behind an eval gate with [primary metric] and [guardrail] reviewed weekly. The decision flips if [flip condition]. The first thing I would validate this week is [cheapest falsifying experiment]."
+## 60–90 second closing
+"I would not build a general writing tool; novelty churns. I would build for customer-facing professionals facing the same awkward emails weekly, inside the inbox, with one-click reply intents that draft in their own voice from thread context — never auto-sent, facts highlighted for checking. The retention engine is the voice profile: it improves with every edit, is visible and correctable, and is painful to rebuild elsewhere. Hypothetically, lifting week-8 retention from 45 to 55% beats doubling acquisition, so roadmap money goes to voice quality and intent coverage first. Success is weekly writers completing three or more assisted sends, with acceptance above 60% and factual errors near zero."

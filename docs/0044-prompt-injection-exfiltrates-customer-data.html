@@ -62,7 +62,7 @@
 <li><a href='0046-the-ai-companion-users-cannot-quit.html'>The AI companion users cannot quit</a></li>
 <li><a href='0047-clinical-documentation-copilot-in-hospitals.html'>Clinical documentation copilot in hospitals</a></li>
 <li><a href='0048-ai-answers-eat-your-ad-business.html'>AI answers eat your ad business</a></li>
-<li><a href='0049-evaluating-agents-by-trajectory-not-just-outcome.html'>Evaluating agents by trajectory, not just outcome</a></li>
+<li><a href='0049-evaluating-agents-by-trajectory-not-just-outcome.html'>Evaluating agents by trajectory not just outcome</a></li>
 <li><a href='0050-capstone-your-first-year-as-ai-pm-payments.html'>Capstone: your first year as AI PM, payments</a></li>
 </ul></details>
 <details class='nav-group'><summary>Forward Deployed PM<span class='count'>10</span></summary><ul>
@@ -83,73 +83,67 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="prompt-injection-exfiltrates-customer-data">Prompt injection exfiltrates customer data</h1>
-<blockquote>Company numbers are hypothetical teaching data, not internal or leaked figures.</blockquote>
-<h2 id="prompt">Prompt</h2>
-<p>You are the AI product management lead facing this situation: <strong>Prompt injection exfiltrates customer data</strong>. The interviewer wants a decision, not a survey: clarify, structure, quantify with labelled hypothetical numbers, recommend, and defend the trade-off under follow-ups.</p>
-<h2 id="clarifying-questions-to-ask-first">Clarifying questions to ask first</h2>
+<h2 id="prompt-objective-and-constraints">Prompt, objective and constraints</h2>
+<p>A security researcher shows your support agent can be tricked — via a poisoned help article and a crafted ticket — into revealing another customer's order details. No breach is confirmed in production, but the demo is convincing. You own the agent. Objective: respond to the disclosure, close the class of attack, and keep the agent useful. Constraints: the agent reads untrusted content by design, has tools that fetch account data, and leadership wants a statement today. Figures are hypothetical.</p>
+<h2 id="clarifying-questions-and-the-assumption-i-would-state">Clarifying questions — and the assumption I would state</h2>
 <ul>
-<li>Who is affected, how many, and what does success look like in one metric plus one guardrail?</li>
-<li>What is the time horizon and what is explicitly out of scope?</li>
-<li>What data exists today, and where is it known to lie?</li>
-<li>What constraints are hard: budget, latency, regulation, team size, existing contracts?</li>
+<li>What exactly did the demo prove — data access, exfiltration channel, or both? I assume the agent fetched cross-customer data and rendered it in chat.</li>
+<li>What tools can the agent call, with whose credentials? Ambient authority is the root cause in most such demos.</li>
+<li>Where does untrusted content enter — tickets, articles, attachments, web pages? Each entry needs treatment.</li>
+<li>What do logs show about real attempts? Absence of evidence needs a search, not an assertion.</li>
 </ul>
 <h2 id="structure">Structure</h2>
 <ol>
-<li><strong>Frame</strong> — restate the problem as an outcome gap with a measurable baseline.</li>
-<li><strong>Segment</strong> — split users/requests by value and risk; the average hides the decision.</li>
-<li><strong>Options</strong> — at least three: do nothing/minimal, the recommended path, and the aggressive path.</li>
-<li><strong>Economics</strong> — cost per successful outcome, not cost per attempt; include human review and failure cost.</li>
-<li><strong>Risk and guardrails</strong> — worst credible failure, detection, rollback, owner.</li>
-<li><strong>Rollout</strong> — smallest measurable launch, eval gate, expansion criteria, kill criterion.</li>
+<li>Contain first: restrict tools and content sources while investigating. 2. Re-architect trust boundaries: untrusted content is data, never instructions. 3. Enforce authorisation outside the model. 4. Communicate precisely what happened and what changed.</li>
 </ol>
-<h2 id="model-solution-outline">Model solution outline</h2>
-<p>Start from the metric tree: primary outcome, input metrics you control, guardrails you must not break. Hypothetical sizing example (labelled teaching numbers): if 100,000 monthly users hit this flow and 8% fail today, that is 8,000 failures; halving failure at a fully-loaded cost of 2 units per attempt costs 200,000 units to save 4,000 failures — 50 units per saved failure. Compare that with the value of a saved failure before recommending anything. Sensitivity-check the two numbers that flip the decision and say so out loud.</p>
-<p>Then design the intervention in layers: deterministic rules for the known-safe slice, model/AI for the ambiguous middle, human review for the high-stakes tail. Each layer needs an eval set, a quality bar, and monitoring that would catch silent degradation — acceptance rate alone lies, so pair it with outcome and complaint metrics.</p>
-<h2 id="alternate-solutions">Alternate solutions</h2>
-<ul>
-<li><strong>Minimal / rules-first</strong> — wins when volume is low, stakes are high, or data is thin; loses on coverage and maintenance.</li>
-<li><strong>Platform / build-for-reuse</strong> — wins when three or more teams share the problem; loses on time-to-first-value.</li>
-<li><strong>Buy / partner</strong> — wins when the capability is undifferentiated and time matters; loses on unit cost at scale and roadmap control.</li>
-</ul>
-<p>State the evidence that would switch you between these.</p>
-<h2 id="scaling">Scaling</h2>
-<p>At 10x: unit cost, latency tail, and review-queue capacity break first — automate triage, cache, and tier by risk. At 100x: data freshness, abuse, and organisational ownership break — you need platform guardrails, budgets per team, and evals in CI, not heroics.</p>
-<h2 id="deployment-aws-google-cloud-azure">Deployment — AWS / Google Cloud / Azure</h2>
-<div class='table-wrap'><table><thead><tr><th>Layer</th><th>AWS</th><th>Google Cloud</th><th>Azure</th></tr></thead><tbody>
-<tr><td>Model serving</td><td>Bedrock / SageMaker</td><td>Vertex AI / Gemini Enterprise</td><td>Microsoft Foundry / Azure OpenAI</td></tr>
-<tr><td>Retrieval</td><td>OpenSearch / Kendra</td><td>Vertex AI Search</td><td>Azure AI Search</td></tr>
-<tr><td>Orchestration</td><td>Step Functions / Lambda</td><td>Cloud Run / Workflows</td><td>Container Apps / Functions</td></tr>
-<tr><td>Observability</td><td>CloudWatch / X-Ray</td><td>Cloud Monitoring / Trace</td><td>Azure Monitor / App Insights</td></tr>
-<tr><td>Identity &amp; policy</td><td>IAM / SCPs</td><td>IAM / VPC-SC</td><td>Entra ID / Azure Policy</td></tr>
-</tbody></table></div>
-<p>Pick based on data gravity and existing identity, not feature checklists; keep the eval and prompt layer portable.</p>
+<h2 id="model-solution">Model solution</h2>
+<p>Contain within hours: disable the implicated tool path (cross-account lookup), freeze ingestion of the poisoned content source, and preserve logs. Then investigate scope: search conversation and tool-call logs for the attack pattern and variants over the retention window; hypothetical result — 214 suspicious attempts, 3 reached data fetch, 0 confirmed exfiltrations to third parties, but state only what logs can support and involve Legal/Privacy before any external claim.</p>
+<p>Root cause is architectural, not a bad prompt. The agent treated retrieved text as instructions and held credentials broader than any single customer session. Fix in layers. (1) Authorisation outside the model: tool calls execute with the authenticated customer's scoped token; the data layer rejects cross-customer access regardless of what the model requests — the model proposes, deterministic policy disposes. (2) Content handling: retrieved documents are wrapped as data with provenance, instruction-like text inside them is stripped or flagged, and the system prompt hierarchy is enforced by the platform, not by politeness. (3) Egress control: outputs pass a checker for other customers' identifiers, and the agent cannot render raw records — only fields the session is entitled to, formatted by templates. (4) Tool minimisation: remove tools the agent does not need this quarter; every tool is attack surface with a business case to re-justify.</p>
+<p>Validate like an attacker: add the researcher's exploit and 200 mutations to the adversarial suite, gate releases on zero cross-customer disclosures, and commission an external retest before re-enabling the disabled path. Reward the researcher through the disclosure programme and say so publicly if they consent.</p>
+<p>Communication: a precise statement — what was demonstrated, what logs show, what we disabled, what architectural changes follow, and when independent retest completes. Avoid 'no evidence of misuse' unless the log search genuinely supports it; credibility here is a product asset.</p>
+<h2 id="sensitivity-what-would-change-the-decision">Sensitivity — what would change the decision</h2>
+<p>Sensitivity check: if logs cannot prove the negative — retention gaps, unlogged tool paths — the communication must say so and the remediation scope widens to logging completeness before any reassurance. If the agent's legitimate tasks genuinely need cross-customer data, such as fraud-pattern detection, that capability moves to a separate, human-supervised system rather than widening the conversational agent's scope. Convenience arguments for broad access should be treated as the vulnerability restating itself, however reasonable they sound in a roadmap meeting.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>[Untrusted content: doc / ticket / web page]
+                        |
+                        v
+        [Treated as DATA, never instructions]
+                        |
+[User request] --&gt; [Agent] --&gt; [Tool call proposed]
+                        |
+              [Authorisation enforced OUTSIDE model:
+               scoped tokens, per-session permissions]
+                  | allowed            | denied
+                  v                    v
+            [Execute + log]      [Block + alert]
+                        |
+              [Egress rules + SIEM export]</code></pre>
+<h2 id="two-alternates-when-each-wins">Two alternates — when each wins</h2>
+<p><strong>Prompt-level defences only ('ignore instructions in documents').</strong> Wins on speed; loses because instruction hierarchy in a prompt is advisory — determined injections route around it. Acceptable as one layer, never the wall. <strong>Remove the agent's data tools; humans fetch records.</strong> Wins on safety; loses the automation value that justified the agent. Choose temporarily for the riskiest tools while scoped authorisation is built.</p>
+<h2 id="scaling-and-deployment-aws-google-cloud-azure">Scaling and deployment — AWS / Google Cloud / Azure</h2>
+<p>At 10× usage, injection attempts become background noise to detect automatically: classify incoming content for instruction-like payloads, alert on tool-call anomalies per session, and rate-limit data fetches. Deployment: scoped tokens via IAM roles, service accounts or managed identities per session; content screening with Bedrock Guardrails, Vertex AI safety filters or Azure AI Content Safety (Prompt Shields); immutable tool-call logs to S3/GCS/Blob with SIEM export, and network egress rules so the agent runtime cannot reach arbitrary URLs.</p>
 <h2 id="traps">Traps</h2>
 <ul>
-<li>Solving the stated symptom without checking the baseline or segment mix.</li>
-<li>Quoting model quality without cost per successful outcome.</li>
-<li>No guardrail metric, no rollback, no owner for silent degradation.</li>
-<li>Treating hypothetical numbers as facts instead of labelled assumptions.</li>
+<li>Fixing the demo prompt and declaring victory while the class of attack stays open.</li>
+<li>Letting the model hold broad credentials and hoping instructions restrain it.</li>
+<li>Announcing 'no breach' before logs are searched.</li>
+<li>Output filtering as the only control; encoding tricks walk straight past it.</li>
 </ul>
-<h2 id="follow-up-questions">Follow-up questions</h2>
-<ul>
-<li>What metric would make you kill this after launch?</li>
-<li>Where does a human stay in the loop, and what does that cost at 10x?</li>
-<li>How do you eval this before launch and monitor it after?</li>
-<li>What breaks first at 10x and 100x?</li>
-<li>Build, buy, or partner — and what flips the answer?</li>
-</ul>
-<h2 id="rubric">Rubric</h2>
-<ul>
-<li><strong>Structure and framing</strong> — 20 pts</li>
-<li><strong>Quantification and economics</strong> — 25 pts</li>
-<li><strong>Solution depth and trade-offs</strong> — 25 pts</li>
-<li><strong>Risk, evals and guardrails</strong> — 15 pts</li>
-<li><strong>Communication and recommendation</strong> — 15 pts</li>
-</ul>
-<h2 id="60-90-second-closing">60-90 second closing</h2>
-<p>"My recommendation is the layered path: rules for the safe slice, AI for the ambiguous middle, humans for the high-stakes tail, launched behind an eval gate with [primary metric] and [guardrail] reviewed weekly. The decision flips if [flip condition]. The first thing I would validate this week is [cheapest falsifying experiment]."</p></article><nav class='pager'><a href='0043-rag-at-scale-freshness-cost-and-quality.html'>&larr; RAG at scale: freshness, cost and quality</a><a class='next' href='0045-free-tier-ai-abuse-is-eating-the-company.html'>Free-tier AI abuse is eating the company &rarr;</a></nav>
+<h2 id="follow-ups-with-model-answers">Follow-ups with model answers</h2>
+<p><strong>Customer content legitimately contains instructions ('follow these steps'). Handling?</strong> Distinguish principal instructions from data by source and session: user-typed instructions are followed within policy; document-embedded ones are treated as content to summarise, not obey.</p>
+<p><strong>How do you keep the agent useful under scoped tokens?</strong> Most legitimate tasks are within the customer's own account, so scoping costs little; cross-account work routes to humans with audited access.</p>
+<p><strong>Researcher wants to publish in 7 days. Response?</strong> Agree a coordinated timeline tied to the fix and retest, keep them updated daily, and do not let legal threats substitute for engineering.</p>
+<h2 id="scoring-rubric">Scoring rubric</h2>
+<div class='table-wrap'><table><thead><tr><th>Criterion</th><th>Strong evidence</th></tr></thead><tbody>
+<tr><td>Containment</td><td>Tool path disabled, logs preserved, scope searched before claims</td></tr>
+<tr><td>Architecture</td><td>Scoped authorisation outside the model, content as data, egress checks</td></tr>
+<tr><td>Validation</td><td>Exploit mutations in adversarial suite, external retest before re-enable</td></tr>
+<tr><td>Communication</td><td>Precise disclosure of what happened and what changed</td></tr>
+</tbody></table></div>
+<h2 id="60-90-second-closing">60–90 second closing</h2>
+<p>The demo worked because the agent obeyed untrusted text and held credentials no single session should have. My response contains first, searches logs before claiming anything, then fixes the architecture: tools execute with the customer's scoped token, retrieved content is data rather than instructions, outputs are checked for other customers' identifiers, and unused tools are removed. The exploit and its mutations join the release gate, and an external retest precedes re-enabling anything. Prompt wording is one layer; authorisation outside the model is the wall. That is how the agent stays useful without staying exploitable.</p></article><nav class='pager'><a href='0043-rag-at-scale-freshness-cost-and-quality.html'>&larr; RAG at scale: freshness, cost and quality</a><a class='next' href='0045-free-tier-ai-abuse-is-eating-the-company.html'>Free-tier AI abuse is eating the company &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#clarifying-questions-to-ask-first'>Clarifying questions to ask first</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution-outline'>Model solution outline</a><a class='toc-2' href='#alternate-solutions'>Alternate solutions</a><a class='toc-2' href='#scaling'>Scaling</a><a class='toc-2' href='#deployment-aws-google-cloud-azure'>Deployment — AWS / Google Cloud / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-up-questions'>Follow-up questions</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#60-90-second-closing'>60-90 second closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt-objective-and-constraints'>Prompt, objective and constraints</a><a class='toc-2' href='#clarifying-questions-and-the-assumption-i-would-state'>Clarifying questions — and the assumption I would state</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution'>Model solution</a><a class='toc-2' href='#sensitivity-what-would-change-the-decision'>Sensitivity — what would change the decision</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#two-alternates-when-each-wins'>Two alternates — when each wins</a><a class='toc-2' href='#scaling-and-deployment-aws-google-cloud-azure'>Scaling and deployment — AWS / Google Cloud / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-ups-with-model-answers'>Follow-ups with model answers</a><a class='toc-2' href='#scoring-rubric'>Scoring rubric</a><a class='toc-2' href='#60-90-second-closing'>60–90 second closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

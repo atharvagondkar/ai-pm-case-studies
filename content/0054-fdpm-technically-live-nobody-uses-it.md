@@ -5,81 +5,85 @@ order: 54
 ---
 # FDPM: technically live, nobody uses it
 
-> Company numbers are hypothetical teaching data, not internal or leaked figures.
+## Prompt, objective and constraints
 
+Your deployment at a retailer went live on schedule: integrations pass, uptime is green, the sponsor declared success. Six weeks later, weekly active users are 11% of the target population and falling. You own adoption. Objective: diagnose why people do not use a working system and turn it around before renewal. Constraints: users are store managers with no spare time, training was a single webinar, and the old spreadsheet process still exists. Figures are hypothetical.
 
-## Prompt
+## Clarifying questions — and the assumption I would state
 
-You are the AI product management lead facing this situation: **FDPM: technically live, nobody uses it**. The interviewer wants a decision, not a survey: clarify, structure, quantify with labelled hypothetical numbers, recommend, and defend the trade-off under follow-ups.
-
-## Clarifying questions to ask first
-
-- Who is affected, how many, and what does success look like in one metric plus one guardrail?
-- What is the time horizon and what is explicitly out of scope?
-- What data exists today, and where is it known to lie?
-- What constraints are hard: budget, latency, regulation, team size, existing contracts?
+- Is non-use about awareness, access, workflow fit, trust, or incentives? I assume workflow fit and incentives dominate; measure before assuming.
+- Who are the 11% who do use it, and what is different about their stores or managers?
+- What does the old process cost users, and who benefits from it staying?
+- What did 'live' metrics measure — deployment or behaviour?
 
 ## Structure
 
-1. **Frame** — restate the problem as an outcome gap with a measurable baseline.
-2. **Segment** — split users/requests by value and risk; the average hides the decision.
-3. **Options** — at least three: do nothing/minimal, the recommended path, and the aggressive path.
-4. **Economics** — cost per successful outcome, not cost per attempt; include human review and failure cost.
-5. **Risk and guardrails** — worst credible failure, detection, rollback, owner.
-6. **Rollout** — smallest measurable launch, eval gate, expansion criteria, kill criterion.
+1. Instrument the funnel from eligible to habitual use. 2. Shadow non-users; watch where the tool loses to the spreadsheet. 3. Fix workflow fit and incentives before adding features. 4. Re-launch with champions, defaults and the old path sunset.
 
-## Model solution outline
+## Model solution
 
-Start from the metric tree: primary outcome, input metrics you control, guardrails you must not break. Hypothetical sizing example (labelled teaching numbers): if 100,000 monthly users hit this flow and 8% fail today, that is 8,000 failures; halving failure at a fully-loaded cost of 2 units per attempt costs 200,000 units to save 4,000 failures — 50 units per saved failure. Compare that with the value of a saved failure before recommending anything. Sensitivity-check the two numbers that flip the decision and say so out loud.
+Funnel first, hypothetical: 2,400 eligible managers; 78% have accounts, 46% logged in once, 19% completed a first task, 11% weekly active, 4% habitual (3+ sessions/week). The cliff is between login and first completed task — an onboarding/workflow problem, not awareness. Segment the 11%: they cluster in regions where a district manager uses the tool in weekly meetings. Social proof and meeting integration, not features, predict adoption.
 
-Then design the intervention in layers: deterministic rules for the known-safe slice, model/AI for the ambiguous middle, human review for the high-stakes tail. Each layer needs an eval set, a quality bar, and monitoring that would catch silent degradation — acceptance rate alone lies, so pair it with outcome and complaint metrics.
+Shadow twelve non-users. Typical findings in such deployments: the tool needs data the spreadsheet already has (double entry), it lives outside the morning routine (extra login, extra tab), its output format does not match what district managers ask for, and using it well earns no recognition while the spreadsheet is what gets reviewed. Each finding has a cheap fix: pre-fill from existing data feeds, embed the summary into the morning email/meeting pack managers already read, match the reviewed format exactly, and get district managers to review tool output in meetings — changing what is inspected changes behaviour faster than training.
 
-## Alternate solutions
+Intervention plan over four weeks: fix double-entry (integration), ship meeting-pack export, recruit eight champion managers with early features and a direct feedback channel, run 30-minute in-store clinics instead of webinars, and publish adoption by region (social pressure, kindly applied). Sunset the spreadsheet template on a announced date once parity is proven, with an exception path for genuine gaps. Measure weekly active and habitual use, task completion time, and output quality; report to the sponsor as behaviour change, not uptime.
 
-- **Minimal / rules-first** — wins when volume is low, stakes are high, or data is thin; loses on coverage and maintenance.
-- **Platform / build-for-reuse** — wins when three or more teams share the problem; loses on time-to-first-value.
-- **Buy / partner** — wins when the capability is undifferentiated and time matters; loses on unit cost at scale and roadmap control.
-State the evidence that would switch you between these.
+If adoption still stalls after workflow and incentive fixes, question the use case itself: perhaps the pain was the sponsor's, not the managers'. That finding, delivered honestly with evidence, is also forward-deployed value — and cheaper than a renewal fight.
 
-## Scaling
+## Sensitivity — what would change the decision
 
-At 10x: unit cost, latency tail, and review-queue capacity break first — automate triage, cache, and tier by risk. At 100x: data freshness, abuse, and organisational ownership break — you need platform guardrails, budgets per team, and evals in CI, not heroics.
+Sensitivity check: if the funnel cliff sits at account creation rather than first task, access and identity are the problem and workflow fixes will not move it. If habitual users show no better outcomes than non-users, adoption is the wrong target and the use case needs re-examination. Diagnose with funnel and outcome data together; pushing usage of a tool that does not improve results manufactures the next credibility problem.
 
-## Deployment — AWS / Google Cloud / Azure
+Report adoption to the sponsor weekly in behaviour terms — habitual users, tasks completed, time saved — and retire deployment metrics from the headline. What leadership reviews weekly is what the organisation treats as success.
 
-| Layer | AWS | Google Cloud | Azure |
-| --- | --- | --- | --- |
-| Model serving | Bedrock / SageMaker | Vertex AI / Gemini Enterprise | Microsoft Foundry / Azure OpenAI |
-| Retrieval | OpenSearch / Kendra | Vertex AI Search | Azure AI Search |
-| Orchestration | Step Functions / Lambda | Cloud Run / Workflows | Container Apps / Functions |
-| Observability | CloudWatch / X-Ray | Cloud Monitoring / Trace | Azure Monitor / App Insights |
-| Identity & policy | IAM / SCPs | IAM / VPC-SC | Entra ID / Azure Policy |
+## Diagram
 
-Pick based on data gravity and existing identity, not feature checklists; keep the eval and prompt layer portable.
+```text
+[Eligible users] --> [Aware] --> [Tried] --> [Weekly active]
+                                                    |
+                                              [Habitual use]
+                              |
+              [Shadow non-users: where does spreadsheet win?]
+                              |
+              [Fix workflow fit + incentives before features]
+                              |
+              [Re-launch: champions, defaults, old path sunset]
+                              |
+                    [Adoption funnel vs renewal date]
+```
+
+## Two alternates — when each wins
+
+**Mandate usage with compliance reporting.** Wins on numbers quickly; loses on data quality and goodwill — mandated tools get gamed entries. Choose only where use is genuinely non-optional, like safety checks. **Rebuild as a feature inside the tool managers already open.** Wins on workflow fit; loses standalone identity and some capability. Choose if embedding is technically feasible and the host tool is truly daily.
+
+## Scaling and deployment — AWS / Google Cloud / Azure
+
+Adoption telemetry must be privacy-respecting and customer-visible: funnel events into their warehouse (BigQuery/Snowflake/Azure Synapse Analytics) or yours by contract, dashboards in their BI tool. Technically, embed via the customer's existing identity (SSO) and surfaces — email, Teams/Slack, intranet — using Bedrock/Vertex/Azure OpenAI behind the scenes; every extra login is an adoption tax.
 
 ## Traps
 
-- Solving the stated symptom without checking the baseline or segment mix.
-- Quoting model quality without cost per successful outcome.
-- No guardrail metric, no rollback, no owner for silent degradation.
-- Treating hypothetical numbers as facts instead of labelled assumptions.
+- Reporting uptime and licences deployed as success while usage flatlines.
+- More training webinars for what is actually a workflow-fit problem.
+- Leaving the old spreadsheet fully alive and expecting migration by enthusiasm.
+- Blaming users ('change resistance') without shadowing their morning.
 
-## Follow-up questions
+## Follow-ups with model answers
 
-- What metric would make you kill this after launch?
-- Where does a human stay in the loop, and what does that cost at 10x?
-- How do you eval this before launch and monitor it after?
-- What breaks first at 10x and 100x?
-- Build, buy, or partner — and what flips the answer?
+**Sponsor wants a mandate memo. Advice?** Pair any mandate with the workflow fixes and meeting integration first; mandating a tool that double-enters data manufactures resentment and junk data.
 
-## Rubric
+**Champions ask for features only they need. Balance?** Champions get responsiveness on shared frictions; bespoke champion features go through the same classification as any request.
 
-- **Structure and framing** — 20 pts
-- **Quantification and economics** — 25 pts
-- **Solution depth and trade-offs** — 25 pts
-- **Risk, evals and guardrails** — 15 pts
-- **Communication and recommendation** — 15 pts
+**Adoption rises but output quality drops. Trade-off?** Quality guardrails in the dashboard; if speed is bought with errors, slow the sunset of the old process and fix the quality cause.
 
-## 60-90 second closing
+## Scoring rubric
 
-"My recommendation is the layered path: rules for the safe slice, AI for the ambiguous middle, humans for the high-stakes tail, launched behind an eval gate with [primary metric] and [guardrail] reviewed weekly. The decision flips if [flip condition]. The first thing I would validate this week is [cheapest falsifying experiment]."
+| Criterion | Strong evidence |
+| --- | --- |
+| Funnel diagnosis | Eligible-to-habitual funnel locating the real cliff |
+| Field evidence | Non-users shadowed; spreadsheet's advantages named |
+| Fixes | Workflow fit, meeting integration, champions, sunset plan |
+| Honesty | Use-case validity questioned if behaviour does not move |
+
+## 60–90 second closing
+
+The system works; the workflow does not. The funnel shows the cliff between first login and first completed task, and shadowing explains it: double entry, an extra login outside the morning routine, output that does not match what gets reviewed. I would pre-fill the data, embed output into the meeting pack, recruit champions, clinic in stores, and sunset the spreadsheet once parity is proven. Adoption is a behaviour problem with technical components — measure habitual use, change what managers inspect, and be honest if the use case itself was the sponsor's pain rather than the users'.

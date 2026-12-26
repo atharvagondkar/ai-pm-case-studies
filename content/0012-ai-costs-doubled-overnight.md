@@ -5,81 +5,91 @@ order: 12
 ---
 # AI costs doubled overnight
 
-> Company numbers are hypothetical teaching data, not internal or leaked figures.
+> All company numbers below are hypothetical teaching data, invented for this case.
 
+## Prompt, objective and constraints
+Your AI feature's monthly bill jumped from $80k to $165k in one month. Leadership wants answers and cuts without killing growth. Objective: attribute the increase, cut waste, and install cost governance. Constraints: usage is growing legitimately, some enterprise contracts promise the feature, quality regressions would churn key accounts.
 
-## Prompt
-
-You are the AI product management lead facing this situation: **AI costs doubled overnight**. The interviewer wants a decision, not a survey: clarify, structure, quantify with labelled hypothetical numbers, recommend, and defend the trade-off under follow-ups.
-
-## Clarifying questions to ask first
-
-- Who is affected, how many, and what does success look like in one metric plus one guardrail?
-- What is the time horizon and what is explicitly out of scope?
-- What data exists today, and where is it known to lie?
-- What constraints are hard: budget, latency, regulation, team size, existing contracts?
+## Clarifying questions
+- Cost decomposition: volume, tokens per request, model mix, price changes, retries?
+- Which features/tenants/users drive the increase; any abuse or runaway automation?
+- Revenue attached to AI usage — is cost per successful outcome actually worse?
+- What changed in product: prompts, context length, defaults, new surface?
+- Contractual commitments on model quality or feature availability?
 
 ## Structure
+1. Decompose: price × volume × tokens × mix, by feature and tenant.
+2. Separate good growth from waste (retries, oversized context, wrong model tier).
+3. Cut in order of least quality impact; validate with evals.
+4. Governance: budgets, alerts, unit-cost dashboard.
 
-1. **Frame** — restate the problem as an outcome gap with a measurable baseline.
-2. **Segment** — split users/requests by value and risk; the average hides the decision.
-3. **Options** — at least three: do nothing/minimal, the recommended path, and the aggressive path.
-4. **Economics** — cost per successful outcome, not cost per attempt; include human review and failure cost.
-5. **Risk and guardrails** — worst credible failure, detection, rollback, owner.
-6. **Rollout** — smallest measurable launch, eval gate, expansion criteria, kill criterion.
+## Model solution
+Hypothetical decomposition of the $85k increase:
+- Volume growth +30% users: +$24k — good, if revenue followed.
+- Prompt/context growth: a release added full conversation history, input tokens/request up 85%: +$31k — mostly waste.
+- Model mix: a routing bug sent 40% of simple classification to the large model: +$18k — pure waste.
+- Retries/timeouts: p95 latency rose, client retries tripled billed calls on one surface: +$7k — waste.
+- One tenant's automation loop: 2.1M calls in 9 days: +$5k — abuse/runaway.
 
-## Model solution outline
+So ~$61k of $85k is waste; only $24k is growth. Cost per successful outcome is the governing metric: hypothetically it rose from $0.41 to $0.72 while success rate was flat — that is the number leadership should watch, not the raw bill.
 
-Start from the metric tree: primary outcome, input metrics you control, guardrails you must not break. Hypothetical sizing example (labelled teaching numbers): if 100,000 monthly users hit this flow and 8% fail today, that is 8,000 failures; halving failure at a fully-loaded cost of 2 units per attempt costs 200,000 units to save 4,000 failures — 50 units per saved failure. Compare that with the value of a saved failure before recommending anything. Sensitivity-check the two numbers that flip the decision and say so out loud.
+Cut plan, sequenced by quality risk:
+1. **Fix routing** (classification → small model): saves ~$18k/month; eval confirms parity on that task.
+2. **Context discipline:** summarise history, cap context, retrieve relevant turns only; input tokens back down ~60%: saves ~$25k; quality eval on long-conversation slice before/after.
+3. **Retry/idempotency fix + per-tenant rate limits and anomaly alerts:** saves ~$12k and prevents recurrence.
+4. **Caching:** exact/near-duplicate prompts (common support questions) cached; semantic cache with conservative threshold: saves ~$6k.
+5. **Output caps:** summaries capped at needed length; stop sequences; saves ~$4k.
+Total ≈ $65k/month savings, bringing bill to ~$100k with 30% more users than the $80k baseline — unit cost below original.
 
-Then design the intervention in layers: deterministic rules for the known-safe slice, model/AI for the ambiguous middle, human review for the high-stakes tail. Each layer needs an eval set, a quality bar, and monitoring that would catch silent degradation — acceptance rate alone lies, so pair it with outcome and complaint metrics.
+Governance: per-feature and per-tenant cost dashboards, budget alerts at 50/80/100% of forecast, cost-per-outcome in launch reviews, prompt/context changes treated as cost changes requiring estimate, monthly model-mix review as prices fall. Enterprise contracts: protect quality tiers contractually promised; cut waste behind them, not the promised capability.
 
-## Alternate solutions
+Communication: one-page attribution for leadership — growth vs waste, cuts with eval evidence, new forecast, guardrails. No panic quality cuts.
 
-- **Minimal / rules-first** — wins when volume is low, stakes are high, or data is thin; loses on coverage and maintenance.
-- **Platform / build-for-reuse** — wins when three or more teams share the problem; loses on time-to-first-value.
-- **Buy / partner** — wins when the capability is undifferentiated and time matters; loses on unit cost at scale and roadmap control.
-State the evidence that would switch you between these.
+## Diagram
 
-## Scaling
+```text
+[AI bill] --> [Decompose: price x volume x tokens x mix]
+                        by feature + tenant
+                              |
+              +---------------+---------------+
+              | growth                        | waste
+              v                               v
+        [Keep, if revenue]   [Routing fix | context cap | retry fix
+                              | cache | output caps | tenant limits]
+                              v
+              [Eval check per cut] --> [Cost / successful outcome]
+                              |
+                    [Budget alerts 50/80/100%]
+```
 
-At 10x: unit cost, latency tail, and review-queue capacity break first — automate triage, cache, and tier by risk. At 100x: data freshness, abuse, and organisational ownership break — you need platform guardrails, budgets per team, and evals in CI, not heroics.
+## Two alternates, and when each wins
+- **Switch everything to the cheapest model.** Wins if evals show parity across tasks; loses if quality drop churns enterprise accounts worth more than savings.
+- **Raise prices / meter usage immediately.** Wins if unit economics are structurally negative; loses if the problem is waste — customers should not pay for your routing bug.
 
-## Deployment — AWS / Google Cloud / Azure
+## Metrics and guardrails
+Cost per successful outcome by feature, tokens/request distribution, model-mix %, retry rate, cache hit rate, top-tenant cost concentration. Guardrails: quality eval scores per cut, latency p95, enterprise-account success rate unchanged.
 
-| Layer | AWS | Google Cloud | Azure |
-| --- | --- | --- | --- |
-| Model serving | Bedrock / SageMaker | Vertex AI / Gemini Enterprise | Microsoft Foundry / Azure OpenAI |
-| Retrieval | OpenSearch / Kendra | Vertex AI Search | Azure AI Search |
-| Orchestration | Step Functions / Lambda | Cloud Run / Workflows | Container Apps / Functions |
-| Observability | CloudWatch / X-Ray | Cloud Monitoring / Trace | Azure Monitor / App Insights |
-| Identity & policy | IAM / SCPs | IAM / VPC-SC | Entra ID / Azure Policy |
-
-Pick based on data gravity and existing identity, not feature checklists; keep the eval and prompt layer portable.
+## Scaling and deployment — AWS / GCP / Azure
+Use native cost tooling plus your own metering: AWS Cost Explorer + Bedrock logs, GCP Billing + Vertex AI usage, Azure Cost Management + Azure OpenAI metrics — but per-tenant attribution requires tagging every request with tenant/feature in your gateway, whichever cloud. A model gateway (own or vendor) centralises routing, caching, budgets.
 
 ## Traps
+- Cutting quality before attributing cost.
+- Watching total bill while ignoring cost per outcome.
+- Context windows treated as free because they are available.
+- No per-tenant limits until one automation loop bills you.
+- Prompt changes shipped without cost estimate or eval.
 
-- Solving the stated symptom without checking the baseline or segment mix.
-- Quoting model quality without cost per successful outcome.
-- No guardrail metric, no rollback, no owner for silent degradation.
-- Treating hypothetical numbers as facts instead of labelled assumptions.
+## Follow-ups, with answers
+**Leadership wants bill back to $80k flat.** Show that with 30% user growth that means unit cost 38% below baseline — possible only with quality cuts; offer $100k with better unit cost and growth intact.
+**Small model eval is 2 points worse on classification.** Price the 2 points: error cost vs $18k/month; route low-confidence cases to large model, capturing most savings.
+**Tenant loop was a paying customer.** Rate-limit with notice and a legitimate bulk tier; convert runaway usage into a contract conversation.
+**Prices fall next quarter anyway.** Governance still pays; cheaper tokens invite context bloat that re-inflates the bill.
 
-## Follow-up questions
+## Rollout and decision timeline
+Week 1: attribution report from request-level logs tagged by feature, tenant, model, and tokens; if tagging gaps exist, that instrumentation is the first fix, because unattributed cost cannot be governed. Week 2: routing fix and retry/idempotency fix ship behind eval checks — these are pure waste with no quality debate. Weeks 3–4: context discipline with quality eval on long-conversation slices, caching with conservative thresholds, per-tenant limits with customer notice where needed. Leadership update at week 4: new run-rate, cost per successful outcome versus baseline, remaining waste, and forecast under growth scenarios. Sensitivity: if volume growth is actually 60% rather than 30%, the bill target rises but unit-cost conclusion stands; if context cuts hurt quality on the long tail, tier context by task value instead of uniform caps. Monthly cost review becomes a standing ritual with feature owners, not a finance ambush.
 
-- What metric would make you kill this after launch?
-- Where does a human stay in the loop, and what does that cost at 10x?
-- How do you eval this before launch and monitor it after?
-- What breaks first at 10x and 100x?
-- Build, buy, or partner — and what flips the answer?
+## Rubric (/100)
+Cost decomposition 30 · waste vs growth separation 20 · sequenced cuts with evals 25 · governance/unit metrics 15 · stakeholder communication 10.
 
-## Rubric
-
-- **Structure and framing** — 20 pts
-- **Quantification and economics** — 25 pts
-- **Solution depth and trade-offs** — 25 pts
-- **Risk, evals and guardrails** — 15 pts
-- **Communication and recommendation** — 15 pts
-
-## 60-90 second closing
-
-"My recommendation is the layered path: rules for the safe slice, AI for the ambiguous middle, humans for the high-stakes tail, launched behind an eval gate with [primary metric] and [guardrail] reviewed weekly. The decision flips if [flip condition]. The first thing I would validate this week is [cheapest falsifying experiment]."
+## 60–90 second closing
+"Do not cut first; attribute first. Hypothetically, of the $85k increase, $24k is real user growth and about $61k is waste: context bloat from a release, a routing bug sending simple classification to the large model, retries, and one tenant's automation loop. Fixing routing, disciplining context, adding idempotency and per-tenant limits, and caching saves roughly $65k a month with evals proving quality holds — landing near $100k with 30% more users, so cost per successful outcome ends below where we started. Then governance: per-tenant metering, budget alerts, and cost-per-outcome in every launch review, so the next doubling is caught in a day, not a month."

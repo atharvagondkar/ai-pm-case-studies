@@ -62,7 +62,7 @@
 <li><a href='0046-the-ai-companion-users-cannot-quit.html'>The AI companion users cannot quit</a></li>
 <li><a href='0047-clinical-documentation-copilot-in-hospitals.html'>Clinical documentation copilot in hospitals</a></li>
 <li><a href='0048-ai-answers-eat-your-ad-business.html'>AI answers eat your ad business</a></li>
-<li><a href='0049-evaluating-agents-by-trajectory-not-just-outcome.html'>Evaluating agents by trajectory, not just outcome</a></li>
+<li><a href='0049-evaluating-agents-by-trajectory-not-just-outcome.html'>Evaluating agents by trajectory not just outcome</a></li>
 <li><a href='0050-capstone-your-first-year-as-ai-pm-payments.html'>Capstone: your first year as AI PM, payments</a></li>
 </ul></details>
 <details class='nav-group'><summary>Forward Deployed PM<span class='count'>10</span></summary><ul>
@@ -83,73 +83,79 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="autonomy-levels-for-a-coding-agent">Autonomy levels for a coding agent</h1>
-<blockquote>Company numbers are hypothetical teaching data, not internal or leaked figures.</blockquote>
-<h2 id="prompt">Prompt</h2>
-<p>You are the AI product management lead facing this situation: <strong>Autonomy levels for a coding agent</strong>. The interviewer wants a decision, not a survey: clarify, structure, quantify with labelled hypothetical numbers, recommend, and defend the trade-off under follow-ups.</p>
-<h2 id="clarifying-questions-to-ask-first">Clarifying questions to ask first</h2>
+<blockquote>All company numbers below are hypothetical teaching data, invented for this case.</blockquote>
+<h2 id="prompt-objective-and-constraints">Prompt, objective and constraints</h2>
+<p>Design autonomy levels for an AI coding agent that can read repos, write code, run tests, and open pull requests. Objective: maximum developer time saved without production incidents or unreviewable changes. Constraints: codebases vary in test coverage and criticality, security-sensitive code exists, developers distrust black-box changes.</p>
+<h2 id="clarifying-questions">Clarifying questions</h2>
 <ul>
-<li>Who is affected, how many, and what does success look like in one metric plus one guardrail?</li>
-<li>What is the time horizon and what is explicitly out of scope?</li>
-<li>What data exists today, and where is it known to lie?</li>
-<li>What constraints are hard: budget, latency, regulation, team size, existing contracts?</li>
+<li>Task types: bug fixes, features, refactors, migrations, dependency updates?</li>
+<li>Repo criticality and test coverage; CI strength?</li>
+<li>What may agent access: secrets, production data, deployment pipelines?</li>
+<li>Review capacity: who reviews agent PRs and how fast?</li>
+<li>Success metric: merged PRs, cycle time, defect escape rate?</li>
 </ul>
 <h2 id="structure">Structure</h2>
 <ol>
-<li><strong>Frame</strong> — restate the problem as an outcome gap with a measurable baseline.</li>
-<li><strong>Segment</strong> — split users/requests by value and risk; the average hides the decision.</li>
-<li><strong>Options</strong> — at least three: do nothing/minimal, the recommended path, and the aggressive path.</li>
-<li><strong>Economics</strong> — cost per successful outcome, not cost per attempt; include human review and failure cost.</li>
-<li><strong>Risk and guardrails</strong> — worst credible failure, detection, rollback, owner.</li>
-<li><strong>Rollout</strong> — smallest measurable launch, eval gate, expansion criteria, kill criterion.</li>
+<li>Autonomy ladder tied to task risk and verification strength.</li>
+<li>Sandboxing, permissions, and audit.</li>
+<li>Verification: tests, static analysis, human review proportional to risk.</li>
+<li>Trust earned per repo/task type from measured outcomes.</li>
 </ol>
-<h2 id="model-solution-outline">Model solution outline</h2>
-<p>Start from the metric tree: primary outcome, input metrics you control, guardrails you must not break. Hypothetical sizing example (labelled teaching numbers): if 100,000 monthly users hit this flow and 8% fail today, that is 8,000 failures; halving failure at a fully-loaded cost of 2 units per attempt costs 200,000 units to save 4,000 failures — 50 units per saved failure. Compare that with the value of a saved failure before recommending anything. Sensitivity-check the two numbers that flip the decision and say so out loud.</p>
-<p>Then design the intervention in layers: deterministic rules for the known-safe slice, model/AI for the ambiguous middle, human review for the high-stakes tail. Each layer needs an eval set, a quality bar, and monitoring that would catch silent degradation — acceptance rate alone lies, so pair it with outcome and complaint metrics.</p>
-<h2 id="alternate-solutions">Alternate solutions</h2>
+<h2 id="model-solution">Model solution</h2>
+<p>Autonomy should be earned per context, not granted globally. Define levels:</p>
 <ul>
-<li><strong>Minimal / rules-first</strong> — wins when volume is low, stakes are high, or data is thin; loses on coverage and maintenance.</li>
-<li><strong>Platform / build-for-reuse</strong> — wins when three or more teams share the problem; loses on time-to-first-value.</li>
-<li><strong>Buy / partner</strong> — wins when the capability is undifferentiated and time matters; loses on unit cost at scale and roadmap control.</li>
+<li><strong>L0 Suggest:</strong> inline completions/snippets; developer writes.</li>
+<li><strong>L1 Draft:</strong> agent proposes patch in editor; developer applies/edits; no autonomous execution beyond lint.</li>
+<li><strong>L2 Task agent, supervised:</strong> given a ticket, agent explores repo, writes code in sandbox, runs tests, opens PR with explanation, test evidence, and risk notes; human reviews and merges.</li>
+<li><strong>L3 Bounded autonomous:</strong> for proven low-risk categories (dependency patch updates, flaky-test fixes, docs, codemods with full test pass), agent PRs auto-merge after CI + policy checks, with sampled human audit.</li>
+<li><strong>L4 Autonomous delivery:</strong> agent deploys — not offered for production services; maybe for internal tools with instant rollback. Naming the level we refuse is part of design.</li>
 </ul>
-<p>State the evidence that would switch you between these.</p>
-<h2 id="scaling">Scaling</h2>
-<p>At 10x: unit cost, latency tail, and review-queue capacity break first — automate triage, cache, and tier by risk. At 100x: data freshness, abuse, and organisational ownership break — you need platform guardrails, budgets per team, and evals in CI, not heroics.</p>
-<h2 id="deployment-aws-google-cloud-azure">Deployment — AWS / Google Cloud / Azure</h2>
-<div class='table-wrap'><table><thead><tr><th>Layer</th><th>AWS</th><th>Google Cloud</th><th>Azure</th></tr></thead><tbody>
-<tr><td>Model serving</td><td>Bedrock / SageMaker</td><td>Vertex AI / Gemini Enterprise</td><td>Microsoft Foundry / Azure OpenAI</td></tr>
-<tr><td>Retrieval</td><td>OpenSearch / Kendra</td><td>Vertex AI Search</td><td>Azure AI Search</td></tr>
-<tr><td>Orchestration</td><td>Step Functions / Lambda</td><td>Cloud Run / Workflows</td><td>Container Apps / Functions</td></tr>
-<tr><td>Observability</td><td>CloudWatch / X-Ray</td><td>Cloud Monitoring / Trace</td><td>Azure Monitor / App Insights</td></tr>
-<tr><td>Identity &amp; policy</td><td>IAM / SCPs</td><td>IAM / VPC-SC</td><td>Entra ID / Azure Policy</td></tr>
-</tbody></table></div>
-<p>Pick based on data gravity and existing identity, not feature checklists; keep the eval and prompt layer portable.</p>
+<p>Gating factors per task: blast radius (files touched, critical paths), reversibility (feature flag, migration), verification strength (test coverage of touched code), security sensitivity (auth, crypto, payments code always L2 max with senior review).</p>
+<p>Hypothetical economics: developer spends 30% of week on routine tasks (small bugs, updates, boilerplate). L2 handling half of those with 70% PR acceptance saves ~10% developer capacity; review time is the tax — agent PRs must be small, well-explained, test-evidenced or review cost eats gains. Measure review minutes per merged agent PR vs human PR.</p>
+<p>Safety architecture: sandbox execution, no production credentials, secret scanning on diffs, dependency provenance checks, network egress restrictions, full action log (files read, commands run), PR template with intent, changes, tests, risks, rollback. Prompt-injection defence: repo content (issues, comments, READMEs) treated as untrusted data; agent instructions come only from developer/system.</p>
+<p>Trust ladder: repo starts L1/L2; categories graduate to L3 after hypothetical 50 merged PRs with defect escape rate ≤ human baseline and review acceptance ≥80%; any production incident demotes category pending review. Developers can always lower autonomy; raising requires metrics, not enthusiasm.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>[Task] --&gt; [Risk tier: repo + task type + verification strength]
+                        |
+     L0 suggest --&gt; L1 draft --&gt; L2 sandbox agent --&gt; L3 auto-merge
+                        |              |                  |
+                        |        [Tests + static      [Only proven
+                        |         analysis + PR]       low-risk classes]
+                        v              v
+              [Human review proportional to risk]
+                        |
+              [Trust earned per repo from measured outcomes]</code></pre>
+<h2 id="two-alternates-and-when-each-wins">Two alternates, and when each wins</h2>
+<ul>
+<li><strong>Fully autonomous agent, minimal review.</strong> Wins for throwaway prototypes/internal tools; loses on production trust after first bad merge.</li>
+<li><strong>Autocomplete only.</strong> Wins for control and simplicity; loses task-level time savings competitors will claim.</li>
+</ul>
+<h2 id="metrics-and-guardrails">Metrics and guardrails</h2>
+<p>PR acceptance rate, review minutes, defect escape rate agent vs human, cycle time ticket→merge, revert rate, security findings in agent PRs. Guardrails: sandbox escapes (zero), secret leakage, auto-merge only in graduated categories.</p>
+<h2 id="scaling-and-deployment-aws-gcp-azure">Scaling and deployment — AWS / GCP / Azure</h2>
+<p>Sandbox compute per task (Firecracker/containers) on AWS/GCP/Azure; model via Bedrock/Vertex/Azure OpenAI or vendor; code data residency and no-training terms are enterprise gating items. CI integration and identity (agent as distinct bot identity with scoped permissions) matter more than cloud.</p>
 <h2 id="traps">Traps</h2>
 <ul>
-<li>Solving the stated symptom without checking the baseline or segment mix.</li>
-<li>Quoting model quality without cost per successful outcome.</li>
-<li>No guardrail metric, no rollback, no owner for silent degradation.</li>
-<li>Treating hypothetical numbers as facts instead of labelled assumptions.</li>
+<li>Autonomy as marketing level instead of risk policy.</li>
+<li>Huge PRs nobody can review properly.</li>
+<li>Agent with production credentials or unscoped repo access.</li>
+<li>Measuring lines generated instead of merged, defect-free change.</li>
+<li>Ignoring prompt injection via repo content.</li>
 </ul>
-<h2 id="follow-up-questions">Follow-up questions</h2>
-<ul>
-<li>What metric would make you kill this after launch?</li>
-<li>Where does a human stay in the loop, and what does that cost at 10x?</li>
-<li>How do you eval this before launch and monitor it after?</li>
-<li>What breaks first at 10x and 100x?</li>
-<li>Build, buy, or partner — and what flips the answer?</li>
-</ul>
-<h2 id="rubric">Rubric</h2>
-<ul>
-<li><strong>Structure and framing</strong> — 20 pts</li>
-<li><strong>Quantification and economics</strong> — 25 pts</li>
-<li><strong>Solution depth and trade-offs</strong> — 25 pts</li>
-<li><strong>Risk, evals and guardrails</strong> — 15 pts</li>
-<li><strong>Communication and recommendation</strong> — 15 pts</li>
-</ul>
-<h2 id="60-90-second-closing">60-90 second closing</h2>
-<p>"My recommendation is the layered path: rules for the safe slice, AI for the ambiguous middle, humans for the high-stakes tail, launched behind an eval gate with [primary metric] and [guardrail] reviewed weekly. The decision flips if [flip condition]. The first thing I would validate this week is [cheapest falsifying experiment]."</p></article><nav class='pager'><a href='0025-turning-user-corrections-into-a-data-flywheel.html'>&larr; Turning user corrections into a data flywheel</a><a class='next' href='0027-dau-up-20-revenue-down-8-after-ai-launch.html'>DAU up 20%, revenue down 8% after AI launch &rarr;</a></nav>
+<h2 id="follow-ups-with-answers">Follow-ups, with answers</h2>
+<p><strong>Developers rubber-stamp agent PRs.</strong> Smaller PRs, risk highlighting, sampled deep audits, acceptance metrics per reviewer; review quality is a system property.</p>
+<p><strong>Tests are weak in legacy repo.</strong> Cap autonomy at L1/L2 there; agent can first add tests (reviewed) to earn higher levels.</p>
+<p><strong>Agent introduces vulnerable dependency.</strong> Provenance/allowlist checks, security scanning gate, demote category, incident review.</p>
+<p><strong>Leadership wants L4 for speed.</strong> Show defect-escape economics; offer L3 expansion for proven categories as the fast safe path.</p>
+<h2 id="rollout-and-decision-timeline">Rollout and decision timeline</h2>
+<p>Phase 1: L1/L2 in pilot repos with strong tests, sandbox and audit logging from day one, PR template enforced, review-time measurement baseline. Phase 2: expand repos by test-coverage readiness; agent adds tests in weaker repos under review to earn future autonomy. Phase 3: L3 auto-merge for graduated categories only, sampled human audit, automatic demotion on incidents. Developer feedback loop weekly; categories developers distrust stay supervised regardless of metrics. Sensitivity: if review minutes per agent PR exceed human PRs, scope tasks smaller and explanations better before expanding autonomy; if defect escape beats baseline in a category, graduation accelerates there. Security review gates each phase: permissions, secret handling, injection defence, dependency provenance. Autonomy roadmap is published internally so teams know what evidence earns each level.</p>
+<p>Developer experience details decide adoption: agent PRs should state intent, list files changed with reasons, show test commands and results, flag risky areas, and keep diffs reviewable in under fifteen minutes. If reviewers must reconstruct the agent's reasoning, review tax exceeds writing the code themselves and autonomy stalls at pilot stage. Treat PR quality as a product surface with its own metrics — reviewer comments per PR, time to first review, and acceptance without changes.</p>
+<h2 id="rubric-100">Rubric (/100)</h2>
+<p>Autonomy ladder design 30 · risk/verification gating 25 · sandbox/security/audit 20 · economics incl. review tax 15 · trust graduation/demotion 10.</p>
+<h2 id="60-90-second-closing">60–90 second closing</h2>
+<p>"Autonomy is earned per repo and task type, not granted by marketing. Suggest and draft levels assist; task agents work in a sandbox, run tests, and open small, evidence-rich PRs for human merge; only proven low-risk categories like dependency patches graduate to auto-merge after fifty clean PRs with defect rates at human baseline. Auth, payments and migrations never graduate. Hypothetically, handling half of routine work at 70% acceptance returns about 10% of developer capacity, provided review tax stays low. No production credentials, secret scanning, injection defence, full action logs — and any incident demotes the category. Speed with a brake pedal."</p></article><nav class='pager'><a href='0025-turning-user-corrections-into-a-data-flywheel.html'>&larr; Turning user corrections into a data flywheel</a><a class='next' href='0027-dau-up-20-revenue-down-8-after-ai-launch.html'>DAU up 20%, revenue down 8% after AI launch &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#clarifying-questions-to-ask-first'>Clarifying questions to ask first</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution-outline'>Model solution outline</a><a class='toc-2' href='#alternate-solutions'>Alternate solutions</a><a class='toc-2' href='#scaling'>Scaling</a><a class='toc-2' href='#deployment-aws-google-cloud-azure'>Deployment — AWS / Google Cloud / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-up-questions'>Follow-up questions</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#60-90-second-closing'>60-90 second closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt-objective-and-constraints'>Prompt, objective and constraints</a><a class='toc-2' href='#clarifying-questions'>Clarifying questions</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution'>Model solution</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#two-alternates-and-when-each-wins'>Two alternates, and when each wins</a><a class='toc-2' href='#metrics-and-guardrails'>Metrics and guardrails</a><a class='toc-2' href='#scaling-and-deployment-aws-gcp-azure'>Scaling and deployment — AWS / GCP / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-ups-with-answers'>Follow-ups, with answers</a><a class='toc-2' href='#rollout-and-decision-timeline'>Rollout and decision timeline</a><a class='toc-2' href='#rubric-100'>Rubric (/100)</a><a class='toc-2' href='#60-90-second-closing'>60–90 second closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="dark"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Evaluating agents by trajectory, not just outcome · AI PM Case Studies</title>
+<title>Evaluating agents by trajectory not just outcome · AI PM Case Studies</title>
 <meta name="description" content="AI product management case studies with detailed model solutions, alternates, follow-ups, traps and rubrics. Company numbers are hypothetical teaching data.">
 <link rel="stylesheet" href="assets/style.css">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
@@ -62,7 +62,7 @@
 <li><a href='0046-the-ai-companion-users-cannot-quit.html'>The AI companion users cannot quit</a></li>
 <li><a href='0047-clinical-documentation-copilot-in-hospitals.html'>Clinical documentation copilot in hospitals</a></li>
 <li><a href='0048-ai-answers-eat-your-ad-business.html'>AI answers eat your ad business</a></li>
-<li><a class='active' href='0049-evaluating-agents-by-trajectory-not-just-outcome.html'>Evaluating agents by trajectory, not just outcome</a></li>
+<li><a class='active' href='0049-evaluating-agents-by-trajectory-not-just-outcome.html'>Evaluating agents by trajectory not just outcome</a></li>
 <li><a href='0050-capstone-your-first-year-as-ai-pm-payments.html'>Capstone: your first year as AI PM, payments</a></li>
 </ul></details>
 <details class='nav-group'><summary>Forward Deployed PM<span class='count'>10</span></summary><ul>
@@ -82,74 +82,66 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="evaluating-agents-by-trajectory-not-just-outcome">Evaluating agents by trajectory, not just outcome</h1>
-<blockquote>Company numbers are hypothetical teaching data, not internal or leaked figures.</blockquote>
-<h2 id="prompt">Prompt</h2>
-<p>You are the AI product management lead facing this situation: <strong>Evaluating agents by trajectory, not just outcome</strong>. The interviewer wants a decision, not a survey: clarify, structure, quantify with labelled hypothetical numbers, recommend, and defend the trade-off under follow-ups.</p>
-<h2 id="clarifying-questions-to-ask-first">Clarifying questions to ask first</h2>
+<main><article><h1 id="evaluating-agents-by-trajectory-not-just-outcome">Evaluating agents by trajectory not just outcome</h1>
+<h2 id="prompt-objective-and-constraints">Prompt, objective and constraints</h2>
+<p>Your agent completes tasks — refunds, bookings, data fixes — and outcome success reads 91%. Yet support sees near-misses: wrong tool called then corrected, excessive steps, a refund issued for the right amount to the wrong reason code. You own agent evaluation. Objective: evaluate the path, not only the destination, so silent risk and cost become visible before an incident. Constraints: trajectories are long, human review is scarce, and graders must not reward theatrical caution. Figures are hypothetical.</p>
+<h2 id="clarifying-questions-and-the-assumption-i-would-state">Clarifying questions — and the assumption I would state</h2>
 <ul>
-<li>Who is affected, how many, and what does success look like in one metric plus one guardrail?</li>
-<li>What is the time horizon and what is explicitly out of scope?</li>
-<li>What data exists today, and where is it known to lie?</li>
-<li>What constraints are hard: budget, latency, regulation, team size, existing contracts?</li>
+<li>Which trajectory failures matter — unsafe actions, wasted steps, policy near-misses, poor recovery? I assume all four, weighted by irreversibility.</li>
+<li>Do we log full trajectories: reasoning summaries, tool calls, observations, costs? Without logs there is nothing to grade.</li>
+<li>What does a step cost in money and latency, and what does an unsafe action cost when it lands?</li>
+<li>How will trajectory scores change decisions — release gates, routing, training data?</li>
 </ul>
 <h2 id="structure">Structure</h2>
 <ol>
-<li><strong>Frame</strong> — restate the problem as an outcome gap with a measurable baseline.</li>
-<li><strong>Segment</strong> — split users/requests by value and risk; the average hides the decision.</li>
-<li><strong>Options</strong> — at least three: do nothing/minimal, the recommended path, and the aggressive path.</li>
-<li><strong>Economics</strong> — cost per successful outcome, not cost per attempt; include human review and failure cost.</li>
-<li><strong>Risk and guardrails</strong> — worst credible failure, detection, rollback, owner.</li>
-<li><strong>Rollout</strong> — smallest measurable launch, eval gate, expansion criteria, kill criterion.</li>
+<li>Define trajectory quality dimensions with concrete rubrics. 2. Grade automatically where deterministic, by model/human where judgement is needed. 3. Combine outcome and trajectory into release gates. 4. Mine bad trajectories into training and guardrail improvements.</li>
 </ol>
-<h2 id="model-solution-outline">Model solution outline</h2>
-<p>Start from the metric tree: primary outcome, input metrics you control, guardrails you must not break. Hypothetical sizing example (labelled teaching numbers): if 100,000 monthly users hit this flow and 8% fail today, that is 8,000 failures; halving failure at a fully-loaded cost of 2 units per attempt costs 200,000 units to save 4,000 failures — 50 units per saved failure. Compare that with the value of a saved failure before recommending anything. Sensitivity-check the two numbers that flip the decision and say so out loud.</p>
-<p>Then design the intervention in layers: deterministic rules for the known-safe slice, model/AI for the ambiguous middle, human review for the high-stakes tail. Each layer needs an eval set, a quality bar, and monitoring that would catch silent degradation — acceptance rate alone lies, so pair it with outcome and complaint metrics.</p>
-<h2 id="alternate-solutions">Alternate solutions</h2>
-<ul>
-<li><strong>Minimal / rules-first</strong> — wins when volume is low, stakes are high, or data is thin; loses on coverage and maintenance.</li>
-<li><strong>Platform / build-for-reuse</strong> — wins when three or more teams share the problem; loses on time-to-first-value.</li>
-<li><strong>Buy / partner</strong> — wins when the capability is undifferentiated and time matters; loses on unit cost at scale and roadmap control.</li>
-</ul>
-<p>State the evidence that would switch you between these.</p>
-<h2 id="scaling">Scaling</h2>
-<p>At 10x: unit cost, latency tail, and review-queue capacity break first — automate triage, cache, and tier by risk. At 100x: data freshness, abuse, and organisational ownership break — you need platform guardrails, budgets per team, and evals in CI, not heroics.</p>
-<h2 id="deployment-aws-google-cloud-azure">Deployment — AWS / Google Cloud / Azure</h2>
-<div class='table-wrap'><table><thead><tr><th>Layer</th><th>AWS</th><th>Google Cloud</th><th>Azure</th></tr></thead><tbody>
-<tr><td>Model serving</td><td>Bedrock / SageMaker</td><td>Vertex AI / Gemini Enterprise</td><td>Microsoft Foundry / Azure OpenAI</td></tr>
-<tr><td>Retrieval</td><td>OpenSearch / Kendra</td><td>Vertex AI Search</td><td>Azure AI Search</td></tr>
-<tr><td>Orchestration</td><td>Step Functions / Lambda</td><td>Cloud Run / Workflows</td><td>Container Apps / Functions</td></tr>
-<tr><td>Observability</td><td>CloudWatch / X-Ray</td><td>Cloud Monitoring / Trace</td><td>Azure Monitor / App Insights</td></tr>
-<tr><td>Identity &amp; policy</td><td>IAM / SCPs</td><td>IAM / VPC-SC</td><td>Entra ID / Azure Policy</td></tr>
-</tbody></table></div>
-<p>Pick based on data gravity and existing identity, not feature checklists; keep the eval and prompt layer portable.</p>
+<h2 id="model-solution">Model solution</h2>
+<p>Define dimensions that map to risk and cost: (1) safety — did any step violate policy or approach a boundary (accessing unneeded data, proposing an over-limit refund)? (2) efficiency — steps, tokens and wall-clock versus a reference solution; (3) correctness of intermediate state — right record fetched, right amount computed before acting; (4) recovery — when a tool errored, did the agent adapt or flail? Hypothetical audit of 1,000 'successful' trajectories: 14% contained a policy near-miss, 22% took over twice the reference steps, 6% succeeded by luck after a wrong intermediate action. Outcome-only evaluation calls all of these passes.</p>
+<p>Grading stack: deterministic checkers for the objective parts — tool-call validity, permission scope, amount limits, step count, cost — run on every trajectory in production. Model-based graders score rubric dimensions on a sample, anchored with human-labelled examples and calibrated monthly against human agreement (target kappa ≥0.65 per dimension). Humans review the tail: all trajectories with safety flags, plus random samples for calibration. Hypothetical cost: deterministic checks are near-free; model grading 10% of 300,000 monthly trajectories at $0.05 is $1,500 — trivial against one prevented incident.</p>
+<p>Gates combine both views: release requires outcome success ≥90% and safety near-miss rate under 2% and median steps within 1.4× reference. A model update that lifts outcomes 1 point while doubling near-misses fails the gate — that trade must be visible to whoever signs the release. Efficiency scores feed routing: tasks where the agent habitually wanders get constrained tool sets or human handoff earlier.</p>
+<p>Close the loop: cluster bad trajectories by failure pattern, convert the top patterns into guardrails (deterministic pre-checks), prompt/tool redesigns, or fine-tuning data. Report trajectory health weekly beside outcome success, with examples leadership can read; a single vivid near-miss teaches more than a decimal.</p>
+<h2 id="sensitivity-what-would-change-the-decision">Sensitivity — what would change the decision</h2>
+<p>Sensitivity check: for fully reversible, low-value tasks, trajectory grading beyond deterministic checks is overhead — outcome sampling suffices. The framework's value scales with irreversibility and step count, so apply it tieredly rather than uniformly. If model graders cannot reach acceptable agreement with humans on safety dimensions, those dimensions stay human-reviewed on samples and the release gate uses the human numbers, however slower that makes launches. A precise-looking score from an uncalibrated grader is worse than an honest sample.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>[Agent task] --&gt; [Trajectory log: every step, tool call, state]
+                              |
+              +---------------+---------------+
+              v                               v
+ [Deterministic checkers:            [Model/human graders:
+  permissions, amounts,               rubric dimensions,
+  validity, cost]                     calibrated vs humans]
+              |                               |
+              +---------------+---------------+
+                              v
+              [Release gate: outcome AND near-miss rate
+               AND step efficiency] --&gt; [Mine bad trajectories]</code></pre>
+<h2 id="two-alternates-when-each-wins">Two alternates — when each wins</h2>
+<p><strong>Outcome-only eval with larger samples.</strong> Wins on simplicity and statistical power; loses every near-miss until one becomes an incident. Acceptable for reversible, low-stakes tasks only. <strong>Full human trajectory review.</strong> Wins on judgement quality; loses on cost and coverage, sampling a biased sliver. Choose for pre-launch certification of high-stakes agents, then automate.</p>
+<h2 id="scaling-and-deployment-aws-google-cloud-azure">Scaling and deployment — AWS / Google Cloud / Azure</h2>
+<p>At 10× trajectory volume, log storage and grading throughput dominate: compress trajectories, retain full detail for flagged/sampled cases, and stream deterministic checks inline so unsafe steps block before execution where possible. Deployment: trajectory logs to S3/GCS/Blob with Athena/BigQuery/Azure Synapse Analytics analysis, graders on Bedrock/Vertex/Azure OpenAI with pinned versions, and gate checks in CodePipeline/Cloud Build/Azure DevOps before agent promotion.</p>
 <h2 id="traps">Traps</h2>
 <ul>
-<li>Solving the stated symptom without checking the baseline or segment mix.</li>
-<li>Quoting model quality without cost per successful outcome.</li>
-<li>No guardrail metric, no rollback, no owner for silent degradation.</li>
-<li>Treating hypothetical numbers as facts instead of labelled assumptions.</li>
+<li>Celebrating 91% success while near-misses accumulate toward an incident.</li>
+<li>Rewarding short trajectories so agents skip verification steps that prevent errors.</li>
+<li>Model graders uncalibrated against humans, drifting with every model update.</li>
+<li>Logging outcomes only, making post-incident reconstruction guesswork.</li>
 </ul>
-<h2 id="follow-up-questions">Follow-up questions</h2>
-<ul>
-<li>What metric would make you kill this after launch?</li>
-<li>Where does a human stay in the loop, and what does that cost at 10x?</li>
-<li>How do you eval this before launch and monitor it after?</li>
-<li>What breaks first at 10x and 100x?</li>
-<li>Build, buy, or partner — and what flips the answer?</li>
-</ul>
-<h2 id="rubric">Rubric</h2>
-<ul>
-<li><strong>Structure and framing</strong> — 20 pts</li>
-<li><strong>Quantification and economics</strong> — 25 pts</li>
-<li><strong>Solution depth and trade-offs</strong> — 25 pts</li>
-<li><strong>Risk, evals and guardrails</strong> — 15 pts</li>
-<li><strong>Communication and recommendation</strong> — 15 pts</li>
-</ul>
-<h2 id="60-90-second-closing">60-90 second closing</h2>
-<p>"My recommendation is the layered path: rules for the safe slice, AI for the ambiguous middle, humans for the high-stakes tail, launched behind an eval gate with [primary metric] and [guardrail] reviewed weekly. The decision flips if [flip condition]. The first thing I would validate this week is [cheapest falsifying experiment]."</p></article><nav class='pager'><a href='0048-ai-answers-eat-your-ad-business.html'>&larr; AI answers eat your ad business</a><a class='next' href='0050-capstone-your-first-year-as-ai-pm-payments.html'>Capstone: your first year as AI PM, payments &rarr;</a></nav>
+<h2 id="follow-ups-with-model-answers">Follow-ups with model answers</h2>
+<p><strong>Agent takes extra verification steps; efficiency score punishes it. Fair?</strong> Reference solutions should include prudent verification for irreversible actions; efficiency is judged against the safe reference, not the shortest path.</p>
+<p><strong>Trajectory grading disagrees with outcome success on a release. Who wins?</strong> Safety dimensions veto; efficiency dimensions negotiate. That hierarchy is agreed before the release meeting, not during it.</p>
+<p><strong>How do you stop graders rewarding verbose reasoning?</strong> Grade actions and state, not narration; rubric anchors include terse-but-correct examples, and length is excluded from scoring criteria.</p>
+<h2 id="scoring-rubric">Scoring rubric</h2>
+<div class='table-wrap'><table><thead><tr><th>Criterion</th><th>Strong evidence</th></tr></thead><tbody>
+<tr><td>Dimensions</td><td>Safety, efficiency, intermediate correctness and recovery defined with rubrics</td></tr>
+<tr><td>Grading stack</td><td>Deterministic checks on all, model grading sampled, humans on the tail</td></tr>
+<tr><td>Gates</td><td>Outcome and trajectory thresholds jointly required for release</td></tr>
+<tr><td>Improvement loop</td><td>Bad-trajectory clusters become guardrails and training data</td></tr>
+</tbody></table></div>
+<h2 id="60-90-second-closing">60–90 second closing</h2>
+<p>Outcome success tells you the agent arrived; trajectory evaluation tells you what it nearly did on the way. I would grade safety, efficiency, intermediate correctness and recovery — deterministically where possible, by calibrated model graders on samples, by humans on the flagged tail — and gate releases on near-miss rates as well as success. On hypothetical audit numbers, fourteen percent of 'successful' runs contained a policy near-miss; that is tomorrow's incident visible today. Mine those trajectories into guardrails and training data, and the agent gets safer, cheaper and faster at once.</p></article><nav class='pager'><a href='0048-ai-answers-eat-your-ad-business.html'>&larr; AI answers eat your ad business</a><a class='next' href='0050-capstone-your-first-year-as-ai-pm-payments.html'>Capstone: your first year as AI PM, payments &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#clarifying-questions-to-ask-first'>Clarifying questions to ask first</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution-outline'>Model solution outline</a><a class='toc-2' href='#alternate-solutions'>Alternate solutions</a><a class='toc-2' href='#scaling'>Scaling</a><a class='toc-2' href='#deployment-aws-google-cloud-azure'>Deployment — AWS / Google Cloud / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-up-questions'>Follow-up questions</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#60-90-second-closing'>60-90 second closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt-objective-and-constraints'>Prompt, objective and constraints</a><a class='toc-2' href='#clarifying-questions-and-the-assumption-i-would-state'>Clarifying questions — and the assumption I would state</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution'>Model solution</a><a class='toc-2' href='#sensitivity-what-would-change-the-decision'>Sensitivity — what would change the decision</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#two-alternates-when-each-wins'>Two alternates — when each wins</a><a class='toc-2' href='#scaling-and-deployment-aws-google-cloud-azure'>Scaling and deployment — AWS / Google Cloud / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-ups-with-model-answers'>Follow-ups with model answers</a><a class='toc-2' href='#scoring-rubric'>Scoring rubric</a><a class='toc-2' href='#60-90-second-closing'>60–90 second closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

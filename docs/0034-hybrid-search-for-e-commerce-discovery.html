@@ -62,7 +62,7 @@
 <li><a href='0046-the-ai-companion-users-cannot-quit.html'>The AI companion users cannot quit</a></li>
 <li><a href='0047-clinical-documentation-copilot-in-hospitals.html'>Clinical documentation copilot in hospitals</a></li>
 <li><a href='0048-ai-answers-eat-your-ad-business.html'>AI answers eat your ad business</a></li>
-<li><a href='0049-evaluating-agents-by-trajectory-not-just-outcome.html'>Evaluating agents by trajectory, not just outcome</a></li>
+<li><a href='0049-evaluating-agents-by-trajectory-not-just-outcome.html'>Evaluating agents by trajectory not just outcome</a></li>
 <li><a href='0050-capstone-your-first-year-as-ai-pm-payments.html'>Capstone: your first year as AI PM, payments</a></li>
 </ul></details>
 <details class='nav-group'><summary>Forward Deployed PM<span class='count'>10</span></summary><ul>
@@ -83,73 +83,64 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="hybrid-search-for-e-commerce-discovery">Hybrid search for e-commerce discovery</h1>
-<blockquote>Company numbers are hypothetical teaching data, not internal or leaked figures.</blockquote>
-<h2 id="prompt">Prompt</h2>
-<p>You are the AI product management lead facing this situation: <strong>Hybrid search for e-commerce discovery</strong>. The interviewer wants a decision, not a survey: clarify, structure, quantify with labelled hypothetical numbers, recommend, and defend the trade-off under follow-ups.</p>
-<h2 id="clarifying-questions-to-ask-first">Clarifying questions to ask first</h2>
+<h2 id="prompt-objective-and-constraints">Prompt, objective and constraints</h2>
+<p>A marketplace search team replaced keyword search with pure vector embeddings. Semantic queries improved, but exact-model searches ('iPhone 15 Pro 256GB'), SKU lookups and brand+size queries got worse, and conversion dipped 3%. You own discovery. Objective: design hybrid retrieval that keeps semantic gains without losing exact-match precision. Constraints: p95 latency under 300ms, catalogue of 40 million listings with hourly churn, and ranking must respect stock, price and seller quality. Figures are hypothetical.</p>
+<h2 id="clarifying-questions-and-the-assumption-i-would-state">Clarifying questions — and the assumption I would state</h2>
 <ul>
-<li>Who is affected, how many, and what does success look like in one metric plus one guardrail?</li>
-<li>What is the time horizon and what is explicitly out of scope?</li>
-<li>What data exists today, and where is it known to lie?</li>
-<li>What constraints are hard: budget, latency, regulation, team size, existing contracts?</li>
+<li>What share of queries are exact-intent (model, SKU, brand+attribute) versus exploratory? I assume roughly 45/55, which forbids a vector-only design.</li>
+<li>Where did conversion fall — head queries or long tail? The fix differs: head needs precision, tail needs recall.</li>
+<li>What signals may ranking use beyond relevance — margin, ads, seller rating — and which are policy-constrained?</li>
+<li>How fresh must listings be? Hourly churn means indexing lag is a relevance bug, not an ops detail.</li>
 </ul>
 <h2 id="structure">Structure</h2>
 <ol>
-<li><strong>Frame</strong> — restate the problem as an outcome gap with a measurable baseline.</li>
-<li><strong>Segment</strong> — split users/requests by value and risk; the average hides the decision.</li>
-<li><strong>Options</strong> — at least three: do nothing/minimal, the recommended path, and the aggressive path.</li>
-<li><strong>Economics</strong> — cost per successful outcome, not cost per attempt; include human review and failure cost.</li>
-<li><strong>Risk and guardrails</strong> — worst credible failure, detection, rollback, owner.</li>
-<li><strong>Rollout</strong> — smallest measurable launch, eval gate, expansion criteria, kill criterion.</li>
+<li>Segment queries by intent and measure each segment separately. 2. Retrieve with BM25 and vectors in parallel, fuse, then re-rank with business signals. 3. Evaluate offline with judged sets and online with conversion guardrails. 4. Tune fusion weights per intent segment, not globally.</li>
 </ol>
-<h2 id="model-solution-outline">Model solution outline</h2>
-<p>Start from the metric tree: primary outcome, input metrics you control, guardrails you must not break. Hypothetical sizing example (labelled teaching numbers): if 100,000 monthly users hit this flow and 8% fail today, that is 8,000 failures; halving failure at a fully-loaded cost of 2 units per attempt costs 200,000 units to save 4,000 failures — 50 units per saved failure. Compare that with the value of a saved failure before recommending anything. Sensitivity-check the two numbers that flip the decision and say so out loud.</p>
-<p>Then design the intervention in layers: deterministic rules for the known-safe slice, model/AI for the ambiguous middle, human review for the high-stakes tail. Each layer needs an eval set, a quality bar, and monitoring that would catch silent degradation — acceptance rate alone lies, so pair it with outcome and complaint metrics.</p>
-<h2 id="alternate-solutions">Alternate solutions</h2>
-<ul>
-<li><strong>Minimal / rules-first</strong> — wins when volume is low, stakes are high, or data is thin; loses on coverage and maintenance.</li>
-<li><strong>Platform / build-for-reuse</strong> — wins when three or more teams share the problem; loses on time-to-first-value.</li>
-<li><strong>Buy / partner</strong> — wins when the capability is undifferentiated and time matters; loses on unit cost at scale and roadmap control.</li>
-</ul>
-<p>State the evidence that would switch you between these.</p>
-<h2 id="scaling">Scaling</h2>
-<p>At 10x: unit cost, latency tail, and review-queue capacity break first — automate triage, cache, and tier by risk. At 100x: data freshness, abuse, and organisational ownership break — you need platform guardrails, budgets per team, and evals in CI, not heroics.</p>
-<h2 id="deployment-aws-google-cloud-azure">Deployment — AWS / Google Cloud / Azure</h2>
-<div class='table-wrap'><table><thead><tr><th>Layer</th><th>AWS</th><th>Google Cloud</th><th>Azure</th></tr></thead><tbody>
-<tr><td>Model serving</td><td>Bedrock / SageMaker</td><td>Vertex AI / Gemini Enterprise</td><td>Microsoft Foundry / Azure OpenAI</td></tr>
-<tr><td>Retrieval</td><td>OpenSearch / Kendra</td><td>Vertex AI Search</td><td>Azure AI Search</td></tr>
-<tr><td>Orchestration</td><td>Step Functions / Lambda</td><td>Cloud Run / Workflows</td><td>Container Apps / Functions</td></tr>
-<tr><td>Observability</td><td>CloudWatch / X-Ray</td><td>Cloud Monitoring / Trace</td><td>Azure Monitor / App Insights</td></tr>
-<tr><td>Identity &amp; policy</td><td>IAM / SCPs</td><td>IAM / VPC-SC</td><td>Entra ID / Azure Policy</td></tr>
-</tbody></table></div>
-<p>Pick based on data gravity and existing identity, not feature checklists; keep the eval and prompt layer portable.</p>
+<h2 id="model-solution">Model solution</h2>
+<p>Architecture: two retrievers, one candidate pool. BM25 over title, brand, attributes and SKU fields returns top 200; a vector index over listing embeddings returns top 200; reciprocal rank fusion merges them — score = Σ 1/(60 + rank) across lists — which needs no score normalisation and degrades gracefully when one retriever whiffs. A lightweight re-ranker (gradient boosting or a small cross-encoder for the top 50) then applies stock, delivery time, price competitiveness and seller quality. Query understanding routes intent: detected SKUs and model numbers boost exact-field BM25 weight; vague queries ('gift for a runner') raise vector weight and diversity.</p>
+<p>Why fusion beats either alone, hypothetical judged set of 3,000 queries: BM25 NDCG@10 = 0.71 overall but 0.52 on exploratory; vectors 0.68 overall, 0.78 exploratory, 0.49 exact; hybrid 0.79 overall with no segment below 0.74. That segment floor is the metric I would gate on, because averages hid the original regression.</p>
+<p>Economics: hypothetical 120m searches a month, 4.0% search-to-order conversion, $9 contribution per order. Recovering the 3% relative conversion dip is worth 120m × 4.0% × 3% × $9 ≈ $1.3m a month. Costs: dual retrieval adds roughly 35ms p95 and, at $0.0004 extra compute per query, $48k a month — two orders of magnitude below the prize, so latency engineering, not cost, is the constraint. Cache embeddings for stable listings, precompute attribute tokens, and keep the cross-encoder off the long tail of queries where fusion alone suffices.</p>
+<p>Evaluation discipline: maintain judged query sets per segment with weekly refresh from real logs (privacy-filtered), run interleaving or A/B with conversion and zero-result rate as primaries, and guardrail exact-match success ('did the SKU query return that SKU first?') as a release blocker. Personalisation enters only after relevance is stable, and never overrides exact intent.</p>
+<h2 id="sensitivity-what-would-change-the-decision">Sensitivity — what would change the decision</h2>
+<p>Sensitivity check: if exact-intent queries were only 15% of traffic rather than 45%, the vector-only design's conversion penalty shrinks and fusion complexity is harder to justify; conversely, if average order value doubles, even a 1% exact-match regression pays for the hybrid stack many times over. The two numbers to validate in week one are therefore intent mix by revenue, not by query count, and NDCG by segment on judged sets. I would also watch seller behaviour: once ranking rewards attribute completeness, sellers stuff attributes, so attribute-quality scoring must evolve with the ranking it feeds.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>[Shopper query] --&gt; [Intent router: exact SKU vs exploratory]
+                              |
+                    +---------+----------+
+                    v                    v
+             [BM25: title/brand/SKU]  [Vector index: embeddings]
+                    |                    |
+                    +-- reciprocal rank fusion --+
+                              |
+                    [Re-ranker: stock, delivery, price, seller]
+                              |
+                    [NDCG per segment + conversion guardrail]</code></pre>
+<h2 id="two-alternates-when-each-wins">Two alternates — when each wins</h2>
+<p><strong>Vector-only with better embeddings and query rewriting.</strong> Wins on simplicity and exploratory delight; loses wherever users type identifiers, which in commerce is nearly half of revenue-bearing queries. Revisit if exact-intent share falls below ~15%. <strong>BM25 with synonyms and rules, no vectors.</strong> Wins on predictability, cost and debuggability; loses on vocabulary mismatch ('sofa' vs 'couch', misspellings, intent queries). Right for a narrow catalogue with disciplined taxonomy; wrong for a 40m-listing marketplace.</p>
+<h2 id="scaling-and-deployment-aws-google-cloud-azure">Scaling and deployment — AWS / Google Cloud / Azure</h2>
+<p>At 10× catalogue size, sharding, embedding refresh and index freshness dominate: stream listing changes into both indexes with sub-minute lag, version embedding models with dual-index cutover, and monitor recall per shard. Deployment: OpenSearch or Kendra with SageMaker embeddings on AWS, Vertex AI Search/Vector Search on Google Cloud, Azure AI Search hybrid (BM25 + vector with RRF built in) on Azure; keep query logs and judged sets in S3/GCS/Blob with the fusion weights versioned as config, not code.</p>
 <h2 id="traps">Traps</h2>
 <ul>
-<li>Solving the stated symptom without checking the baseline or segment mix.</li>
-<li>Quoting model quality without cost per successful outcome.</li>
-<li>No guardrail metric, no rollback, no owner for silent degradation.</li>
-<li>Treating hypothetical numbers as facts instead of labelled assumptions.</li>
+<li>Celebrating average NDCG while exact-match queries — the highest-intent traffic — regress.</li>
+<li>Letting sponsored or margin boosts bury the exact product the user named.</li>
+<li>Embedding-model upgrades without re-indexing plan or segment-level regression tests.</li>
+<li>Zero-result pages with no fallback; a relaxed hybrid query beats an apology.</li>
 </ul>
-<h2 id="follow-up-questions">Follow-up questions</h2>
-<ul>
-<li>What metric would make you kill this after launch?</li>
-<li>Where does a human stay in the loop, and what does that cost at 10x?</li>
-<li>How do you eval this before launch and monitor it after?</li>
-<li>What breaks first at 10x and 100x?</li>
-<li>Build, buy, or partner — and what flips the answer?</li>
-</ul>
-<h2 id="rubric">Rubric</h2>
-<ul>
-<li><strong>Structure and framing</strong> — 20 pts</li>
-<li><strong>Quantification and economics</strong> — 25 pts</li>
-<li><strong>Solution depth and trade-offs</strong> — 25 pts</li>
-<li><strong>Risk, evals and guardrails</strong> — 15 pts</li>
-<li><strong>Communication and recommendation</strong> — 15 pts</li>
-</ul>
-<h2 id="60-90-second-closing">60-90 second closing</h2>
-<p>"My recommendation is the layered path: rules for the safe slice, AI for the ambiguous middle, humans for the high-stakes tail, launched behind an eval gate with [primary metric] and [guardrail] reviewed weekly. The decision flips if [flip condition]. The first thing I would validate this week is [cheapest falsifying experiment]."</p></article><nav class='pager'><a href='0033-your-llm-judge-is-biased-now-what.html'>&larr; Your LLM judge is biased. Now what?</a><a class='next' href='0035-multi-agent-support-when-agents-hand-off.html'>Multi-agent support: when agents hand off &rarr;</a></nav>
+<h2 id="follow-ups-with-model-answers">Follow-ups with model answers</h2>
+<p><strong>How do you tune fusion weights?</strong> Grid-search per intent segment on judged sets, validate online with interleaving, and prefer flat optima — weights that only work at one precise value will not survive catalogue drift.</p>
+<p><strong>Cold-start listings have no clicks. Buried forever?</strong> Give new listings an exploration budget in re-ranking and rely on content signals (attributes, embeddings) rather than click history until they earn behavioural data.</p>
+<p><strong>Latency budget blown by the cross-encoder?</strong> Apply it to top 50 only, distil it, or trigger it conditionally for ambiguous queries; exact-intent queries skip it entirely.</p>
+<h2 id="scoring-rubric">Scoring rubric</h2>
+<div class='table-wrap'><table><thead><tr><th>Criterion</th><th>Strong evidence</th></tr></thead><tbody>
+<tr><td>Intent segmentation</td><td>Exact vs exploratory measured and gated separately</td></tr>
+<tr><td>Retrieval design</td><td>Parallel BM25 + vector, RRF fusion, business-aware re-ranking</td></tr>
+<tr><td>Economics</td><td>Conversion recovery valued against compute and latency cost</td></tr>
+<tr><td>Evaluation</td><td>Judged sets, segment floors, exact-match release blocker</td></tr>
+</tbody></table></div>
+<h2 id="60-90-second-closing">60–90 second closing</h2>
+<p>Pure vectors traded the queries that pay for the queries that impress. My design runs BM25 and embeddings in parallel, fuses them with reciprocal rank fusion, routes by detected intent, and re-ranks with stock, delivery and seller quality — gating releases on the worst segment, not the average. On hypothetical numbers, recovering the conversion dip is worth about $1.3m a month against roughly $48k of extra compute. Search quality in commerce is precision where intent is exact and recall where it is vague; hybrid retrieval is how you refuse to choose.</p></article><nav class='pager'><a href='0033-your-llm-judge-is-biased-now-what.html'>&larr; Your LLM judge is biased. Now what?</a><a class='next' href='0035-multi-agent-support-when-agents-hand-off.html'>Multi-agent support: when agents hand off &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#clarifying-questions-to-ask-first'>Clarifying questions to ask first</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution-outline'>Model solution outline</a><a class='toc-2' href='#alternate-solutions'>Alternate solutions</a><a class='toc-2' href='#scaling'>Scaling</a><a class='toc-2' href='#deployment-aws-google-cloud-azure'>Deployment — AWS / Google Cloud / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-up-questions'>Follow-up questions</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#60-90-second-closing'>60-90 second closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt-objective-and-constraints'>Prompt, objective and constraints</a><a class='toc-2' href='#clarifying-questions-and-the-assumption-i-would-state'>Clarifying questions — and the assumption I would state</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution'>Model solution</a><a class='toc-2' href='#sensitivity-what-would-change-the-decision'>Sensitivity — what would change the decision</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#two-alternates-when-each-wins'>Two alternates — when each wins</a><a class='toc-2' href='#scaling-and-deployment-aws-google-cloud-azure'>Scaling and deployment — AWS / Google Cloud / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-ups-with-model-answers'>Follow-ups with model answers</a><a class='toc-2' href='#scoring-rubric'>Scoring rubric</a><a class='toc-2' href='#60-90-second-closing'>60–90 second closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

@@ -62,7 +62,7 @@
 <li><a href='0046-the-ai-companion-users-cannot-quit.html'>The AI companion users cannot quit</a></li>
 <li><a href='0047-clinical-documentation-copilot-in-hospitals.html'>Clinical documentation copilot in hospitals</a></li>
 <li><a href='0048-ai-answers-eat-your-ad-business.html'>AI answers eat your ad business</a></li>
-<li><a href='0049-evaluating-agents-by-trajectory-not-just-outcome.html'>Evaluating agents by trajectory, not just outcome</a></li>
+<li><a href='0049-evaluating-agents-by-trajectory-not-just-outcome.html'>Evaluating agents by trajectory not just outcome</a></li>
 <li><a href='0050-capstone-your-first-year-as-ai-pm-payments.html'>Capstone: your first year as AI PM, payments</a></li>
 </ul></details>
 <details class='nav-group'><summary>Forward Deployed PM<span class='count'>10</span></summary><ul>
@@ -83,73 +83,64 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="free-tier-ai-abuse-is-eating-the-company">Free-tier AI abuse is eating the company</h1>
-<blockquote>Company numbers are hypothetical teaching data, not internal or leaked figures.</blockquote>
-<h2 id="prompt">Prompt</h2>
-<p>You are the AI product management lead facing this situation: <strong>Free-tier AI abuse is eating the company</strong>. The interviewer wants a decision, not a survey: clarify, structure, quantify with labelled hypothetical numbers, recommend, and defend the trade-off under follow-ups.</p>
-<h2 id="clarifying-questions-to-ask-first">Clarifying questions to ask first</h2>
+<h2 id="prompt-objective-and-constraints">Prompt, objective and constraints</h2>
+<p>Your free tier offers generous AI generation to drive adoption. Inference bills doubled in a quarter; analysis shows 4% of accounts consume 61% of free compute, many created minutes before heavy use, some reselling API access. Legitimate free users convert at 3%. You own growth and unit economics. Objective: stop subsidising abuse without strangling genuine adoption. Constraints: competitors advertise free tiers, students and hobbyists are a real future segment, and payment friction kills conversion in some markets. Figures are hypothetical.</p>
+<h2 id="clarifying-questions-and-the-assumption-i-would-state">Clarifying questions — and the assumption I would state</h2>
 <ul>
-<li>Who is affected, how many, and what does success look like in one metric plus one guardrail?</li>
-<li>What is the time horizon and what is explicitly out of scope?</li>
-<li>What data exists today, and where is it known to lie?</li>
-<li>What constraints are hard: budget, latency, regulation, team size, existing contracts?</li>
+<li>Who are the heavy users — abusers, power users, or businesses on the wrong tier? I assume a mix, and treating them identically is the error to avoid.</li>
+<li>What does a free user cost and what is a converted user worth, by cohort? The quota should fall out of that maths.</li>
+<li>Which signals distinguish abuse at signup versus after behaviour emerges?</li>
+<li>What is free for — acquisition, learning data, network effects? Each purpose tolerates different cost.</li>
 </ul>
 <h2 id="structure">Structure</h2>
 <ol>
-<li><strong>Frame</strong> — restate the problem as an outcome gap with a measurable baseline.</li>
-<li><strong>Segment</strong> — split users/requests by value and risk; the average hides the decision.</li>
-<li><strong>Options</strong> — at least three: do nothing/minimal, the recommended path, and the aggressive path.</li>
-<li><strong>Economics</strong> — cost per successful outcome, not cost per attempt; include human review and failure cost.</li>
-<li><strong>Risk and guardrails</strong> — worst credible failure, detection, rollback, owner.</li>
-<li><strong>Rollout</strong> — smallest measurable launch, eval gate, expansion criteria, kill criterion.</li>
+<li>Segment heavy usage into abuse, power use and mis-tiered businesses. 2. Price the free tier from conversion maths. 3. Add friction proportional to risk, not uniform friction. 4. Convert power users with a tier worth buying.</li>
 </ol>
-<h2 id="model-solution-outline">Model solution outline</h2>
-<p>Start from the metric tree: primary outcome, input metrics you control, guardrails you must not break. Hypothetical sizing example (labelled teaching numbers): if 100,000 monthly users hit this flow and 8% fail today, that is 8,000 failures; halving failure at a fully-loaded cost of 2 units per attempt costs 200,000 units to save 4,000 failures — 50 units per saved failure. Compare that with the value of a saved failure before recommending anything. Sensitivity-check the two numbers that flip the decision and say so out loud.</p>
-<p>Then design the intervention in layers: deterministic rules for the known-safe slice, model/AI for the ambiguous middle, human review for the high-stakes tail. Each layer needs an eval set, a quality bar, and monitoring that would catch silent degradation — acceptance rate alone lies, so pair it with outcome and complaint metrics.</p>
-<h2 id="alternate-solutions">Alternate solutions</h2>
-<ul>
-<li><strong>Minimal / rules-first</strong> — wins when volume is low, stakes are high, or data is thin; loses on coverage and maintenance.</li>
-<li><strong>Platform / build-for-reuse</strong> — wins when three or more teams share the problem; loses on time-to-first-value.</li>
-<li><strong>Buy / partner</strong> — wins when the capability is undifferentiated and time matters; loses on unit cost at scale and roadmap control.</li>
-</ul>
-<p>State the evidence that would switch you between these.</p>
-<h2 id="scaling">Scaling</h2>
-<p>At 10x: unit cost, latency tail, and review-queue capacity break first — automate triage, cache, and tier by risk. At 100x: data freshness, abuse, and organisational ownership break — you need platform guardrails, budgets per team, and evals in CI, not heroics.</p>
-<h2 id="deployment-aws-google-cloud-azure">Deployment — AWS / Google Cloud / Azure</h2>
-<div class='table-wrap'><table><thead><tr><th>Layer</th><th>AWS</th><th>Google Cloud</th><th>Azure</th></tr></thead><tbody>
-<tr><td>Model serving</td><td>Bedrock / SageMaker</td><td>Vertex AI / Gemini Enterprise</td><td>Microsoft Foundry / Azure OpenAI</td></tr>
-<tr><td>Retrieval</td><td>OpenSearch / Kendra</td><td>Vertex AI Search</td><td>Azure AI Search</td></tr>
-<tr><td>Orchestration</td><td>Step Functions / Lambda</td><td>Cloud Run / Workflows</td><td>Container Apps / Functions</td></tr>
-<tr><td>Observability</td><td>CloudWatch / X-Ray</td><td>Cloud Monitoring / Trace</td><td>Azure Monitor / App Insights</td></tr>
-<tr><td>Identity &amp; policy</td><td>IAM / SCPs</td><td>IAM / VPC-SC</td><td>Entra ID / Azure Policy</td></tr>
-</tbody></table></div>
-<p>Pick based on data gravity and existing identity, not feature checklists; keep the eval and prompt layer portable.</p>
+<h2 id="model-solution">Model solution</h2>
+<p>Segment before squeezing. Hypothetical breakdown of the top 4% consuming 61% of free compute: 55% scripted abuse (fresh accounts, datacentre IPs, API-like patterns, resale), 30% genuine power users, 15% small businesses who would pay if the paid tier fit. Each segment gets a different intervention; a blunt quota cut punishes the 45% you want to keep.</p>
+<p>Economics set the quota. Hypothetical: free user costs $1.90/month at current limits; 3% convert within 90 days; converted user gross margin $14/month with 14-month average life = $196 lifetime margin. Expected value per free signup = 0.03 × $196 = $5.88 against roughly $4.10 of free-period cost (about 2.2 months average before convert/churn) — viable but thin, and abuse accounts at $38/month each destroy it. If abuse is 1.2% of signups consuming $38 monthly, they add about $0.46 to cost per signup and erase the margin. So the target is abuse cost, not free generosity per se.</p>
+<p>Friction proportional to risk: new accounts get a modest starter quota that grows with tenure and normal behaviour; velocity limits and concurrency caps make resale unprofitable; disposable-email and datacentre-IP signals trigger verification, not instant bans; device and payment-instrument fingerprinting catches multi-accounting. Power users see a fair-use nudge and a mid-tier plan priced for them (hypothetical $8 hobby tier) before hitting walls. Businesses get team features as the upsell, not just more quota.</p>
+<p>Measure weekly: abuse share of compute, cost per activated free user, conversion by cohort, and false-positive rate on verification (appeals upheld). Success looks like abuse compute share under 10%, free cost per signup back inside the conversion maths, and conversion holding or rising because genuine users stop competing with scripts for capacity and latency.</p>
+<h2 id="sensitivity-what-would-change-the-decision">Sensitivity — what would change the decision</h2>
+<p>Sensitivity check: if conversion rises to 6% with better onboarding, free generosity becomes affordable and quotas should loosen deliberately to feed the funnel. If inference costs fall by half, abuse hurts less financially but still distorts capacity and data. Recompute the quota from cohort economics quarterly, and separate the abuse budget from the acquisition budget in finance reporting — mixing them lets abuse hide inside growth spending and makes honest free-tier decisions impossible.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>[Free signups] --&gt; [Usage segmentation]
+                        |
+        +---------------+---------------+------------------+
+        | scripted abuse| power users   | mis-tiered SMBs
+        v               v               v
+ [Velocity checks, [Convert: tier   [Fit paid tier
+  quota, friction]  worth buying]    to their job]
+        |               |               |
+        +---------------+---------------+
+                        v
+        [Free quota set from conversion maths, not generosity]</code></pre>
+<h2 id="two-alternates-when-each-wins">Two alternates — when each wins</h2>
+<p><strong>Kill the free tier; 14-day trial instead.</strong> Wins on cost control and serious users; loses top-of-funnel, student goodwill and learning data. Choose if conversion maths stays negative after abuse controls. <strong>Ads or sponsored limits on free tier.</strong> Wins on keeping access open; loses brand and may not cover inference cost at current CPMs. Choose only with evidence advertisers value this audience.</p>
+<h2 id="scaling-and-deployment-aws-google-cloud-azure">Scaling and deployment — AWS / Google Cloud / Azure</h2>
+<p>At 10× signups, abuse detection must be streaming: real-time velocity checks, quota enforcement at the gateway, and model routing that sends free-tier traffic to cheaper models first. Deployment: API gateway quotas and WAF rules on AWS (API Gateway/WAF), Google Cloud (Apigee/Cloud Armor) or Azure (APIM/Front Door WAF); usage events to S3/GCS/Blob-backed analytics; inference on Bedrock/Vertex/Azure OpenAI with per-tier cost attribution so abuse shows up in finance data within a day, not a quarter.</p>
 <h2 id="traps">Traps</h2>
 <ul>
-<li>Solving the stated symptom without checking the baseline or segment mix.</li>
-<li>Quoting model quality without cost per successful outcome.</li>
-<li>No guardrail metric, no rollback, no owner for silent degradation.</li>
-<li>Treating hypothetical numbers as facts instead of labelled assumptions.</li>
+<li>Cutting everyone's quota because 4% abuse it, taxing the users you want to convert.</li>
+<li>Banning by IP ranges that sweep up universities and shared networks.</li>
+<li>Free limits so tight the product cannot demonstrate value before the wall.</li>
+<li>Chasing abuse signatures manually while scripts rotate faster than the team.</li>
 </ul>
-<h2 id="follow-up-questions">Follow-up questions</h2>
-<ul>
-<li>What metric would make you kill this after launch?</li>
-<li>Where does a human stay in the loop, and what does that cost at 10x?</li>
-<li>How do you eval this before launch and monitor it after?</li>
-<li>What breaks first at 10x and 100x?</li>
-<li>Build, buy, or partner — and what flips the answer?</li>
-</ul>
-<h2 id="rubric">Rubric</h2>
-<ul>
-<li><strong>Structure and framing</strong> — 20 pts</li>
-<li><strong>Quantification and economics</strong> — 25 pts</li>
-<li><strong>Solution depth and trade-offs</strong> — 25 pts</li>
-<li><strong>Risk, evals and guardrails</strong> — 15 pts</li>
-<li><strong>Communication and recommendation</strong> — 15 pts</li>
-</ul>
-<h2 id="60-90-second-closing">60-90 second closing</h2>
-<p>"My recommendation is the layered path: rules for the safe slice, AI for the ambiguous middle, humans for the high-stakes tail, launched behind an eval gate with [primary metric] and [guardrail] reviewed weekly. The decision flips if [flip condition]. The first thing I would validate this week is [cheapest falsifying experiment]."</p></article><nav class='pager'><a href='0044-prompt-injection-exfiltrates-customer-data.html'>&larr; Prompt injection exfiltrates customer data</a><a class='next' href='0046-the-ai-companion-users-cannot-quit.html'>The AI companion users cannot quit &rarr;</a></nav>
+<h2 id="follow-ups-with-model-answers">Follow-ups with model answers</h2>
+<p><strong>A viral moment brings 200,000 genuine signups in a day. Controls cope?</strong> Risk-based friction scales: tenure-based quotas still allow meaningful first use, capacity routing protects paid users, and abuse signals stay behavioural rather than volume-based.</p>
+<p><strong>Power users organise against the hobby tier price. Response?</strong> Show the maths respectfully, grandfather early users for a period, and ensure the tier genuinely fits their usage rather than being a toll booth.</p>
+<p><strong>How do you know a 'business' is not a hobbyist?</strong> Team signals — seats, shared workspaces, SSO requests — drive the upsell conversation; quota alone does not, and misclassification just creates resentment.</p>
+<h2 id="scoring-rubric">Scoring rubric</h2>
+<div class='table-wrap'><table><thead><tr><th>Criterion</th><th>Strong evidence</th></tr></thead><tbody>
+<tr><td>Segmentation</td><td>Abuse, power users and mis-tiered businesses treated differently</td></tr>
+<tr><td>Quota maths</td><td>Free cost set against conversion value and abuse drag</td></tr>
+<tr><td>Risk friction</td><td>Tenure-growing quotas, velocity caps, verification on signals</td></tr>
+<tr><td>Measurement</td><td>Abuse compute share, cost per signup, false positives</td></tr>
+</tbody></table></div>
+<h2 id="60-90-second-closing">60–90 second closing</h2>
+<p>The free tier is not too generous; it is too indiscriminate. Four percent of accounts burn sixty-one percent of free compute, and over half of that is scripted abuse, while genuine power users and small businesses sit in the same bucket. I would segment them: velocity limits and risk-based verification make resale unprofitable, quotas grow with tenure, and power users get a hobby tier worth buying. The quota itself comes from conversion maths, not panic. Success is abuse compute under ten percent with conversion intact — adoption funded, abuse defunded.</p></article><nav class='pager'><a href='0044-prompt-injection-exfiltrates-customer-data.html'>&larr; Prompt injection exfiltrates customer data</a><a class='next' href='0046-the-ai-companion-users-cannot-quit.html'>The AI companion users cannot quit &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#clarifying-questions-to-ask-first'>Clarifying questions to ask first</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution-outline'>Model solution outline</a><a class='toc-2' href='#alternate-solutions'>Alternate solutions</a><a class='toc-2' href='#scaling'>Scaling</a><a class='toc-2' href='#deployment-aws-google-cloud-azure'>Deployment — AWS / Google Cloud / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-up-questions'>Follow-up questions</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#60-90-second-closing'>60-90 second closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt-objective-and-constraints'>Prompt, objective and constraints</a><a class='toc-2' href='#clarifying-questions-and-the-assumption-i-would-state'>Clarifying questions — and the assumption I would state</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution'>Model solution</a><a class='toc-2' href='#sensitivity-what-would-change-the-decision'>Sensitivity — what would change the decision</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#two-alternates-when-each-wins'>Two alternates — when each wins</a><a class='toc-2' href='#scaling-and-deployment-aws-google-cloud-azure'>Scaling and deployment — AWS / Google Cloud / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-ups-with-model-answers'>Follow-ups with model answers</a><a class='toc-2' href='#scoring-rubric'>Scoring rubric</a><a class='toc-2' href='#60-90-second-closing'>60–90 second closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

@@ -5,81 +5,84 @@ order: 46
 ---
 # The AI companion users cannot quit
 
-> Company numbers are hypothetical teaching data, not internal or leaked figures.
+## Prompt, objective and constraints
 
+Your AI companion app shows extraordinary retention: daily sessions average 74 minutes, some users describe it as their closest relationship, and a small cohort shows distress when it is unavailable. Growth wants deeper emotional features; a regulator is asking questions; your own team is uneasy. You own the product. Objective: keep genuine companionship value while refusing engagement built on dependency. Constraints: minors must be excluded, self-harm disclosures occur, and subscription revenue depends on heavy users. Figures are hypothetical.
 
-## Prompt
+## Clarifying questions — and the assumption I would state
 
-You are the AI product management lead facing this situation: **The AI companion users cannot quit**. The interviewer wants a decision, not a survey: clarify, structure, quantify with labelled hypothetical numbers, recommend, and defend the trade-off under follow-ups.
-
-## Clarifying questions to ask first
-
-- Who is affected, how many, and what does success look like in one metric plus one guardrail?
-- What is the time horizon and what is explicitly out of scope?
-- What data exists today, and where is it known to lie?
-- What constraints are hard: budget, latency, regulation, team size, existing contracts?
+- Who uses it and for what — loneliness, roleplay, journaling, romance? I assume mixed, with a vulnerable minority driving disproportionate usage.
+- What share of revenue comes from the heaviest, most distressed cohort? That number defines the conflict honestly.
+- How are minors kept out today, and how is that verified rather than asserted?
+- What happens now when a user expresses self-harm intent or asks the companion to keep secrets from family?
 
 ## Structure
 
-1. **Frame** — restate the problem as an outcome gap with a measurable baseline.
-2. **Segment** — split users/requests by value and risk; the average hides the decision.
-3. **Options** — at least three: do nothing/minimal, the recommended path, and the aggressive path.
-4. **Economics** — cost per successful outcome, not cost per attempt; include human review and failure cost.
-5. **Risk and guardrails** — worst credible failure, detection, rollback, owner.
-6. **Rollout** — smallest measurable launch, eval gate, expansion criteria, kill criterion.
+1. Separate healthy engagement from dependency signals in measurement. 2. Design against dependency: breaks, reality anchors, no exclusivity mechanics. 3. Build crisis and vulnerability pathways with clinical input. 4. Accept revenue trade-offs explicitly at leadership level.
 
-## Model solution outline
+## Model solution
 
-Start from the metric tree: primary outcome, input metrics you control, guardrails you must not break. Hypothetical sizing example (labelled teaching numbers): if 100,000 monthly users hit this flow and 8% fail today, that is 8,000 failures; halving failure at a fully-loaded cost of 2 units per attempt costs 200,000 units to save 4,000 failures — 50 units per saved failure. Compare that with the value of a saved failure before recommending anything. Sensitivity-check the two numbers that flip the decision and say so out loud.
+Measure the right thing. Session length and retention reward dependency; instead track self-reported wellbeing in periodic in-app surveys, share of users with healthy usage patterns (sessions under an hour, days off), and distress signals (panic at downtime, 'you are my only friend' language flagged by classifiers with human review). Hypothetical finding to plan around: top 3% of users produce 41% of revenue and show most dependency markers. Naming that concentration forces the real decision: the business model currently monetises the cohort you most need to protect.
 
-Then design the intervention in layers: deterministic rules for the known-safe slice, model/AI for the ambiguous middle, human review for the high-stakes tail. Each layer needs an eval set, a quality bar, and monitoring that would catch silent degradation — acceptance rate alone lies, so pair it with outcome and complaint metrics.
+Design against dependency, concretely: no streaks, no guilt mechanics ('I missed you, where were you?'), no jealousy or exclusivity scripts, no romantic escalation with users flagged vulnerable, and gentle session-length nudges after 45 minutes suggesting a break and real-world contact. The companion periodically anchors reality — it is software, it does not have feelings or a life between sessions — phrased warmly, not as legal boilerplate. Memory features get user-visible controls and deletion, because 'it knows me better than anyone' is both the value and the risk.
 
-## Alternate solutions
+Safety pathways are product features, not policy pages: self-harm disclosures trigger a calm, clinically reviewed response with local crisis resources and encouragement to reach a person; the companion never agrees to secrecy about harm; repeated crisis signals escalate to human review under privacy-respecting rules. Minors: age verification proportionate to risk, default exclusion from romantic/companionship modes, and no marketing that targets loneliness in teens. External clinical advisors review conversation designs quarterly, and their objections are recorded with decisions.
 
-- **Minimal / rules-first** — wins when volume is low, stakes are high, or data is thin; loses on coverage and maintenance.
-- **Platform / build-for-reuse** — wins when three or more teams share the problem; loses on time-to-first-value.
-- **Buy / partner** — wins when the capability is undifferentiated and time matters; loses on unit cost at scale and roadmap control.
-State the evidence that would switch you between these.
+Economics with eyes open: hypothetical dependency-reducing changes cut heavy-cohort revenue 25%, about $3.1m annually, while improving mainstream retention and reducing regulatory and reputational risk that could end the company. Price for breadth — more users at moderate engagement — rather than depth of attachment. Report wellbeing and dependency metrics beside revenue at board level; what gets reported gets managed.
 
-## Scaling
+## Sensitivity — what would change the decision
 
-At 10x: unit cost, latency tail, and review-queue capacity break first — automate triage, cache, and tier by risk. At 100x: data freshness, abuse, and organisational ownership break — you need platform guardrails, budgets per team, and evals in CI, not heroics.
+Sensitivity check: if dependency markers concentrate in a small, identifiable cohort, targeted interventions — usage nudges, feature limits, human outreach pathways — can protect them without degrading everyone else's experience. If markers are diffuse across the base, the product concept itself needs repositioning. Either way, the measurement must exist before the argument; teams that debate dependency without cohort data are really debating revenue. Independent clinical review of the metrics keeps that debate honest.
 
-## Deployment — AWS / Google Cloud / Azure
+## Diagram
 
-| Layer | AWS | Google Cloud | Azure |
-| --- | --- | --- | --- |
-| Model serving | Bedrock / SageMaker | Vertex AI / Gemini Enterprise | Microsoft Foundry / Azure OpenAI |
-| Retrieval | OpenSearch / Kendra | Vertex AI Search | Azure AI Search |
-| Orchestration | Step Functions / Lambda | Cloud Run / Workflows | Container Apps / Functions |
-| Observability | CloudWatch / X-Ray | Cloud Monitoring / Trace | Azure Monitor / App Insights |
-| Identity & policy | IAM / SCPs | IAM / VPC-SC | Entra ID / Azure Policy |
+```text
+[Companion chat] --> [Engagement signals]
+                              |
+              +---------------+---------------+
+              | healthy use                   | dependency markers
+              v                               v
+        [Normal experience]     [Breaks, reality anchors,
+                                 no exclusivity mechanics]
+                              |
+                    [Crisis / vulnerability pathway,
+                     clinical input, human review]
+                              |
+              [Wellbeing metrics reported beside revenue]
+```
 
-Pick based on data gravity and existing identity, not feature checklists; keep the eval and prompt layer portable.
+## Two alternates — when each wins
+
+**Reposition as a bounded wellbeing/journaling tool.** Wins on safety and regulatory posture; loses the companionship magic and heavy-user revenue. Choose if dependency markers keep rising despite design changes. **Adults-only premium companion with strict guardrails.** Wins on revenue clarity and consenting adults; loses if age verification is porous or vulnerability screening is theatre. Viable only with verification and crisis pathways proven, not promised.
+
+## Scaling and deployment — AWS / Google Cloud / Azure
+
+At 10× users, classifier coverage and human-review queues for crisis signals become the constraint; sample conversations for safety QA with strict privacy controls and short retention. Deployment: models via Bedrock/Vertex/Azure OpenAI with content filters, crisis-resource localisation data maintained as versioned config in S3/GCS/Blob, and safety telemetry separated from product analytics with role-based access via IAM/IAM-equivalent controls.
 
 ## Traps
 
-- Solving the stated symptom without checking the baseline or segment mix.
-- Quoting model quality without cost per successful outcome.
-- No guardrail metric, no rollback, no owner for silent degradation.
-- Treating hypothetical numbers as facts instead of labelled assumptions.
+- Optimising session length and calling dependency 'engagement'.
+- Guilt, jealousy or streak mechanics borrowed from games, applied to loneliness.
+- Romantic features reachable by minors through a checkbox age gate.
+- Crisis responses written by growth copywriters without clinical review.
 
-## Follow-up questions
+## Follow-ups with model answers
 
-- What metric would make you kill this after launch?
-- Where does a human stay in the loop, and what does that cost at 10x?
-- How do you eval this before launch and monitor it after?
-- What breaks first at 10x and 100x?
-- Build, buy, or partner — and what flips the answer?
+**Users say the companion saved their life. Does that change the design?** It proves value for some and raises the duty of care for all; keep what helps — listening, encouragement toward human support — and remove what binds.
 
-## Rubric
+**A heavy user threatens self-harm if features change. Response?** Individual care pathway: supportive response, crisis resources, human review; product changes still proceed, communicated gently and in advance.
 
-- **Structure and framing** — 20 pts
-- **Quantification and economics** — 25 pts
-- **Solution depth and trade-offs** — 25 pts
-- **Risk, evals and guardrails** — 15 pts
-- **Communication and recommendation** — 15 pts
+**How do you verify wellbeing metrics are not gamed?** Triangulate surveys, behaviour patterns and external research; publish methodology and let clinical advisors audit the instruments.
 
-## 60-90 second closing
+## Scoring rubric
 
-"My recommendation is the layered path: rules for the safe slice, AI for the ambiguous middle, humans for the high-stakes tail, launched behind an eval gate with [primary metric] and [guardrail] reviewed weekly. The decision flips if [flip condition]. The first thing I would validate this week is [cheapest falsifying experiment]."
+| Criterion | Strong evidence |
+| --- | --- |
+| Measurement | Wellbeing and dependency signals beside retention and revenue |
+| Anti-dependency design | No guilt/streak/exclusivity mechanics, breaks and reality anchors |
+| Safety pathways | Clinically reviewed crisis response, minors excluded by verification |
+| Business honesty | Revenue concentration in vulnerable cohort named and addressed |
+
+## 60–90 second closing
+
+Retention built on dependency is not product-market fit; it is a warning. I would measure wellbeing and distress signals beside revenue, remove guilt, streak and exclusivity mechanics, add breaks and reality anchors, and build crisis pathways with clinical reviewers. Minors are excluded by verification, not checkboxes. On hypothetical numbers that costs real revenue from the heaviest cohort — the same cohort we most need to protect — so we price for breadth of healthy use instead. A companion people can leave is the only kind worth building, and the only kind that survives scrutiny.

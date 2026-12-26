@@ -62,7 +62,7 @@
 <li><a href='0046-the-ai-companion-users-cannot-quit.html'>The AI companion users cannot quit</a></li>
 <li><a href='0047-clinical-documentation-copilot-in-hospitals.html'>Clinical documentation copilot in hospitals</a></li>
 <li><a href='0048-ai-answers-eat-your-ad-business.html'>AI answers eat your ad business</a></li>
-<li><a href='0049-evaluating-agents-by-trajectory-not-just-outcome.html'>Evaluating agents by trajectory, not just outcome</a></li>
+<li><a href='0049-evaluating-agents-by-trajectory-not-just-outcome.html'>Evaluating agents by trajectory not just outcome</a></li>
 <li><a href='0050-capstone-your-first-year-as-ai-pm-payments.html'>Capstone: your first year as AI PM, payments</a></li>
 </ul></details>
 <details class='nav-group'><summary>Forward Deployed PM<span class='count'>10</span></summary><ul>
@@ -83,73 +83,82 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="automating-accounts-payable-with-an-agent">Automating accounts payable with an agent</h1>
-<blockquote>Company numbers are hypothetical teaching data, not internal or leaked figures.</blockquote>
-<h2 id="prompt">Prompt</h2>
-<p>You are the AI product management lead facing this situation: <strong>Automating accounts payable with an agent</strong>. The interviewer wants a decision, not a survey: clarify, structure, quantify with labelled hypothetical numbers, recommend, and defend the trade-off under follow-ups.</p>
-<h2 id="clarifying-questions-to-ask-first">Clarifying questions to ask first</h2>
+<blockquote>All company numbers below are hypothetical teaching data, invented for this case.</blockquote>
+<h2 id="prompt-objective-and-constraints">Prompt, objective and constraints</h2>
+<p>Automate accounts payable with an AI agent: invoice intake, matching to purchase orders, approval routing, payment scheduling. Objective: cut cost per invoice and cycle time without increasing erroneous or fraudulent payments. Constraints: financial controls and audit requirements, supplier diversity (PDFs, portals, email), segregation of duties, month-end peaks.</p>
+<h2 id="clarifying-questions">Clarifying questions</h2>
 <ul>
-<li>Who is affected, how many, and what does success look like in one metric plus one guardrail?</li>
-<li>What is the time horizon and what is explicitly out of scope?</li>
-<li>What data exists today, and where is it known to lie?</li>
-<li>What constraints are hard: budget, latency, regulation, team size, existing contracts?</li>
+<li>Invoice volume, formats, languages, and current cost/cycle time?</li>
+<li>Match types: 2-way/3-way match, tolerance thresholds, exception rate today?</li>
+<li>Fraud history: duplicate payments, bank-detail change scams?</li>
+<li>ERP landscape and approval policies by amount/department?</li>
+<li>What must remain human for control/audit reasons?</li>
 </ul>
 <h2 id="structure">Structure</h2>
 <ol>
-<li><strong>Frame</strong> — restate the problem as an outcome gap with a measurable baseline.</li>
-<li><strong>Segment</strong> — split users/requests by value and risk; the average hides the decision.</li>
-<li><strong>Options</strong> — at least three: do nothing/minimal, the recommended path, and the aggressive path.</li>
-<li><strong>Economics</strong> — cost per successful outcome, not cost per attempt; include human review and failure cost.</li>
-<li><strong>Risk and guardrails</strong> — worst credible failure, detection, rollback, owner.</li>
-<li><strong>Rollout</strong> — smallest measurable launch, eval gate, expansion criteria, kill criterion.</li>
+<li>Map invoice lifecycle and exception taxonomy.</li>
+<li>Automate straight-through path; route exceptions by risk.</li>
+<li>Controls: duplicates, bank changes, segregation, audit trail.</li>
+<li>Pilot by supplier segment with finance-owned gates.</li>
 </ol>
-<h2 id="model-solution-outline">Model solution outline</h2>
-<p>Start from the metric tree: primary outcome, input metrics you control, guardrails you must not break. Hypothetical sizing example (labelled teaching numbers): if 100,000 monthly users hit this flow and 8% fail today, that is 8,000 failures; halving failure at a fully-loaded cost of 2 units per attempt costs 200,000 units to save 4,000 failures — 50 units per saved failure. Compare that with the value of a saved failure before recommending anything. Sensitivity-check the two numbers that flip the decision and say so out loud.</p>
-<p>Then design the intervention in layers: deterministic rules for the known-safe slice, model/AI for the ambiguous middle, human review for the high-stakes tail. Each layer needs an eval set, a quality bar, and monitoring that would catch silent degradation — acceptance rate alone lies, so pair it with outcome and complaint metrics.</p>
-<h2 id="alternate-solutions">Alternate solutions</h2>
+<h2 id="model-solution">Model solution</h2>
+<p>Hypothetical baseline: 80,000 invoices/month, cost $7.50/invoice fully loaded, cycle time 9 days, exception rate 32%, duplicate payment rate 0.4% (320 invoices, average $1,800 → $576k/month at risk, most recovered slowly). Target: straight-through processing (STP) 70%, cost $2.20/invoice, cycle 2 days, duplicates near zero.</p>
+<p>Agent design by stage:</p>
 <ul>
-<li><strong>Minimal / rules-first</strong> — wins when volume is low, stakes are high, or data is thin; loses on coverage and maintenance.</li>
-<li><strong>Platform / build-for-reuse</strong> — wins when three or more teams share the problem; loses on time-to-first-value.</li>
-<li><strong>Buy / partner</strong> — wins when the capability is undifferentiated and time matters; loses on unit cost at scale and roadmap control.</li>
+<li><strong>Intake/extraction:</strong> email/portal/PDF ingestion; OCR + LLM extraction of vendor, amounts, tax, PO number, line items; confidence per field; supplier master matching with fuzzy logic.</li>
+<li><strong>Validation:</strong> arithmetic checks, tax rules by jurisdiction, PO/goods-receipt 3-way match within tolerances (hypothetical ±2% or $25), duplicate detection on vendor+amount+date+invoice number variants.</li>
+<li><strong>Risk screening:</strong> bank-detail changes flagged and verified out-of-band (callback to known number) — the classic invoice-fraud vector; new supplier + large amount + urgency language escalates.</li>
+<li><strong>Approval routing:</strong> policy engine by amount/cost centre; approvers get one-click approve with exception summary, not raw PDFs.</li>
+<li><strong>Payment scheduling:</strong> optimise for due dates and early-payment discounts; agent proposes, treasury rules dispose.</li>
 </ul>
-<p>State the evidence that would switch you between these.</p>
-<h2 id="scaling">Scaling</h2>
-<p>At 10x: unit cost, latency tail, and review-queue capacity break first — automate triage, cache, and tier by risk. At 100x: data freshness, abuse, and organisational ownership break — you need platform guardrails, budgets per team, and evals in CI, not heroics.</p>
-<h2 id="deployment-aws-google-cloud-azure">Deployment — AWS / Google Cloud / Azure</h2>
-<div class='table-wrap'><table><thead><tr><th>Layer</th><th>AWS</th><th>Google Cloud</th><th>Azure</th></tr></thead><tbody>
-<tr><td>Model serving</td><td>Bedrock / SageMaker</td><td>Vertex AI / Gemini Enterprise</td><td>Microsoft Foundry / Azure OpenAI</td></tr>
-<tr><td>Retrieval</td><td>OpenSearch / Kendra</td><td>Vertex AI Search</td><td>Azure AI Search</td></tr>
-<tr><td>Orchestration</td><td>Step Functions / Lambda</td><td>Cloud Run / Workflows</td><td>Container Apps / Functions</td></tr>
-<tr><td>Observability</td><td>CloudWatch / X-Ray</td><td>Cloud Monitoring / Trace</td><td>Azure Monitor / App Insights</td></tr>
-<tr><td>Identity &amp; policy</td><td>IAM / SCPs</td><td>IAM / VPC-SC</td><td>Entra ID / Azure Policy</td></tr>
-</tbody></table></div>
-<p>Pick based on data gravity and existing identity, not feature checklists; keep the eval and prompt layer portable.</p>
+<p>Autonomy tiers: auto-approve only matched, low-risk invoices under threshold (hypothetical $5,000, known supplier, clean history); human approval above threshold or any exception; never auto-approve bank changes. Every decision logs extracted fields, confidences, rules fired, approver — auditors get a trail, not a shrug.</p>
+<p>Economics (hypothetical): STP 70% saves (7.50−2.20) × 80,000 ≈ $424k/month at full run; early-payment discounts captured on 10% of spend at 1% ≈ meaningful extra; duplicate prevention protects ~$500k/month exposure. Pilot: top 50 suppliers (60% volume, cleanest formats) for 6 weeks; gates: extraction field accuracy ≥99% on amounts, STP ≥60% in pilot, zero erroneous payments, auditor sign-off on trail.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>[Invoice: email/portal/PDF] --&gt; [OCR + LLM extraction, field confidence]
+                                        |
+                              [Validation: arithmetic, tax,
+                               3-way PO match, duplicates]
+                                        |
+                    +-------------------+-------------------+
+                    | clean, low-risk   | exception / bank change
+                    v                   v
+             [Auto-approve STP]  [Human approval; out-of-band
+                                  callback for bank details]
+                    |                   |
+                    +---------+---------+
+                              v
+                    [Payment scheduling + audit trail]</code></pre>
+<h2 id="two-alternates-and-when-each-wins">Two alternates, and when each wins</h2>
+<ul>
+<li><strong>Rules + OCR only, no agent.</strong> Wins if invoices are highly standardised and exceptions rare; loses on format diversity and exception reasoning.</li>
+<li><strong>Outsource AP to a BPO.</strong> Wins for speed without building; loses data, control, and margin, and fraud controls vary.</li>
+</ul>
+<h2 id="metrics-and-guardrails">Metrics and guardrails</h2>
+<p>STP rate, cost per invoice, cycle time, exception rate by type, duplicate payments, erroneous payment rate (zero tolerance), discount capture, supplier query volume. Guardrails: bank-change verification, segregation of duties, audit-trail completeness.</p>
+<h2 id="scaling-and-deployment-aws-gcp-azure">Scaling and deployment — AWS / GCP / Azure</h2>
+<p>Document AI plus LLM: AWS Textract + Bedrock, GCP Document AI + Vertex AI, Azure Document Intelligence + Azure OpenAI; ERP integration (SAP/Oracle/NetSuite) and identity/approval workflow matter more. Financial data: encryption, region pinning, retention per audit law.</p>
 <h2 id="traps">Traps</h2>
 <ul>
-<li>Solving the stated symptom without checking the baseline or segment mix.</li>
-<li>Quoting model quality without cost per successful outcome.</li>
-<li>No guardrail metric, no rollback, no owner for silent degradation.</li>
-<li>Treating hypothetical numbers as facts instead of labelled assumptions.</li>
+<li>Optimising STP rate by loosening tolerances into error/fraud.</li>
+<li>Auto-approving bank-detail changes — the fraud door.</li>
+<li>Extraction accuracy averaged; amount fields need near-perfection.</li>
+<li>No supplier onboarding to structured formats (e-invoicing) long term.</li>
+<li>Auditors consulted after build, not before.</li>
 </ul>
-<h2 id="follow-up-questions">Follow-up questions</h2>
-<ul>
-<li>What metric would make you kill this after launch?</li>
-<li>Where does a human stay in the loop, and what does that cost at 10x?</li>
-<li>How do you eval this before launch and monitor it after?</li>
-<li>What breaks first at 10x and 100x?</li>
-<li>Build, buy, or partner — and what flips the answer?</li>
-</ul>
-<h2 id="rubric">Rubric</h2>
-<ul>
-<li><strong>Structure and framing</strong> — 20 pts</li>
-<li><strong>Quantification and economics</strong> — 25 pts</li>
-<li><strong>Solution depth and trade-offs</strong> — 25 pts</li>
-<li><strong>Risk, evals and guardrails</strong> — 15 pts</li>
-<li><strong>Communication and recommendation</strong> — 15 pts</li>
-</ul>
-<h2 id="60-90-second-closing">60-90 second closing</h2>
-<p>"My recommendation is the layered path: rules for the safe slice, AI for the ambiguous middle, humans for the high-stakes tail, launched behind an eval gate with [primary metric] and [guardrail] reviewed weekly. The decision flips if [flip condition]. The first thing I would validate this week is [cheapest falsifying experiment]."</p></article><nav class='pager'><a href='0016-a-copilot-sales-reps-actually-open.html'>&larr; A copilot sales reps actually open</a><a class='next' href='0018-experiment-design-when-ai-affects-everyone.html'>Experiment design when AI affects everyone &rarr;</a></nav>
+<h2 id="follow-ups-with-answers">Follow-ups, with answers</h2>
+<p><strong>Finance fears loss of control.</strong> Autonomy tiers, thresholds, full audit trail, pilot gates owned by Finance; agent proposes, policy disposes.</p>
+<p><strong>Supplier sends handwritten invoice.</strong> Low-confidence extraction routes to human with pre-filled fields; still faster than today.</p>
+<p><strong>Duplicate with different invoice number.</strong> Fuzzy matching on amount/date/vendor/bank account catches variants; flag for review.</p>
+<p><strong>Month-end peak 3× volume.</strong> Elastic processing, priority queue by due date, approver nudges; STP path has no human bottleneck.</p>
+<h2 id="rollout-and-decision-timeline">Rollout and decision timeline</h2>
+<p>Month 1: exception taxonomy from current AP data, supplier master cleanup, and control design reviewed by Finance and auditors before build. Months 2–3: pilot top 50 suppliers with extraction, matching, and approval routing; human approval on everything while accuracy is measured, then autonomy tiers enabled category by category. Gate: amount-field accuracy at or above 99%, STP at or above 60% in pilot, zero erroneous payments, audit trail signed off. Months 4–6: expand supplier waves, push structured e-invoicing for top suppliers, and capture early-payment discounts where treasury policy allows. Sensitivity: if exception rate is driven by missing purchase orders rather than invoice formats, the fix is procurement discipline upstream, and agent scope must include PO-compliance nudges. Supplier communication is part of rollout; confused suppliers sending duplicates can erase automation gains.</p>
+<p>A final sensitivity worth stating: if straight-through processing reaches only 50% instead of 70%, savings fall to roughly $300k a month at hypothetical volumes — still compelling, but approver capacity and exception-team staffing must be planned for that case, not the optimistic one. Conversely, if extraction accuracy on amounts cannot reach 99% for a supplier segment, that segment stays human-reviewed however attractive its volume looks; one erroneous payment erases months of per-invoice savings and, worse, finance trust in the programme. The pilot therefore reports STP and accuracy jointly by supplier, never as blended averages.</p>
+<h2 id="rubric-100">Rubric (/100)</h2>
+<p>Lifecycle/exception mapping 20 · autonomy tiers and controls 30 · fraud prevention 20 · quantified economics 15 · pilot gates with Finance/audit 15.</p>
+<h2 id="60-90-second-closing">60–90 second closing</h2>
+<p>"Automate the straight-through path, humanise the exceptions, and never automate trust changes. Hypothetically, 80,000 invoices a month at $7.50 each: extraction with per-field confidence, three-way matching within tolerance, duplicate detection, and policy-based approval routing gets straight-through processing to 70% and cost near $2.20 — about $424k a month saved. Auto-approval only for matched, known-supplier invoices under threshold; bank-detail changes always verified out-of-band, because that is where invoice fraud lives. Pilot on the top fifty suppliers with Finance-owned gates: 99% amount accuracy, zero erroneous payments, auditor-approved trail. Then scale supplier by supplier."</p></article><nav class='pager'><a href='0016-a-copilot-sales-reps-actually-open.html'>&larr; A copilot sales reps actually open</a><a class='next' href='0018-experiment-design-when-ai-affects-everyone.html'>Experiment design when AI affects everyone &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#clarifying-questions-to-ask-first'>Clarifying questions to ask first</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution-outline'>Model solution outline</a><a class='toc-2' href='#alternate-solutions'>Alternate solutions</a><a class='toc-2' href='#scaling'>Scaling</a><a class='toc-2' href='#deployment-aws-google-cloud-azure'>Deployment — AWS / Google Cloud / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-up-questions'>Follow-up questions</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#60-90-second-closing'>60-90 second closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt-objective-and-constraints'>Prompt, objective and constraints</a><a class='toc-2' href='#clarifying-questions'>Clarifying questions</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution'>Model solution</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#two-alternates-and-when-each-wins'>Two alternates, and when each wins</a><a class='toc-2' href='#metrics-and-guardrails'>Metrics and guardrails</a><a class='toc-2' href='#scaling-and-deployment-aws-gcp-azure'>Scaling and deployment — AWS / GCP / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-ups-with-answers'>Follow-ups, with answers</a><a class='toc-2' href='#rollout-and-decision-timeline'>Rollout and decision timeline</a><a class='toc-2' href='#rubric-100'>Rubric (/100)</a><a class='toc-2' href='#60-90-second-closing'>60–90 second closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

@@ -62,7 +62,7 @@
 <li><a href='0046-the-ai-companion-users-cannot-quit.html'>The AI companion users cannot quit</a></li>
 <li><a href='0047-clinical-documentation-copilot-in-hospitals.html'>Clinical documentation copilot in hospitals</a></li>
 <li><a href='0048-ai-answers-eat-your-ad-business.html'>AI answers eat your ad business</a></li>
-<li><a href='0049-evaluating-agents-by-trajectory-not-just-outcome.html'>Evaluating agents by trajectory, not just outcome</a></li>
+<li><a href='0049-evaluating-agents-by-trajectory-not-just-outcome.html'>Evaluating agents by trajectory not just outcome</a></li>
 <li><a href='0050-capstone-your-first-year-as-ai-pm-payments.html'>Capstone: your first year as AI PM, payments</a></li>
 </ul></details>
 <details class='nav-group'><summary>Forward Deployed PM<span class='count'>10</span></summary><ul>
@@ -83,73 +83,65 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="multi-agent-support-when-agents-hand-off">Multi-agent support: when agents hand off</h1>
-<blockquote>Company numbers are hypothetical teaching data, not internal or leaked figures.</blockquote>
-<h2 id="prompt">Prompt</h2>
-<p>You are the AI product management lead facing this situation: <strong>Multi-agent support: when agents hand off</strong>. The interviewer wants a decision, not a survey: clarify, structure, quantify with labelled hypothetical numbers, recommend, and defend the trade-off under follow-ups.</p>
-<h2 id="clarifying-questions-to-ask-first">Clarifying questions to ask first</h2>
+<h2 id="prompt-objective-and-constraints">Prompt, objective and constraints</h2>
+<p>A support organisation runs specialist agents — billing, technical, orders — behind one chat window. Resolution looks fine in aggregate, but customers repeat themselves at every handoff, agents loop tickets between queues, and 12% of conversations need three or more transfers. You own the orchestration layer. Objective: cut transfers and repetition without losing specialisation. Constraints: regulated billing actions need verified identity, agents have different tool permissions, and human escalation must stay one tap away. Figures are hypothetical.</p>
+<h2 id="clarifying-questions-and-the-assumption-i-would-state">Clarifying questions — and the assumption I would state</h2>
 <ul>
-<li>Who is affected, how many, and what does success look like in one metric plus one guardrail?</li>
-<li>What is the time horizon and what is explicitly out of scope?</li>
-<li>What data exists today, and where is it known to lie?</li>
-<li>What constraints are hard: budget, latency, regulation, team size, existing contracts?</li>
+<li>What share of contacts genuinely need two specialisms versus being misrouted once? I assume misrouting dominates, which points at the router, not the specialists.</li>
+<li>What context may pass between agents — full transcript, summary, verified identity state? Privacy and token cost both bite.</li>
+<li>Who owns the conversation when agents disagree? Without a named owner, loops are inevitable.</li>
+<li>What is a resolved contact worth, and what does a transfer cost in handle time and CSAT?</li>
 </ul>
 <h2 id="structure">Structure</h2>
 <ol>
-<li><strong>Frame</strong> — restate the problem as an outcome gap with a measurable baseline.</li>
-<li><strong>Segment</strong> — split users/requests by value and risk; the average hides the decision.</li>
-<li><strong>Options</strong> — at least three: do nothing/minimal, the recommended path, and the aggressive path.</li>
-<li><strong>Economics</strong> — cost per successful outcome, not cost per attempt; include human review and failure cost.</li>
-<li><strong>Risk and guardrails</strong> — worst credible failure, detection, rollback, owner.</li>
-<li><strong>Rollout</strong> — smallest measurable launch, eval gate, expansion criteria, kill criterion.</li>
+<li>Diagnose transfer reasons before redesigning. 2. Give every conversation one owner and a structured context packet. 3. Let specialists consult without transferring ownership. 4. Measure transfers, repetition and resolution jointly.</li>
 </ol>
-<h2 id="model-solution-outline">Model solution outline</h2>
-<p>Start from the metric tree: primary outcome, input metrics you control, guardrails you must not break. Hypothetical sizing example (labelled teaching numbers): if 100,000 monthly users hit this flow and 8% fail today, that is 8,000 failures; halving failure at a fully-loaded cost of 2 units per attempt costs 200,000 units to save 4,000 failures — 50 units per saved failure. Compare that with the value of a saved failure before recommending anything. Sensitivity-check the two numbers that flip the decision and say so out loud.</p>
-<p>Then design the intervention in layers: deterministic rules for the known-safe slice, model/AI for the ambiguous middle, human review for the high-stakes tail. Each layer needs an eval set, a quality bar, and monitoring that would catch silent degradation — acceptance rate alone lies, so pair it with outcome and complaint metrics.</p>
-<h2 id="alternate-solutions">Alternate solutions</h2>
-<ul>
-<li><strong>Minimal / rules-first</strong> — wins when volume is low, stakes are high, or data is thin; loses on coverage and maintenance.</li>
-<li><strong>Platform / build-for-reuse</strong> — wins when three or more teams share the problem; loses on time-to-first-value.</li>
-<li><strong>Buy / partner</strong> — wins when the capability is undifferentiated and time matters; loses on unit cost at scale and roadmap control.</li>
-</ul>
-<p>State the evidence that would switch you between these.</p>
-<h2 id="scaling">Scaling</h2>
-<p>At 10x: unit cost, latency tail, and review-queue capacity break first — automate triage, cache, and tier by risk. At 100x: data freshness, abuse, and organisational ownership break — you need platform guardrails, budgets per team, and evals in CI, not heroics.</p>
-<h2 id="deployment-aws-google-cloud-azure">Deployment — AWS / Google Cloud / Azure</h2>
-<div class='table-wrap'><table><thead><tr><th>Layer</th><th>AWS</th><th>Google Cloud</th><th>Azure</th></tr></thead><tbody>
-<tr><td>Model serving</td><td>Bedrock / SageMaker</td><td>Vertex AI / Gemini Enterprise</td><td>Microsoft Foundry / Azure OpenAI</td></tr>
-<tr><td>Retrieval</td><td>OpenSearch / Kendra</td><td>Vertex AI Search</td><td>Azure AI Search</td></tr>
-<tr><td>Orchestration</td><td>Step Functions / Lambda</td><td>Cloud Run / Workflows</td><td>Container Apps / Functions</td></tr>
-<tr><td>Observability</td><td>CloudWatch / X-Ray</td><td>Cloud Monitoring / Trace</td><td>Azure Monitor / App Insights</td></tr>
-<tr><td>Identity &amp; policy</td><td>IAM / SCPs</td><td>IAM / VPC-SC</td><td>Entra ID / Azure Policy</td></tr>
-</tbody></table></div>
-<p>Pick based on data gravity and existing identity, not feature checklists; keep the eval and prompt layer portable.</p>
+<h2 id="model-solution">Model solution</h2>
+<p>Instrument first. Hypothetical audit of 10,000 transferred conversations: 46% initial misroute, 27% genuine multi-issue, 15% permission boundary (agent could diagnose but not act), 12% loop or abandonment by an agent that hit its limits. Each cause has a different cure, so a single 'better router' programme would fix under half.</p>
+<p>Design: a thin orchestrator owns the conversation end-to-end. It classifies intent with a confidence score; below threshold it asks one disambiguating question instead of guessing. Specialists are invoked as tools — the billing specialist returns a proposed action and explanation, the orchestrator presents it — so the customer experiences one voice and never re-authenticates. When a true transfer is unavoidable (regulated action, human request), it carries a context packet: verified identity state, issue summary, actions already taken, promises made, and sentiment flag. The receiving agent's first message must reference that packet, which is testable in QA.</p>
+<p>Loops die by rule: maximum two specialist invocations per issue, then human escalation with the packet; an agent may not return a conversation to a previous owner without new information; every handoff logs a reason code from a fixed taxonomy so the audit above becomes a weekly dashboard.</p>
+<p>Economics, hypothetical: 900,000 conversations a month, 12% with 3+ transfers today, each extra transfer adding 4 minutes of customer effort and dropping CSAT by 9 points in survey data. Cutting multi-transfer conversations to 5% saves 63,000 × 8 minutes ≈ 8,400 customer-hours monthly and, if 20% of those would otherwise have escalated to a $7 human contact, roughly $88k a month in avoided escalation — against orchestrator inference of about $0.03 per conversation, $27k monthly. Resolution rate must hold or improve; a transfer cut achieved by trapping customers with the wrong agent is failure wearing a metric's clothes.</p>
+<h2 id="sensitivity-what-would-change-the-decision">Sensitivity — what would change the decision</h2>
+<p>Sensitivity check: if genuine multi-issue contacts were 60% of transfers rather than 27%, specialist-as-tool orchestration matters even more, because ownership continuity is the only way multi-issue work feels coherent. If misrouting were under 10%, router investment should shrink and permission-boundary fixes take priority. The deciding evidence is the reason-coded transfer audit, refreshed monthly, because product launches shift intent mix quickly. I would set a tripwire: any week where loop-coded transfers exceed 3% of conversations triggers orchestrator review before new specialist features ship.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>[Customer] --&gt; [Orchestrator: one conversation owner]
+                        |
+              [Structured context packet travels with case]
+                        |
+        +---------------+---------------+---------------+
+        v               v               v               v
+   [Billing        [Technical      [Retention      [Human]
+    specialist]     specialist]     specialist]     |
+        |  consult without transferring ownership   |
+        +---------------+---------------+-----------+
+                        v
+        [Transfers + repetition + resolution measured jointly]</code></pre>
+<h2 id="two-alternates-when-each-wins">Two alternates — when each wins</h2>
+<p><strong>One generalist agent with all tools.</strong> Wins on simplicity and zero handoffs; loses on permission scoping, prompt bloat and specialist accuracy for regulated actions. Viable for small catalogues of intents. <strong>Human-first triage, agents assist.</strong> Wins on trust for high-value segments; loses on cost and scale. Choose it where contact value is high and volume low — enterprise accounts, not consumer chat.</p>
+<h2 id="scaling-and-deployment-aws-google-cloud-azure">Scaling and deployment — AWS / Google Cloud / Azure</h2>
+<p>At 10× volume, orchestrator latency and context-packet size dominate; summarise incrementally, cache identity verification, and shard specialist capacity by queue. Deployment: Step Functions/Lambda or Bedrock Agents on AWS, Vertex AI Agent Builder with Cloud Run services on Google Cloud, Azure AI Foundry agents with Container Apps on Azure; enforce tool permissions per specialist via IAM roles, service accounts or managed identities, and log every handoff reason to CloudWatch/Cloud Logging/Azure Monitor for the weekly transfer audit.</p>
 <h2 id="traps">Traps</h2>
 <ul>
-<li>Solving the stated symptom without checking the baseline or segment mix.</li>
-<li>Quoting model quality without cost per successful outcome.</li>
-<li>No guardrail metric, no rollback, no owner for silent degradation.</li>
-<li>Treating hypothetical numbers as facts instead of labelled assumptions.</li>
+<li>Optimising transfer rate alone, incentivising agents to hoard conversations they cannot resolve.</li>
+<li>Passing raw transcripts between agents — costly, leaky, and the customer still repeats themselves.</li>
+<li>No loop breaker, so two polite agents can bounce a customer until abandonment.</li>
+<li>Specialists with overlapping tool permissions, making accountability for actions untraceable.</li>
 </ul>
-<h2 id="follow-up-questions">Follow-up questions</h2>
-<ul>
-<li>What metric would make you kill this after launch?</li>
-<li>Where does a human stay in the loop, and what does that cost at 10x?</li>
-<li>How do you eval this before launch and monitor it after?</li>
-<li>What breaks first at 10x and 100x?</li>
-<li>Build, buy, or partner — and what flips the answer?</li>
-</ul>
-<h2 id="rubric">Rubric</h2>
-<ul>
-<li><strong>Structure and framing</strong> — 20 pts</li>
-<li><strong>Quantification and economics</strong> — 25 pts</li>
-<li><strong>Solution depth and trade-offs</strong> — 25 pts</li>
-<li><strong>Risk, evals and guardrails</strong> — 15 pts</li>
-<li><strong>Communication and recommendation</strong> — 15 pts</li>
-</ul>
-<h2 id="60-90-second-closing">60-90 second closing</h2>
-<p>"My recommendation is the layered path: rules for the safe slice, AI for the ambiguous middle, humans for the high-stakes tail, launched behind an eval gate with [primary metric] and [guardrail] reviewed weekly. The decision flips if [flip condition]. The first thing I would validate this week is [cheapest falsifying experiment]."</p></article><nav class='pager'><a href='0034-hybrid-search-for-e-commerce-discovery.html'>&larr; Hybrid search for e-commerce discovery</a><a class='next' href='0036-build-an-ai-platform-or-ship-point-solutions.html'>Build an AI platform or ship point solutions? &rarr;</a></nav>
+<h2 id="follow-ups-with-model-answers">Follow-ups with model answers</h2>
+<p><strong>Router confidence is low on a new product launch's issues. Then what?</strong> Fall back to a clarifying question and a generalist path, feed those transcripts into intent taxonomy updates daily during launch, and accept higher human escalation until classification recovers.</p>
+<p><strong>A specialist proposes a refund the orchestrator should not offer. Who decides?</strong> Policy layer, not either agent: deterministic rules on amount, tenure and fraud signals approve, cap or block the action before it reaches the customer.</p>
+<p><strong>How do you test handoffs before launch?</strong> Simulated multi-issue conversations with scripted customers, scored on repetition, loop count and packet completeness, plus shadow mode on live traffic comparing proposed vs actual routing.</p>
+<h2 id="scoring-rubric">Scoring rubric</h2>
+<div class='table-wrap'><table><thead><tr><th>Criterion</th><th>Strong evidence</th></tr></thead><tbody>
+<tr><td>Diagnosis</td><td>Transfer causes split into misroute, multi-issue, permission and loop</td></tr>
+<tr><td>Orchestration</td><td>Single owner, specialists as tools, structured context packet</td></tr>
+<tr><td>Guardrails</td><td>Loop caps, reason-coded handoffs, one-tap human escalation</td></tr>
+<tr><td>Economics</td><td>Customer effort and avoided escalation vs orchestration cost</td></tr>
+</tbody></table></div>
+<h2 id="60-90-second-closing">60–90 second closing</h2>
+<p>The problem is not that specialists exist; it is that nobody owns the conversation. My design puts a thin orchestrator in charge, invokes specialists behind it, and makes any real transfer carry a context packet the next agent must visibly use. Loop caps and reason-coded handoffs turn today's anecdotes into a weekly dashboard. On hypothetical numbers, cutting multi-transfer conversations from 12% to 5% returns thousands of customer-hours a month and pays for the orchestration several times over — provided resolution holds, which is the guardrail I would watch first.</p></article><nav class='pager'><a href='0034-hybrid-search-for-e-commerce-discovery.html'>&larr; Hybrid search for e-commerce discovery</a><a class='next' href='0036-build-an-ai-platform-or-ship-point-solutions.html'>Build an AI platform or ship point solutions? &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#clarifying-questions-to-ask-first'>Clarifying questions to ask first</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution-outline'>Model solution outline</a><a class='toc-2' href='#alternate-solutions'>Alternate solutions</a><a class='toc-2' href='#scaling'>Scaling</a><a class='toc-2' href='#deployment-aws-google-cloud-azure'>Deployment — AWS / Google Cloud / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-up-questions'>Follow-up questions</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#60-90-second-closing'>60-90 second closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt-objective-and-constraints'>Prompt, objective and constraints</a><a class='toc-2' href='#clarifying-questions-and-the-assumption-i-would-state'>Clarifying questions — and the assumption I would state</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution'>Model solution</a><a class='toc-2' href='#sensitivity-what-would-change-the-decision'>Sensitivity — what would change the decision</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#two-alternates-when-each-wins'>Two alternates — when each wins</a><a class='toc-2' href='#scaling-and-deployment-aws-google-cloud-azure'>Scaling and deployment — AWS / Google Cloud / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-ups-with-model-answers'>Follow-ups with model answers</a><a class='toc-2' href='#scoring-rubric'>Scoring rubric</a><a class='toc-2' href='#60-90-second-closing'>60–90 second closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

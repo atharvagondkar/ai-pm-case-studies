@@ -62,7 +62,7 @@
 <li><a href='0046-the-ai-companion-users-cannot-quit.html'>The AI companion users cannot quit</a></li>
 <li><a href='0047-clinical-documentation-copilot-in-hospitals.html'>Clinical documentation copilot in hospitals</a></li>
 <li><a href='0048-ai-answers-eat-your-ad-business.html'>AI answers eat your ad business</a></li>
-<li><a href='0049-evaluating-agents-by-trajectory-not-just-outcome.html'>Evaluating agents by trajectory, not just outcome</a></li>
+<li><a href='0049-evaluating-agents-by-trajectory-not-just-outcome.html'>Evaluating agents by trajectory not just outcome</a></li>
 <li><a href='0050-capstone-your-first-year-as-ai-pm-payments.html'>Capstone: your first year as AI PM, payments</a></li>
 </ul></details>
 <details class='nav-group'><summary>Forward Deployed PM<span class='count'>10</span></summary><ul>
@@ -83,73 +83,60 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="selling-ai-to-a-bank-the-rfp-is-the-product">Selling AI to a bank: the RFP is the product</h1>
-<blockquote>Company numbers are hypothetical teaching data, not internal or leaked figures.</blockquote>
-<h2 id="prompt">Prompt</h2>
-<p>You are the AI product management lead facing this situation: <strong>Selling AI to a bank: the RFP is the product</strong>. The interviewer wants a decision, not a survey: clarify, structure, quantify with labelled hypothetical numbers, recommend, and defend the trade-off under follow-ups.</p>
-<h2 id="clarifying-questions-to-ask-first">Clarifying questions to ask first</h2>
+<h2 id="prompt-objective-and-constraints">Prompt, objective and constraints</h2>
+<p>You sell an AI document-processing product to banks. A top-20 bank issues an RFP: 400 questions on security, model risk, data residency, audit rights and exit terms; a pilot in a sandbox with synthetic data; procurement wants references you do not yet have. Engineering calls it bureaucracy. You own the deal strategy. Objective: win without promising what the product cannot do, and turn RFP requirements into roadmap assets reusable for the next bank. Constraints: nine-month sales cycle, competitor is an incumbent vendor, and your team is 40 people. Figures are hypothetical.</p>
+<h2 id="clarifying-questions-and-the-assumption-i-would-state">Clarifying questions — and the assumption I would state</h2>
 <ul>
-<li>Who is affected, how many, and what does success look like in one metric plus one guardrail?</li>
-<li>What is the time horizon and what is explicitly out of scope?</li>
-<li>What data exists today, and where is it known to lie?</li>
-<li>What constraints are hard: budget, latency, regulation, team size, existing contracts?</li>
+<li>Which requirements are true blockers versus scoring criteria? I assume data residency, audit logging and model-risk documentation are blockers; the rest is points.</li>
+<li>Who inside the bank owns the pain — operations, compliance, or IT? The RFP author and the budget owner are often different people.</li>
+<li>What data may the pilot touch? Synthetic-only pilots prove workflow, not accuracy on real documents.</li>
+<li>What is the contract value and expansion path? A $300k pilot and a $3m platform deal justify different concessions.</li>
 </ul>
 <h2 id="structure">Structure</h2>
 <ol>
-<li><strong>Frame</strong> — restate the problem as an outcome gap with a measurable baseline.</li>
-<li><strong>Segment</strong> — split users/requests by value and risk; the average hides the decision.</li>
-<li><strong>Options</strong> — at least three: do nothing/minimal, the recommended path, and the aggressive path.</li>
-<li><strong>Economics</strong> — cost per successful outcome, not cost per attempt; include human review and failure cost.</li>
-<li><strong>Risk and guardrails</strong> — worst credible failure, detection, rollback, owner.</li>
-<li><strong>Rollout</strong> — smallest measurable launch, eval gate, expansion criteria, kill criterion.</li>
+<li>Triage RFP items into blockers, differentiators and noise. 2. Build once for the segment: security evidence, model-risk pack, deployment options. 3. Design a pilot that can actually prove value. 4. Price the compliance burden into the deal.</li>
 </ol>
-<h2 id="model-solution-outline">Model solution outline</h2>
-<p>Start from the metric tree: primary outcome, input metrics you control, guardrails you must not break. Hypothetical sizing example (labelled teaching numbers): if 100,000 monthly users hit this flow and 8% fail today, that is 8,000 failures; halving failure at a fully-loaded cost of 2 units per attempt costs 200,000 units to save 4,000 failures — 50 units per saved failure. Compare that with the value of a saved failure before recommending anything. Sensitivity-check the two numbers that flip the decision and say so out loud.</p>
-<p>Then design the intervention in layers: deterministic rules for the known-safe slice, model/AI for the ambiguous middle, human review for the high-stakes tail. Each layer needs an eval set, a quality bar, and monitoring that would catch silent degradation — acceptance rate alone lies, so pair it with outcome and complaint metrics.</p>
-<h2 id="alternate-solutions">Alternate solutions</h2>
-<ul>
-<li><strong>Minimal / rules-first</strong> — wins when volume is low, stakes are high, or data is thin; loses on coverage and maintenance.</li>
-<li><strong>Platform / build-for-reuse</strong> — wins when three or more teams share the problem; loses on time-to-first-value.</li>
-<li><strong>Buy / partner</strong> — wins when the capability is undifferentiated and time matters; loses on unit cost at scale and roadmap control.</li>
-</ul>
-<p>State the evidence that would switch you between these.</p>
-<h2 id="scaling">Scaling</h2>
-<p>At 10x: unit cost, latency tail, and review-queue capacity break first — automate triage, cache, and tier by risk. At 100x: data freshness, abuse, and organisational ownership break — you need platform guardrails, budgets per team, and evals in CI, not heroics.</p>
-<h2 id="deployment-aws-google-cloud-azure">Deployment — AWS / Google Cloud / Azure</h2>
-<div class='table-wrap'><table><thead><tr><th>Layer</th><th>AWS</th><th>Google Cloud</th><th>Azure</th></tr></thead><tbody>
-<tr><td>Model serving</td><td>Bedrock / SageMaker</td><td>Vertex AI / Gemini Enterprise</td><td>Microsoft Foundry / Azure OpenAI</td></tr>
-<tr><td>Retrieval</td><td>OpenSearch / Kendra</td><td>Vertex AI Search</td><td>Azure AI Search</td></tr>
-<tr><td>Orchestration</td><td>Step Functions / Lambda</td><td>Cloud Run / Workflows</td><td>Container Apps / Functions</td></tr>
-<tr><td>Observability</td><td>CloudWatch / X-Ray</td><td>Cloud Monitoring / Trace</td><td>Azure Monitor / App Insights</td></tr>
-<tr><td>Identity &amp; policy</td><td>IAM / SCPs</td><td>IAM / VPC-SC</td><td>Entra ID / Azure Policy</td></tr>
-</tbody></table></div>
-<p>Pick based on data gravity and existing identity, not feature checklists; keep the eval and prompt layer portable.</p>
+<h2 id="model-solution">Model solution</h2>
+<p>Treat the RFP as market research the bank wrote for you. Hypothetical triage of 400 questions: 60 blockers (encryption, residency, access control, audit trails, subcontractor list, incident notification), 120 scoring items where evidence quality differentiates, 220 boilerplate answerable from a maintained library. The blockers overlap heavily across banks, so each one built properly — SSO/SAML, customer-managed keys, immutable audit logs, data-residency pinning, a model card with training-data provenance and known limitations — is a segment asset, not deal-specific cost. Assign an owner to the answer library; stale answers lose deals quietly.</p>
+<p>The pilot must be designed to succeed measurably. Synthetic data cannot validate extraction accuracy on the bank's real document mess, so negotiate a staged pilot: synthetic for security review, then a limited production slice (one document type, one region, human-in-the-loop on every output) with success criteria signed in advance — hypothetical: ≥97% field-level accuracy on the agreed set, processing time under 4 minutes versus 2 days manual, full audit trail per document. Pre-agreed criteria protect you from 'the pilot felt inconclusive' and protect the bank from vendor theatre.</p>
+<p>Economics: hypothetical deal $850k ARR at full rollout, pilot $120k. Compliance build-out attributable to banking — residency, audit, model-risk pack — costs roughly 2 engineer-quarters plus $90k/year in audit and certification. That pays back if it wins this bank or credibly contests the next three; it does not pay back as bespoke work for one logo. So every concession gets the test: would we build this for the segment? If yes, roadmap it; if no, price it as professional services or decline it in writing with a reason. Banks respect a reasoned no more than a desperate yes they will audit later.</p>
+<p>Against the incumbent, do not fight on feature count. Win on the wedge: the document type where their accuracy or cycle time visibly fails, a pilot measured in weeks, and references from adjacent regulated industries while bank references build. Contract terms to settle early: audit rights scope, data-use prohibition for training, exit/data-return, and liability caps proportionate to fees — late-stage legal surprises kill more bank deals than product gaps.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>[Bank RFP] --&gt; [Triage: blockers | differentiators | noise]
+                        |
+        [Build once for segment: security evidence, model-risk pack,
+         single-tenant / VPC deployment, audit export]
+                        |
+        [Staged pilot: synthetic --&gt; limited production slice,
+         human-in-loop, signed success criteria]
+                        |
+        [Price compliance burden] --&gt; [Win bank 1, contest banks 2-4]</code></pre>
+<h2 id="two-alternates-when-each-wins">Two alternates — when each wins</h2>
+<p><strong>Partner with an incumbent or systems integrator.</strong> Wins on trust, procurement fast-tracks and existing master agreements; loses margin and direct customer learning. Choose when two RFP cycles stall at vendor-risk review. <strong>Sell to smaller banks and credit unions first.</strong> Wins on faster cycles and reference building; loses on deal size and may not satisfy top-20 reference demands. Often the right sequencing, not a consolation prize.</p>
+<h2 id="scaling-and-deployment-aws-google-cloud-azure">Scaling and deployment — AWS / Google Cloud / Azure</h2>
+<p>Deployment is a sales feature in banking: offer single-tenant or VPC/VNet-isolated deployment in the customer's cloud — AWS PrivateLink with customer-managed KMS keys, Google Cloud VPC-SC with CMEK, Azure Private Link with customer-managed keys in Key Vault — plus region pinning, immutable audit export to the bank's SIEM, and model-version pinning with change notification. Keep the application portable across the three so the bank's cloud choice never becomes your blocker.</p>
 <h2 id="traps">Traps</h2>
 <ul>
-<li>Solving the stated symptom without checking the baseline or segment mix.</li>
-<li>Quoting model quality without cost per successful outcome.</li>
-<li>No guardrail metric, no rollback, no owner for silent degradation.</li>
-<li>Treating hypothetical numbers as facts instead of labelled assumptions.</li>
+<li>Answering 400 questions with marketing prose; bank reviewers score evidence, not adjectives.</li>
+<li>Promising roadmap items as existing features — model-risk teams verify, and trust does not recover.</li>
+<li>A synthetic-data pilot with no path to real documents or signed success criteria.</li>
+<li>Building one bank's bespoke workflow free, then discovering it sells to nobody else.</li>
 </ul>
-<h2 id="follow-up-questions">Follow-up questions</h2>
-<ul>
-<li>What metric would make you kill this after launch?</li>
-<li>Where does a human stay in the loop, and what does that cost at 10x?</li>
-<li>How do you eval this before launch and monitor it after?</li>
-<li>What breaks first at 10x and 100x?</li>
-<li>Build, buy, or partner — and what flips the answer?</li>
-</ul>
-<h2 id="rubric">Rubric</h2>
-<ul>
-<li><strong>Structure and framing</strong> — 20 pts</li>
-<li><strong>Quantification and economics</strong> — 25 pts</li>
-<li><strong>Solution depth and trade-offs</strong> — 25 pts</li>
-<li><strong>Risk, evals and guardrails</strong> — 15 pts</li>
-<li><strong>Communication and recommendation</strong> — 15 pts</li>
-</ul>
-<h2 id="60-90-second-closing">60-90 second closing</h2>
-<p>"My recommendation is the layered path: rules for the safe slice, AI for the ambiguous middle, humans for the high-stakes tail, launched behind an eval gate with [primary metric] and [guardrail] reviewed weekly. The decision flips if [flip condition]. The first thing I would validate this week is [cheapest falsifying experiment]."</p></article><nav class='pager'><a href='0038-red-teaming-as-a-launch-gate.html'>&larr; Red-teaming as a launch gate</a><a class='next' href='0040-your-moat-when-models-commoditise.html'>Your moat when models commoditise &rarr;</a></nav>
+<h2 id="follow-ups-with-model-answers">Follow-ups with model answers</h2>
+<p><strong>Procurement demands unlimited liability. Response?</strong> Counter with caps tied to fees, carve-outs for data breach, and insurance evidence; escalate early with your champion rather than at signature week.</p>
+<p><strong>The bank wants to train on its data exclusively. Accept?</strong> Offer tenant-isolated fine-tuning with clear ownership and deletion terms, priced accordingly; never quietly pool their data into the shared model.</p>
+<p><strong>Security review stalls for months. Move it how?</strong> Give the reviewer a named counterpart, a evidence room with current artefacts, and weekly 30-minute unblock sessions; silence is what stalls, not scrutiny.</p>
+<h2 id="scoring-rubric">Scoring rubric</h2>
+<div class='table-wrap'><table><thead><tr><th>Criterion</th><th>Strong evidence</th></tr></thead><tbody>
+<tr><td>RFP triage</td><td>Blockers, differentiators and boilerplate separated; answers maintained as assets</td></tr>
+<tr><td>Pilot design</td><td>Staged data access with signed, measurable success criteria</td></tr>
+<tr><td>Segment economics</td><td>Compliance build justified across banks, bespoke work priced or declined</td></tr>
+<tr><td>Contract foresight</td><td>Audit, training-data, exit and liability settled early</td></tr>
+</tbody></table></div>
+<h2 id="60-90-second-closing">60–90 second closing</h2>
+<p>In banking, the RFP is not friction around the product; it is a specification of the product. I would triage its 400 questions into blockers we build once for the segment, scoring items where evidence wins, and boilerplate we answer from a maintained library. The pilot gets staged data access and success criteria signed before it starts, and every concession must pass the segment test or be priced. On hypothetical numbers, an $850k deal justifies the compliance build if it contests the next three banks too. Win the wedge, prove it in weeks, and let the paperwork become your moat.</p></article><nav class='pager'><a href='0038-red-teaming-as-a-launch-gate.html'>&larr; Red-teaming as a launch gate</a><a class='next' href='0040-your-moat-when-models-commoditise.html'>Your moat when models commoditise &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#clarifying-questions-to-ask-first'>Clarifying questions to ask first</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution-outline'>Model solution outline</a><a class='toc-2' href='#alternate-solutions'>Alternate solutions</a><a class='toc-2' href='#scaling'>Scaling</a><a class='toc-2' href='#deployment-aws-google-cloud-azure'>Deployment — AWS / Google Cloud / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-up-questions'>Follow-up questions</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#60-90-second-closing'>60-90 second closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt-objective-and-constraints'>Prompt, objective and constraints</a><a class='toc-2' href='#clarifying-questions-and-the-assumption-i-would-state'>Clarifying questions — and the assumption I would state</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution'>Model solution</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#two-alternates-when-each-wins'>Two alternates — when each wins</a><a class='toc-2' href='#scaling-and-deployment-aws-google-cloud-azure'>Scaling and deployment — AWS / Google Cloud / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-ups-with-model-answers'>Follow-ups with model answers</a><a class='toc-2' href='#scoring-rubric'>Scoring rubric</a><a class='toc-2' href='#60-90-second-closing'>60–90 second closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

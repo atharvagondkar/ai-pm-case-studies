@@ -62,7 +62,7 @@
 <li><a href='0046-the-ai-companion-users-cannot-quit.html'>The AI companion users cannot quit</a></li>
 <li><a href='0047-clinical-documentation-copilot-in-hospitals.html'>Clinical documentation copilot in hospitals</a></li>
 <li><a href='0048-ai-answers-eat-your-ad-business.html'>AI answers eat your ad business</a></li>
-<li><a href='0049-evaluating-agents-by-trajectory-not-just-outcome.html'>Evaluating agents by trajectory, not just outcome</a></li>
+<li><a href='0049-evaluating-agents-by-trajectory-not-just-outcome.html'>Evaluating agents by trajectory not just outcome</a></li>
 <li><a href='0050-capstone-your-first-year-as-ai-pm-payments.html'>Capstone: your first year as AI PM, payments</a></li>
 </ul></details>
 <details class='nav-group' open><summary>Forward Deployed PM<span class='count'>10</span></summary><ul>
@@ -83,73 +83,68 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="fdpm-turning-field-evidence-into-roadmap-and-playbook">FDPM: turning field evidence into roadmap and playbook</h1>
-<blockquote>Company numbers are hypothetical teaching data, not internal or leaked figures.</blockquote>
-<h2 id="prompt">Prompt</h2>
-<p>You are the AI product management lead facing this situation: <strong>FDPM: turning field evidence into roadmap and playbook</strong>. The interviewer wants a decision, not a survey: clarify, structure, quantify with labelled hypothetical numbers, recommend, and defend the trade-off under follow-ups.</p>
-<h2 id="clarifying-questions-to-ask-first">Clarifying questions to ask first</h2>
+<h2 id="prompt-objective-and-constraints">Prompt, objective and constraints</h2>
+<p>After a year of deployments, your pods have deep field knowledge: which features customers actually use, where implementations stall, what every security review asks. It lives in heads and chat threads. Product leadership wants roadmap input; new pods reinvent solutions. You own converting field evidence into roadmap and playbook. Objective: a system that captures, weights and acts on deployment evidence without turning pods into report writers. Constraints: customer confidentiality, anecdote bias toward loud accounts, and roadmap capacity for maybe a third of requests. Figures are hypothetical.</p>
+<h2 id="clarifying-questions-and-the-assumption-i-would-state">Clarifying questions — and the assumption I would state</h2>
 <ul>
-<li>Who is affected, how many, and what does success look like in one metric plus one guardrail?</li>
-<li>What is the time horizon and what is explicitly out of scope?</li>
-<li>What data exists today, and where is it known to lie?</li>
-<li>What constraints are hard: budget, latency, regulation, team size, existing contracts?</li>
+<li>What evidence exists today — tickets, eval results, bespoke-request logs, win/loss notes — and what is pure anecdote? I assume logs exist but are unaggregated.</li>
+<li>How do we weight evidence: revenue, frequency across customers, severity, strategic fit?</li>
+<li>What must never leave a customer's boundary, and how is evidence anonymised?</li>
+<li>Who decides roadmap trade-offs, and how do pods learn what happened to their input?</li>
 </ul>
 <h2 id="structure">Structure</h2>
 <ol>
-<li><strong>Frame</strong> — restate the problem as an outcome gap with a measurable baseline.</li>
-<li><strong>Segment</strong> — split users/requests by value and risk; the average hides the decision.</li>
-<li><strong>Options</strong> — at least three: do nothing/minimal, the recommended path, and the aggressive path.</li>
-<li><strong>Economics</strong> — cost per successful outcome, not cost per attempt; include human review and failure cost.</li>
-<li><strong>Risk and guardrails</strong> — worst credible failure, detection, rollback, owner.</li>
-<li><strong>Rollout</strong> — smallest measurable launch, eval gate, expansion criteria, kill criterion.</li>
+<li>Capture evidence at the moment of work, in structured form. 2. Aggregate across customers with explicit weighting. 3. Convert patterns into roadmap items or playbook updates. 4. Close the loop with pods and customers on decisions.</li>
 </ol>
-<h2 id="model-solution-outline">Model solution outline</h2>
-<p>Start from the metric tree: primary outcome, input metrics you control, guardrails you must not break. Hypothetical sizing example (labelled teaching numbers): if 100,000 monthly users hit this flow and 8% fail today, that is 8,000 failures; halving failure at a fully-loaded cost of 2 units per attempt costs 200,000 units to save 4,000 failures — 50 units per saved failure. Compare that with the value of a saved failure before recommending anything. Sensitivity-check the two numbers that flip the decision and say so out loud.</p>
-<p>Then design the intervention in layers: deterministic rules for the known-safe slice, model/AI for the ambiguous middle, human review for the high-stakes tail. Each layer needs an eval set, a quality bar, and monitoring that would catch silent degradation — acceptance rate alone lies, so pair it with outcome and complaint metrics.</p>
-<h2 id="alternate-solutions">Alternate solutions</h2>
-<ul>
-<li><strong>Minimal / rules-first</strong> — wins when volume is low, stakes are high, or data is thin; loses on coverage and maintenance.</li>
-<li><strong>Platform / build-for-reuse</strong> — wins when three or more teams share the problem; loses on time-to-first-value.</li>
-<li><strong>Buy / partner</strong> — wins when the capability is undifferentiated and time matters; loses on unit cost at scale and roadmap control.</li>
-</ul>
-<p>State the evidence that would switch you between these.</p>
-<h2 id="scaling">Scaling</h2>
-<p>At 10x: unit cost, latency tail, and review-queue capacity break first — automate triage, cache, and tier by risk. At 100x: data freshness, abuse, and organisational ownership break — you need platform guardrails, budgets per team, and evals in CI, not heroics.</p>
-<h2 id="deployment-aws-google-cloud-azure">Deployment — AWS / Google Cloud / Azure</h2>
-<div class='table-wrap'><table><thead><tr><th>Layer</th><th>AWS</th><th>Google Cloud</th><th>Azure</th></tr></thead><tbody>
-<tr><td>Model serving</td><td>Bedrock / SageMaker</td><td>Vertex AI / Gemini Enterprise</td><td>Microsoft Foundry / Azure OpenAI</td></tr>
-<tr><td>Retrieval</td><td>OpenSearch / Kendra</td><td>Vertex AI Search</td><td>Azure AI Search</td></tr>
-<tr><td>Orchestration</td><td>Step Functions / Lambda</td><td>Cloud Run / Workflows</td><td>Container Apps / Functions</td></tr>
-<tr><td>Observability</td><td>CloudWatch / X-Ray</td><td>Cloud Monitoring / Trace</td><td>Azure Monitor / App Insights</td></tr>
-<tr><td>Identity &amp; policy</td><td>IAM / SCPs</td><td>IAM / VPC-SC</td><td>Entra ID / Azure Policy</td></tr>
-</tbody></table></div>
-<p>Pick based on data gravity and existing identity, not feature checklists; keep the eval and prompt layer portable.</p>
+<h2 id="model-solution">Model solution</h2>
+<p>Capture inside existing workflows: every bespoke request, security finding, eval failure pattern and adoption blocker gets a structured tag (category, customer segment, severity, revenue at stake) in the tools pods already use — five fields, thirty seconds, or it will not happen. Monthly, a rotating pod lead aggregates: hypothetical quarter yields 214 tagged items; clustering shows 38% concern data connectors, 22% audit/evidence tooling, 17% eval templates, the rest scattered. Frequency across independent customers is the signal; one loud account is an anecdote with a logo.</p>
+<p>Weight transparently: score patterns by customer count, aggregate ARR affected, severity (blocker versus annoyance) and build cost. Hypothetical result: a standard audit-evidence export requested by 9 of 12 enterprise customers, blocking 3 renewals, estimated 4 engineer-weeks — that outranks a flagship feature requested by one customer, however senior their sponsor. Publish the scoring so pods can explain decisions to customers without inventing reasons.</p>
+<p>Convert patterns two ways. Roadmap: productised capabilities (connectors, evidence export, eval harness) with field evidence attached as the business case. Playbook: deployment patterns that work — pilot scorecard template, security pre-review checklist, adoption funnel diagnostics — versioned, owned, and updated when a deployment teaches something new. Playbook entries carry evidence ('used in 7 deployments, median time-to-value 5 weeks') so new pods trust them.</p>
+<p>Close the loop quarterly: pods hear what shipped from their evidence, what was rejected and why, and customers see roadmap themes without other customers' confidential detail. Measure the system: repeat bespoke requests should fall quarter over quarter; time-to-value for new deployments should shrink; security-review surprises should approach zero. If evidence capture does not change those numbers, it is bureaucracy — simplify it.</p>
+<h2 id="sensitivity-what-would-change-the-decision">Sensitivity — what would change the decision</h2>
+<p>Sensitivity check: if deployment count is small — three customers, not twelve — frequency weighting misleads and qualitative depth matters more than counts. If evidence capture burden creeps up, participation collapses and the system selects for trivial items. Audit the capture cost itself each quarter; the mechanism must stay cheaper than the learning it produces.</p>
+<p>Finally, retire playbook entries that evidence no longer supports. A playbook that only grows becomes a museum; pruning it quarterly, with reasons recorded, keeps pods trusting what remains and signals that field evidence genuinely governs practice.</p>
+<p>Assign a named owner for the evidence system with time allocated monthly. Unowned aggregation stops within a quarter, and the organisation returns to roadmap by anecdote while believing it has a process.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>[Pod at customer] --&gt; [Capture in workflow: 5 structured fields,
+                        category | segment | severity | revenue]
+                                        |
+                    [Monthly aggregation across customers,
+                     weighted, anonymised where needed]
+                                        |
+              +-------------------------+-------------------------+
+              v                                                   v
+        [Roadmap items]                               [Playbook updates]
+              |                                                   |
+              +-------------------------+-------------------------+
+                                        v
+                    [Close loop with pods + customers on decisions]</code></pre>
+<h2 id="two-alternates-when-each-wins">Two alternates — when each wins</h2>
+<p><strong>Annual customer advisory board only.</strong> Wins on executive relationships; loses operational detail and speed. Complement, never substitute, for continuous field evidence. <strong>Let each pod optimise locally.</strong> Wins on customer intimacy; loses compounding learning and repeats expensive mistakes. Choose only for a single-customer business.</p>
+<h2 id="scaling-and-deployment-aws-google-cloud-azure">Scaling and deployment — AWS / Google Cloud / Azure</h2>
+<p>Evidence systems must respect boundaries: tagged metadata aggregated in your analytics (BigQuery/Snowflake/Azure Synapse Analytics), customer-identifiable detail access-controlled, playbook and templates versioned in git and deployable into customer AWS/GCP/Azure tenancies. Anonymisation is designed in, not remembered later.</p>
 <h2 id="traps">Traps</h2>
 <ul>
-<li>Solving the stated symptom without checking the baseline or segment mix.</li>
-<li>Quoting model quality without cost per successful outcome.</li>
-<li>No guardrail metric, no rollback, no owner for silent degradation.</li>
-<li>Treating hypothetical numbers as facts instead of labelled assumptions.</li>
+<li>Roadmap by loudest sponsor, with field anecdotes as decoration.</li>
+<li>Capture forms so heavy pods stop filling them in by week three.</li>
+<li>Playbook written once, never versioned, quietly rotting.</li>
+<li>Customer-confidential detail leaking into cross-account materials.</li>
 </ul>
-<h2 id="follow-up-questions">Follow-up questions</h2>
-<ul>
-<li>What metric would make you kill this after launch?</li>
-<li>Where does a human stay in the loop, and what does that cost at 10x?</li>
-<li>How do you eval this before launch and monitor it after?</li>
-<li>What breaks first at 10x and 100x?</li>
-<li>Build, buy, or partner — and what flips the answer?</li>
-</ul>
-<h2 id="rubric">Rubric</h2>
-<ul>
-<li><strong>Structure and framing</strong> — 20 pts</li>
-<li><strong>Quantification and economics</strong> — 25 pts</li>
-<li><strong>Solution depth and trade-offs</strong> — 25 pts</li>
-<li><strong>Risk, evals and guardrails</strong> — 15 pts</li>
-<li><strong>Communication and recommendation</strong> — 15 pts</li>
-</ul>
-<h2 id="60-90-second-closing">60-90 second closing</h2>
-<p>"My recommendation is the layered path: rules for the safe slice, AI for the ambiguous middle, humans for the high-stakes tail, launched behind an eval gate with [primary metric] and [guardrail] reviewed weekly. The decision flips if [flip condition]. The first thing I would validate this week is [cheapest falsifying experiment]."</p></article><nav class='pager'><a href='0059-fdpm-handoff-to-steady-state-without-the-quality-cliff.html'>&larr; FDPM: handoff to steady state without the quality cliff</a><a class='next' href='index.html'>Home &rarr;</a></nav>
+<h2 id="follow-ups-with-model-answers">Follow-ups with model answers</h2>
+<p><strong>A strategic customer's request scores low but they threaten churn. Override?</strong> Leadership may override with eyes open: record the exception, price it as bespoke if needed, and keep the scoring honest for everything else.</p>
+<p><strong>Pods game tags to push favourite features. Control?</strong> Weight by independent customer count and verified severity; rotating aggregation ownership and spot audits keep the signal clean.</p>
+<p><strong>Playbook entries conflict with a customer's reality. Guidance?</strong> Playbook is default, not doctrine: deviations are allowed and logged, and repeated deviations rewrite the playbook.</p>
+<h2 id="scoring-rubric">Scoring rubric</h2>
+<div class='table-wrap'><table><thead><tr><th>Criterion</th><th>Strong evidence</th></tr></thead><tbody>
+<tr><td>Capture</td><td>Structured tags inside existing workflow, thirty seconds or less</td></tr>
+<tr><td>Weighting</td><td>Customer count, ARR, severity and cost scored transparently</td></tr>
+<tr><td>Conversion</td><td>Patterns become roadmap items or versioned playbook entries with evidence</td></tr>
+<tr><td>Loop closure</td><td>Decisions and rejections reported back; repeat requests tracked</td></tr>
+</tbody></table></div>
+<h2 id="60-90-second-closing">60–90 second closing</h2>
+<p>Field knowledge compounds only if it is captured, weighted and acted on. I would tag bespoke requests, security findings and adoption blockers inside the tools pods already use, aggregate monthly, and score patterns by independent customer count, revenue at stake and severity — so an audit export nine customers need outranks one sponsor's flagship. Patterns become roadmap capabilities or versioned playbook entries carrying their evidence, and pods hear what shipped and what was rejected, with reasons. Success is measurable: fewer repeat requests, faster time-to-value, no security surprises. That is how deployments stop being artisanal and start being an advantage.</p></article><nav class='pager'><a href='0059-fdpm-handoff-to-steady-state-without-the-quality-cliff.html'>&larr; FDPM: handoff to steady state without the quality cliff</a><a class='next' href='index.html'>Home &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#clarifying-questions-to-ask-first'>Clarifying questions to ask first</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution-outline'>Model solution outline</a><a class='toc-2' href='#alternate-solutions'>Alternate solutions</a><a class='toc-2' href='#scaling'>Scaling</a><a class='toc-2' href='#deployment-aws-google-cloud-azure'>Deployment — AWS / Google Cloud / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-up-questions'>Follow-up questions</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#60-90-second-closing'>60-90 second closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt-objective-and-constraints'>Prompt, objective and constraints</a><a class='toc-2' href='#clarifying-questions-and-the-assumption-i-would-state'>Clarifying questions — and the assumption I would state</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution'>Model solution</a><a class='toc-2' href='#sensitivity-what-would-change-the-decision'>Sensitivity — what would change the decision</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#two-alternates-when-each-wins'>Two alternates — when each wins</a><a class='toc-2' href='#scaling-and-deployment-aws-google-cloud-azure'>Scaling and deployment — AWS / Google Cloud / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-ups-with-model-answers'>Follow-ups with model answers</a><a class='toc-2' href='#scoring-rubric'>Scoring rubric</a><a class='toc-2' href='#60-90-second-closing'>60–90 second closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

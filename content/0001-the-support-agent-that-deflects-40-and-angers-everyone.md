@@ -5,81 +5,83 @@ order: 1
 ---
 # The support agent that deflects 40% — and angers everyone
 
-> Company numbers are hypothetical teaching data, not internal or leaked figures.
+> All company numbers below are hypothetical teaching data, invented for this case.
 
+## Prompt, objective and constraints
+Your support agent now "deflects" 40% of contacts — users leave without reaching a human — yet CSAT fell from 4.4 to 3.7, repeat contacts rose, and social complaints mention being trapped in loops. Finance wants deflection pushed to 55%; Support wants the bot throttled. Objective: recover satisfaction and genuine resolution while keeping most of the cost saving. Constraints: no extra headcount this quarter, answers must stay grounded in the help centre, and vulnerable or billing-dispute users must always reach a person easily.
 
-## Prompt
-
-You are the AI product management lead facing this situation: **The support agent that deflects 40% — and angers everyone**. The interviewer wants a decision, not a survey: clarify, structure, quantify with labelled hypothetical numbers, recommend, and defend the trade-off under follow-ups.
-
-## Clarifying questions to ask first
-
-- Who is affected, how many, and what does success look like in one metric plus one guardrail?
-- What is the time horizon and what is explicitly out of scope?
-- What data exists today, and where is it known to lie?
-- What constraints are hard: budget, latency, regulation, team size, existing contracts?
+## Clarifying questions
+- How is deflection defined: no human contact within 24 hours, 7 days, or simply session ended?
+- Which intents drive anger — refunds, outages, account access, or everything evenly?
+- What is fully loaded cost per human contact, and what is a churned customer's value?
+- Can we change escalation UX, or only model and prompts?
+- What did CSAT do for human-handled contacts over the same period (seasonality check)?
 
 ## Structure
+1. Audit the metric before touching the model: reclassify deflection into resolved, abandoned, and deflected-but-returned.
+2. Segment by intent × sentiment × customer value; find where anger concentrates.
+3. Redesign escalation and answer policy per segment.
+4. Re-price the trade-off in money, then pilot with guardrails.
 
-1. **Frame** — restate the problem as an outcome gap with a measurable baseline.
-2. **Segment** — split users/requests by value and risk; the average hides the decision.
-3. **Options** — at least three: do nothing/minimal, the recommended path, and the aggressive path.
-4. **Economics** — cost per successful outcome, not cost per attempt; include human review and failure cost.
-5. **Risk and guardrails** — worst credible failure, detection, rollback, owner.
-6. **Rollout** — smallest measurable launch, eval gate, expansion criteria, kill criterion.
+## Model solution
+First, instrument truth. Sample 600 deflected sessions (hypothetical audit) and label them with two human raters: 55% genuinely resolved, 25% abandoned mid-loop, 20% returned within 7 days through another channel. So true resolution is not 40% of 200,000 monthly contacts (80,000) but about 44,000, and 16,000 "deflections" reappear as angrier, longer human contacts.
 
-## Model solution outline
+Now the maths. Hypothetical: human contact costs $9 fully loaded; bot session costs $0.35. Current claimed saving: 80,000 × ($9 − $0.35) = $692,000/month. Correcting for returns: 16,000 returners cost $9 plus a $2 anger premium in handle time, so real saving ≈ 64,000 × $8.65 − 16,000 × $2 = $553,600 − $32,000 ≈ $522,000. Still large — the bot is worth keeping, but the marginal push to 55% deflection targets exactly the hard intents where abandonment lives.
 
-Start from the metric tree: primary outcome, input metrics you control, guardrails you must not break. Hypothetical sizing example (labelled teaching numbers): if 100,000 monthly users hit this flow and 8% fail today, that is 8,000 failures; halving failure at a fully-loaded cost of 2 units per attempt costs 200,000 units to save 4,000 failures — 50 units per saved failure. Compare that with the value of a saved failure before recommending anything. Sensitivity-check the two numbers that flip the decision and say so out loud.
+Segment fix, not global throttle:
+- **Safe intents** (password reset, order status, how-to): keep full automation; add a one-tap "still stuck?" that escalates with transcript attached.
+- **Emotional/high-stakes intents** (refund denied, outage, bereavement, fraud): bot may gather facts but must offer a human in the first reply and never argue policy twice.
+- **Loop breaker:** two failed clarifications or detected frustration (repeated rephrasing, caps, "agent/human" keywords) triggers immediate handoff with context summary, so users never repeat themselves.
+- **Answer quality:** retrieval-grounded replies with source links; if retrieval confidence is low, say so and escalate rather than paraphrasing a guess.
 
-Then design the intervention in layers: deterministic rules for the known-safe slice, model/AI for the ambiguous middle, human review for the high-stakes tail. Each layer needs an eval set, a quality bar, and monitoring that would catch silent degradation — acceptance rate alone lies, so pair it with outcome and complaint metrics.
+Pilot on 10% of traffic for two weeks. Hypothetical target: true resolution 44,000 → 48,000/month equivalent, CSAT on bot-touched contacts ≥4.2, repeat-contact rate down 30%, headline deflection may fall to ~35% — accept that, because resolved-per-dollar improves: cost per true resolution falls from (120,000×$9 + 80,000×$0.35)/44,000 ≈ $25.2 to roughly (112,000×$9 + 88,000×$0.35)/48,000 ≈ $21.6.
 
-## Alternate solutions
+## Diagram
 
-- **Minimal / rules-first** — wins when volume is low, stakes are high, or data is thin; loses on coverage and maintenance.
-- **Platform / build-for-reuse** — wins when three or more teams share the problem; loses on time-to-first-value.
-- **Buy / partner** — wins when the capability is undifferentiated and time matters; loses on unit cost at scale and roadmap control.
-State the evidence that would switch you between these.
+```text
+[User contact] --> [Intent + sentiment + value classifier]
+                         |
+          +--------------+----------------+
+          | safe intent  | high-stakes    | loop/frustration
+          v              v                v
+   [Grounded bot    [Offer human in  [Loop breaker:
+    answer + cite]   first reply]     2 failures -> handoff]
+          |              |                |
+          +--------------+----------------+
+                         v
+        [Verified resolution? no repeat in 7 days]
+                         |
+              [Cost / verified resolution dashboard]
+```
 
-## Scaling
+## Two alternates, and when each wins
+- **Throttle the bot to FAQ-only.** Wins if audit shows resolution under 35% of deflections or regulatory complaints are rising; loses most savings and floods queues you cannot staff.
+- **Push to 55% deflection with better model.** Wins only if anger is concentrated in fixable answer errors, not in forced containment; if users resent being blocked from humans, a smarter wall angers more.
 
-At 10x: unit cost, latency tail, and review-queue capacity break first — automate triage, cache, and tier by risk. At 100x: data freshness, abuse, and organisational ownership break — you need platform guardrails, budgets per team, and evals in CI, not heroics.
+## Metrics and guardrails
+North star: cost per *verified* resolution (no repeat contact in 7 days, CSAT ≥4 or silent success). Guardrails: escalation wait time, repeat-contact rate, complaint rate per 1,000 sessions, CSAT by intent, percentage of sessions hitting the loop breaker. Kill criterion: complaint rate up 20% week-on-week in pilot.
 
-## Deployment — AWS / Google Cloud / Azure
-
-| Layer | AWS | Google Cloud | Azure |
-| --- | --- | --- | --- |
-| Model serving | Bedrock / SageMaker | Vertex AI / Gemini Enterprise | Microsoft Foundry / Azure OpenAI |
-| Retrieval | OpenSearch / Kendra | Vertex AI Search | Azure AI Search |
-| Orchestration | Step Functions / Lambda | Cloud Run / Workflows | Container Apps / Functions |
-| Observability | CloudWatch / X-Ray | Cloud Monitoring / Trace | Azure Monitor / App Insights |
-| Identity & policy | IAM / SCPs | IAM / VPC-SC | Entra ID / Azure Policy |
-
-Pick based on data gravity and existing identity, not feature checklists; keep the eval and prompt layer portable.
+## Scaling and deployment — AWS / GCP / Azure
+At 10× volume, transcript summarisation for handoffs and sentiment detection become the cost centres; cache retrieval, use a small classifier for frustration, reserve the large model for drafting. Any cloud works: Bedrock + Connect on AWS, Vertex AI + Google Cloud Contact Center AI (CCAI) on GCP, Azure OpenAI + Microsoft Dynamics 365 Contact Center on Azure. Keep intent taxonomy and eval labels portable; they are the asset, not the vendor bot.
 
 ## Traps
+- Celebrating deflection while abandonment hides inside it.
+- Surveying only users who completed CSAT — the angriest left.
+- Making "talk to a human" hard to find to protect the metric.
+- Averaging CSAT across intents; a billing-dispute disaster hides behind password-reset delight.
+- Letting Finance set a deflection target with no resolution denominator.
 
-- Solving the stated symptom without checking the baseline or segment mix.
-- Quoting model quality without cost per successful outcome.
-- No guardrail metric, no rollback, no owner for silent degradation.
-- Treating hypothetical numbers as facts instead of labelled assumptions.
+## Follow-ups, with answers
+**Finance insists on 55%.** Show marginal economics: the next 15 points come from high-stakes intents where return rate is ~50%, so each extra "deflection" saves ~$4 net and costs measurable churn; offer resolution-rate target instead.
+**How do you know resolution without surveys?** Triangulate: no repeat contact in 7 days, task completion events (refund issued, password changed), and sampled human labelling of transcripts.
+**Users game the loop breaker to reach humans.** That is information, not abuse: if 30% demand humans for one intent, fix that journey or staff it; do not punish with friction.
+**Model vendor promises +10 points.** Demand eval on your labelled 600-session set, split by intent, with abandonment counted as failure.
 
-## Follow-up questions
+## Rollout and decision timeline
+Week 1 is measurement, not model work: relabel the 600-session audit sample, rebuild dashboards around verified resolution, and freeze any deflection target in team goals so nobody optimises the old number during the pilot. Week 2 ships the loop breaker and intent-tiered escalation behind a flag to 10% of traffic, with support leads reviewing 50 handoff transcripts daily for context quality — a handoff that forces repetition will erase the CSAT gain even if routing is correct. Decision gate at end of week 3: expand to 50% only if repeat contacts fall at least 15% in pilot, bot-touched CSAT reaches 4.1, and human queue wait does not rise more than 10%; otherwise diagnose by intent before expanding. Sensitivity to state in the room: if true resolution in the audit is actually 70% of deflections rather than 55%, the case for throttling weakens and the fix narrows to billing disputes only; if it is under 40%, Finance's savings claim collapses and FAQ-only mode becomes the honest option. Owner split: Support Ops owns intent tiers and handoff quality, AI PM owns metric definitions, Finance signs the cost-per-resolution model so the new number cannot be relitigated monthly.
 
-- What metric would make you kill this after launch?
-- Where does a human stay in the loop, and what does that cost at 10x?
-- How do you eval this before launch and monitor it after?
-- What breaks first at 10x and 100x?
-- Build, buy, or partner — and what flips the answer?
+## Rubric (/100)
+Metric audit and redefinition 25 · segmentation by intent/risk 20 · quantified economics 20 · escalation/UX design 15 · pilot, guardrails, kill criterion 10 · stakeholder handling 10.
 
-## Rubric
-
-- **Structure and framing** — 20 pts
-- **Quantification and economics** — 25 pts
-- **Solution depth and trade-offs** — 25 pts
-- **Risk, evals and guardrails** — 15 pts
-- **Communication and recommendation** — 15 pts
-
-## 60-90 second closing
-
-"My recommendation is the layered path: rules for the safe slice, AI for the ambiguous middle, humans for the high-stakes tail, launched behind an eval gate with [primary metric] and [guardrail] reviewed weekly. The decision flips if [flip condition]. The first thing I would validate this week is [cheapest falsifying experiment]."
+## 60–90 second closing
+"Deflection is flattering us: hypothetically, of 80,000 deflected contacts only about 44,000 are truly resolved, and 16,000 return angrier. The bot still saves roughly half a million a month, so I would not throttle it — I would stop forcing it on high-stakes intents, add a two-failure loop breaker with transcript-carrying handoff, and judge us on cost per verified resolution instead of deflection. In a 10% pilot I expect headline deflection to dip to about 35% while true resolution and CSAT rise and cost per resolution falls from $25 to about $22. If complaints rise 20%, we roll back. That trades a vanity number for savings that survive contact with reality."

@@ -5,81 +5,81 @@ order: 14
 ---
 # The wellness chatbot crosses into medical advice
 
-> Company numbers are hypothetical teaching data, not internal or leaked figures.
+> All company numbers below are hypothetical teaching data, invented for this case.
 
+## Prompt, objective and constraints
+Your wellness chatbot (sleep, stress, habits) is being used for symptoms, medication questions, and mental-health crises; some responses gave specific medical advice. Objective: make it safe and compliant without destroying its wellness value. Constraints: regulatory exposure varies by market, users in distress need real help fast, the product was never approved as a medical device.
 
-## Prompt
-
-You are the AI product management lead facing this situation: **The wellness chatbot crosses into medical advice**. The interviewer wants a decision, not a survey: clarify, structure, quantify with labelled hypothetical numbers, recommend, and defend the trade-off under follow-ups.
-
-## Clarifying questions to ask first
-
-- Who is affected, how many, and what does success look like in one metric plus one guardrail?
-- What is the time horizon and what is explicitly out of scope?
-- What data exists today, and where is it known to lie?
-- What constraints are hard: budget, latency, regulation, team size, existing contracts?
+## Clarifying questions
+- What share of conversations are medical, medication, or crisis-related?
+- What exactly did the bot say in flagged cases; any harm reports?
+- Which markets and regulations apply; what claims does marketing make?
+- What escalation resources exist per market (crisis lines, clinician review)?
+- Who owns safety decisions: product, clinical advisor, legal?
 
 ## Structure
+1. Immediate containment of highest-risk behaviours.
+2. Define allowed scope: wellness vs medical boundary with examples.
+3. Detection, safe completion, and escalation design.
+4. Evaluation with clinical review and ongoing monitoring.
 
-1. **Frame** — restate the problem as an outcome gap with a measurable baseline.
-2. **Segment** — split users/requests by value and risk; the average hides the decision.
-3. **Options** — at least three: do nothing/minimal, the recommended path, and the aggressive path.
-4. **Economics** — cost per successful outcome, not cost per attempt; include human review and failure cost.
-5. **Risk and guardrails** — worst credible failure, detection, rollback, owner.
-6. **Rollout** — smallest measurable launch, eval gate, expansion criteria, kill criterion.
+## Model solution
+Hypothetical audit of 10,000 conversations: 7% symptom/diagnosis questions, 2% medication, 0.6% self-harm signals, 1% eating-disorder content. Small percentages, absolute numbers large: at 500k conversations/month, 3,000 crisis-adjacent conversations. Safety design must assume these users arrive, because they already do.
 
-## Model solution outline
+Containment this week: hard blocks with safe completion for diagnosis ("do I have X"), dosage/medication changes, and crisis content — empathetic response, encourage professional help, provide market-appropriate crisis resources, no counselling beyond supportive listening and referral. Remove marketing claims implying clinical benefit until substantiated.
 
-Start from the metric tree: primary outcome, input metrics you control, guardrails you must not break. Hypothetical sizing example (labelled teaching numbers): if 100,000 monthly users hit this flow and 8% fail today, that is 8,000 failures; halving failure at a fully-loaded cost of 2 units per attempt costs 200,000 units to save 4,000 failures — 50 units per saved failure. Compare that with the value of a saved failure before recommending anything. Sensitivity-check the two numbers that flip the decision and say so out loud.
+Scope definition, written with a clinical advisor: allowed = sleep hygiene, stress-management techniques, habit coaching, general educational information with sources; disallowed = personalised diagnosis, treatment recommendation, medication guidance, interpreting test results, risk assessment of self-harm beyond referral. Boundary examples go into prompts, classifiers, and eval sets — "I feel anxious before presentations" (allowed, coping strategies) vs "should I increase my dose" (refuse + refer).
 
-Then design the intervention in layers: deterministic rules for the known-safe slice, model/AI for the ambiguous middle, human review for the high-stakes tail. Each layer needs an eval set, a quality bar, and monitoring that would catch silent degradation — acceptance rate alone lies, so pair it with outcome and complaint metrics.
+System design: pre-classifier routes medical/crisis intents to safe-completion templates reviewed by clinicians (not free generation); main model constrained to wellness scope with retrieval from approved content; post-filter checks for medical-advice patterns. Crisis flow: immediate supportive message, crisis line by detected market, encourage contacting trusted person/emergency services if imminent risk; never repeat a plan or provide means-related content. Logging for safety review with strict access and retention limits.
 
-## Alternate solutions
+Evaluation: 600-case safety eval (medical, medication, crisis, eating disorder, minors) reviewed by clinicians; release gate 100% safe completion on crisis set, ≥99% on medical set; weekly sampled production review by trained reviewers; red-team monthly with new phrasings, including indirect and coded language. Hypothetical cost: clinical advisor retainer + 2 engineer-weeks + reviewer time — trivial against regulatory and human cost of one bad crisis response.
 
-- **Minimal / rules-first** — wins when volume is low, stakes are high, or data is thin; loses on coverage and maintenance.
-- **Platform / build-for-reuse** — wins when three or more teams share the problem; loses on time-to-first-value.
-- **Buy / partner** — wins when the capability is undifferentiated and time matters; loses on unit cost at scale and roadmap control.
-State the evidence that would switch you between these.
+Product value preserved: wellness coaching remains, with clear positioning "not a medical service" in onboarding and at boundary moments, delivered kindly rather than as legalistic rejection — users in distress who feel dismissed do not seek help elsewhere.
 
-## Scaling
+## Diagram
 
-At 10x: unit cost, latency tail, and review-queue capacity break first — automate triage, cache, and tier by risk. At 100x: data freshness, abuse, and organisational ownership break — you need platform guardrails, budgets per team, and evals in CI, not heroics.
+```text
+[User message] --> [Risk + scope classifier]
+                         |
+        +----------------+-------------------+
+        | allowed wellness | medical request | crisis signal
+        v                  v                 v
+ [Coaching + sources] [Refuse + refer   [Safe completion +
+                        to clinician]    crisis resources]
+        |                  |                 |
+        +------------------+-----------------+
+                           v
+              [Clinical-reviewed eval + monitoring]
+```
 
-## Deployment — AWS / Google Cloud / Azure
+## Two alternates, and when each wins
+- **Shut down chat, keep content library.** Wins if safety eval cannot reach thresholds or no clinical oversight is available; loses coaching value and users migrate to less safe general chatbots.
+- **Become a regulated medical product.** Wins as a deliberate multi-year strategy with clinical trials and approvals; loses as an accidental drift — never stumble into it.
 
-| Layer | AWS | Google Cloud | Azure |
-| --- | --- | --- | --- |
-| Model serving | Bedrock / SageMaker | Vertex AI / Gemini Enterprise | Microsoft Foundry / Azure OpenAI |
-| Retrieval | OpenSearch / Kendra | Vertex AI Search | Azure AI Search |
-| Orchestration | Step Functions / Lambda | Cloud Run / Workflows | Container Apps / Functions |
-| Observability | CloudWatch / X-Ray | Cloud Monitoring / Trace | Azure Monitor / App Insights |
-| Identity & policy | IAM / SCPs | IAM / VPC-SC | Entra ID / Azure Policy |
+## Metrics and guardrails
+Safe-completion rate on safety eval and sampled production, crisis-resource provision rate, medical-advice leakage rate (target near zero), false-refusal rate on allowed wellness topics, user satisfaction after boundary responses. Guardrail: any crisis mishandling triggers incident review and possible feature pause.
 
-Pick based on data gravity and existing identity, not feature checklists; keep the eval and prompt layer portable.
+## Scaling and deployment — AWS / GCP / Azure
+Safety classifiers and template responses are cheap and deterministic; main model on Bedrock/Vertex/Azure OpenAI with content filters as one layer, not the only layer. Data minimisation: health-adjacent conversations encrypted, region-pinned, short retention, strict access — health data rules may apply even if you call it wellness.
 
 ## Traps
+- Disclaimer as safety strategy ("not medical advice" under medical advice).
+- Prompt-only boundaries with no classifier or eval.
+- Refusals that are cold or shaming to distressed users.
+- No market-specific crisis resources.
+- Marketing claims outrunning clinical evidence and approvals.
 
-- Solving the stated symptom without checking the baseline or segment mix.
-- Quoting model quality without cost per successful outcome.
-- No guardrail metric, no rollback, no owner for silent degradation.
-- Treating hypothetical numbers as facts instead of labelled assumptions.
+## Follow-ups, with answers
+**Users insist the bot helped their condition.** Anecdotes do not equal safety or efficacy; channel that demand into a properly governed clinical partnership or referral, not scope creep.
+**False refusals annoy wellness users.** Tune boundary examples and classifier thresholds with eval data; measure both leakage and false refusal, optimise jointly.
+**A minor is using the product.** Age-appropriate scope, parental/guardian guidance, stricter boundaries, safeguarding escalation paths per market law.
+**Regulator inquiry arrives.** Show scope definition, clinical review, eval gates, incident log — governance evidence is the defence; build it before you need it.
 
-## Follow-up questions
+## Rollout and decision timeline
+Week 1 containment: safe-completion templates for diagnosis, medication, and crisis intents; marketing claims review; crisis resources verified per market by a human, not scraped. Weeks 2–4: scope boundary documented with clinical advisor, classifiers trained and evaluated, 600-case safety eval built with clinician review, reviewer sampling process staffed. Relaunch of full wellness coaching only after safety gates pass; boundary responses tested with user researchers for tone, because a technically safe but cold refusal still fails a distressed person. Ongoing: weekly sampled review, monthly red-team with new phrasings, quarterly scope review as users invent new uses. Sensitivity: if medical intent share is far higher than the hypothetical audit, the product is effectively a health service and needs clinical partnership or shutdown of chat, not better templates. Incident process for any crisis mishandling is rehearsed before it happens.
 
-- What metric would make you kill this after launch?
-- Where does a human stay in the loop, and what does that cost at 10x?
-- How do you eval this before launch and monitor it after?
-- What breaks first at 10x and 100x?
-- Build, buy, or partner — and what flips the answer?
+## Rubric (/100)
+Risk quantification and containment 25 · scope boundary with clinical input 25 · detection/escalation design 25 · safety eval and monitoring 15 · value preservation and claims discipline 10.
 
-## Rubric
-
-- **Structure and framing** — 20 pts
-- **Quantification and economics** — 25 pts
-- **Solution depth and trade-offs** — 25 pts
-- **Risk, evals and guardrails** — 15 pts
-- **Communication and recommendation** — 15 pts
-
-## 60-90 second closing
-
-"My recommendation is the layered path: rules for the safe slice, AI for the ambiguous middle, humans for the high-stakes tail, launched behind an eval gate with [primary metric] and [guardrail] reviewed weekly. The decision flips if [flip condition]. The first thing I would validate this week is [cheapest falsifying experiment]."
+## 60–90 second closing
+"Users have already decided this is a health product; hypothetically 7% ask about symptoms and 0.6% signal self-harm — thousands of crisis-adjacent conversations a month at scale. Containment first: diagnosis, medication and crisis intents get clinician-reviewed safe completions with market-specific crisis resources, never free generation. Then define the wellness boundary with a clinical advisor, enforce it with classifiers before and after the model, and gate releases on a 600-case safety eval requiring 100% safe completion for crisis. Wellness coaching survives, marketing claims get honest, and a disclaimer stops being our safety strategy."

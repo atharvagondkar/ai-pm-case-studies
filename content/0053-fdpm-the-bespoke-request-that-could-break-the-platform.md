@@ -5,81 +5,82 @@ order: 53
 ---
 # FDPM: the bespoke request that could break the platform
 
-> Company numbers are hypothetical teaching data, not internal or leaked figures.
+## Prompt, objective and constraints
 
+Your largest customer demands a bespoke workflow: their proprietary risk model embedded in your agent, custom data residency in their private cloud, and a UI fork. It is 30% of revenue and renewal is in five months. Your platform team warns each concession forks the codebase. You own the decision. Objective: keep the customer without mortgaging the platform or the other customers. Constraints: pod capacity is finite, two other enterprise deals cite your roadmap, and the customer's request mixes genuine needs with preferences. Figures are hypothetical.
 
-## Prompt
+## Clarifying questions — and the assumption I would state
 
-You are the AI product management lead facing this situation: **FDPM: the bespoke request that could break the platform**. The interviewer wants a decision, not a survey: clarify, structure, quantify with labelled hypothetical numbers, recommend, and defend the trade-off under follow-ups.
-
-## Clarifying questions to ask first
-
-- Who is affected, how many, and what does success look like in one metric plus one guardrail?
-- What is the time horizon and what is explicitly out of scope?
-- What data exists today, and where is it known to lie?
-- What constraints are hard: budget, latency, regulation, team size, existing contracts?
+- Which parts are genuine requirements (regulation, their risk model IP) versus preferences (UI layout)? I assume residency and model integration are real; the UI fork is preference.
+- What does each concession cost to build and to maintain per year, including upgrade drag?
+- Would other customers pay for any of this? Bespoke that generalises is roadmap; bespoke that does not is services.
+- What is the walk-away cost — revenue, reference, team morale — stated plainly?
 
 ## Structure
 
-1. **Frame** — restate the problem as an outcome gap with a measurable baseline.
-2. **Segment** — split users/requests by value and risk; the average hides the decision.
-3. **Options** — at least three: do nothing/minimal, the recommended path, and the aggressive path.
-4. **Economics** — cost per successful outcome, not cost per attempt; include human review and failure cost.
-5. **Risk and guardrails** — worst credible failure, detection, rollback, owner.
-6. **Rollout** — smallest measurable launch, eval gate, expansion criteria, kill criterion.
+1. Decompose the request into requirement, preference and negotiating posture. 2. Price build plus lifetime maintenance for each piece. 3. Offer platform-shaped solutions: extension points, configuration, deployment options. 4. Contract exceptions with expiry and upgrade obligations.
 
-## Model solution outline
+## Model solution
 
-Start from the metric tree: primary outcome, input metrics you control, guardrails you must not break. Hypothetical sizing example (labelled teaching numbers): if 100,000 monthly users hit this flow and 8% fail today, that is 8,000 failures; halving failure at a fully-loaded cost of 2 units per attempt costs 200,000 units to save 4,000 failures — 50 units per saved failure. Compare that with the value of a saved failure before recommending anything. Sensitivity-check the two numbers that flip the decision and say so out loud.
+Decompose first. (a) Their risk model inside the agent: genuine — it is their IP and regulatory accountability. Solution: a supported extension point — the agent calls their model via API with defined contract, versioning and fallback — which two other customers also want for their own models. That is platform roadmap accelerated, not a fork. (b) Private-cloud residency: genuine for their regulator. Solution: a deployment option (single-tenant in their VPC/VNet) productised with standard runbooks; price it as an enterprise tier. (c) UI fork: preference. Offer configuration — branding, field order, terminology — and decline the fork with reasoning: forks freeze them out of upgrades, which hurts them within a year.
 
-Then design the intervention in layers: deterministic rules for the known-safe slice, model/AI for the ambiguous middle, human review for the high-stakes tail. Each layer needs an eval set, a quality bar, and monitoring that would catch silent degradation — acceptance rate alone lies, so pair it with outcome and complaint metrics.
+Price honestly, hypothetical: extension point 6 engineer-weeks build, 0.2 engineer maintenance, reusable across customers; single-tenant deployment 4 weeks plus $60k/year operational cost, charged as tier pricing; UI fork 8 weeks build and an estimated 30% tax on every future frontend change forever — the true cost is the roadmap velocity of every other customer. Put these numbers in front of the customer in business terms: fork means slower features and higher fees; configuration means they ride the roadmap.
 
-## Alternate solutions
+Contract the exceptions: extension-point API with deprecation policy, deployment tier with defined upgrade cadence they must accept, and a review clause at renewal. If they still demand the fork, price it as paid professional services with a maintenance retainer that reflects the tax — some customers pay, most reconsider when the lifetime cost is explicit. Escalate internally with the full picture: revenue at risk, platform cost, precedent for other deals. A decision this size is a company decision, not a pod decision.
 
-- **Minimal / rules-first** — wins when volume is low, stakes are high, or data is thin; loses on coverage and maintenance.
-- **Platform / build-for-reuse** — wins when three or more teams share the problem; loses on time-to-first-value.
-- **Buy / partner** — wins when the capability is undifferentiated and time matters; loses on unit cost at scale and roadmap control.
-State the evidence that would switch you between these.
+## Sensitivity — what would change the decision
 
-## Scaling
+Sensitivity check: if two more customers demand the same 'bespoke' item within a quarter, it was roadmap all along and should be funded as such. If the large customer's revenue share grows past 40%, the company's centre of gravity has shifted and leadership must decide explicitly whether it is a platform or a services business. Either answer can be right; drifting into services while pricing and hiring for platform is the failure mode.
 
-At 10x: unit cost, latency tail, and review-queue capacity break first — automate triage, cache, and tier by risk. At 100x: data freshness, abuse, and organisational ownership break — you need platform guardrails, budgets per team, and evals in CI, not heroics.
+## Diagram
 
-## Deployment — AWS / Google Cloud / Azure
+```text
+[Bespoke demand] --> [Decompose: requirement | preference | posture]
+                              |
+                    [Price each piece: build + lifetime maintenance]
+                              |
+        +---------------------+----------------------+
+        v                     v                      v
+ [Extension point]   [Configuration /      [Single-tenant
+  (platform-shaped)]  deployment tier]      deployment option]
+        |                     |                      |
+        +---------- [UI fork: refuse or price the tax] -+
+                              |
+                    [Exceptions contracted with expiry]
+```
 
-| Layer | AWS | Google Cloud | Azure |
-| --- | --- | --- | --- |
-| Model serving | Bedrock / SageMaker | Vertex AI / Gemini Enterprise | Microsoft Foundry / Azure OpenAI |
-| Retrieval | OpenSearch / Kendra | Vertex AI Search | Azure AI Search |
-| Orchestration | Step Functions / Lambda | Cloud Run / Workflows | Container Apps / Functions |
-| Observability | CloudWatch / X-Ray | Cloud Monitoring / Trace | Azure Monitor / App Insights |
-| Identity & policy | IAM / SCPs | IAM / VPC-SC | Entra ID / Azure Policy |
+## Two alternates — when each wins
 
-Pick based on data gravity and existing identity, not feature checklists; keep the eval and prompt layer portable.
+**Accept everything to save the renewal.** Wins this quarter; loses platform velocity and sets a precedent every large customer will cite. Choose only if the company consciously becomes a services firm for this account. **Refuse all bespoke on principle.** Wins platform purity; loses 30% of revenue and the reference. Choose if the requests truly cannot be platform-shaped and the business can absorb the loss.
+
+## Scaling and deployment — AWS / Google Cloud / Azure
+
+Extension points and deployment tiers must be cloud-portable: customer-model API integration with mTLS and scoped credentials, single-tenant deployment templates for AWS (VPC, PrivateLink), GCP (VPC-SC, private service connect) and Azure (VNet, Private Link), and configuration-driven UI served from the same codebase. Every exception gets automated upgrade testing so bespoke surface area shows up in CI, not in incidents.
 
 ## Traps
 
-- Solving the stated symptom without checking the baseline or segment mix.
-- Quoting model quality without cost per successful outcome.
-- No guardrail metric, no rollback, no owner for silent degradation.
-- Treating hypothetical numbers as facts instead of labelled assumptions.
+- Saying yes in the room and letting engineering discover the cost later.
+- Pricing the build and forgetting the perpetual maintenance tax.
+- Treating preferences and regulatory requirements as equally non-negotiable.
+- No expiry or upgrade obligation on exceptions, so they fossilise.
 
-## Follow-up questions
+## Follow-ups with model answers
 
-- What metric would make you kill this after launch?
-- Where does a human stay in the loop, and what does that cost at 10x?
-- How do you eval this before launch and monitor it after?
-- What breaks first at 10x and 100x?
-- Build, buy, or partner — and what flips the answer?
+**Customer says the competitor offered the fork. Response?** Ask what the fork costs them in upgrade lag and fees over three years, and sell the extension-point path; if they truly need a fork, price ours honestly rather than matching a loss-leader.
 
-## Rubric
+**Extension point becomes a de facto public API. Governance?** Version it, document it, and staff it as product — accidental APIs without owners become the next platform problem.
 
-- **Structure and framing** — 20 pts
-- **Quantification and economics** — 25 pts
-- **Solution depth and trade-offs** — 25 pts
-- **Risk, evals and guardrails** — 15 pts
-- **Communication and recommendation** — 15 pts
+**Renewal still fails. What did we protect?** A platform two other enterprise deals can buy, and a team not maintaining a fork. Document the decision and revisit if the market proves bespoke is the business.
 
-## 60-90 second closing
+## Scoring rubric
 
-"My recommendation is the layered path: rules for the safe slice, AI for the ambiguous middle, humans for the high-stakes tail, launched behind an eval gate with [primary metric] and [guardrail] reviewed weekly. The decision flips if [flip condition]. The first thing I would validate this week is [cheapest falsifying experiment]."
+| Criterion | Strong evidence |
+| --- | --- |
+| Decomposition | Requirement vs preference vs posture separated |
+| Lifetime pricing | Build plus maintenance tax quantified per concession |
+| Platform shaping | Extension points, deployment tiers, configuration over forks |
+| Contracting | Exceptions with expiry, upgrade duties and review clauses |
+
+## 60–90 second closing
+
+The answer is neither yes nor no to the bundle; it is a different answer per piece. Their risk model becomes a supported extension point other customers want. Residency becomes a priced deployment tier. The UI fork becomes configuration, because a fork taxes every future release for everyone, including them. Each exception is contracted with upgrade obligations and a review date, and anything truly one-off is priced as services with its lifetime cost explicit. That keeps thirty percent of revenue without selling the platform to keep it.

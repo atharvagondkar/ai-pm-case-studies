@@ -62,7 +62,7 @@
 <li><a href='0046-the-ai-companion-users-cannot-quit.html'>The AI companion users cannot quit</a></li>
 <li><a href='0047-clinical-documentation-copilot-in-hospitals.html'>Clinical documentation copilot in hospitals</a></li>
 <li><a href='0048-ai-answers-eat-your-ad-business.html'>AI answers eat your ad business</a></li>
-<li><a href='0049-evaluating-agents-by-trajectory-not-just-outcome.html'>Evaluating agents by trajectory, not just outcome</a></li>
+<li><a href='0049-evaluating-agents-by-trajectory-not-just-outcome.html'>Evaluating agents by trajectory not just outcome</a></li>
 <li><a href='0050-capstone-your-first-year-as-ai-pm-payments.html'>Capstone: your first year as AI PM, payments</a></li>
 </ul></details>
 <details class='nav-group'><summary>Forward Deployed PM<span class='count'>10</span></summary><ul>
@@ -83,73 +83,80 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="acceptance-rate-is-lying-to-you">Acceptance rate is lying to you</h1>
-<blockquote>Company numbers are hypothetical teaching data, not internal or leaked figures.</blockquote>
-<h2 id="prompt">Prompt</h2>
-<p>You are the AI product management lead facing this situation: <strong>Acceptance rate is lying to you</strong>. The interviewer wants a decision, not a survey: clarify, structure, quantify with labelled hypothetical numbers, recommend, and defend the trade-off under follow-ups.</p>
-<h2 id="clarifying-questions-to-ask-first">Clarifying questions to ask first</h2>
+<blockquote>All company numbers below are hypothetical teaching data, invented for this case.</blockquote>
+<h2 id="prompt-objective-and-constraints">Prompt, objective and constraints</h2>
+<p>Your AI feature reports 78% acceptance rate and leadership is delighted, yet downstream outcomes (CSAT, conversion, error reports) are flat or worse. Objective: expose why acceptance misleads and build a truthful quality measurement system. Constraints: acceptance is easy to instrument, outcome data is delayed and confounded, teams have targets tied to acceptance.</p>
+<h2 id="clarifying-questions">Clarifying questions</h2>
 <ul>
-<li>Who is affected, how many, and what does success look like in one metric plus one guardrail?</li>
-<li>What is the time horizon and what is explicitly out of scope?</li>
-<li>What data exists today, and where is it known to lie?</li>
-<li>What constraints are hard: budget, latency, regulation, team size, existing contracts?</li>
+<li>Acceptance definition: clicked accept, sent unedited, kept after edits, not rejected?</li>
+<li>What outcome should acceptance predict, and does it correlate historically?</li>
+<li>User behaviour: rubber-stamping, default bias, time pressure?</li>
+<li>Segment mix: easy cases dominating volume?</li>
+<li>What decisions ride on this metric: launch, pricing, autonomy?</li>
 </ul>
 <h2 id="structure">Structure</h2>
 <ol>
-<li><strong>Frame</strong> — restate the problem as an outcome gap with a measurable baseline.</li>
-<li><strong>Segment</strong> — split users/requests by value and risk; the average hides the decision.</li>
-<li><strong>Options</strong> — at least three: do nothing/minimal, the recommended path, and the aggressive path.</li>
-<li><strong>Economics</strong> — cost per successful outcome, not cost per attempt; include human review and failure cost.</li>
-<li><strong>Risk and guardrails</strong> — worst credible failure, detection, rollback, owner.</li>
-<li><strong>Rollout</strong> — smallest measurable launch, eval gate, expansion criteria, kill criterion.</li>
+<li>Decompose acceptance: by segment, edit distance, downstream outcome.</li>
+<li>Identify gaming/default effects and selection bias.</li>
+<li>Build triangulated quality system: outcome, sampled human review, edit analysis.</li>
+<li>Reset targets and incentives.</li>
 </ol>
-<h2 id="model-solution-outline">Model solution outline</h2>
-<p>Start from the metric tree: primary outcome, input metrics you control, guardrails you must not break. Hypothetical sizing example (labelled teaching numbers): if 100,000 monthly users hit this flow and 8% fail today, that is 8,000 failures; halving failure at a fully-loaded cost of 2 units per attempt costs 200,000 units to save 4,000 failures — 50 units per saved failure. Compare that with the value of a saved failure before recommending anything. Sensitivity-check the two numbers that flip the decision and say so out loud.</p>
-<p>Then design the intervention in layers: deterministic rules for the known-safe slice, model/AI for the ambiguous middle, human review for the high-stakes tail. Each layer needs an eval set, a quality bar, and monitoring that would catch silent degradation — acceptance rate alone lies, so pair it with outcome and complaint metrics.</p>
-<h2 id="alternate-solutions">Alternate solutions</h2>
+<h2 id="model-solution">Model solution</h2>
+<p>Hypothetical decomposition: headline acceptance 78%. By segment: routine cases (70% of volume) acceptance 92%; complex cases 45%. Edit analysis: 31% of "accepted" outputs were heavily edited (&gt;40% characters changed) — acceptance counted them anyway. Time-to-accept median 1.8 seconds for long outputs — physically too fast to read; rubber-stamping under workload pressure. Downstream: CSAT for AI-assisted interactions 4.1 vs 4.3 human-only; error reports up 12%. Acceptance rose after UI change making Accept the default highlighted button — metric improved, quality unchanged.</p>
+<p>Why acceptance lies: it measures user behaviour under defaults and time pressure, on a case mix skewed easy, with no outcome verification. It is a process metric masquerading as quality.</p>
+<p>Truthful system, triangulated:</p>
 <ul>
-<li><strong>Minimal / rules-first</strong> — wins when volume is low, stakes are high, or data is thin; loses on coverage and maintenance.</li>
-<li><strong>Platform / build-for-reuse</strong> — wins when three or more teams share the problem; loses on time-to-first-value.</li>
-<li><strong>Buy / partner</strong> — wins when the capability is undifferentiated and time matters; loses on unit cost at scale and roadmap control.</li>
+<li><strong>Outcome metrics:</strong> CSAT, resolution/repeat-contact, conversion, error/complaint rate for AI-assisted vs control; lagged but real.</li>
+<li><strong>Sampled human review:</strong> weekly stratified sample (hypothetical 400 outputs) rated blind by trained reviewers on accuracy, tone, completeness; inter-rater agreement tracked. This is the quality ground truth; cost ~$2k/month hypothetical, trivial vs decisions riding on it.</li>
+<li><strong>Edit-distance analysis:</strong> accepted-unedited, lightly edited, heavily edited, rejected — distribution matters more than binary acceptance; heavy-edit rate is a quality signal.</li>
+<li><strong>Behavioural integrity checks:</strong> time-to-accept vs output length, default-button experiments, segment mix monitoring.</li>
+<li><strong>Eval set:</strong> frozen cases including complex slice, run on every change; acceptance in production never substitutes.</li>
 </ul>
-<p>State the evidence that would switch you between these.</p>
-<h2 id="scaling">Scaling</h2>
-<p>At 10x: unit cost, latency tail, and review-queue capacity break first — automate triage, cache, and tier by risk. At 100x: data freshness, abuse, and organisational ownership break — you need platform guardrails, budgets per team, and evals in CI, not heroics.</p>
-<h2 id="deployment-aws-google-cloud-azure">Deployment — AWS / Google Cloud / Azure</h2>
-<div class='table-wrap'><table><thead><tr><th>Layer</th><th>AWS</th><th>Google Cloud</th><th>Azure</th></tr></thead><tbody>
-<tr><td>Model serving</td><td>Bedrock / SageMaker</td><td>Vertex AI / Gemini Enterprise</td><td>Microsoft Foundry / Azure OpenAI</td></tr>
-<tr><td>Retrieval</td><td>OpenSearch / Kendra</td><td>Vertex AI Search</td><td>Azure AI Search</td></tr>
-<tr><td>Orchestration</td><td>Step Functions / Lambda</td><td>Cloud Run / Workflows</td><td>Container Apps / Functions</td></tr>
-<tr><td>Observability</td><td>CloudWatch / X-Ray</td><td>Cloud Monitoring / Trace</td><td>Azure Monitor / App Insights</td></tr>
-<tr><td>Identity &amp; policy</td><td>IAM / SCPs</td><td>IAM / VPC-SC</td><td>Entra ID / Azure Policy</td></tr>
-</tbody></table></div>
-<p>Pick based on data gravity and existing identity, not feature checklists; keep the eval and prompt layer portable.</p>
+<p>Redefine headline: "quality-adjusted acceptance" = accepted with light/no edits AND no downstream error/complaint within window. Hypothetical recalculation: 78% → 49% quality-adjusted; complex slice 22%. That number, trended, can carry targets. Remove acceptance-only targets from team goals; replace with outcome + sampled quality; keep raw acceptance as diagnostic.</p>
+<p>Decision implications: autonomy expansion (auto-send/auto-apply) gated on sampled quality and outcomes by segment, never raw acceptance; pricing claims based on outcome evidence.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>[AI output] --&gt; [Accepted?] ---- raw acceptance (diagnostic only)
+                      |
+        +-------------+--------------+----------------+
+        v             v              v                v
+ [Edit distance] [Downstream    [Sampled human   [Segment:
+  analysis]       error/complaint] review, blind]  routine vs complex]
+        |             |              |                |
+        +-------------+--------------+----------------+
+                      v
+        [Quality-adjusted acceptance] --&gt; [Targets + incentives reset]</code></pre>
+<h2 id="two-alternates-and-when-each-wins">Two alternates, and when each wins</h2>
+<ul>
+<li><strong>Keep acceptance, add caveats.</strong> Wins for internal diagnostics; loses when targets/money ride on it — caveats lose to incentives.</li>
+<li><strong>Outcome metrics only.</strong> Wins on truth; loses speed — outcomes lag weeks and confound; sampled review bridges the gap.</li>
+</ul>
+<h2 id="metrics-and-guardrails">Metrics and guardrails</h2>
+<p>Quality-adjusted acceptance, sampled review scores by segment, edit-distance distribution, outcome metrics vs control, rubber-stamp indicators. Guardrail: divergence between acceptance and sampled quality &gt;10 points triggers metric audit.</p>
+<h2 id="scaling-and-deployment-aws-gcp-azure">Scaling and deployment — AWS / GCP / Azure</h2>
+<p>Instrumentation joins AI outputs, edits, outcomes in warehouse (BigQuery/Snowflake/Redshift); sampled review workflow tooling; eval harness in CI. Cloud-agnostic; privacy controls on sampled content review (access, redaction, retention).</p>
 <h2 id="traps">Traps</h2>
 <ul>
-<li>Solving the stated symptom without checking the baseline or segment mix.</li>
-<li>Quoting model quality without cost per successful outcome.</li>
-<li>No guardrail metric, no rollback, no owner for silent degradation.</li>
-<li>Treating hypothetical numbers as facts instead of labelled assumptions.</li>
+<li>Binary acceptance hiding heavy edits.</li>
+<li>Default UI inflating acceptance without quality change.</li>
+<li>Easy-case mix flattering the average.</li>
+<li>Targets tied to a gameable metric.</li>
+<li>No blind sampled review because acceptance is cheaper.</li>
 </ul>
-<h2 id="follow-up-questions">Follow-up questions</h2>
-<ul>
-<li>What metric would make you kill this after launch?</li>
-<li>Where does a human stay in the loop, and what does that cost at 10x?</li>
-<li>How do you eval this before launch and monitor it after?</li>
-<li>What breaks first at 10x and 100x?</li>
-<li>Build, buy, or partner — and what flips the answer?</li>
-</ul>
-<h2 id="rubric">Rubric</h2>
-<ul>
-<li><strong>Structure and framing</strong> — 20 pts</li>
-<li><strong>Quantification and economics</strong> — 25 pts</li>
-<li><strong>Solution depth and trade-offs</strong> — 25 pts</li>
-<li><strong>Risk, evals and guardrails</strong> — 15 pts</li>
-<li><strong>Communication and recommendation</strong> — 15 pts</li>
-</ul>
-<h2 id="60-90-second-closing">60-90 second closing</h2>
-<p>"My recommendation is the layered path: rules for the safe slice, AI for the ambiguous middle, humans for the high-stakes tail, launched behind an eval gate with [primary metric] and [guardrail] reviewed weekly. The decision flips if [flip condition]. The first thing I would validate this week is [cheapest falsifying experiment]."</p></article><nav class='pager'><a href='0029-latency-vs-quality-routing-models-by-moment.html'>&larr; Latency vs quality: routing models by moment</a><a class='next' href='0031-explainable-ai-credit-decisions.html'>Explainable AI credit decisions &rarr;</a></nav>
+<h2 id="follow-ups-with-answers">Follow-ups, with answers</h2>
+<p><strong>Team resists losing their headline metric.</strong> Show decomposition and downstream divergence; offer quality-adjusted acceptance as new headline with same dashboard placement.</p>
+<p><strong>Sampled review is subjective.</strong> Rubrics, blind rating, agreement measurement, adjudication; imperfect ground truth beats precise nonsense.</p>
+<p><strong>Outcomes confounded by seasonality.</strong> Control groups/holdouts and segment-level comparisons; triangulation across three imperfect measures.</p>
+<p><strong>Acceptance falls after UI default fix.</strong> Expected and healthy; communicate before change so it is not read as quality collapse.</p>
+<h2 id="rollout-and-decision-timeline">Rollout and decision timeline</h2>
+<p>Week 1: acceptance decomposition — segment, edit distance, time-to-accept, downstream outcomes — presented with the UI-default experiment that inflated the metric. Weeks 2–4: sampled human review programme stood up with rubrics, blind rating, agreement measurement; quality-adjusted acceptance defined and backfilled for trend. Week 5: dashboard and team targets switch to the new headline, with raw acceptance retained as diagnostic; autonomy and pricing decisions re-gated on sampled quality. Ongoing: monthly metric-integrity audit checking divergence between acceptance, sampled quality, and outcomes. Sensitivity: if sampled quality and outcomes actually track acceptance in some segments, acceptance can remain a local proxy there — with evidence, segment by segment. Communication frames the change as measurement maturity, not team failure, or the next metric will be gamed in self-defence.</p>
+<p>Incentive repair is part of measurement repair: if bonuses or performance reviews referenced raw acceptance, explicitly retire that linkage and restate baselines so teams are not punished for honest numbers. Otherwise the rational response is to defend the old metric or game the new one. Leadership should publicly credit the team that surfaced the divergence; the next misleading metric will only be reported early if reporting it is safe.</p>
+<p>Honest measurement is slower to build and far cheaper than confident decisions built on a flattering click.</p>
+<h2 id="rubric-100">Rubric (/100)</h2>
+<p>Acceptance decomposition 30 · bias/default/rubber-stamp diagnosis 20 · triangulated measurement system 30 · incentive/target reset 10 · decision gating 10.</p>
+<h2 id="60-90-second-closing">60–90 second closing</h2>
+<p>"Acceptance measures behaviour under defaults and time pressure, not quality. Hypothetically, 78% acceptance hides 92% on routine cases and 45% on complex ones, a third of accepted outputs heavily edited, median accept time under two seconds for long text, and CSAT actually below human-only. I would triangulate: downstream outcomes versus control, weekly blind sampled human review as ground truth, and edit-distance distribution instead of a binary click. Headline becomes quality-adjusted acceptance — lightly edited and no downstream error — which recalculates to about 49%. Targets and autonomy decisions ride on that, never on raw acceptance again."</p></article><nav class='pager'><a href='0029-latency-vs-quality-routing-models-by-moment.html'>&larr; Latency vs quality: routing models by moment</a><a class='next' href='0031-explainable-ai-credit-decisions.html'>Explainable AI credit decisions &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#clarifying-questions-to-ask-first'>Clarifying questions to ask first</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution-outline'>Model solution outline</a><a class='toc-2' href='#alternate-solutions'>Alternate solutions</a><a class='toc-2' href='#scaling'>Scaling</a><a class='toc-2' href='#deployment-aws-google-cloud-azure'>Deployment — AWS / Google Cloud / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-up-questions'>Follow-up questions</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#60-90-second-closing'>60-90 second closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt-objective-and-constraints'>Prompt, objective and constraints</a><a class='toc-2' href='#clarifying-questions'>Clarifying questions</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution'>Model solution</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#two-alternates-and-when-each-wins'>Two alternates, and when each wins</a><a class='toc-2' href='#metrics-and-guardrails'>Metrics and guardrails</a><a class='toc-2' href='#scaling-and-deployment-aws-gcp-azure'>Scaling and deployment — AWS / GCP / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-ups-with-answers'>Follow-ups, with answers</a><a class='toc-2' href='#rollout-and-decision-timeline'>Rollout and decision timeline</a><a class='toc-2' href='#rubric-100'>Rubric (/100)</a><a class='toc-2' href='#60-90-second-closing'>60–90 second closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

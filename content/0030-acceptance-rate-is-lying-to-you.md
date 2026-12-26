@@ -5,81 +5,87 @@ order: 30
 ---
 # Acceptance rate is lying to you
 
-> Company numbers are hypothetical teaching data, not internal or leaked figures.
+> All company numbers below are hypothetical teaching data, invented for this case.
 
+## Prompt, objective and constraints
+Your AI feature reports 78% acceptance rate and leadership is delighted, yet downstream outcomes (CSAT, conversion, error reports) are flat or worse. Objective: expose why acceptance misleads and build a truthful quality measurement system. Constraints: acceptance is easy to instrument, outcome data is delayed and confounded, teams have targets tied to acceptance.
 
-## Prompt
-
-You are the AI product management lead facing this situation: **Acceptance rate is lying to you**. The interviewer wants a decision, not a survey: clarify, structure, quantify with labelled hypothetical numbers, recommend, and defend the trade-off under follow-ups.
-
-## Clarifying questions to ask first
-
-- Who is affected, how many, and what does success look like in one metric plus one guardrail?
-- What is the time horizon and what is explicitly out of scope?
-- What data exists today, and where is it known to lie?
-- What constraints are hard: budget, latency, regulation, team size, existing contracts?
+## Clarifying questions
+- Acceptance definition: clicked accept, sent unedited, kept after edits, not rejected?
+- What outcome should acceptance predict, and does it correlate historically?
+- User behaviour: rubber-stamping, default bias, time pressure?
+- Segment mix: easy cases dominating volume?
+- What decisions ride on this metric: launch, pricing, autonomy?
 
 ## Structure
+1. Decompose acceptance: by segment, edit distance, downstream outcome.
+2. Identify gaming/default effects and selection bias.
+3. Build triangulated quality system: outcome, sampled human review, edit analysis.
+4. Reset targets and incentives.
 
-1. **Frame** — restate the problem as an outcome gap with a measurable baseline.
-2. **Segment** — split users/requests by value and risk; the average hides the decision.
-3. **Options** — at least three: do nothing/minimal, the recommended path, and the aggressive path.
-4. **Economics** — cost per successful outcome, not cost per attempt; include human review and failure cost.
-5. **Risk and guardrails** — worst credible failure, detection, rollback, owner.
-6. **Rollout** — smallest measurable launch, eval gate, expansion criteria, kill criterion.
+## Model solution
+Hypothetical decomposition: headline acceptance 78%. By segment: routine cases (70% of volume) acceptance 92%; complex cases 45%. Edit analysis: 31% of "accepted" outputs were heavily edited (>40% characters changed) — acceptance counted them anyway. Time-to-accept median 1.8 seconds for long outputs — physically too fast to read; rubber-stamping under workload pressure. Downstream: CSAT for AI-assisted interactions 4.1 vs 4.3 human-only; error reports up 12%. Acceptance rose after UI change making Accept the default highlighted button — metric improved, quality unchanged.
 
-## Model solution outline
+Why acceptance lies: it measures user behaviour under defaults and time pressure, on a case mix skewed easy, with no outcome verification. It is a process metric masquerading as quality.
 
-Start from the metric tree: primary outcome, input metrics you control, guardrails you must not break. Hypothetical sizing example (labelled teaching numbers): if 100,000 monthly users hit this flow and 8% fail today, that is 8,000 failures; halving failure at a fully-loaded cost of 2 units per attempt costs 200,000 units to save 4,000 failures — 50 units per saved failure. Compare that with the value of a saved failure before recommending anything. Sensitivity-check the two numbers that flip the decision and say so out loud.
+Truthful system, triangulated:
+- **Outcome metrics:** CSAT, resolution/repeat-contact, conversion, error/complaint rate for AI-assisted vs control; lagged but real.
+- **Sampled human review:** weekly stratified sample (hypothetical 400 outputs) rated blind by trained reviewers on accuracy, tone, completeness; inter-rater agreement tracked. This is the quality ground truth; cost ~$2k/month hypothetical, trivial vs decisions riding on it.
+- **Edit-distance analysis:** accepted-unedited, lightly edited, heavily edited, rejected — distribution matters more than binary acceptance; heavy-edit rate is a quality signal.
+- **Behavioural integrity checks:** time-to-accept vs output length, default-button experiments, segment mix monitoring.
+- **Eval set:** frozen cases including complex slice, run on every change; acceptance in production never substitutes.
 
-Then design the intervention in layers: deterministic rules for the known-safe slice, model/AI for the ambiguous middle, human review for the high-stakes tail. Each layer needs an eval set, a quality bar, and monitoring that would catch silent degradation — acceptance rate alone lies, so pair it with outcome and complaint metrics.
+Redefine headline: "quality-adjusted acceptance" = accepted with light/no edits AND no downstream error/complaint within window. Hypothetical recalculation: 78% → 49% quality-adjusted; complex slice 22%. That number, trended, can carry targets. Remove acceptance-only targets from team goals; replace with outcome + sampled quality; keep raw acceptance as diagnostic.
 
-## Alternate solutions
+Decision implications: autonomy expansion (auto-send/auto-apply) gated on sampled quality and outcomes by segment, never raw acceptance; pricing claims based on outcome evidence.
 
-- **Minimal / rules-first** — wins when volume is low, stakes are high, or data is thin; loses on coverage and maintenance.
-- **Platform / build-for-reuse** — wins when three or more teams share the problem; loses on time-to-first-value.
-- **Buy / partner** — wins when the capability is undifferentiated and time matters; loses on unit cost at scale and roadmap control.
-State the evidence that would switch you between these.
+## Diagram
 
-## Scaling
+```text
+[AI output] --> [Accepted?] ---- raw acceptance (diagnostic only)
+                      |
+        +-------------+--------------+----------------+
+        v             v              v                v
+ [Edit distance] [Downstream    [Sampled human   [Segment:
+  analysis]       error/complaint] review, blind]  routine vs complex]
+        |             |              |                |
+        +-------------+--------------+----------------+
+                      v
+        [Quality-adjusted acceptance] --> [Targets + incentives reset]
+```
 
-At 10x: unit cost, latency tail, and review-queue capacity break first — automate triage, cache, and tier by risk. At 100x: data freshness, abuse, and organisational ownership break — you need platform guardrails, budgets per team, and evals in CI, not heroics.
+## Two alternates, and when each wins
+- **Keep acceptance, add caveats.** Wins for internal diagnostics; loses when targets/money ride on it — caveats lose to incentives.
+- **Outcome metrics only.** Wins on truth; loses speed — outcomes lag weeks and confound; sampled review bridges the gap.
 
-## Deployment — AWS / Google Cloud / Azure
+## Metrics and guardrails
+Quality-adjusted acceptance, sampled review scores by segment, edit-distance distribution, outcome metrics vs control, rubber-stamp indicators. Guardrail: divergence between acceptance and sampled quality >10 points triggers metric audit.
 
-| Layer | AWS | Google Cloud | Azure |
-| --- | --- | --- | --- |
-| Model serving | Bedrock / SageMaker | Vertex AI / Gemini Enterprise | Microsoft Foundry / Azure OpenAI |
-| Retrieval | OpenSearch / Kendra | Vertex AI Search | Azure AI Search |
-| Orchestration | Step Functions / Lambda | Cloud Run / Workflows | Container Apps / Functions |
-| Observability | CloudWatch / X-Ray | Cloud Monitoring / Trace | Azure Monitor / App Insights |
-| Identity & policy | IAM / SCPs | IAM / VPC-SC | Entra ID / Azure Policy |
-
-Pick based on data gravity and existing identity, not feature checklists; keep the eval and prompt layer portable.
+## Scaling and deployment — AWS / GCP / Azure
+Instrumentation joins AI outputs, edits, outcomes in warehouse (BigQuery/Snowflake/Redshift); sampled review workflow tooling; eval harness in CI. Cloud-agnostic; privacy controls on sampled content review (access, redaction, retention).
 
 ## Traps
+- Binary acceptance hiding heavy edits.
+- Default UI inflating acceptance without quality change.
+- Easy-case mix flattering the average.
+- Targets tied to a gameable metric.
+- No blind sampled review because acceptance is cheaper.
 
-- Solving the stated symptom without checking the baseline or segment mix.
-- Quoting model quality without cost per successful outcome.
-- No guardrail metric, no rollback, no owner for silent degradation.
-- Treating hypothetical numbers as facts instead of labelled assumptions.
+## Follow-ups, with answers
+**Team resists losing their headline metric.** Show decomposition and downstream divergence; offer quality-adjusted acceptance as new headline with same dashboard placement.
+**Sampled review is subjective.** Rubrics, blind rating, agreement measurement, adjudication; imperfect ground truth beats precise nonsense.
+**Outcomes confounded by seasonality.** Control groups/holdouts and segment-level comparisons; triangulation across three imperfect measures.
+**Acceptance falls after UI default fix.** Expected and healthy; communicate before change so it is not read as quality collapse.
 
-## Follow-up questions
+## Rollout and decision timeline
+Week 1: acceptance decomposition — segment, edit distance, time-to-accept, downstream outcomes — presented with the UI-default experiment that inflated the metric. Weeks 2–4: sampled human review programme stood up with rubrics, blind rating, agreement measurement; quality-adjusted acceptance defined and backfilled for trend. Week 5: dashboard and team targets switch to the new headline, with raw acceptance retained as diagnostic; autonomy and pricing decisions re-gated on sampled quality. Ongoing: monthly metric-integrity audit checking divergence between acceptance, sampled quality, and outcomes. Sensitivity: if sampled quality and outcomes actually track acceptance in some segments, acceptance can remain a local proxy there — with evidence, segment by segment. Communication frames the change as measurement maturity, not team failure, or the next metric will be gamed in self-defence.
 
-- What metric would make you kill this after launch?
-- Where does a human stay in the loop, and what does that cost at 10x?
-- How do you eval this before launch and monitor it after?
-- What breaks first at 10x and 100x?
-- Build, buy, or partner — and what flips the answer?
+Incentive repair is part of measurement repair: if bonuses or performance reviews referenced raw acceptance, explicitly retire that linkage and restate baselines so teams are not punished for honest numbers. Otherwise the rational response is to defend the old metric or game the new one. Leadership should publicly credit the team that surfaced the divergence; the next misleading metric will only be reported early if reporting it is safe.
 
-## Rubric
+Honest measurement is slower to build and far cheaper than confident decisions built on a flattering click.
 
-- **Structure and framing** — 20 pts
-- **Quantification and economics** — 25 pts
-- **Solution depth and trade-offs** — 25 pts
-- **Risk, evals and guardrails** — 15 pts
-- **Communication and recommendation** — 15 pts
+## Rubric (/100)
+Acceptance decomposition 30 · bias/default/rubber-stamp diagnosis 20 · triangulated measurement system 30 · incentive/target reset 10 · decision gating 10.
 
-## 60-90 second closing
-
-"My recommendation is the layered path: rules for the safe slice, AI for the ambiguous middle, humans for the high-stakes tail, launched behind an eval gate with [primary metric] and [guardrail] reviewed weekly. The decision flips if [flip condition]. The first thing I would validate this week is [cheapest falsifying experiment]."
+## 60–90 second closing
+"Acceptance measures behaviour under defaults and time pressure, not quality. Hypothetically, 78% acceptance hides 92% on routine cases and 45% on complex ones, a third of accepted outputs heavily edited, median accept time under two seconds for long text, and CSAT actually below human-only. I would triangulate: downstream outcomes versus control, weekly blind sampled human review as ground truth, and edit-distance distribution instead of a binary click. Headline becomes quality-adjusted acceptance — lightly edited and no downstream error — which recalculates to about 49%. Targets and autonomy decisions ride on that, never on raw acceptance again."

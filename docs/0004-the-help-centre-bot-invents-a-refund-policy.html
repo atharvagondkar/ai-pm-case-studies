@@ -62,7 +62,7 @@
 <li><a href='0046-the-ai-companion-users-cannot-quit.html'>The AI companion users cannot quit</a></li>
 <li><a href='0047-clinical-documentation-copilot-in-hospitals.html'>Clinical documentation copilot in hospitals</a></li>
 <li><a href='0048-ai-answers-eat-your-ad-business.html'>AI answers eat your ad business</a></li>
-<li><a href='0049-evaluating-agents-by-trajectory-not-just-outcome.html'>Evaluating agents by trajectory, not just outcome</a></li>
+<li><a href='0049-evaluating-agents-by-trajectory-not-just-outcome.html'>Evaluating agents by trajectory not just outcome</a></li>
 <li><a href='0050-capstone-your-first-year-as-ai-pm-payments.html'>Capstone: your first year as AI PM, payments</a></li>
 </ul></details>
 <details class='nav-group'><summary>Forward Deployed PM<span class='count'>10</span></summary><ul>
@@ -83,73 +83,82 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="the-help-centre-bot-invents-a-refund-policy">The help-centre bot invents a refund policy</h1>
-<blockquote>Company numbers are hypothetical teaching data, not internal or leaked figures.</blockquote>
-<h2 id="prompt">Prompt</h2>
-<p>You are the AI product management lead facing this situation: <strong>The help-centre bot invents a refund policy</strong>. The interviewer wants a decision, not a survey: clarify, structure, quantify with labelled hypothetical numbers, recommend, and defend the trade-off under follow-ups.</p>
-<h2 id="clarifying-questions-to-ask-first">Clarifying questions to ask first</h2>
+<blockquote>All company numbers below are hypothetical teaching data, invented for this case.</blockquote>
+<h2 id="prompt-objective-and-constraints">Prompt, objective and constraints</h2>
+<p>Screenshots circulate: your help-centre bot promised a 90-day no-questions refund; real policy is 30 days with conditions. Some users now demand the invented policy. Objective: stop policy hallucination, handle affected users fairly, and restore trust without killing automation. Constraints: legal exposure if promises are honoured inconsistently, support already strained, help-centre content is partly outdated.</p>
+<h2 id="clarifying-questions">Clarifying questions</h2>
 <ul>
-<li>Who is affected, how many, and what does success look like in one metric plus one guardrail?</li>
-<li>What is the time horizon and what is explicitly out of scope?</li>
-<li>What data exists today, and where is it known to lie?</li>
-<li>What constraints are hard: budget, latency, regulation, team size, existing contracts?</li>
+<li>How many users received the false policy, over what period, in which markets?</li>
+<li>Was it retrieval failure, stale content, or model invention with no source?</li>
+<li>What does consumer law in our markets say about honouring stated terms?</li>
+<li>Which topics are "policy-grade" (refunds, warranties, pricing, safety) vs informational?</li>
+<li>Can we freeze bot answers on policy topics today, and what queue impact follows?</li>
 </ul>
 <h2 id="structure">Structure</h2>
 <ol>
-<li><strong>Frame</strong> — restate the problem as an outcome gap with a measurable baseline.</li>
-<li><strong>Segment</strong> — split users/requests by value and risk; the average hides the decision.</li>
-<li><strong>Options</strong> — at least three: do nothing/minimal, the recommended path, and the aggressive path.</li>
-<li><strong>Economics</strong> — cost per successful outcome, not cost per attempt; include human review and failure cost.</li>
-<li><strong>Risk and guardrails</strong> — worst credible failure, detection, rollback, owner.</li>
-<li><strong>Rollout</strong> — smallest measurable launch, eval gate, expansion criteria, kill criterion.</li>
+<li>Contain: freeze or constrain policy answers immediately.</li>
+<li>Diagnose root cause with transcript and retrieval logs.</li>
+<li>Remediate affected users consistently, with Legal.</li>
+<li>Rebuild with grounded, cited, versioned policy answers and evals.</li>
 </ol>
-<h2 id="model-solution-outline">Model solution outline</h2>
-<p>Start from the metric tree: primary outcome, input metrics you control, guardrails you must not break. Hypothetical sizing example (labelled teaching numbers): if 100,000 monthly users hit this flow and 8% fail today, that is 8,000 failures; halving failure at a fully-loaded cost of 2 units per attempt costs 200,000 units to save 4,000 failures — 50 units per saved failure. Compare that with the value of a saved failure before recommending anything. Sensitivity-check the two numbers that flip the decision and say so out loud.</p>
-<p>Then design the intervention in layers: deterministic rules for the known-safe slice, model/AI for the ambiguous middle, human review for the high-stakes tail. Each layer needs an eval set, a quality bar, and monitoring that would catch silent degradation — acceptance rate alone lies, so pair it with outcome and complaint metrics.</p>
-<h2 id="alternate-solutions">Alternate solutions</h2>
+<h2 id="model-solution">Model solution</h2>
+<p>Hour one: switch policy intents (refund, warranty, cancellation, price) to extractive mode — the bot may only quote approved policy text with a link, or escalate. This is a product decision, not a prompt tweak: generative paraphrase of binding terms is the defect.</p>
+<p>Diagnosis (hypothetical): 4,200 sessions received refund answers in 3 weeks; sampling 300 transcripts shows 11% stated wrong terms, mostly when retrieval returned a marketing blog post ("love it or return it") ranked above the policy page, and the model blended both. So root causes stack: content governance (blog outranks policy), retrieval ranking, and unconstrained generation.</p>
+<p>Remediation maths: ~460 users plausibly saw false terms (11% of 4,200). Honouring 90-day refunds for that identifiable cohort, hypothetically 12% claim rate × $85 average refund ≈ $4,700 — trivial versus legal/reputational cost of refusing people holding screenshots. Agree with Legal: honour for users with transcripts in the window, publish a correction, brief support with one script. Consistency is the fairness principle; do not make users argue.</p>
+<p>Rebuild:</p>
 <ul>
-<li><strong>Minimal / rules-first</strong> — wins when volume is low, stakes are high, or data is thin; loses on coverage and maintenance.</li>
-<li><strong>Platform / build-for-reuse</strong> — wins when three or more teams share the problem; loses on time-to-first-value.</li>
-<li><strong>Buy / partner</strong> — wins when the capability is undifferentiated and time matters; loses on unit cost at scale and roadmap control.</li>
+<li><strong>Single source of truth:</strong> policy content in a versioned repository, owned by Legal/Ops, with effective dates; blog content excluded from policy retrieval index.</li>
+<li><strong>Grounded answers:</strong> retrieval over approved chunks only; answer must cite chunk ID; if top retrieval score below threshold, escalate instead of answering.</li>
+<li><strong>Verbatim for numbers:</strong> days, amounts, percentages inserted from structured policy fields, never generated — template slots filled from data.</li>
+<li><strong>Eval gate:</strong> 400-question policy eval set including adversarial phrasing ("my friend got 90 days, right?"); release requires 100% on numeric terms, ≥98% overall, re-run on every content or model change.</li>
+<li><strong>Monitoring:</strong> daily sampled transcript review, alert on policy answers without citations, screenshot/complaint listening.</li>
 </ul>
-<p>State the evidence that would switch you between these.</p>
-<h2 id="scaling">Scaling</h2>
-<p>At 10x: unit cost, latency tail, and review-queue capacity break first — automate triage, cache, and tier by risk. At 100x: data freshness, abuse, and organisational ownership break — you need platform guardrails, budgets per team, and evals in CI, not heroics.</p>
-<h2 id="deployment-aws-google-cloud-azure">Deployment — AWS / Google Cloud / Azure</h2>
-<div class='table-wrap'><table><thead><tr><th>Layer</th><th>AWS</th><th>Google Cloud</th><th>Azure</th></tr></thead><tbody>
-<tr><td>Model serving</td><td>Bedrock / SageMaker</td><td>Vertex AI / Gemini Enterprise</td><td>Microsoft Foundry / Azure OpenAI</td></tr>
-<tr><td>Retrieval</td><td>OpenSearch / Kendra</td><td>Vertex AI Search</td><td>Azure AI Search</td></tr>
-<tr><td>Orchestration</td><td>Step Functions / Lambda</td><td>Cloud Run / Workflows</td><td>Container Apps / Functions</td></tr>
-<tr><td>Observability</td><td>CloudWatch / X-Ray</td><td>Cloud Monitoring / Trace</td><td>Azure Monitor / App Insights</td></tr>
-<tr><td>Identity &amp; policy</td><td>IAM / SCPs</td><td>IAM / VPC-SC</td><td>Entra ID / Azure Policy</td></tr>
-</tbody></table></div>
-<p>Pick based on data gravity and existing identity, not feature checklists; keep the eval and prompt layer portable.</p>
+<p>Hypothetical cost: 3 engineer-weeks + content cleanup; queue impact of extractive mode is small because policy intents are 9% of volume and most resolve via quoted text plus link.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>[User policy question]
+          |
+          v
+[Retrieval over versioned policy store]
+   filters: doc type + jurisdiction + effective date
+          |
+     +----+----+
+     | hit     | no confident hit
+     v         v
+[Cited answer, [Abstain + route to human,
+ policy version] never improvise terms]
+     |
+     v
+[Audit log: chunk IDs] --&gt; [Eval: invented-policy probes]</code></pre>
+<h2 id="two-alternates-and-when-each-wins">Two alternates, and when each wins</h2>
+<ul>
+<li><strong>Disable the bot entirely until rebuilt.</strong> Wins if false answers span safety/legal topics or logs cannot bound the affected cohort; loses deflection and floods support.</li>
+<li><strong>Prompt-only fix ("only use provided context").</strong> Wins never as sole fix for policy; acceptable as same-day mitigation while extractive mode ships, but prompts are not controls.</li>
+</ul>
+<h2 id="metrics-and-guardrails">Metrics and guardrails</h2>
+<p>Policy-answer accuracy on eval and sampled production transcripts (target ≥99.5%, numeric terms 100%), citation coverage 100% on policy intents, escalation rate on policy topics, complaint rate. Guardrail: any uncited policy answer pages the on-call owner.</p>
+<h2 id="scaling-and-deployment-aws-gcp-azure">Scaling and deployment — AWS / GCP / Azure</h2>
+<p>Versioned policy store with approval workflow: AWS (S3 + Bedrock Knowledge Bases with metadata filters), GCP (Cloud Storage + Vertex AI Search), Azure (Blob + Azure AI Search). The cloud matters less than metadata discipline: document type, jurisdiction, effective date as retrieval filters, plus audit logs of which chunk grounded each answer.</p>
 <h2 id="traps">Traps</h2>
 <ul>
-<li>Solving the stated symptom without checking the baseline or segment mix.</li>
-<li>Quoting model quality without cost per successful outcome.</li>
-<li>No guardrail metric, no rollback, no owner for silent degradation.</li>
-<li>Treating hypothetical numbers as facts instead of labelled assumptions.</li>
+<li>Blaming "the model" when content ranking fed it a blog post.</li>
+<li>Quietly fixing without honouring screenshots — users compare notes publicly.</li>
+<li>Paraphrasing binding numbers in friendly tone; friendliness is not worth variance.</li>
+<li>Eval set written by the same team that wrote the prompt, with no adversarial cases.</li>
+<li>No owner for help-centre content freshness after launch.</li>
 </ul>
-<h2 id="follow-up-questions">Follow-up questions</h2>
-<ul>
-<li>What metric would make you kill this after launch?</li>
-<li>Where does a human stay in the loop, and what does that cost at 10x?</li>
-<li>How do you eval this before launch and monitor it after?</li>
-<li>What breaks first at 10x and 100x?</li>
-<li>Build, buy, or partner — and what flips the answer?</li>
-</ul>
-<h2 id="rubric">Rubric</h2>
-<ul>
-<li><strong>Structure and framing</strong> — 20 pts</li>
-<li><strong>Quantification and economics</strong> — 25 pts</li>
-<li><strong>Solution depth and trade-offs</strong> — 25 pts</li>
-<li><strong>Risk, evals and guardrails</strong> — 15 pts</li>
-<li><strong>Communication and recommendation</strong> — 15 pts</li>
-</ul>
-<h2 id="60-90-second-closing">60-90 second closing</h2>
-<p>"My recommendation is the layered path: rules for the safe slice, AI for the ambiguous middle, humans for the high-stakes tail, launched behind an eval gate with [primary metric] and [guardrail] reviewed weekly. The decision flips if [flip condition]. The first thing I would validate this week is [cheapest falsifying experiment]."</p></article><nav class='pager'><a href='0003-design-an-ai-writing-assistant-people-keep-using.html'>&larr; Design an AI writing assistant people keep using</a><a class='next' href='0005-launch-metrics-for-an-ai-meeting-notes-copilot.html'>Launch metrics for an AI meeting-notes copilot &rarr;</a></nav>
+<h2 id="follow-ups-with-answers">Follow-ups, with answers</h2>
+<p><strong>Legal says honour nothing.</strong> Present cohort maths and screenshot evidence; inconsistent refusal creates the story. If Legal still refuses, at minimum offer goodwill credits and a public correction — and record the decision owner.</p>
+<p><strong>Users fabricate screenshots now.</strong> Verify against transcript logs by account/session; honour verified, politely decline unverifiable with the real policy linked.</p>
+<p><strong>Marketing wants the blog post kept.</strong> Keep it for humans, exclude from policy retrieval by metadata; ranking for binding answers is a safety property.</p>
+<p><strong>How fast can generative answers return?</strong> When eval passes 100% numeric accuracy across two content releases and sampled production accuracy holds ≥99.5% for a month.</p>
+<h2 id="rollout-and-decision-timeline">Rollout and decision timeline</h2>
+<p>Day 1: extractive mode for policy intents, support script, and a log search bounding the affected cohort; Legal and Support agree the honour-verified-transcripts rule before any public wording. Days 2–5: publish correction, proactively email identifiable affected users, and freeze help-centre publishing until policy ownership and metadata tagging are in place. Weeks 2–4: rebuild retrieval with policy-only index, structured numeric slots, and the 400-question adversarial eval; shadow-test generative answers against extractive ones without showing them to users. Relaunch gate: 100% numeric accuracy on eval, citation coverage at 100% in shadow, and two weeks of sampled production accuracy at or above 99.5% in extractive mode. Sensitivity: if log search shows the false policy reached ten times the sampled estimate, proactive notification and honouring costs rise but the principle holds; if retrieval logs cannot bound the cohort at all, broader goodwill is cheaper than arguing with screenshots. Content governance gets a named owner and quarterly review, because the next stale blog post is already being written.</p>
+<h2 id="rubric-100">Rubric (/100)</h2>
+<p>Containment speed 15 · root-cause diagnosis 20 · fair remediation with maths 20 · grounded redesign (source, citations, slots) 25 · eval/monitoring gates 20.</p>
+<h2 id="60-90-second-closing">60–90 second closing</h2>
+<p>"This is not a prompt bug; it is unconstrained generation over badly governed content. Hour one, policy topics go extractive — quote approved text with a link or escalate. Hypothetically about 460 users saw false terms; honouring them costs under five thousand dollars and buys consistency, so with Legal we honour verified transcripts and publish a correction. Then we rebuild: versioned policy source owned by Legal, blog content excluded from policy retrieval, numbers inserted from structured fields never generated, citations mandatory, and a 400-question adversarial eval requiring 100% numeric accuracy before release. Automation survives; invented policy does not."</p></article><nav class='pager'><a href='0003-design-an-ai-writing-assistant-people-keep-using.html'>&larr; Design an AI writing assistant people keep using</a><a class='next' href='0005-launch-metrics-for-an-ai-meeting-notes-copilot.html'>Launch metrics for an AI meeting-notes copilot &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#clarifying-questions-to-ask-first'>Clarifying questions to ask first</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution-outline'>Model solution outline</a><a class='toc-2' href='#alternate-solutions'>Alternate solutions</a><a class='toc-2' href='#scaling'>Scaling</a><a class='toc-2' href='#deployment-aws-google-cloud-azure'>Deployment — AWS / Google Cloud / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-up-questions'>Follow-up questions</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#60-90-second-closing'>60-90 second closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt-objective-and-constraints'>Prompt, objective and constraints</a><a class='toc-2' href='#clarifying-questions'>Clarifying questions</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution'>Model solution</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#two-alternates-and-when-each-wins'>Two alternates, and when each wins</a><a class='toc-2' href='#metrics-and-guardrails'>Metrics and guardrails</a><a class='toc-2' href='#scaling-and-deployment-aws-gcp-azure'>Scaling and deployment — AWS / GCP / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-ups-with-answers'>Follow-ups, with answers</a><a class='toc-2' href='#rollout-and-decision-timeline'>Rollout and decision timeline</a><a class='toc-2' href='#rubric-100'>Rubric (/100)</a><a class='toc-2' href='#60-90-second-closing'>60–90 second closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

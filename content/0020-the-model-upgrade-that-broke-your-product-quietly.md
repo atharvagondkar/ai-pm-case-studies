@@ -5,81 +5,86 @@ order: 20
 ---
 # The model upgrade that broke your product quietly
 
-> Company numbers are hypothetical teaching data, not internal or leaked figures.
+> All company numbers below are hypothetical teaching data, invented for this case.
 
+## Prompt, objective and constraints
+You upgraded to a newer model version; headline metrics look fine, but weeks later you learn output style shifted, a key workflow's accuracy dropped, and enterprise customers quietly reduced usage. Objective: detect, quantify, and fix silent model regressions, and build upgrade discipline. Constraints: vendor deprecates old version soon, prompts were tuned to old model quirks, no single metric screamed.
 
-## Prompt
-
-You are the AI product management lead facing this situation: **The model upgrade that broke your product quietly**. The interviewer wants a decision, not a survey: clarify, structure, quantify with labelled hypothetical numbers, recommend, and defend the trade-off under follow-ups.
-
-## Clarifying questions to ask first
-
-- Who is affected, how many, and what does success look like in one metric plus one guardrail?
-- What is the time horizon and what is explicitly out of scope?
-- What data exists today, and where is it known to lie?
-- What constraints are hard: budget, latency, regulation, team size, existing contracts?
+## Clarifying questions
+- What changed: model version, prompts, parameters, safety filters?
+- Which workflows/customers show decline, and since exactly when?
+- What eval coverage existed pre-upgrade; what slices were missing?
+- Can we still run old version for comparison/A/B?
+- Contractual notice period for model deprecation?
 
 ## Structure
+1. Forensic timeline: correlate usage/quality shifts with change log.
+2. Slice analysis by workflow, customer, output type.
+3. Side-by-side eval old vs new on production-derived set.
+4. Fix: prompt adaptation, routing, or rollback; then upgrade process.
 
-1. **Frame** — restate the problem as an outcome gap with a measurable baseline.
-2. **Segment** — split users/requests by value and risk; the average hides the decision.
-3. **Options** — at least three: do nothing/minimal, the recommended path, and the aggressive path.
-4. **Economics** — cost per successful outcome, not cost per attempt; include human review and failure cost.
-5. **Risk and guardrails** — worst credible failure, detection, rollback, owner.
-6. **Rollout** — smallest measurable launch, eval gate, expansion criteria, kill criterion.
+## Model solution
+Hypothetical forensics: overall acceptance flat at 71%, masking divergence — summarisation acceptance up 4 points, structured extraction accuracy down from 96% to 89% (new model adds explanatory text breaking JSON parsing, retries mask it as latency), tone-sensitive drafting complaints up among enterprise accounts, whose usage fell 18% over 3 weeks. Aggregate metrics hid slice regressions; revenue-weighted slices matter.
 
-## Model solution outline
+Detection system that should have existed — build it now:
+- **Golden eval set:** 1,500 production-derived cases across workflows, including format-sensitive and tone-sensitive slices, run on every model/prompt change; per-slice non-regression gates, not just average.
+- **Canary deployment:** new model to 5% traffic, compare acceptance, edit distance, parse-failure rate, latency, cost vs control for 1 week minimum.
+- **Production quality monitoring:** sampled human review weekly, automated checks (schema validity, citation presence, length distribution), drift alerts on output characteristics.
+- **Customer-signal monitoring:** usage by top accounts, support tags, churn-risk alerts joined to release timeline.
 
-Start from the metric tree: primary outcome, input metrics you control, guardrails you must not break. Hypothetical sizing example (labelled teaching numbers): if 100,000 monthly users hit this flow and 8% fail today, that is 8,000 failures; halving failure at a fully-loaded cost of 2 units per attempt costs 200,000 units to save 4,000 failures — 50 units per saved failure. Compare that with the value of a saved failure before recommending anything. Sensitivity-check the two numbers that flip the decision and say so out loud.
+Fix decision: extraction workflow routes back to old model (or constrained decoding/structured outputs on new) while prompts are re-tuned; summarisation stays on new; drafting gets tone examples added and enterprise canary. Hypothetical cost of delay: enterprise usage decline 18% on $400k MRR segment = $72k/month at risk — canary process costing engineer-days is obviously worth it.
 
-Then design the intervention in layers: deterministic rules for the known-safe slice, model/AI for the ambiguous middle, human review for the high-stakes tail. Each layer needs an eval set, a quality bar, and monitoring that would catch silent degradation — acceptance rate alone lies, so pair it with outcome and complaint metrics.
+Upgrade discipline going forward: pin model versions, never auto-upgrade; vendor deprecation calendar with 90-day internal deadline; prompt/eval assets versioned together; upgrade = product launch with owner, gates, rollback plan. Negotiate deprecation notice and version availability in contracts.
 
-## Alternate solutions
+## Diagram
 
-- **Minimal / rules-first** — wins when volume is low, stakes are high, or data is thin; loses on coverage and maintenance.
-- **Platform / build-for-reuse** — wins when three or more teams share the problem; loses on time-to-first-value.
-- **Buy / partner** — wins when the capability is undifferentiated and time matters; loses on unit cost at scale and roadmap control.
-State the evidence that would switch you between these.
+```text
+[Usage/quality shift] --> [Forensic timeline vs change log]
+                                        |
+                              [Slice by workflow / customer]
+                                        |
+                    [Old vs new model on production eval set]
+                                        |
+              +-------------------------+-------------------------+
+              | workflow regressed      | workflow fine
+              v                         v
+        [Route back / re-tune]    [Stay on new model]
+              |                         |
+              +------------+------------+
+                           v
+        [Pinned versions + canary + rollback plan for upgrades]
+```
 
-## Scaling
+## Two alternates, and when each wins
+- **Full rollback to old model.** Wins if regressions are broad and old version remains available; loses improvements and still faces deprecation.
+- **Stay and prompt-fix everything.** Wins if slices are few and fixes validate in eval; loses if new model has fundamental behaviour change for key workflow.
 
-At 10x: unit cost, latency tail, and review-queue capacity break first — automate triage, cache, and tier by risk. At 100x: data freshness, abuse, and organisational ownership break — you need platform guardrails, budgets per team, and evals in CI, not heroics.
+## Metrics and guardrails
+Per-slice eval scores, parse/schema failure rate, acceptance/edit distance by workflow, enterprise usage, complaint tags, latency/cost per workflow. Guardrail: canary halt if any critical slice drops >3 points.
 
-## Deployment — AWS / Google Cloud / Azure
-
-| Layer | AWS | Google Cloud | Azure |
-| --- | --- | --- | --- |
-| Model serving | Bedrock / SageMaker | Vertex AI / Gemini Enterprise | Microsoft Foundry / Azure OpenAI |
-| Retrieval | OpenSearch / Kendra | Vertex AI Search | Azure AI Search |
-| Orchestration | Step Functions / Lambda | Cloud Run / Workflows | Container Apps / Functions |
-| Observability | CloudWatch / X-Ray | Cloud Monitoring / Trace | Azure Monitor / App Insights |
-| Identity & policy | IAM / SCPs | IAM / VPC-SC | Entra ID / Azure Policy |
-
-Pick based on data gravity and existing identity, not feature checklists; keep the eval and prompt layer portable.
+## Scaling and deployment — AWS / GCP / Azure
+Version pinning and canary routing via model gateway on Bedrock/Vertex/Azure OpenAI; log model version on every request for forensics. Multi-model routing per workflow is normal architecture, not failure — cheapest capable model per task.
 
 ## Traps
+- Aggregate acceptance hiding slice regressions.
+- Auto-upgrading model versions in production.
+- Eval set without format/tone-sensitive cases.
+- Prompts tuned to undocumented quirks with no regression test.
+- Watching new-user metrics while enterprise quietly leaves.
 
-- Solving the stated symptom without checking the baseline or segment mix.
-- Quoting model quality without cost per successful outcome.
-- No guardrail metric, no rollback, no owner for silent degradation.
-- Treating hypothetical numbers as facts instead of labelled assumptions.
+## Follow-ups, with answers
+**Vendor forces upgrade in 30 days.** Prioritise critical slices, structured outputs, routing workarounds; communicate proactively with enterprise accounts and offer validation environment.
+**Eval passes but customers still unhappy.** Eval missing what customers value (tone, verbosity); add customer-derived cases and qualitative review.
+**New model is cheaper and mostly better.** Keep it where it wins, route exceptions; economics per workflow, not ideology.
+**How to detect faster next time?** Canary plus drift alerts on output length/format/complaint tags joined to release markers.
 
-## Follow-up questions
+## Rollout and decision timeline
+Week 1 forensics: release timeline joined to slice metrics, enterprise usage, complaint tags, and parse-failure rates; old versus new scored on the golden set to confirm which workflows regressed. Week 2: routing fixes — extraction constrained or reverted, drafting prompt re-tuned with tone examples, summarisation stays on new model — each validated per slice. Enterprise accounts affected get proactive outreach with what changed and what we fixed, before their renewal conversation discovers it. Weeks 3–6: canary process, drift monitoring, and upgrade playbook institutionalised; vendor deprecation calendar and contract notice terms reviewed. Sensitivity: if golden set cannot reproduce customer complaints, the set is missing the valued dimension and customer-derived cases become the priority. Every future model change gets an owner, gates, and rollback plan, however minor the vendor calls it.
 
-- What metric would make you kill this after launch?
-- Where does a human stay in the loop, and what does that cost at 10x?
-- How do you eval this before launch and monitor it after?
-- What breaks first at 10x and 100x?
-- Build, buy, or partner — and what flips the answer?
+Also examine parameter and filter changes shipped alongside the model: temperature, max tokens, safety thresholds, and system-prompt edits are frequently bundled into an "upgrade" and later misattributed to the model itself. The forensic timeline should list every change in the window, and the golden-set comparison should toggle them independently where possible. Otherwise the team may roll back a better model to fix a prompt error, or keep a worse model because a parameter change masked its regression.
 
-## Rubric
+## Rubric (/100)
+Forensic slice analysis 25 · eval/canary/monitoring system 30 · fix routing decision 20 · upgrade discipline and contracts 15 · customer communication 10.
 
-- **Structure and framing** — 20 pts
-- **Quantification and economics** — 25 pts
-- **Solution depth and trade-offs** — 25 pts
-- **Risk, evals and guardrails** — 15 pts
-- **Communication and recommendation** — 15 pts
-
-## 60-90 second closing
-
-"My recommendation is the layered path: rules for the safe slice, AI for the ambiguous middle, humans for the high-stakes tail, launched behind an eval gate with [primary metric] and [guardrail] reviewed weekly. The decision flips if [flip condition]. The first thing I would validate this week is [cheapest falsifying experiment]."
+## 60–90 second closing
+"Silent regressions hide in aggregates: hypothetically acceptance stayed at 71% while extraction accuracy fell seven points and enterprise usage dropped 18%. The fix is slice-level discipline — a 1,500-case production-derived golden set with per-workflow non-regression gates, canary deployment to 5% before full rollout, drift monitoring on format and tone, and enterprise usage joined to the release timeline. For this incident, route extraction back or constrain its output, keep the new model where it wins, and re-tune drafting with enterprise validation. Pin versions, treat every upgrade as a launch, and negotiate deprecation notice — models are dependencies, and dependencies get change management."

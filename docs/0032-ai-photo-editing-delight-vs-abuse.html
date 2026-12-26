@@ -62,7 +62,7 @@
 <li><a href='0046-the-ai-companion-users-cannot-quit.html'>The AI companion users cannot quit</a></li>
 <li><a href='0047-clinical-documentation-copilot-in-hospitals.html'>Clinical documentation copilot in hospitals</a></li>
 <li><a href='0048-ai-answers-eat-your-ad-business.html'>AI answers eat your ad business</a></li>
-<li><a href='0049-evaluating-agents-by-trajectory-not-just-outcome.html'>Evaluating agents by trajectory, not just outcome</a></li>
+<li><a href='0049-evaluating-agents-by-trajectory-not-just-outcome.html'>Evaluating agents by trajectory not just outcome</a></li>
 <li><a href='0050-capstone-your-first-year-as-ai-pm-payments.html'>Capstone: your first year as AI PM, payments</a></li>
 </ul></details>
 <details class='nav-group'><summary>Forward Deployed PM<span class='count'>10</span></summary><ul>
@@ -83,73 +83,63 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="ai-photo-editing-delight-vs-abuse">AI photo editing: delight vs abuse</h1>
-<blockquote>Company numbers are hypothetical teaching data, not internal or leaked figures.</blockquote>
-<h2 id="prompt">Prompt</h2>
-<p>You are the AI product management lead facing this situation: <strong>AI photo editing: delight vs abuse</strong>. The interviewer wants a decision, not a survey: clarify, structure, quantify with labelled hypothetical numbers, recommend, and defend the trade-off under follow-ups.</p>
-<h2 id="clarifying-questions-to-ask-first">Clarifying questions to ask first</h2>
+<h2 id="prompt-objective-and-constraints">Prompt, objective and constraints</h2>
+<p>A photo app with 50 million monthly users wants one-tap generative editing: remove objects, extend backgrounds, restyle portraits. Growth forecasts a step-change in sharing; Trust &amp; Safety warns the same tools enable non-consensual intimate imagery, impersonation and synthetic evidence. You own the launch. Objective: ship editing people love while making the harmful uses hard, detectable and reversible. Constraints: edits must feel instant on mid-range phones, minors use the app, and several jurisdictions are tightening synthetic-media law. Figures are hypothetical.</p>
+<h2 id="clarifying-questions-and-the-assumption-i-would-state">Clarifying questions — and the assumption I would state</h2>
 <ul>
-<li>Who is affected, how many, and what does success look like in one metric plus one guardrail?</li>
-<li>What is the time horizon and what is explicitly out of scope?</li>
-<li>What data exists today, and where is it known to lie?</li>
-<li>What constraints are hard: budget, latency, regulation, team size, existing contracts?</li>
+<li>Which edits are in scope at launch? I assume object removal, background extension and style transfer on the user's own photos — not face-swap onto other people.</li>
+<li>Who can be depicted? Editing your own selfie and editing a stranger's photo are different products with different consent requirements.</li>
+<li>What is today's abuse baseline — reports per 10,000 shares, takedown time? Without it, 'safe enough' is unmeasurable.</li>
+<li>Must edits work offline? On-device inference changes what screening is possible before an image leaves the phone.</li>
 </ul>
 <h2 id="structure">Structure</h2>
 <ol>
-<li><strong>Frame</strong> — restate the problem as an outcome gap with a measurable baseline.</li>
-<li><strong>Segment</strong> — split users/requests by value and risk; the average hides the decision.</li>
-<li><strong>Options</strong> — at least three: do nothing/minimal, the recommended path, and the aggressive path.</li>
-<li><strong>Economics</strong> — cost per successful outcome, not cost per attempt; include human review and failure cost.</li>
-<li><strong>Risk and guardrails</strong> — worst credible failure, detection, rollback, owner.</li>
-<li><strong>Rollout</strong> — smallest measurable launch, eval gate, expansion criteria, kill criterion.</li>
+<li>Tier edits by harm potential, not by technical novelty. 2. Put screening before generation, provenance after it. 3. Price the safety stack into unit economics. 4. Launch to a cohort where report rates, not just delight, gate expansion.</li>
 </ol>
-<h2 id="model-solution-outline">Model solution outline</h2>
-<p>Start from the metric tree: primary outcome, input metrics you control, guardrails you must not break. Hypothetical sizing example (labelled teaching numbers): if 100,000 monthly users hit this flow and 8% fail today, that is 8,000 failures; halving failure at a fully-loaded cost of 2 units per attempt costs 200,000 units to save 4,000 failures — 50 units per saved failure. Compare that with the value of a saved failure before recommending anything. Sensitivity-check the two numbers that flip the decision and say so out loud.</p>
-<p>Then design the intervention in layers: deterministic rules for the known-safe slice, model/AI for the ambiguous middle, human review for the high-stakes tail. Each layer needs an eval set, a quality bar, and monitoring that would catch silent degradation — acceptance rate alone lies, so pair it with outcome and complaint metrics.</p>
-<h2 id="alternate-solutions">Alternate solutions</h2>
-<ul>
-<li><strong>Minimal / rules-first</strong> — wins when volume is low, stakes are high, or data is thin; loses on coverage and maintenance.</li>
-<li><strong>Platform / build-for-reuse</strong> — wins when three or more teams share the problem; loses on time-to-first-value.</li>
-<li><strong>Buy / partner</strong> — wins when the capability is undifferentiated and time matters; loses on unit cost at scale and roadmap control.</li>
-</ul>
-<p>State the evidence that would switch you between these.</p>
-<h2 id="scaling">Scaling</h2>
-<p>At 10x: unit cost, latency tail, and review-queue capacity break first — automate triage, cache, and tier by risk. At 100x: data freshness, abuse, and organisational ownership break — you need platform guardrails, budgets per team, and evals in CI, not heroics.</p>
-<h2 id="deployment-aws-google-cloud-azure">Deployment — AWS / Google Cloud / Azure</h2>
-<div class='table-wrap'><table><thead><tr><th>Layer</th><th>AWS</th><th>Google Cloud</th><th>Azure</th></tr></thead><tbody>
-<tr><td>Model serving</td><td>Bedrock / SageMaker</td><td>Vertex AI / Gemini Enterprise</td><td>Microsoft Foundry / Azure OpenAI</td></tr>
-<tr><td>Retrieval</td><td>OpenSearch / Kendra</td><td>Vertex AI Search</td><td>Azure AI Search</td></tr>
-<tr><td>Orchestration</td><td>Step Functions / Lambda</td><td>Cloud Run / Workflows</td><td>Container Apps / Functions</td></tr>
-<tr><td>Observability</td><td>CloudWatch / X-Ray</td><td>Cloud Monitoring / Trace</td><td>Azure Monitor / App Insights</td></tr>
-<tr><td>Identity &amp; policy</td><td>IAM / SCPs</td><td>IAM / VPC-SC</td><td>Entra ID / Azure Policy</td></tr>
-</tbody></table></div>
-<p>Pick based on data gravity and existing identity, not feature checklists; keep the eval and prompt layer portable.</p>
+<h2 id="model-solution">Model solution</h2>
+<p>Tier the feature set. Tier 1 (launch): object removal, background extend, colour/style on any photo. Tier 2 (gated): portrait retouching of the account holder, verified by a liveness-matched selfie. Tier 3 (not shipping): face-swap, undress-adjacent body edits, editing identifiable third parties. This is a product decision disguised as a policy one: most delight lives in Tier 1, most catastrophic harm in Tier 3.</p>
+<p>Screening happens at three points. Input: hash-matching against known CSAM databases (PhotoDNA-style) plus classifiers for nudity involving apparent minors — any hit blocks and routes to the legally required reporting path, no appeal to a growth metric. Prompt/instruction: block sexualised edits of real people and instructions targeting protected contexts (elections, emergencies) with a maintained policy list. Output: re-screen the generated image, because inpainting can create what the input did not contain; attach C2PA content credentials and an invisible watermark so downstream platforms can detect AI origin. Rate-limit by account age and behaviour: hypothetical new accounts get 5 generative edits a day, established accounts 100, and burst patterns trigger step-up verification — abuse at scale needs volume, so make volume expensive.</p>
+<p>Economics, hypothetical: 8 million users try editing monthly, 6 edits each = 48m generations. At $0.012 inference plus $0.004 screening/provenance per edit, monthly cost is 48m × $0.016 = $768k. If editing lifts 30-day retention by 1.2 percentage points among triers and a retained user is worth $3.50/month in ads/subscription, incremental value is 8m × 1.2% × $3.50 = $336k/month — less than cost. So either inference must fall (smaller model, on-device for Tier 1), editing must sit partly behind subscription, or retention lift must be proven larger. That arithmetic, not enthusiasm, sets the free quota: cap free edits where marginal cost meets marginal retention value, and sell headroom.</p>
+<p>Measurement pairs delight with harm on one dashboard: edit completion, share rate and 7-day return beside reports per 10,000 edited shares, confirmed-violation rate, median takedown time and watermark-detection rate on re-uploads. Expansion gates pre-commit: confirmed non-consensual imagery above a near-zero threshold pauses Tier 2 automatically.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>[Photo + edit request] --&gt; [Tier by harm potential]
+                                        |
+                    [Input screening BEFORE generation]
+                              | pass            | blocked
+                              v                 v
+                    [Generate edit]       [Refuse / safe alternative]
+                              |
+                    [Provenance manifest attached]
+                              |
+                    [Report rate + retention gate expansion]
+                              |
+                    [Quota priced from inference + screening cost]</code></pre>
+<h2 id="two-alternates-when-each-wins">Two alternates — when each wins</h2>
+<p><strong>On-device-only editing with a small model.</strong> Wins on privacy, latency and marginal cost, and nothing leaves the phone to screen; loses on quality, and you cannot update safety classifiers quickly or see abuse patterns. Best if Tier 1 quality is good enough. <strong>Server-side with heavy screening (my recommendation).</strong> Wins on model quality and central policy updates within hours; loses on cost and creates a data-protection burden for uploaded photos. Switch if inference cost per edit falls below roughly $0.003 or regulators require on-device processing for minors.</p>
+<h2 id="scaling-and-deployment-aws-google-cloud-azure">Scaling and deployment — AWS / Google Cloud / Azure</h2>
+<p>At 10×, generation queues and screening classifiers become the latency budget; cache style models at the edge and run input screening asynchronously only for low-risk tiers — never for minor-safety checks. Deployment: AWS Bedrock/SageMaker or Rekognition moderation, Google Vertex AI with Vision AI SafeSearch, or Azure AI Foundry with AI Content Safety; store provenance manifests alongside media in S3/GCS/Azure Blob, and keep hash-matching in an isolated account/project/subscription with strict access logging.</p>
 <h2 id="traps">Traps</h2>
 <ul>
-<li>Solving the stated symptom without checking the baseline or segment mix.</li>
-<li>Quoting model quality without cost per successful outcome.</li>
-<li>No guardrail metric, no rollback, no owner for silent degradation.</li>
-<li>Treating hypothetical numbers as facts instead of labelled assumptions.</li>
+<li>Launching face-swap because competitors did, then discovering consent cannot be retrofitted.</li>
+<li>Watermarking as the whole strategy: crops and screenshots strip metadata, so detection needs multiple signals.</li>
+<li>Measuring shares while reports lag by days; harm metrics need leading indicators like blocked-attempt rates.</li>
+<li>Free unlimited generation, which subsidises abuse farms and burns the inference budget on non-users.</li>
 </ul>
-<h2 id="follow-up-questions">Follow-up questions</h2>
-<ul>
-<li>What metric would make you kill this after launch?</li>
-<li>Where does a human stay in the loop, and what does that cost at 10x?</li>
-<li>How do you eval this before launch and monitor it after?</li>
-<li>What breaks first at 10x and 100x?</li>
-<li>Build, buy, or partner — and what flips the answer?</li>
-</ul>
-<h2 id="rubric">Rubric</h2>
-<ul>
-<li><strong>Structure and framing</strong> — 20 pts</li>
-<li><strong>Quantification and economics</strong> — 25 pts</li>
-<li><strong>Solution depth and trade-offs</strong> — 25 pts</li>
-<li><strong>Risk, evals and guardrails</strong> — 15 pts</li>
-<li><strong>Communication and recommendation</strong> — 15 pts</li>
-</ul>
-<h2 id="60-90-second-closing">60-90 second closing</h2>
-<p>"My recommendation is the layered path: rules for the safe slice, AI for the ambiguous middle, humans for the high-stakes tail, launched behind an eval gate with [primary metric] and [guardrail] reviewed weekly. The decision flips if [flip condition]. The first thing I would validate this week is [cheapest falsifying experiment]."</p></article><nav class='pager'><a href='0031-explainable-ai-credit-decisions.html'>&larr; Explainable AI credit decisions</a><a class='next' href='0033-your-llm-judge-is-biased-now-what.html'>Your LLM judge is biased. Now what? &rarr;</a></nav>
+<h2 id="follow-ups-with-model-answers">Follow-ups with model answers</h2>
+<p><strong>A viral trend uses edits to mock a private individual. Response?</strong> Treat as a policy incident: detect the template/prompt pattern, block the specific transformation, expedite reports from the depicted person, and publish what changed. Speed matters more than perfect classification.</p>
+<p><strong>How do you protect minors specifically?</strong> Default private accounts, no portrait editing of apparent minors beyond basic filters, stricter rate limits, and no generative edits on photos flagged as containing minors. When age is uncertain, apply the stricter rule.</p>
+<p><strong>What would make you pull the feature?</strong> Confirmed CSAM generation, a bypass that produces non-consensual imagery at scale, or takedown times breaching our published commitment. Pre-commit these so the decision is execution, not debate.</p>
+<h2 id="scoring-rubric">Scoring rubric</h2>
+<div class='table-wrap'><table><thead><tr><th>Criterion</th><th>Strong evidence</th></tr></thead><tbody>
+<tr><td>Harm tiering</td><td>Edits segmented by abuse potential with explicit not-shipping list</td></tr>
+<tr><td>Safety stack</td><td>Input, instruction and output screening plus provenance and rate limits</td></tr>
+<tr><td>Economics</td><td>Cost per edit vs retention value setting quotas and paywall</td></tr>
+<tr><td>Gates</td><td>Harm metrics with automatic pause thresholds beside delight metrics</td></tr>
+</tbody></table></div>
+<h2 id="60-90-second-closing">60–90 second closing</h2>
+<p>My launch is deliberately narrower than the demo: object removal, background extension and styles for everyone; portrait edits only of the verified account holder; no face-swap. Screening runs before and after generation, every output carries provenance, and volume limits make abuse farms uneconomic. The hypothetical maths says unlimited free editing loses money, so quotas and a subscription tier fund the safety stack. We expand only while report rates and takedown times stay inside pre-committed gates. Delight that depends on ignoring the worst use is not a feature; it is a liability with good engagement.</p></article><nav class='pager'><a href='0031-explainable-ai-credit-decisions.html'>&larr; Explainable AI credit decisions</a><a class='next' href='0033-your-llm-judge-is-biased-now-what.html'>Your LLM judge is biased. Now what? &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#clarifying-questions-to-ask-first'>Clarifying questions to ask first</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution-outline'>Model solution outline</a><a class='toc-2' href='#alternate-solutions'>Alternate solutions</a><a class='toc-2' href='#scaling'>Scaling</a><a class='toc-2' href='#deployment-aws-google-cloud-azure'>Deployment — AWS / Google Cloud / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-up-questions'>Follow-up questions</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#60-90-second-closing'>60-90 second closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt-objective-and-constraints'>Prompt, objective and constraints</a><a class='toc-2' href='#clarifying-questions-and-the-assumption-i-would-state'>Clarifying questions — and the assumption I would state</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution'>Model solution</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#two-alternates-when-each-wins'>Two alternates — when each wins</a><a class='toc-2' href='#scaling-and-deployment-aws-google-cloud-azure'>Scaling and deployment — AWS / Google Cloud / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-ups-with-model-answers'>Follow-ups with model answers</a><a class='toc-2' href='#scoring-rubric'>Scoring rubric</a><a class='toc-2' href='#60-90-second-closing'>60–90 second closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

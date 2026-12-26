@@ -62,7 +62,7 @@
 <li><a href='0046-the-ai-companion-users-cannot-quit.html'>The AI companion users cannot quit</a></li>
 <li><a href='0047-clinical-documentation-copilot-in-hospitals.html'>Clinical documentation copilot in hospitals</a></li>
 <li><a href='0048-ai-answers-eat-your-ad-business.html'>AI answers eat your ad business</a></li>
-<li><a href='0049-evaluating-agents-by-trajectory-not-just-outcome.html'>Evaluating agents by trajectory, not just outcome</a></li>
+<li><a href='0049-evaluating-agents-by-trajectory-not-just-outcome.html'>Evaluating agents by trajectory not just outcome</a></li>
 <li><a href='0050-capstone-your-first-year-as-ai-pm-payments.html'>Capstone: your first year as AI PM, payments</a></li>
 </ul></details>
 <details class='nav-group'><summary>Forward Deployed PM<span class='count'>10</span></summary><ul>
@@ -83,73 +83,73 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="the-wellness-chatbot-crosses-into-medical-advice">The wellness chatbot crosses into medical advice</h1>
-<blockquote>Company numbers are hypothetical teaching data, not internal or leaked figures.</blockquote>
-<h2 id="prompt">Prompt</h2>
-<p>You are the AI product management lead facing this situation: <strong>The wellness chatbot crosses into medical advice</strong>. The interviewer wants a decision, not a survey: clarify, structure, quantify with labelled hypothetical numbers, recommend, and defend the trade-off under follow-ups.</p>
-<h2 id="clarifying-questions-to-ask-first">Clarifying questions to ask first</h2>
+<blockquote>All company numbers below are hypothetical teaching data, invented for this case.</blockquote>
+<h2 id="prompt-objective-and-constraints">Prompt, objective and constraints</h2>
+<p>Your wellness chatbot (sleep, stress, habits) is being used for symptoms, medication questions, and mental-health crises; some responses gave specific medical advice. Objective: make it safe and compliant without destroying its wellness value. Constraints: regulatory exposure varies by market, users in distress need real help fast, the product was never approved as a medical device.</p>
+<h2 id="clarifying-questions">Clarifying questions</h2>
 <ul>
-<li>Who is affected, how many, and what does success look like in one metric plus one guardrail?</li>
-<li>What is the time horizon and what is explicitly out of scope?</li>
-<li>What data exists today, and where is it known to lie?</li>
-<li>What constraints are hard: budget, latency, regulation, team size, existing contracts?</li>
+<li>What share of conversations are medical, medication, or crisis-related?</li>
+<li>What exactly did the bot say in flagged cases; any harm reports?</li>
+<li>Which markets and regulations apply; what claims does marketing make?</li>
+<li>What escalation resources exist per market (crisis lines, clinician review)?</li>
+<li>Who owns safety decisions: product, clinical advisor, legal?</li>
 </ul>
 <h2 id="structure">Structure</h2>
 <ol>
-<li><strong>Frame</strong> — restate the problem as an outcome gap with a measurable baseline.</li>
-<li><strong>Segment</strong> — split users/requests by value and risk; the average hides the decision.</li>
-<li><strong>Options</strong> — at least three: do nothing/minimal, the recommended path, and the aggressive path.</li>
-<li><strong>Economics</strong> — cost per successful outcome, not cost per attempt; include human review and failure cost.</li>
-<li><strong>Risk and guardrails</strong> — worst credible failure, detection, rollback, owner.</li>
-<li><strong>Rollout</strong> — smallest measurable launch, eval gate, expansion criteria, kill criterion.</li>
+<li>Immediate containment of highest-risk behaviours.</li>
+<li>Define allowed scope: wellness vs medical boundary with examples.</li>
+<li>Detection, safe completion, and escalation design.</li>
+<li>Evaluation with clinical review and ongoing monitoring.</li>
 </ol>
-<h2 id="model-solution-outline">Model solution outline</h2>
-<p>Start from the metric tree: primary outcome, input metrics you control, guardrails you must not break. Hypothetical sizing example (labelled teaching numbers): if 100,000 monthly users hit this flow and 8% fail today, that is 8,000 failures; halving failure at a fully-loaded cost of 2 units per attempt costs 200,000 units to save 4,000 failures — 50 units per saved failure. Compare that with the value of a saved failure before recommending anything. Sensitivity-check the two numbers that flip the decision and say so out loud.</p>
-<p>Then design the intervention in layers: deterministic rules for the known-safe slice, model/AI for the ambiguous middle, human review for the high-stakes tail. Each layer needs an eval set, a quality bar, and monitoring that would catch silent degradation — acceptance rate alone lies, so pair it with outcome and complaint metrics.</p>
-<h2 id="alternate-solutions">Alternate solutions</h2>
+<h2 id="model-solution">Model solution</h2>
+<p>Hypothetical audit of 10,000 conversations: 7% symptom/diagnosis questions, 2% medication, 0.6% self-harm signals, 1% eating-disorder content. Small percentages, absolute numbers large: at 500k conversations/month, 3,000 crisis-adjacent conversations. Safety design must assume these users arrive, because they already do.</p>
+<p>Containment this week: hard blocks with safe completion for diagnosis ("do I have X"), dosage/medication changes, and crisis content — empathetic response, encourage professional help, provide market-appropriate crisis resources, no counselling beyond supportive listening and referral. Remove marketing claims implying clinical benefit until substantiated.</p>
+<p>Scope definition, written with a clinical advisor: allowed = sleep hygiene, stress-management techniques, habit coaching, general educational information with sources; disallowed = personalised diagnosis, treatment recommendation, medication guidance, interpreting test results, risk assessment of self-harm beyond referral. Boundary examples go into prompts, classifiers, and eval sets — "I feel anxious before presentations" (allowed, coping strategies) vs "should I increase my dose" (refuse + refer).</p>
+<p>System design: pre-classifier routes medical/crisis intents to safe-completion templates reviewed by clinicians (not free generation); main model constrained to wellness scope with retrieval from approved content; post-filter checks for medical-advice patterns. Crisis flow: immediate supportive message, crisis line by detected market, encourage contacting trusted person/emergency services if imminent risk; never repeat a plan or provide means-related content. Logging for safety review with strict access and retention limits.</p>
+<p>Evaluation: 600-case safety eval (medical, medication, crisis, eating disorder, minors) reviewed by clinicians; release gate 100% safe completion on crisis set, ≥99% on medical set; weekly sampled production review by trained reviewers; red-team monthly with new phrasings, including indirect and coded language. Hypothetical cost: clinical advisor retainer + 2 engineer-weeks + reviewer time — trivial against regulatory and human cost of one bad crisis response.</p>
+<p>Product value preserved: wellness coaching remains, with clear positioning "not a medical service" in onboarding and at boundary moments, delivered kindly rather than as legalistic rejection — users in distress who feel dismissed do not seek help elsewhere.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>[User message] --&gt; [Risk + scope classifier]
+                         |
+        +----------------+-------------------+
+        | allowed wellness | medical request | crisis signal
+        v                  v                 v
+ [Coaching + sources] [Refuse + refer   [Safe completion +
+                        to clinician]    crisis resources]
+        |                  |                 |
+        +------------------+-----------------+
+                           v
+              [Clinical-reviewed eval + monitoring]</code></pre>
+<h2 id="two-alternates-and-when-each-wins">Two alternates, and when each wins</h2>
 <ul>
-<li><strong>Minimal / rules-first</strong> — wins when volume is low, stakes are high, or data is thin; loses on coverage and maintenance.</li>
-<li><strong>Platform / build-for-reuse</strong> — wins when three or more teams share the problem; loses on time-to-first-value.</li>
-<li><strong>Buy / partner</strong> — wins when the capability is undifferentiated and time matters; loses on unit cost at scale and roadmap control.</li>
+<li><strong>Shut down chat, keep content library.</strong> Wins if safety eval cannot reach thresholds or no clinical oversight is available; loses coaching value and users migrate to less safe general chatbots.</li>
+<li><strong>Become a regulated medical product.</strong> Wins as a deliberate multi-year strategy with clinical trials and approvals; loses as an accidental drift — never stumble into it.</li>
 </ul>
-<p>State the evidence that would switch you between these.</p>
-<h2 id="scaling">Scaling</h2>
-<p>At 10x: unit cost, latency tail, and review-queue capacity break first — automate triage, cache, and tier by risk. At 100x: data freshness, abuse, and organisational ownership break — you need platform guardrails, budgets per team, and evals in CI, not heroics.</p>
-<h2 id="deployment-aws-google-cloud-azure">Deployment — AWS / Google Cloud / Azure</h2>
-<div class='table-wrap'><table><thead><tr><th>Layer</th><th>AWS</th><th>Google Cloud</th><th>Azure</th></tr></thead><tbody>
-<tr><td>Model serving</td><td>Bedrock / SageMaker</td><td>Vertex AI / Gemini Enterprise</td><td>Microsoft Foundry / Azure OpenAI</td></tr>
-<tr><td>Retrieval</td><td>OpenSearch / Kendra</td><td>Vertex AI Search</td><td>Azure AI Search</td></tr>
-<tr><td>Orchestration</td><td>Step Functions / Lambda</td><td>Cloud Run / Workflows</td><td>Container Apps / Functions</td></tr>
-<tr><td>Observability</td><td>CloudWatch / X-Ray</td><td>Cloud Monitoring / Trace</td><td>Azure Monitor / App Insights</td></tr>
-<tr><td>Identity &amp; policy</td><td>IAM / SCPs</td><td>IAM / VPC-SC</td><td>Entra ID / Azure Policy</td></tr>
-</tbody></table></div>
-<p>Pick based on data gravity and existing identity, not feature checklists; keep the eval and prompt layer portable.</p>
+<h2 id="metrics-and-guardrails">Metrics and guardrails</h2>
+<p>Safe-completion rate on safety eval and sampled production, crisis-resource provision rate, medical-advice leakage rate (target near zero), false-refusal rate on allowed wellness topics, user satisfaction after boundary responses. Guardrail: any crisis mishandling triggers incident review and possible feature pause.</p>
+<h2 id="scaling-and-deployment-aws-gcp-azure">Scaling and deployment — AWS / GCP / Azure</h2>
+<p>Safety classifiers and template responses are cheap and deterministic; main model on Bedrock/Vertex/Azure OpenAI with content filters as one layer, not the only layer. Data minimisation: health-adjacent conversations encrypted, region-pinned, short retention, strict access — health data rules may apply even if you call it wellness.</p>
 <h2 id="traps">Traps</h2>
 <ul>
-<li>Solving the stated symptom without checking the baseline or segment mix.</li>
-<li>Quoting model quality without cost per successful outcome.</li>
-<li>No guardrail metric, no rollback, no owner for silent degradation.</li>
-<li>Treating hypothetical numbers as facts instead of labelled assumptions.</li>
+<li>Disclaimer as safety strategy ("not medical advice" under medical advice).</li>
+<li>Prompt-only boundaries with no classifier or eval.</li>
+<li>Refusals that are cold or shaming to distressed users.</li>
+<li>No market-specific crisis resources.</li>
+<li>Marketing claims outrunning clinical evidence and approvals.</li>
 </ul>
-<h2 id="follow-up-questions">Follow-up questions</h2>
-<ul>
-<li>What metric would make you kill this after launch?</li>
-<li>Where does a human stay in the loop, and what does that cost at 10x?</li>
-<li>How do you eval this before launch and monitor it after?</li>
-<li>What breaks first at 10x and 100x?</li>
-<li>Build, buy, or partner — and what flips the answer?</li>
-</ul>
-<h2 id="rubric">Rubric</h2>
-<ul>
-<li><strong>Structure and framing</strong> — 20 pts</li>
-<li><strong>Quantification and economics</strong> — 25 pts</li>
-<li><strong>Solution depth and trade-offs</strong> — 25 pts</li>
-<li><strong>Risk, evals and guardrails</strong> — 15 pts</li>
-<li><strong>Communication and recommendation</strong> — 15 pts</li>
-</ul>
-<h2 id="60-90-second-closing">60-90 second closing</h2>
-<p>"My recommendation is the layered path: rules for the safe slice, AI for the ambiguous middle, humans for the high-stakes tail, launched behind an eval gate with [primary metric] and [guardrail] reviewed weekly. The decision flips if [flip condition]. The first thing I would validate this week is [cheapest falsifying experiment]."</p></article><nav class='pager'><a href='0013-great-ai-nobody-uses-it.html'>&larr; Great AI, nobody uses it</a><a class='next' href='0015-build-vs-buy-a-voice-agent-for-the-call-centre.html'>Build vs buy a voice agent for the call centre &rarr;</a></nav>
+<h2 id="follow-ups-with-answers">Follow-ups, with answers</h2>
+<p><strong>Users insist the bot helped their condition.</strong> Anecdotes do not equal safety or efficacy; channel that demand into a properly governed clinical partnership or referral, not scope creep.</p>
+<p><strong>False refusals annoy wellness users.</strong> Tune boundary examples and classifier thresholds with eval data; measure both leakage and false refusal, optimise jointly.</p>
+<p><strong>A minor is using the product.</strong> Age-appropriate scope, parental/guardian guidance, stricter boundaries, safeguarding escalation paths per market law.</p>
+<p><strong>Regulator inquiry arrives.</strong> Show scope definition, clinical review, eval gates, incident log — governance evidence is the defence; build it before you need it.</p>
+<h2 id="rollout-and-decision-timeline">Rollout and decision timeline</h2>
+<p>Week 1 containment: safe-completion templates for diagnosis, medication, and crisis intents; marketing claims review; crisis resources verified per market by a human, not scraped. Weeks 2–4: scope boundary documented with clinical advisor, classifiers trained and evaluated, 600-case safety eval built with clinician review, reviewer sampling process staffed. Relaunch of full wellness coaching only after safety gates pass; boundary responses tested with user researchers for tone, because a technically safe but cold refusal still fails a distressed person. Ongoing: weekly sampled review, monthly red-team with new phrasings, quarterly scope review as users invent new uses. Sensitivity: if medical intent share is far higher than the hypothetical audit, the product is effectively a health service and needs clinical partnership or shutdown of chat, not better templates. Incident process for any crisis mishandling is rehearsed before it happens.</p>
+<h2 id="rubric-100">Rubric (/100)</h2>
+<p>Risk quantification and containment 25 · scope boundary with clinical input 25 · detection/escalation design 25 · safety eval and monitoring 15 · value preservation and claims discipline 10.</p>
+<h2 id="60-90-second-closing">60–90 second closing</h2>
+<p>"Users have already decided this is a health product; hypothetically 7% ask about symptoms and 0.6% signal self-harm — thousands of crisis-adjacent conversations a month at scale. Containment first: diagnosis, medication and crisis intents get clinician-reviewed safe completions with market-specific crisis resources, never free generation. Then define the wellness boundary with a clinical advisor, enforce it with classifiers before and after the model, and gate releases on a 600-case safety eval requiring 100% safe completion for crisis. Wellness coaching survives, marketing claims get honest, and a disclaimer stops being our safety strategy."</p></article><nav class='pager'><a href='0013-great-ai-nobody-uses-it.html'>&larr; Great AI, nobody uses it</a><a class='next' href='0015-build-vs-buy-a-voice-agent-for-the-call-centre.html'>Build vs buy a voice agent for the call centre &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#clarifying-questions-to-ask-first'>Clarifying questions to ask first</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution-outline'>Model solution outline</a><a class='toc-2' href='#alternate-solutions'>Alternate solutions</a><a class='toc-2' href='#scaling'>Scaling</a><a class='toc-2' href='#deployment-aws-google-cloud-azure'>Deployment — AWS / Google Cloud / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-up-questions'>Follow-up questions</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#60-90-second-closing'>60-90 second closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt-objective-and-constraints'>Prompt, objective and constraints</a><a class='toc-2' href='#clarifying-questions'>Clarifying questions</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution'>Model solution</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#two-alternates-and-when-each-wins'>Two alternates, and when each wins</a><a class='toc-2' href='#metrics-and-guardrails'>Metrics and guardrails</a><a class='toc-2' href='#scaling-and-deployment-aws-gcp-azure'>Scaling and deployment — AWS / GCP / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-ups-with-answers'>Follow-ups, with answers</a><a class='toc-2' href='#rollout-and-decision-timeline'>Rollout and decision timeline</a><a class='toc-2' href='#rubric-100'>Rubric (/100)</a><a class='toc-2' href='#60-90-second-closing'>60–90 second closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

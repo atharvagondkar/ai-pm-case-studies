@@ -5,81 +5,85 @@ order: 16
 ---
 # A copilot sales reps actually open
 
-> Company numbers are hypothetical teaching data, not internal or leaked figures.
+> All company numbers below are hypothetical teaching data, invented for this case.
 
+## Prompt, objective and constraints
+Design an AI copilot for B2B sales reps that they voluntarily open daily. Previous CRM AI features died from extra clicks and generic summaries. Objective: daily active usage by 60% of reps within a quarter, tied to pipeline outcomes. Constraints: reps live in email/calendar/CRM, managers want visibility reps fear as surveillance, data quality in CRM is poor.
 
-## Prompt
-
-You are the AI product management lead facing this situation: **A copilot sales reps actually open**. The interviewer wants a decision, not a survey: clarify, structure, quantify with labelled hypothetical numbers, recommend, and defend the trade-off under follow-ups.
-
-## Clarifying questions to ask first
-
-- Who is affected, how many, and what does success look like in one metric plus one guardrail?
-- What is the time horizon and what is explicitly out of scope?
-- What data exists today, and where is it known to lie?
-- What constraints are hard: budget, latency, regulation, team size, existing contracts?
+## Clarifying questions
+- Rep segment: SDRs, account executives, or both; deal cycle length?
+- Where does the rep's day start, and what is the first painful task?
+- What data can we access: email, calls, CRM, product usage signals?
+- What do managers get to see, and what is explicitly private to reps?
+- Success: usage, meetings booked, pipeline, forecast accuracy?
 
 ## Structure
+1. Find the daily job with immediate personal payoff.
+2. Design zero-extra-work capture and in-flow delivery.
+3. Trust contract: rep-private vs manager-visible data.
+4. Adoption loop and outcome measurement.
 
-1. **Frame** — restate the problem as an outcome gap with a measurable baseline.
-2. **Segment** — split users/requests by value and risk; the average hides the decision.
-3. **Options** — at least three: do nothing/minimal, the recommended path, and the aggressive path.
-4. **Economics** — cost per successful outcome, not cost per attempt; include human review and failure cost.
-5. **Risk and guardrails** — worst credible failure, detection, rollback, owner.
-6. **Rollout** — smallest measurable launch, eval gate, expansion criteria, kill criterion.
+## Model solution
+Reps adopt what helps them hit quota today, not what helps forecasting tomorrow. The daily painful jobs: preparing for calls (who, what happened, what to ask), following up after calls (notes, CRM updates, next-step email), and deciding who to contact today. A copilot that does those three inside existing flow earns the open.
 
-## Model solution outline
+Design:
+- **Morning brief (2 minutes):** today's meetings with account context, last interaction, open commitments, one suggested opening question each; top 5 accounts to contact with reason (usage spike, champion changed jobs, renewal in 45 days). Delivered where reps start — email/Slack/CRM home — not a new tab.
+- **Post-call autopilot:** call recording → summary, CRM fields filled, follow-up email drafted in rep's voice; rep reviews and clicks send. Target: 12 minutes of admin per call → 2 minutes review.
+- **In-call assist (optional, rep-controlled):** objection handling cards and competitor mentions; off by default for senior reps who hate it.
+- **Trust contract, published:** managers see team aggregates and CRM completeness; they do not see rep-private notes, draft edits, or copilot queries. Surveillance fear kills adoption faster than bad AI.
 
-Start from the metric tree: primary outcome, input metrics you control, guardrails you must not break. Hypothetical sizing example (labelled teaching numbers): if 100,000 monthly users hit this flow and 8% fail today, that is 8,000 failures; halving failure at a fully-loaded cost of 2 units per attempt costs 200,000 units to save 4,000 failures — 50 units per saved failure. Compare that with the value of a saved failure before recommending anything. Sensitivity-check the two numbers that flip the decision and say so out loud.
+Hypothetical economics: rep does 6 calls/day; saving 10 min/call = 1 hour/day. If half converts to selling time and a rep carries $1.2M quota, even 2% attainment lift = $24k/rep/year vs licence $600/year. Adoption target: 60% daily active by week 12; leading indicator is post-call review completion within 1 hour (habit formation), lagging is pipeline created per rep vs control group.
 
-Then design the intervention in layers: deterministic rules for the known-safe slice, model/AI for the ambiguous middle, human review for the high-stakes tail. Each layer needs an eval set, a quality bar, and monitoring that would catch silent degradation — acceptance rate alone lies, so pair it with outcome and complaint metrics.
+Rollout: pilot with 30 volunteer reps across 3 teams (including one sceptical top performer — convert them and the org follows), weekly feedback, kill features reps ignore. Manager enablement: coach on brief usage in pipeline reviews, never punish copilot data. CRM data quality improves as by-product of autopilot, not as rep homework.
 
-## Alternate solutions
+Quality: summaries must cite call timestamps; commitments extracted with owner/date; drafts never auto-send. Accuracy target: CRM field accuracy ≥95% sampled; wrong next-step dates are the trust killer, so dates require explicit confirmation in review.
 
-- **Minimal / rules-first** — wins when volume is low, stakes are high, or data is thin; loses on coverage and maintenance.
-- **Platform / build-for-reuse** — wins when three or more teams share the problem; loses on time-to-first-value.
-- **Buy / partner** — wins when the capability is undifferentiated and time matters; loses on unit cost at scale and roadmap control.
-State the evidence that would switch you between these.
+## Diagram
 
-## Scaling
+```text
+[Sales call] --> [Zero-extra-work capture: recording + CRM context]
+                              |
+                              v
+              [Copilot: summary, next steps, follow-up draft]
+                              |
+                    [Rep reviews within 1 hour]
+                              |
+              +---------------+---------------+
+              | rep-private data              | manager-visible (agreed)
+              v                               v
+        [Trust contract enforced]     [Pipeline / coaching view]
+                              |
+                    [Daily-active + attainment vs control]
+```
 
-At 10x: unit cost, latency tail, and review-queue capacity break first — automate triage, cache, and tier by risk. At 100x: data freshness, abuse, and organisational ownership break — you need platform guardrails, budgets per team, and evals in CI, not heroics.
+## Two alternates, and when each wins
+- **Manager-first forecasting copilot.** Wins if leadership is buyer and reps are mandated users; loses voluntary adoption and data honesty.
+- **Standalone AI sales platform.** Wins for greenfield teams; loses for reps embedded in existing CRM/email — another login, another death.
 
-## Deployment — AWS / Google Cloud / Azure
+## Metrics and guardrails
+Daily/weekly active reps, brief open rate, post-call review completion, admin minutes saved, pipeline/meetings vs control, CRM completeness. Guardrails: draft factual errors, manager-access violations of trust contract, rep opt-out rate.
 
-| Layer | AWS | Google Cloud | Azure |
-| --- | --- | --- | --- |
-| Model serving | Bedrock / SageMaker | Vertex AI / Gemini Enterprise | Microsoft Foundry / Azure OpenAI |
-| Retrieval | OpenSearch / Kendra | Vertex AI Search | Azure AI Search |
-| Orchestration | Step Functions / Lambda | Cloud Run / Workflows | Container Apps / Functions |
-| Observability | CloudWatch / X-Ray | Cloud Monitoring / Trace | Azure Monitor / App Insights |
-| Identity & policy | IAM / SCPs | IAM / VPC-SC | Entra ID / Azure Policy |
-
-Pick based on data gravity and existing identity, not feature checklists; keep the eval and prompt layer portable.
+## Scaling and deployment — AWS / GCP / Azure
+Integrations dominate: CRM, email, calendar, call recording, enrichment. LLM on Bedrock/Vertex/Azure OpenAI; choose by enterprise customers' cloud and data-residency needs. Per-rep voice/style data and call recordings need strict access control and retention policies.
 
 ## Traps
+- Building for managers and calling it a rep copilot.
+- Generic summaries with no next action.
+- Extra clicks to feed the AI; capture must be automatic.
+- Surveillance ambiguity — reps assume the worst.
+- Measuring licences deployed instead of daily opens.
 
-- Solving the stated symptom without checking the baseline or segment mix.
-- Quoting model quality without cost per successful outcome.
-- No guardrail metric, no rollback, no owner for silent degradation.
-- Treating hypothetical numbers as facts instead of labelled assumptions.
+## Follow-ups, with answers
+**Top reps refuse.** They need least help; win the middle 60% whose attainment moves the number, and let peer results recruit holdouts.
+**CRM data is garbage.** Copilot reads email/calls as source of truth and writes back; garbage-in is the problem it fixes, not a blocker.
+**Managers demand individual dashboards.** Offer aggregates plus coaching views reps can see too; breaking trust contract for one dashboard costs adoption everywhere.
+**Drafts sound generic.** Voice profile from sent mail, account-specific context, edit-learning; measure edit distance by rep.
 
-## Follow-up questions
+## Rollout and decision timeline
+Weeks 1–4: pilot with 30 volunteer reps, morning brief and post-call autopilot only; weekly sessions where reps watch their own edit patterns and tell us which brief items they ignored. Weeks 5–8: expand to three full teams, add in-call assist as opt-in, publish the trust contract with sales leadership signatures, and instrument pipeline comparison against matched control teams. Week 12 gate: 60% daily active among pilot population, post-call review completion above 70% within an hour, CRM completeness up, zero trust-contract violations. Sensitivity: if brief open rate is high but pipeline does not move, we built a pleasant newspaper, not a copilot — shift investment to post-call and next-action quality. Manager coaching materials ship with expansion; a copilot managers misuse in reviews will be abandoned by reps within a month.
 
-- What metric would make you kill this after launch?
-- Where does a human stay in the loop, and what does that cost at 10x?
-- How do you eval this before launch and monitor it after?
-- What breaks first at 10x and 100x?
-- Build, buy, or partner — and what flips the answer?
+## Rubric (/100)
+Daily-job selection 25 · in-flow, zero-extra-work design 25 · trust contract 20 · adoption rollout 15 · outcome metrics 15.
 
-## Rubric
-
-- **Structure and framing** — 20 pts
-- **Quantification and economics** — 25 pts
-- **Solution depth and trade-offs** — 25 pts
-- **Risk, evals and guardrails** — 15 pts
-- **Communication and recommendation** — 15 pts
-
-## 60-90 second closing
-
-"My recommendation is the layered path: rules for the safe slice, AI for the ambiguous middle, humans for the high-stakes tail, launched behind an eval gate with [primary metric] and [guardrail] reviewed weekly. The decision flips if [flip condition]. The first thing I would validate this week is [cheapest falsifying experiment]."
+## 60–90 second closing
+"Reps open what helps them hit quota today. I would build three things in their existing flow: a two-minute morning brief with meeting prep and who to contact, post-call autopilot that fills the CRM and drafts the follow-up for one-click review, and optional in-call assist. Hypothetically that returns an hour a day of admin; even a 2% attainment lift dwarfs licence cost. The trust contract is explicit — managers get aggregates, never rep-private notes or queries — because surveillance fear kills adoption. Pilot with volunteers including a sceptical top performer, target 60% daily active in a quarter, and judge on pipeline versus control, not licences deployed."

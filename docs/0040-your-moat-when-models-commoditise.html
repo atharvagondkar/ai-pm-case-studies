@@ -62,7 +62,7 @@
 <li><a href='0046-the-ai-companion-users-cannot-quit.html'>The AI companion users cannot quit</a></li>
 <li><a href='0047-clinical-documentation-copilot-in-hospitals.html'>Clinical documentation copilot in hospitals</a></li>
 <li><a href='0048-ai-answers-eat-your-ad-business.html'>AI answers eat your ad business</a></li>
-<li><a href='0049-evaluating-agents-by-trajectory-not-just-outcome.html'>Evaluating agents by trajectory, not just outcome</a></li>
+<li><a href='0049-evaluating-agents-by-trajectory-not-just-outcome.html'>Evaluating agents by trajectory not just outcome</a></li>
 <li><a href='0050-capstone-your-first-year-as-ai-pm-payments.html'>Capstone: your first year as AI PM, payments</a></li>
 </ul></details>
 <details class='nav-group'><summary>Forward Deployed PM<span class='count'>10</span></summary><ul>
@@ -83,73 +83,66 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="your-moat-when-models-commoditise">Your moat when models commoditise</h1>
-<blockquote>Company numbers are hypothetical teaching data, not internal or leaked figures.</blockquote>
-<h2 id="prompt">Prompt</h2>
-<p>You are the AI product management lead facing this situation: <strong>Your moat when models commoditise</strong>. The interviewer wants a decision, not a survey: clarify, structure, quantify with labelled hypothetical numbers, recommend, and defend the trade-off under follow-ups.</p>
-<h2 id="clarifying-questions-to-ask-first">Clarifying questions to ask first</h2>
+<h2 id="prompt-objective-and-constraints">Prompt, objective and constraints</h2>
+<p>Your AI writing product grew fast on a frontier model. Now three competitors use the same model, open-weight models reach 90% of quality at a tenth of the cost, and your churn is rising. The board asks what your moat is. You own product strategy. Objective: identify defensible advantage that survives model commoditisation and reallocate roadmap accordingly. Constraints: 18 months of runway, no proprietary foundation model, and users multi-home happily. Figures are hypothetical.</p>
+<h2 id="clarifying-questions-and-the-assumption-i-would-state">Clarifying questions — and the assumption I would state</h2>
 <ul>
-<li>Who is affected, how many, and what does success look like in one metric plus one guardrail?</li>
-<li>What is the time horizon and what is explicitly out of scope?</li>
-<li>What data exists today, and where is it known to lie?</li>
-<li>What constraints are hard: budget, latency, regulation, team size, existing contracts?</li>
+<li>Where does value actually accrue today — model quality, workflow fit, data, distribution? I assume workflow and distribution, with model quality now table stakes.</li>
+<li>What proprietary data do we hold that improves the product and that users consent to share?</li>
+<li>How embedded are we — integrations, stored assets, team habits — and what does switching cost a user in hours?</li>
+<li>Which customer segment would miss us most if we vanished tomorrow? That segment is the strategy.</li>
 </ul>
 <h2 id="structure">Structure</h2>
 <ol>
-<li><strong>Frame</strong> — restate the problem as an outcome gap with a measurable baseline.</li>
-<li><strong>Segment</strong> — split users/requests by value and risk; the average hides the decision.</li>
-<li><strong>Options</strong> — at least three: do nothing/minimal, the recommended path, and the aggressive path.</li>
-<li><strong>Economics</strong> — cost per successful outcome, not cost per attempt; include human review and failure cost.</li>
-<li><strong>Risk and guardrails</strong> — worst credible failure, detection, rollback, owner.</li>
-<li><strong>Rollout</strong> — smallest measurable launch, eval gate, expansion criteria, kill criterion.</li>
+<li>Audit moat candidates honestly against commoditisation. 2. Pick the segment where embedding is deepest. 3. Convert usage into data and workflow assets competitors cannot copy quickly. 4. Treat models as interchangeable inputs bought on price/performance.</li>
 </ol>
-<h2 id="model-solution-outline">Model solution outline</h2>
-<p>Start from the metric tree: primary outcome, input metrics you control, guardrails you must not break. Hypothetical sizing example (labelled teaching numbers): if 100,000 monthly users hit this flow and 8% fail today, that is 8,000 failures; halving failure at a fully-loaded cost of 2 units per attempt costs 200,000 units to save 4,000 failures — 50 units per saved failure. Compare that with the value of a saved failure before recommending anything. Sensitivity-check the two numbers that flip the decision and say so out loud.</p>
-<p>Then design the intervention in layers: deterministic rules for the known-safe slice, model/AI for the ambiguous middle, human review for the high-stakes tail. Each layer needs an eval set, a quality bar, and monitoring that would catch silent degradation — acceptance rate alone lies, so pair it with outcome and complaint metrics.</p>
-<h2 id="alternate-solutions">Alternate solutions</h2>
-<ul>
-<li><strong>Minimal / rules-first</strong> — wins when volume is low, stakes are high, or data is thin; loses on coverage and maintenance.</li>
-<li><strong>Platform / build-for-reuse</strong> — wins when three or more teams share the problem; loses on time-to-first-value.</li>
-<li><strong>Buy / partner</strong> — wins when the capability is undifferentiated and time matters; loses on unit cost at scale and roadmap control.</li>
-</ul>
-<p>State the evidence that would switch you between these.</p>
-<h2 id="scaling">Scaling</h2>
-<p>At 10x: unit cost, latency tail, and review-queue capacity break first — automate triage, cache, and tier by risk. At 100x: data freshness, abuse, and organisational ownership break — you need platform guardrails, budgets per team, and evals in CI, not heroics.</p>
-<h2 id="deployment-aws-google-cloud-azure">Deployment — AWS / Google Cloud / Azure</h2>
-<div class='table-wrap'><table><thead><tr><th>Layer</th><th>AWS</th><th>Google Cloud</th><th>Azure</th></tr></thead><tbody>
-<tr><td>Model serving</td><td>Bedrock / SageMaker</td><td>Vertex AI / Gemini Enterprise</td><td>Microsoft Foundry / Azure OpenAI</td></tr>
-<tr><td>Retrieval</td><td>OpenSearch / Kendra</td><td>Vertex AI Search</td><td>Azure AI Search</td></tr>
-<tr><td>Orchestration</td><td>Step Functions / Lambda</td><td>Cloud Run / Workflows</td><td>Container Apps / Functions</td></tr>
-<tr><td>Observability</td><td>CloudWatch / X-Ray</td><td>Cloud Monitoring / Trace</td><td>Azure Monitor / App Insights</td></tr>
-<tr><td>Identity &amp; policy</td><td>IAM / SCPs</td><td>IAM / VPC-SC</td><td>Entra ID / Azure Policy</td></tr>
-</tbody></table></div>
-<p>Pick based on data gravity and existing identity, not feature checklists; keep the eval and prompt layer portable.</p>
+<h2 id="model-solution">Model solution</h2>
+<p>Run the audit without sentiment. Model access: no moat, everyone rents the same intelligence. Prompt libraries: copied in a weekend. Brand: weak while users multi-home. What can compound: (1) workflow embedding — templates, approvals, brand-voice assets and integrations inside the tools where work is finished; (2) proprietary feedback data — which drafts users accept, edit or reject, by industry and document type, legally usable and refreshed daily; (3) distribution — partnerships and marketplace placement that put you inside existing procurement; (4) trust/compliance posture for regulated segments.</p>
+<p>Quantify switching cost. Hypothetical: a marketing team of 12 has 340 saved templates, brand-voice profiles, and approval flows integrated with their CMS. Recreating that elsewhere costs an estimated 25 hours plus retraining; at $75/hour loaded, roughly $1,900 of friction per team — against a $49/user/month price, that friction is the retention engine, not the model. Roadmap follows: template/versioning depth, CMS and DAM integrations, team permissions and audit trails — unglamorous features competitors' demos skip.</p>
+<p>Data flywheel with consent: capture edit distance between generated draft and published version as a quality signal, by segment. Hypothetical: 2m accepted drafts a month; even 5% with usable edit signals is 100,000 labelled examples monthly to fine-tune routing, style adaptation and evaluation sets. The asset is not raw text — it is the mapping from brief to what professionals actually shipped, which a competitor cannot scrape. Be explicit with users: opt-in, anonymised, deletable; a flywheel built on murky consent is a liability.</p>
+<p>Model strategy flips to procurement: route by task — open-weight small models for classification and first drafts, frontier models for final polish — and renegotiate quarterly. Hypothetical blended cost falls from $0.11 to $0.04 per document while acceptance rate holds, funding the workflow roadmap. Report moat metrics to the board: share of documents created from saved templates, integrations active per account, edit-distance trend, and net revenue retention by segment — not model benchmark scores.</p>
+<h2 id="sensitivity-what-would-change-the-decision">Sensitivity — what would change the decision</h2>
+<p>Sensitivity check: if net revenue retention in the best segment is under 100%, verticalising concentrates a leaking bucket — fix product value before narrowing focus. If edit-signal data cannot legally or ethically be used, the flywheel claim dies and workflow embedding must carry the moat alone, which changes roadmap order toward integrations. Test both assumptions with cohort data and a consent audit before presenting the strategy to the board; a moat narrative built on unusable data or unretained users will not survive diligence.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>[Same frontier model for all] --&gt; [Moat audit: what survives?]
+                                                |
+                    [Deepest-embedded segment chosen]
+                                                |
+        [Templates + brand voice + approval flows + integrations]
+                        |                       |
+                        v                       v
+              [Switching cost]        [Edit-signal data flywheel,
+                                       consented + anonymised]
+                        |                       |
+                        +-----------+-----------+
+                                    v
+                    [Models = interchangeable inputs, routed on price]</code></pre>
+<h2 id="two-alternates-when-each-wins">Two alternates — when each wins</h2>
+<p><strong>Verticalise hard into one regulated niche.</strong> Wins on deep workflow and compliance moat with pricing power; loses total addressable market and concentrates risk. Choose if one segment already shows 120%+ net revenue retention. <strong>Become the platform/API layer for others.</strong> Wins if your eval/routing/data assets generalise; loses end-user relationship and faces the same commoditisation one layer down. Choose only with evidence developers already build on you.</p>
+<h2 id="scaling-and-deployment-aws-google-cloud-azure">Scaling and deployment — AWS / Google Cloud / Azure</h2>
+<p>At 10× usage, routing and caching decide margin: semantic cache for repeated briefs, batch generation for non-interactive work, and per-segment quality gates before cheaper models touch output. Deployment: multi-model routing across Bedrock, Vertex AI and Azure OpenAI plus self-hosted open-weight models on SageMaker/GKE/AKS, with eval sets versioned in S3/GCS/Blob so a model swap is a measured experiment, not a leap.</p>
 <h2 id="traps">Traps</h2>
 <ul>
-<li>Solving the stated symptom without checking the baseline or segment mix.</li>
-<li>Quoting model quality without cost per successful outcome.</li>
-<li>No guardrail metric, no rollback, no owner for silent degradation.</li>
-<li>Treating hypothetical numbers as facts instead of labelled assumptions.</li>
+<li>Claiming the prompt library or 'our fine-tune' is a moat without evidence it beats the base model.</li>
+<li>Competing on model quality you rent, against rivals renting the identical thing.</li>
+<li>Building a data flywheel on consent users never gave.</li>
+<li>Spreading roadmap across every segment while one segment quietly retains at 125%.</li>
 </ul>
-<h2 id="follow-up-questions">Follow-up questions</h2>
-<ul>
-<li>What metric would make you kill this after launch?</li>
-<li>Where does a human stay in the loop, and what does that cost at 10x?</li>
-<li>How do you eval this before launch and monitor it after?</li>
-<li>What breaks first at 10x and 100x?</li>
-<li>Build, buy, or partner — and what flips the answer?</li>
-</ul>
-<h2 id="rubric">Rubric</h2>
-<ul>
-<li><strong>Structure and framing</strong> — 20 pts</li>
-<li><strong>Quantification and economics</strong> — 25 pts</li>
-<li><strong>Solution depth and trade-offs</strong> — 25 pts</li>
-<li><strong>Risk, evals and guardrails</strong> — 15 pts</li>
-<li><strong>Communication and recommendation</strong> — 15 pts</li>
-</ul>
-<h2 id="60-90-second-closing">60-90 second closing</h2>
-<p>"My recommendation is the layered path: rules for the safe slice, AI for the ambiguous middle, humans for the high-stakes tail, launched behind an eval gate with [primary metric] and [guardrail] reviewed weekly. The decision flips if [flip condition]. The first thing I would validate this week is [cheapest falsifying experiment]."</p></article><nav class='pager'><a href='0039-selling-ai-to-a-bank-the-rfp-is-the-product.html'>&larr; Selling AI to a bank: the RFP is the product</a><a class='next' href='0041-99-reliable-agents-the-last-mile-economics.html'>99% reliable agents: the last mile economics &rarr;</a></nav>
+<h2 id="follow-ups-with-model-answers">Follow-ups with model answers</h2>
+<p><strong>A competitor copies your workflow features in a quarter. Then what?</strong> Features copy; accumulated assets — templates, voice profiles, approval history, integrations — do not. Keep raising the asset stock per account and measure it.</p>
+<p><strong>Open models reach parity. Good or bad?</strong> Good: your costs collapse and the contest moves to workflow and data, where you chose to compete. Bad only if your pitch was model access.</p>
+<p><strong>How do you prove the flywheel works?</strong> Hold out a cohort from data-driven improvements and show acceptance/edit-distance divergence; if it does not diverge, stop claiming it.</p>
+<h2 id="scoring-rubric">Scoring rubric</h2>
+<div class='table-wrap'><table><thead><tr><th>Criterion</th><th>Strong evidence</th></tr></thead><tbody>
+<tr><td>Moat audit</td><td>Candidates tested against commoditisation without sentiment</td></tr>
+<tr><td>Embedding</td><td>Switching cost quantified in hours and assets per account</td></tr>
+<tr><td>Data asset</td><td>Consented edit signals with holdout proof of value</td></tr>
+<tr><td>Model procurement</td><td>Routing by task, cost per document tracked like rent</td></tr>
+</tbody></table></div>
+<h2 id="60-90-second-closing">60–90 second closing</h2>
+<p>When everyone rents the same intelligence, the model stops being the product. Our moat has to be what accumulates: templates, brand-voice assets, approval workflows and integrations that cost a team real hours to recreate, plus consented edit data that teaches the system what professionals actually ship. I would fund that embedding, verticalise toward the segment that retains best, and treat models as interchangeable inputs routed on price and measured quality. The board metric changes too — from benchmark scores to assets per account and net revenue retention. That is advantage a cheaper model cannot erase.</p></article><nav class='pager'><a href='0039-selling-ai-to-a-bank-the-rfp-is-the-product.html'>&larr; Selling AI to a bank: the RFP is the product</a><a class='next' href='0041-99-reliable-agents-the-last-mile-economics.html'>99% reliable agents: the last mile economics &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#clarifying-questions-to-ask-first'>Clarifying questions to ask first</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution-outline'>Model solution outline</a><a class='toc-2' href='#alternate-solutions'>Alternate solutions</a><a class='toc-2' href='#scaling'>Scaling</a><a class='toc-2' href='#deployment-aws-google-cloud-azure'>Deployment — AWS / Google Cloud / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-up-questions'>Follow-up questions</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#60-90-second-closing'>60-90 second closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt-objective-and-constraints'>Prompt, objective and constraints</a><a class='toc-2' href='#clarifying-questions-and-the-assumption-i-would-state'>Clarifying questions — and the assumption I would state</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution'>Model solution</a><a class='toc-2' href='#sensitivity-what-would-change-the-decision'>Sensitivity — what would change the decision</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#two-alternates-when-each-wins'>Two alternates — when each wins</a><a class='toc-2' href='#scaling-and-deployment-aws-google-cloud-azure'>Scaling and deployment — AWS / Google Cloud / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-ups-with-model-answers'>Follow-ups with model answers</a><a class='toc-2' href='#scoring-rubric'>Scoring rubric</a><a class='toc-2' href='#60-90-second-closing'>60–90 second closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

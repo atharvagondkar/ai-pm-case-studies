@@ -5,81 +5,85 @@ order: 57
 ---
 # FDPM: pricing the forward-deployed pod and outcome-based fees
 
-> Company numbers are hypothetical teaching data, not internal or leaked figures.
+## Prompt, objective and constraints
 
+Your company sells AI deployments with forward-deployed pods — a PM and two engineers embedded per enterprise customer. Finance says pods destroy margin; sales gives them away to close platform deals; customers ask to pay on outcomes. You own pod pricing. Objective: a pricing model that funds excellent deployment, aligns incentives, and does not turn you into a body shop. Constraints: pod cost is mostly senior salaries, outcomes depend partly on customer effort, and platform ARR is the valuation story. Figures are hypothetical.
 
-## Prompt
+## Clarifying questions — and the assumption I would state
 
-You are the AI product management lead facing this situation: **FDPM: pricing the forward-deployed pod and outcome-based fees**. The interviewer wants a decision, not a survey: clarify, structure, quantify with labelled hypothetical numbers, recommend, and defend the trade-off under follow-ups.
-
-## Clarifying questions to ask first
-
-- Who is affected, how many, and what does success look like in one metric plus one guardrail?
-- What is the time horizon and what is explicitly out of scope?
-- What data exists today, and where is it known to lie?
-- What constraints are hard: budget, latency, regulation, team size, existing contracts?
+- What does a pod fully cost per quarter, including management and travel? I assume roughly $210k for a PM plus two engineers.
+- What outcome can both sides measure and attribute — cycle time, cost per case, revenue? Vague outcomes cannot carry fees.
+- How long should a pod stay? Permanent embedding is services; time-boxed with handoff is product leverage.
+- What do customers actually value: speed to value, risk transfer, or scarce expertise?
 
 ## Structure
 
-1. **Frame** — restate the problem as an outcome gap with a measurable baseline.
-2. **Segment** — split users/requests by value and risk; the average hides the decision.
-3. **Options** — at least three: do nothing/minimal, the recommended path, and the aggressive path.
-4. **Economics** — cost per successful outcome, not cost per attempt; include human review and failure cost.
-5. **Risk and guardrails** — worst credible failure, detection, rollback, owner.
-6. **Rollout** — smallest measurable launch, eval gate, expansion criteria, kill criterion.
+1. Cost the pod honestly and price deployment as a product. 2. Blend fixed deployment fee with bounded outcome component. 3. Time-box pods with handoff milestones. 4. Protect platform margin and learning reuse in contract terms.
 
-## Model solution outline
+## Model solution
 
-Start from the metric tree: primary outcome, input metrics you control, guardrails you must not break. Hypothetical sizing example (labelled teaching numbers): if 100,000 monthly users hit this flow and 8% fail today, that is 8,000 failures; halving failure at a fully-loaded cost of 2 units per attempt costs 200,000 units to save 4,000 failures — 50 units per saved failure. Compare that with the value of a saved failure before recommending anything. Sensitivity-check the two numbers that flip the decision and say so out loud.
+Start with unit economics. Hypothetical pod cost $210k/quarter fully loaded. If deployment is 'free' inside a $600k ARR platform deal, year-one margin is fiction and every customer demands a pod forever. Price deployment explicitly: a fixed implementation fee covering discovery, pilot and production rollout — hypothetical $350k over two quarters — with defined deliverables and exit criteria. Customers who balk at paying for deployment are telling you how they value it; discounting it to zero teaches them it is worth zero.
 
-Then design the intervention in layers: deterministic rules for the known-safe slice, model/AI for the ambiguous middle, human review for the high-stakes tail. Each layer needs an eval set, a quality bar, and monitoring that would catch silent degradation — acceptance rate alone lies, so pair it with outcome and complaint metrics.
+Outcome component, bounded: tie 20–30% of deployment fees to a signed scorecard (the pilot gates pattern) — for example, cycle-time reduction and error-rate guardrails measured against baseline. Cap upside and downside so neither side gambles the relationship: earn back up to 130% of the outcome portion for exceeding targets, floor at 60% for partial delivery, zero only for vendor-caused failure. Attribution rules are contractual: customer obligations (data access timelines, named champion, user availability) are listed, because outcomes co-produced cannot be solely vendor-guaranteed. Measurement method and data source are named in the contract, with joint review cadence.
 
-## Alternate solutions
+Time-box and hand off: pod intensity tapers by design — full embed two quarters, advisory third, on-call fourth — with handoff milestones (customer operators trained, runbooks delivered, eval ownership transferred). Renewal of full pod intensity is priced at a premium, encouraging graduation. This protects margin and forces productisation: anything the pod does twice becomes platform, playbook or training.
 
-- **Minimal / rules-first** — wins when volume is low, stakes are high, or data is thin; loses on coverage and maintenance.
-- **Platform / build-for-reuse** — wins when three or more teams share the problem; loses on time-to-first-value.
-- **Buy / partner** — wins when the capability is undifferentiated and time matters; loses on unit cost at scale and roadmap control.
-State the evidence that would switch you between these.
+Guard the model: platform licence priced separately so ARR quality is visible; pod learnings feed roadmap with customer-data boundaries respected; sales compensation rewards profitable deployment, not just signature. Report pod margin, time-to-value and outcome-fee realisation per account quarterly.
 
-## Scaling
+## Sensitivity — what would change the decision
 
-At 10x: unit cost, latency tail, and review-queue capacity break first — automate triage, cache, and tier by risk. At 100x: data freshness, abuse, and organisational ownership break — you need platform guardrails, budgets per team, and evals in CI, not heroics.
+Sensitivity check: if outcomes are strongly measurable and largely vendor-controlled — document processing accuracy, for instance — a higher outcome share is fair and differentiating. If outcomes depend heavily on customer change management, outcome fees punish the vendor for the customer's organisation and should shrink. Match fee structure to control, and revisit after the first deployment when attribution data exists rather than negotiating from theory.
 
-## Deployment — AWS / Google Cloud / Azure
+Reference rights belong in this negotiation too: a customer paying full deployment fees may still grant a logo and case study in exchange for outcome-fee upside. Price that exchange explicitly instead of begging for references after signature, when leverage has moved.
 
-| Layer | AWS | Google Cloud | Azure |
-| --- | --- | --- | --- |
-| Model serving | Bedrock / SageMaker | Vertex AI / Gemini Enterprise | Microsoft Foundry / Azure OpenAI |
-| Retrieval | OpenSearch / Kendra | Vertex AI Search | Azure AI Search |
-| Orchestration | Step Functions / Lambda | Cloud Run / Workflows | Container Apps / Functions |
-| Observability | CloudWatch / X-Ray | Cloud Monitoring / Trace | Azure Monitor / App Insights |
-| Identity & policy | IAM / SCPs | IAM / VPC-SC | Entra ID / Azure Policy |
+## Diagram
 
-Pick based on data gravity and existing identity, not feature checklists; keep the eval and prompt layer portable.
+```text
+[Pod cost, fully loaded] --> [Deployment priced as a product]
+                                        |
+                    [Fixed implementation fee: discovery -> pilot
+                     -> production, exit criteria defined]
+                                        |
+                    [Outcome component 20-30%, bounded:
+                     cap 130% / floor 60% of that portion]
+                                        |
+                    [Attribution rules + customer obligations]
+                                        |
+                    [Time-boxed pod --> handoff milestones]
+```
+
+## Two alternates — when each wins
+
+**Pure time-and-materials services.** Wins on simplicity and margin predictability; loses outcome alignment and invites body-shop comparisons. Choose for genuinely exploratory work with no measurable baseline. **Free deployment, platform-only pricing.** Wins deals fast; loses margin and pod discipline, and attracts customers who under-invest. Choose only for strategic logos with explicit subsidy approval and expiry.
+
+## Scaling and deployment — AWS / Google Cloud / Azure
+
+Deployment pricing must include cloud reality: customer-tenancy deployment on AWS/GCP/Azure, model inference pass-through or caps, and evidence/audit tooling. Contract who pays inference during pilot versus production, with usage dashboards both sides see; surprise inference bills poison outcome conversations.
 
 ## Traps
 
-- Solving the stated symptom without checking the baseline or segment mix.
-- Quoting model quality without cost per successful outcome.
-- No guardrail metric, no rollback, no owner for silent degradation.
-- Treating hypothetical numbers as facts instead of labelled assumptions.
+- Free pods that never leave, converting product margin into services cost.
+- Outcome fees on metrics neither side can attribute or audit.
+- Sales discounting deployment to close, then delivery inheriting the loss.
+- No handoff milestones, so customer capability never develops.
 
-## Follow-up questions
+## Follow-ups with model answers
 
-- What metric would make you kill this after launch?
-- Where does a human stay in the loop, and what does that cost at 10x?
-- How do you eval this before launch and monitor it after?
-- What breaks first at 10x and 100x?
-- Build, buy, or partner — and what flips the answer?
+**Customer wants 100% outcome pricing. Response?** Offer a higher outcome share with a correspondingly higher upside cap and strict customer-obligation clauses; pure outcome without control is insurance, priced like it.
 
-## Rubric
+**Outcome missed because customer data arrived late. Fee?** Contractual attribution handles it: milestones shift, outcome window extends, and the joint review records cause — agreed before anyone is disappointed.
 
-- **Structure and framing** — 20 pts
-- **Quantification and economics** — 25 pts
-- **Solution depth and trade-offs** — 25 pts
-- **Risk, evals and guardrails** — 15 pts
-- **Communication and recommendation** — 15 pts
+**Pod member becomes indispensable to the customer. Risk?** Rotate knowledge into playbooks and customer operators from month one; indispensability is a handoff failure, not a compliment.
 
-## 60-90 second closing
+## Scoring rubric
 
-"My recommendation is the layered path: rules for the safe slice, AI for the ambiguous middle, humans for the high-stakes tail, launched behind an eval gate with [primary metric] and [guardrail] reviewed weekly. The decision flips if [flip condition]. The first thing I would validate this week is [cheapest falsifying experiment]."
+| Criterion | Strong evidence |
+| --- | --- |
+| Pod economics | Fully loaded cost priced explicitly, not hidden in licence |
+| Outcome design | Bounded share, caps/floors, attribution and measurement contractual |
+| Time-boxing | Tapering intensity with handoff milestones and graduation pricing |
+| Margin protection | Licence separated, sales incentives aligned, per-account reporting |
+
+## 60–90 second closing
+
+Pods are too valuable to give away and too expensive to keep forever. I would price deployment explicitly against its fully loaded cost, tie a bounded twenty to thirty percent to a signed outcome scorecard with caps, floors and customer obligations, and taper pod intensity against handoff milestones so customers graduate. Platform licence stays separate so ARR quality is visible. On hypothetical numbers, a $350k two-quarter deployment fee funds excellent work without fiction. Alignment comes from shared measurement, not from absorbing all the risk or none of it.

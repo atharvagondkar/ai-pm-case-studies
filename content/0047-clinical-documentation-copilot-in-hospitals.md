@@ -5,81 +5,84 @@ order: 47
 ---
 # Clinical documentation copilot in hospitals
 
-> Company numbers are hypothetical teaching data, not internal or leaked figures.
+## Prompt, objective and constraints
 
+A hospital system wants your copilot to listen to consultations and draft clinical notes. Physicians drown in documentation — two hours a day — but a hallucinated medication or allergy in a signed note is a patient-safety event. You own deployment. Objective: return physician time without degrading note accuracy or accountability. Constraints: HIPAA, EHR integration, variable accents and specialties, and notes become legal records. Figures are hypothetical.
 
-## Prompt
+## Clarifying questions — and the assumption I would state
 
-You are the AI product management lead facing this situation: **Clinical documentation copilot in hospitals**. The interviewer wants a decision, not a survey: clarify, structure, quantify with labelled hypothetical numbers, recommend, and defend the trade-off under follow-ups.
-
-## Clarifying questions to ask first
-
-- Who is affected, how many, and what does success look like in one metric plus one guardrail?
-- What is the time horizon and what is explicitly out of scope?
-- What data exists today, and where is it known to lie?
-- What constraints are hard: budget, latency, regulation, team size, existing contracts?
+- Which specialties and visit types first? I assume outpatient primary care and follow-ups, not emergency or psychiatry at launch.
+- What is baseline documentation time and note quality, measured how? Time saved against a guessed baseline proves nothing.
+- Who signs and owns the note? The physician, unambiguously — the product drafts, the clinician attests.
+- What data may leave the hospital boundary, and what retention is permitted for recordings and transcripts?
 
 ## Structure
 
-1. **Frame** — restate the problem as an outcome gap with a measurable baseline.
-2. **Segment** — split users/requests by value and risk; the average hides the decision.
-3. **Options** — at least three: do nothing/minimal, the recommended path, and the aggressive path.
-4. **Economics** — cost per successful outcome, not cost per attempt; include human review and failure cost.
-5. **Risk and guardrails** — worst credible failure, detection, rollback, owner.
-6. **Rollout** — smallest measurable launch, eval gate, expansion criteria, kill criterion.
+1. Baseline time and accuracy before automating. 2. Draft with structure, evidence links and uncertainty flags. 3. Measure edit burden and error rates by specialty. 4. Expand only where accuracy and time both win.
 
-## Model solution outline
+## Model solution
 
-Start from the metric tree: primary outcome, input metrics you control, guardrails you must not break. Hypothetical sizing example (labelled teaching numbers): if 100,000 monthly users hit this flow and 8% fail today, that is 8,000 failures; halving failure at a fully-loaded cost of 2 units per attempt costs 200,000 units to save 4,000 failures — 50 units per saved failure. Compare that with the value of a saved failure before recommending anything. Sensitivity-check the two numbers that flip the decision and say so out loud.
+Baseline first: time-motion sampling shows hypothetical 118 minutes of documentation per physician-day, notes completed after hours ('pajama time') averaging 52 minutes. Accuracy baseline matters too — human notes contain errors; the copilot must beat a measured bar, not perfection. Audit 400 recent notes for medication, allergy and plan accuracy to set that bar.
 
-Then design the intervention in layers: deterministic rules for the known-safe slice, model/AI for the ambiguous middle, human review for the high-stakes tail. Each layer needs an eval set, a quality bar, and monitoring that would catch silent degradation — acceptance rate alone lies, so pair it with outcome and complaint metrics.
+Product design centres on reviewability. The draft is structured (history, examination, assessment, plan), each clinical claim links to the transcript span it came from, and low-confidence items — drug names, dosages, negations ('no chest pain' versus 'chest pain') — are highlighted for mandatory confirmation. Nothing auto-files; the physician edits and signs, and edit distance between draft and signed note is captured as the core quality signal. Specialty templates and vocabularies are configurable per department, because cardiology and dermatology notes fail in different places.
 
-## Alternate solutions
+Economics, hypothetical: 600 physicians, copilot saves 38 minutes/day each after editing time, valued at $95/hour loaded cost — 600 × 0.63h × $95 × 220 days ≈ $7.9m annual capacity value, against licence and integration of $1.6m. But capacity value is not cash unless schedules absorb it; the honest pitch is burnout reduction, retention and same-day note closure, with throughput gains where clinics choose to add slots. Error economics dominate anyway: one serious medication error reaching a patient can cost more — humanly and legally — than a year of licences, which is why highlighted-confirmation design is non-negotiable.
 
-- **Minimal / rules-first** — wins when volume is low, stakes are high, or data is thin; loses on coverage and maintenance.
-- **Platform / build-for-reuse** — wins when three or more teams share the problem; loses on time-to-first-value.
-- **Buy / partner** — wins when the capability is undifferentiated and time matters; loses on unit cost at scale and roadmap control.
-State the evidence that would switch you between these.
+Rollout: one department, 40 physicians, eight weeks, with weekly accuracy audits comparing signed notes against recordings on a sample. Gates to expand: critical-error rate at or below human baseline, edit time under 25% of drafting time saved, physician satisfaction above agreed threshold, and zero unreviewed auto-filed notes — enforced technically, not by training slides.
 
-## Scaling
+## Sensitivity — what would change the decision
 
-At 10x: unit cost, latency tail, and review-queue capacity break first — automate triage, cache, and tier by risk. At 100x: data freshness, abuse, and organisational ownership break — you need platform guardrails, budgets per team, and evals in CI, not heroics.
+Sensitivity check: if edit burden consumes more than half the drafting time saved, the product is a transcription toy, not a copilot, and specialty templates or vocabulary adaptation need investment before expansion. If physician turnover is the hospital's real cost driver, retention effects may dwarf time savings in the business case — measure intent-to-stay in pilot departments. Both sensitivities argue for department-level evidence over enterprise averages; hospitals buy what their own clinicians vouch for.
 
-## Deployment — AWS / Google Cloud / Azure
+Governance includes a named clinical safety owner at the hospital and a joint review of every critical error found in audits, however small. That cadence, more than any model metric, is what persuades sceptical department heads to expand deployment.
 
-| Layer | AWS | Google Cloud | Azure |
-| --- | --- | --- | --- |
-| Model serving | Bedrock / SageMaker | Vertex AI / Gemini Enterprise | Microsoft Foundry / Azure OpenAI |
-| Retrieval | OpenSearch / Kendra | Vertex AI Search | Azure AI Search |
-| Orchestration | Step Functions / Lambda | Cloud Run / Workflows | Container Apps / Functions |
-| Observability | CloudWatch / X-Ray | Cloud Monitoring / Trace | Azure Monitor / App Insights |
-| Identity & policy | IAM / SCPs | IAM / VPC-SC | Entra ID / Azure Policy |
+## Diagram
 
-Pick based on data gravity and existing identity, not feature checklists; keep the eval and prompt layer portable.
+```text
+[Consultation audio] --> [Transcription + structured draft note]
+                                        |
+                    [Evidence links + uncertainty flags:
+                     meds / doses / allergies highlighted]
+                                        |
+                    [Physician edits + confirms flagged items]
+                                        |
+                    [Signed note filed to EHR -- never auto-filed]
+                                        |
+                    [Accuracy audit vs recording, by specialty]
+```
+
+## Two alternates — when each wins
+
+**Human scribes augmented by AI transcription.** Wins on accuracy and trust for complex specialties; loses on cost and scalability. Choose for high-acuity settings until copilot error rates prove out. **Template-and-dictation improvement without ambient listening.** Wins on privacy simplicity; loses most of the time saving. Choose where recording consent is culturally or legally hard.
+
+## Scaling and deployment — AWS / Google Cloud / Azure
+
+At 10× sites, EHR integration variants (FHIR resources, note types, identity) and specialty template governance dominate; build an integration layer once, configure per site. Deployment: HIPAA-eligible services only — AWS HealthLake/Bedrock with BAA, Google Cloud Healthcare API/Vertex AI with BAA, Azure Health Data Services/Azure OpenAI with BAA — recordings encrypted with customer-managed keys, short retention, regional pinning, and full audit logs of who viewed transcripts.
 
 ## Traps
 
-- Solving the stated symptom without checking the baseline or segment mix.
-- Quoting model quality without cost per successful outcome.
-- No guardrail metric, no rollback, no owner for silent degradation.
-- Treating hypothetical numbers as facts instead of labelled assumptions.
+- Selling time saved while edit burden quietly returns the work to physicians.
+- Fluent drafts that bury a wrong dosage mid-paragraph with no highlight.
+- Training on hospital recordings without explicit contractual permission.
+- Expanding to emergency or psychiatry on primary-care evidence.
 
-## Follow-up questions
+## Follow-ups with model answers
 
-- What metric would make you kill this after launch?
-- Where does a human stay in the loop, and what does that cost at 10x?
-- How do you eval this before launch and monitor it after?
-- What breaks first at 10x and 100x?
-- Build, buy, or partner — and what flips the answer?
+**Physicians start signing without reading. Countermeasures?** Track review time and edit patterns; notes signed implausibly fast trigger feedback and, if persistent, department-level intervention. Design friction where risk lives — mandatory confirmation of medications and allergies.
 
-## Rubric
+**Accent or language performance gaps appear. Response?** Report accuracy by speaker group, invest in adaptation data with consent, and restrict deployment where gaps persist rather than averaging them away.
 
-- **Structure and framing** — 20 pts
-- **Quantification and economics** — 25 pts
-- **Solution depth and trade-offs** — 25 pts
-- **Risk, evals and guardrails** — 15 pts
-- **Communication and recommendation** — 15 pts
+**Patient declines recording. Workflow?** One-tap pause/decline with no care penalty, visible recording indicator, and the physician falls back to dictation — consent friction must never pressure patients.
 
-## 60-90 second closing
+## Scoring rubric
 
-"My recommendation is the layered path: rules for the safe slice, AI for the ambiguous middle, humans for the high-stakes tail, launched behind an eval gate with [primary metric] and [guardrail] reviewed weekly. The decision flips if [flip condition]. The first thing I would validate this week is [cheapest falsifying experiment]."
+| Criterion | Strong evidence |
+| --- | --- |
+| Baseline | Documentation time and human note accuracy measured first |
+| Reviewability | Structured drafts, transcript-linked claims, highlighted high-risk items |
+| Economics | Capacity value stated honestly; error cost dominates licence maths |
+| Gates | Critical-error rate, edit burden and satisfaction thresholds per specialty |
+
+## 60–90 second closing
+
+The prize is real — roughly two hours a day of documentation — but a signed note is a legal and safety artefact, so the copilot drafts and the physician attests, always. I would baseline time and human error rates first, link every claim to its transcript span, force confirmation of medications, allergies and negations, and expand specialty by specialty only where accuracy and time both win. On hypothetical numbers the capacity value dwarfs licence cost, yet one serious error outweighs both. Reviewability is the feature; speed is what it earns.

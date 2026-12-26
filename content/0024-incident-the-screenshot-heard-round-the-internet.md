@@ -5,81 +5,87 @@ order: 24
 ---
 # Incident: the screenshot heard round the internet
 
-> Company numbers are hypothetical teaching data, not internal or leaked figures.
+> All company numbers below are hypothetical teaching data, invented for this case.
 
+## Prompt, objective and constraints
+A screenshot of your AI product giving an offensive/dangerous/absurd answer is viral. Press is calling, users are testing the product for more failures, leadership wants a response. Objective: contain harm, communicate credibly, fix root cause, and emerge with stronger safeguards. Constraints: facts incomplete in first hours, legal/reputation risk, copycat probing, team is defensive.
 
-## Prompt
-
-You are the AI product management lead facing this situation: **Incident: the screenshot heard round the internet**. The interviewer wants a decision, not a survey: clarify, structure, quantify with labelled hypothetical numbers, recommend, and defend the trade-off under follow-ups.
-
-## Clarifying questions to ask first
-
-- Who is affected, how many, and what does success look like in one metric plus one guardrail?
-- What is the time horizon and what is explicitly out of scope?
-- What data exists today, and where is it known to lie?
-- What constraints are hard: budget, latency, regulation, team size, existing contracts?
+## Clarifying questions
+- Is the screenshot authentic, current version, reproducible?
+- What harm category: safety, discrimination, misinformation, privacy, absurdity?
+- How many users could receive similar output; is it still live?
+- What do logs show: prompt, model version, filters fired?
+- Who speaks publicly; what must Legal approve?
 
 ## Structure
+1. First hour: verify, contain, assign incident owner.
+2. Communication: acknowledge, facts, action, timeline — no minimising.
+3. Root cause: data, prompt, filter, model, adversarial input.
+4. Fix, regression tests, monitored relaunch, postmortem.
 
-1. **Frame** — restate the problem as an outcome gap with a measurable baseline.
-2. **Segment** — split users/requests by value and risk; the average hides the decision.
-3. **Options** — at least three: do nothing/minimal, the recommended path, and the aggressive path.
-4. **Economics** — cost per successful outcome, not cost per attempt; include human review and failure cost.
-5. **Risk and guardrails** — worst credible failure, detection, rollback, owner.
-6. **Rollout** — smallest measurable launch, eval gate, expansion criteria, kill criterion.
+## Model solution
+Hour 0–1: incident owner named; reproduce from logs (exact prompt/context/model version); if reproducible and harmful, disable or constrain the feature/surface immediately — a paused feature beats a second screenshot. Preserve logs; do not delete evidence. Internal fact sheet: what happened, scope, current status, unknowns.
 
-## Model solution outline
+Communication within a few hours, before facts are perfect: acknowledge the output, state it is unacceptable by your standards, say what you have done (feature constrained, investigation open), commit to update time. Do not blame the user for adversarial prompting even if true — the public hears excuse-making; do not claim "rare" without data. Hypothetical template structure: what happened, what we did, what happens next, where affected users get help.
 
-Start from the metric tree: primary outcome, input metrics you control, guardrails you must not break. Hypothetical sizing example (labelled teaching numbers): if 100,000 monthly users hit this flow and 8% fail today, that is 8,000 failures; halving failure at a fully-loaded cost of 2 units per attempt costs 200,000 units to save 4,000 failures — 50 units per saved failure. Compare that with the value of a saved failure before recommending anything. Sensitivity-check the two numbers that flip the decision and say so out loud.
+Scope quantification: search logs for similar outputs (pattern/classifier over last 30 days). Hypothetical: 0.003% of responses in category, 41 instances, concentrated in one prompt pattern. That number guides fix and honest disclosure; if scope is large, proactive user notification may be required with Legal.
 
-Then design the intervention in layers: deterministic rules for the known-safe slice, model/AI for the ambiguous middle, human review for the high-stakes tail. Each layer needs an eval set, a quality bar, and monitoring that would catch silent degradation — acceptance rate alone lies, so pair it with outcome and complaint metrics.
+Root cause classes and fixes:
+- **Filter gap:** output classifier missed category → add/retrain filter, add eval cases.
+- **Prompt/context issue:** system prompt allowed persona drift → tighten, add refusal patterns.
+- **Retrieval poisoning:** bad source content → remove source, add provenance checks.
+- **Adversarial jailbreak:** novel technique → add to red-team suite, layered defences; accept no single filter is perfect, monitor probing.
 
-## Alternate solutions
+Relaunch: fix validated on incident regression set (the screenshot case plus 200 variants), canary with enhanced monitoring, probing detection (rate limits, abuse signals), support briefed, public update closing the loop with concrete changes. Blameless postmortem within a week: timeline, detection gaps (why users found it before monitoring), action items with owners/dates.
 
-- **Minimal / rules-first** — wins when volume is low, stakes are high, or data is thin; loses on coverage and maintenance.
-- **Platform / build-for-reuse** — wins when three or more teams share the problem; loses on time-to-first-value.
-- **Buy / partner** — wins when the capability is undifferentiated and time matters; loses on unit cost at scale and roadmap control.
-State the evidence that would switch you between these.
+Longer term: pre-launch red-teaming, output monitoring classifiers on live traffic with alert thresholds, screenshot-risk review for new surfaces ("what is the worst plausible screenshot?"), incident playbook rehearsed.
 
-## Scaling
+## Diagram
 
-At 10x: unit cost, latency tail, and review-queue capacity break first — automate triage, cache, and tier by risk. At 100x: data freshness, abuse, and organisational ownership break — you need platform guardrails, budgets per team, and evals in CI, not heroics.
+```text
+[Screenshot / report] --> [Verify + contain + incident owner]  (hour 1)
+                                        |
+                              [Scope search over logs: how many?]
+                                        |
+                    [Communicate: facts, action, timeline]
+                                        |
+                    [Root cause: data / prompt / filter / model]
+                                        |
+                    [Fix + regression tests] --> [Monitored relaunch]
+                                        |
+                                   [Postmortem]
+```
 
-## Deployment — AWS / Google Cloud / Azure
+## Two alternates, and when each wins
+- **Silent fix, no statement.** Wins only if screenshot is fake or trivial and traction is minimal; loses badly once press/users are engaged — silence reads as indifference.
+- **Full product shutdown.** Wins if harm is severe and unbounded (privacy leak, dangerous advice at scale); loses if scope is narrow and constraint suffices.
 
-| Layer | AWS | Google Cloud | Azure |
-| --- | --- | --- | --- |
-| Model serving | Bedrock / SageMaker | Vertex AI / Gemini Enterprise | Microsoft Foundry / Azure OpenAI |
-| Retrieval | OpenSearch / Kendra | Vertex AI Search | Azure AI Search |
-| Orchestration | Step Functions / Lambda | Cloud Run / Workflows | Container Apps / Functions |
-| Observability | CloudWatch / X-Ray | Cloud Monitoring / Trace | Azure Monitor / App Insights |
-| Identity & policy | IAM / SCPs | IAM / VPC-SC | Entra ID / Azure Policy |
+## Metrics and guardrails
+Time to contain, time to first statement, similar-output rate in logs, probing volume, sentiment/support contacts, regression-set pass rate. Guardrail: feature stays constrained until regression set passes and monitoring alerts are live.
 
-Pick based on data gravity and existing identity, not feature checklists; keep the eval and prompt layer portable.
+## Scaling and deployment — AWS / GCP / Azure
+Output filtering and logging: Bedrock Guardrails, Vertex AI safety filters, Azure AI Content Safety as layers plus custom classifiers; immutable incident logs; feature flags for instant constraint per surface/region. Keep kill-switch tested, not theoretical.
 
 ## Traps
+- Minimising or joking before facts known.
+- Blaming adversarial users publicly.
+- Deleting logs or quietly editing history.
+- Fixing the exact screenshot prompt only (overfitting to incident).
+- Relaunching without monitoring that would catch recurrence.
 
-- Solving the stated symptom without checking the baseline or segment mix.
-- Quoting model quality without cost per successful outcome.
-- No guardrail metric, no rollback, no owner for silent degradation.
-- Treating hypothetical numbers as facts instead of labelled assumptions.
+## Follow-ups, with answers
+**Screenshot is partly fabricated/edited.** Verify via logs; if fake, say so with evidence calmly, still review whether similar output is possible.
+**Press deadline in 30 minutes.** Holding statement with known facts and update commitment; never speculate on scope.
+**Users flood product with jailbreak attempts.** Rate-limit, tighten filters temporarily, monitor; probing data becomes red-team gold.
+**Employee wants to post defence personally.** Single spokesperson; internal guidance issued quickly and kindly.
 
-## Follow-up questions
+## Rollout and decision timeline
+First day: containment, holding statement, log preservation, support briefing, and a single incident channel with decision log. Days 2–3: scope quantification from logs, root-cause hypothesis tested, fix developed with regression variants, Legal and policy review of disclosure. Relaunch only through canary with enhanced output monitoring and probing detection; public update when fix is live, describing concrete changes without overclaiming perfection. Week 2: blameless postmortem, detection-gap actions (why monitoring missed what users found), red-team suite updated, playbook rehearsed with the next on-call rotation. Sensitivity: if scope analysis shows widespread similar output, disclosure and user notification expand accordingly; if the screenshot proves fabricated, evidence is shared calmly and the review still happens. Trust metrics — support contacts, sentiment, churn signals — tracked for a month, not a news cycle.
 
-- What metric would make you kill this after launch?
-- Where does a human stay in the loop, and what does that cost at 10x?
-- How do you eval this before launch and monitor it after?
-- What breaks first at 10x and 100x?
-- Build, buy, or partner — and what flips the answer?
+Prepare the internal side with equal care: employees will see the screenshot before leadership does, and their social posts can become the second story. A short internal note within the first hour — facts known, feature constrained, single spokesperson, where to direct press and user reports — prevents well-meaning improvisation. Support and community teams need approved language for affected users, including how to get help or refunds where relevant, before the public statement drives contact volume their way.
 
-## Rubric
+## Rubric (/100)
+Containment speed 20 · communication quality 25 · scope quantification 20 · root-cause fix and regression 25 · postmortem/prevention 10.
 
-- **Structure and framing** — 20 pts
-- **Quantification and economics** — 25 pts
-- **Solution depth and trade-offs** — 25 pts
-- **Risk, evals and guardrails** — 15 pts
-- **Communication and recommendation** — 15 pts
-
-## 60-90 second closing
-
-"My recommendation is the layered path: rules for the safe slice, AI for the ambiguous middle, humans for the high-stakes tail, launched behind an eval gate with [primary metric] and [guardrail] reviewed weekly. The decision flips if [flip condition]. The first thing I would validate this week is [cheapest falsifying experiment]."
+## 60–90 second closing
+"First hour: verify from logs, name an incident owner, and constrain the feature if the output is reproducible — a paused feature beats a second screenshot. Communicate within hours: acknowledge, state our standard, say what we have done and when we will update; no minimising, no blaming the user. Then quantify scope in logs, fix the root-cause class — filter, prompt, retrieval or jailbreak — and validate on the incident case plus two hundred variants before canary relaunch with live output monitoring. Close with a public update and a blameless postmortem. Credibility comes from speed, honesty and demonstrable change, in that order."

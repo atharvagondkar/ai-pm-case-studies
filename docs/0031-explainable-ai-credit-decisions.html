@@ -62,7 +62,7 @@
 <li><a href='0046-the-ai-companion-users-cannot-quit.html'>The AI companion users cannot quit</a></li>
 <li><a href='0047-clinical-documentation-copilot-in-hospitals.html'>Clinical documentation copilot in hospitals</a></li>
 <li><a href='0048-ai-answers-eat-your-ad-business.html'>AI answers eat your ad business</a></li>
-<li><a href='0049-evaluating-agents-by-trajectory-not-just-outcome.html'>Evaluating agents by trajectory, not just outcome</a></li>
+<li><a href='0049-evaluating-agents-by-trajectory-not-just-outcome.html'>Evaluating agents by trajectory not just outcome</a></li>
 <li><a href='0050-capstone-your-first-year-as-ai-pm-payments.html'>Capstone: your first year as AI PM, payments</a></li>
 </ul></details>
 <details class='nav-group'><summary>Forward Deployed PM<span class='count'>10</span></summary><ul>
@@ -83,73 +83,63 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="explainable-ai-credit-decisions">Explainable AI credit decisions</h1>
-<blockquote>Company numbers are hypothetical teaching data, not internal or leaked figures.</blockquote>
-<h2 id="prompt">Prompt</h2>
-<p>You are the AI product management lead facing this situation: <strong>Explainable AI credit decisions</strong>. The interviewer wants a decision, not a survey: clarify, structure, quantify with labelled hypothetical numbers, recommend, and defend the trade-off under follow-ups.</p>
-<h2 id="clarifying-questions-to-ask-first">Clarifying questions to ask first</h2>
+<h2 id="prompt-objective-and-constraints">Prompt, objective and constraints</h2>
+<p>A consumer lender wants to replace a logistic-regression scorecard (AUC 0.74) with gradient boosting (AUC 0.78) for unsecured loans. Risk loves the lift; Compliance asks how every decline gets specific, accurate adverse-action reasons, and Fair Lending asks whether a proxy variable is doing quiet damage. You own the launch decision. Objective: capture approval and loss gains without weakening explainability, fairness testing, or appeal handling. Constraints: reasons must reflect the actual model, decisions return in under two seconds, and no protected attribute may be used as an input. All figures below are hypothetical teaching numbers.</p>
+<h2 id="clarifying-questions-and-the-assumption-i-would-state">Clarifying questions — and the assumption I would state</h2>
 <ul>
-<li>Who is affected, how many, and what does success look like in one metric plus one guardrail?</li>
-<li>What is the time horizon and what is explicitly out of scope?</li>
-<li>What data exists today, and where is it known to lie?</li>
-<li>What constraints are hard: budget, latency, regulation, team size, existing contracts?</li>
+<li>Which products and jurisdictions? I assume US unsecured consumer credit, so ECOA/Regulation B adverse-action duties and fair-lending testing frame the design.</li>
+<li>Is the gain in rank-ordering, calibration, or both? AUC alone does not price loans; I need bad rate by score band and approval rate at a fixed loss target.</li>
+<li>How are reasons generated today, and what is the complaint/appeal rate? That tells me whether explanation quality is already a pain point.</li>
+<li>What data may the model use — bureau, cash-flow, device signals? I would exclude thinly justified alternative data until its incremental lift and proxy risk are proven.</li>
 </ul>
 <h2 id="structure">Structure</h2>
 <ol>
-<li><strong>Frame</strong> — restate the problem as an outcome gap with a measurable baseline.</li>
-<li><strong>Segment</strong> — split users/requests by value and risk; the average hides the decision.</li>
-<li><strong>Options</strong> — at least three: do nothing/minimal, the recommended path, and the aggressive path.</li>
-<li><strong>Economics</strong> — cost per successful outcome, not cost per attempt; include human review and failure cost.</li>
-<li><strong>Risk and guardrails</strong> — worst credible failure, detection, rollback, owner.</li>
-<li><strong>Rollout</strong> — smallest measurable launch, eval gate, expansion criteria, kill criterion.</li>
+<li>Translate AUC into money at a fixed risk appetite. 2. Design reason codes that are faithful, specific and stable. 3. Test fairness by outcome and by proxy, not by input list alone. 4. Pilot in shadow, then a capped live slice with appeal and override monitoring.</li>
 </ol>
-<h2 id="model-solution-outline">Model solution outline</h2>
-<p>Start from the metric tree: primary outcome, input metrics you control, guardrails you must not break. Hypothetical sizing example (labelled teaching numbers): if 100,000 monthly users hit this flow and 8% fail today, that is 8,000 failures; halving failure at a fully-loaded cost of 2 units per attempt costs 200,000 units to save 4,000 failures — 50 units per saved failure. Compare that with the value of a saved failure before recommending anything. Sensitivity-check the two numbers that flip the decision and say so out loud.</p>
-<p>Then design the intervention in layers: deterministic rules for the known-safe slice, model/AI for the ambiguous middle, human review for the high-stakes tail. Each layer needs an eval set, a quality bar, and monitoring that would catch silent degradation — acceptance rate alone lies, so pair it with outcome and complaint metrics.</p>
-<h2 id="alternate-solutions">Alternate solutions</h2>
-<ul>
-<li><strong>Minimal / rules-first</strong> — wins when volume is low, stakes are high, or data is thin; loses on coverage and maintenance.</li>
-<li><strong>Platform / build-for-reuse</strong> — wins when three or more teams share the problem; loses on time-to-first-value.</li>
-<li><strong>Buy / partner</strong> — wins when the capability is undifferentiated and time matters; loses on unit cost at scale and roadmap control.</li>
-</ul>
-<p>State the evidence that would switch you between these.</p>
-<h2 id="scaling">Scaling</h2>
-<p>At 10x: unit cost, latency tail, and review-queue capacity break first — automate triage, cache, and tier by risk. At 100x: data freshness, abuse, and organisational ownership break — you need platform guardrails, budgets per team, and evals in CI, not heroics.</p>
-<h2 id="deployment-aws-google-cloud-azure">Deployment — AWS / Google Cloud / Azure</h2>
-<div class='table-wrap'><table><thead><tr><th>Layer</th><th>AWS</th><th>Google Cloud</th><th>Azure</th></tr></thead><tbody>
-<tr><td>Model serving</td><td>Bedrock / SageMaker</td><td>Vertex AI / Gemini Enterprise</td><td>Microsoft Foundry / Azure OpenAI</td></tr>
-<tr><td>Retrieval</td><td>OpenSearch / Kendra</td><td>Vertex AI Search</td><td>Azure AI Search</td></tr>
-<tr><td>Orchestration</td><td>Step Functions / Lambda</td><td>Cloud Run / Workflows</td><td>Container Apps / Functions</td></tr>
-<tr><td>Observability</td><td>CloudWatch / X-Ray</td><td>Cloud Monitoring / Trace</td><td>Azure Monitor / App Insights</td></tr>
-<tr><td>Identity &amp; policy</td><td>IAM / SCPs</td><td>IAM / VPC-SC</td><td>Entra ID / Azure Policy</td></tr>
-</tbody></table></div>
-<p>Pick based on data gravity and existing identity, not feature checklists; keep the eval and prompt layer portable.</p>
+<h2 id="model-solution">Model solution</h2>
+<p>Start with economics at constant risk. Hypothetical: 2,000,000 applications a year, 42% approved today, average loan $6,000, contribution after funding and servicing $420 per booked loan, and a 6.0% charge-off rate on booked balances. If the new model, cut at the same expected loss, approves 45% instead, that is 60,000 extra loans × $420 = $25.2m annual contribution before credit losses already netted in the $420 assumption — I would make Finance confirm that netting explicitly, because double-counting loss is the classic sizing error here. Sensitivity: if only half the AUC lift survives out-of-time validation, approval gain halves to roughly $12.6m, still material against a hypothetical $1.5m build-and-validate programme.</p>
+<p>Explanation design is the product, not a compliance afterthought. For each decline, generate the top four reasons from the model's actual drivers: use SHAP values computed against a defined reference population, map features to plain-language reason codes ('revolving balances high relative to limits', not 'feature_17 = 0.83'), and suppress near-duplicate reasons so the letter is specific rather than padded. Then validate fidelity three ways. First, monotonicity checks: worsening a cited factor should not improve the score. Second, counterfactual sanity: for a sample of declines, changing the cited factor by a realistic amount should move the decision more than changing an uncited factor. Third, stability: the same applicant rescored after trivial data refreshes should keep materially the same reasons; reason churn above, say, 10% on identical inputs signals brittle attribution.</p>
+<p>Fairness work runs in parallel. Removing protected attributes from inputs is necessary and insufficient: postcode, surname-derived features, or thin-file cash-flow patterns can proxy for them. Run approval-rate and pricing comparisons across protected groups using an approved testing methodology (for example BISG-inferred demographics where direct data is unavailable, handled by Compliance, not by the product team browsing it), search for a less discriminatory alternative with similar performance, and document the search. A model that wins AUC by 0.04 but fails that search is not launchable, and saying so early is the PM's job.</p>
+<p>Rollout: eight weeks shadow scoring with reason-code review by credit analysts on 500 sampled declines; then 5% live traffic with a hard cap on approval-rate drift (±2 percentage points by segment), weekly fairness and calibration dashboards, and a kill switch back to the scorecard. Appeals get a human path with the reason codes and underlying data visible, because 'the model said no' is neither a customer experience nor a defensible record.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>[Credit application] --&gt; [Model score at fixed risk appetite]
+                                        |
+                    +-------------------+-------------------+
+                    | approve           | decline
+                    v                   v
+             [Book loan]     [SHAP drivers -&gt; plain-language
+                               top-4 reason codes]
+                                        |
+                    [Fidelity checks: monotonicity, counterfactual,
+                     stability] + [Fairness / proxy testing]
+                                        |
+                    [Shadow pilot --&gt; capped live slice + appeals]</code></pre>
+<h2 id="two-alternates-when-each-wins">Two alternates — when each wins</h2>
+<p><strong>Keep an interpretable scorecard, enrich its features.</strong> Wins if the boosting lift shrinks out-of-time or reason fidelity fails audit; a well-built scorecard with cash-flow features may capture half the gain with trivial explanations. Loses if competitors approve the marginal segment profitably and you cede share. <strong>Approve with a two-model design: boosting for pricing/limit, scorecard for the approve/decline line.</strong> Wins when most value sits in risk-based pricing rather than the binary decision, and it keeps adverse-action reasons simple. Loses on operational complexity and inconsistent customer stories ('approved, but at a punitive rate, for reasons we cannot state').</p>
+<h2 id="scaling-and-deployment-aws-google-cloud-azure">Scaling and deployment — AWS / Google Cloud / Azure</h2>
+<p>At 10× volume the constraint is validation throughput and reason-code QA, not inference; automate drift, calibration-by-band and reason-stability reports into model-risk tooling. Deployment: train and register models in SageMaker, Vertex AI or Azure Machine Learning with versioned feature definitions; serve from SageMaker endpoints, Vertex AI endpoints or Azure ML endpoints inside the lender's VPC/VNet; keep SHAP computation in the scoring path with logged inputs, model version and reason codes to immutable storage (S3 Object Lock, Cloud Storage retention, Azure Blob immutable storage) so any historical decision can be reproduced exactly.</p>
 <h2 id="traps">Traps</h2>
 <ul>
-<li>Solving the stated symptom without checking the baseline or segment mix.</li>
-<li>Quoting model quality without cost per successful outcome.</li>
-<li>No guardrail metric, no rollback, no owner for silent degradation.</li>
-<li>Treating hypothetical numbers as facts instead of labelled assumptions.</li>
+<li>Quoting AUC as money. AUC ranks; pricing and cut-offs need calibration by band and vintage.</li>
+<li>Post-hoc explanations that sound plausible but do not track the model — regulators and plaintiffs test fidelity, not fluency.</li>
+<li>Declaring fairness because protected fields were dropped, while proxies rebuild them.</li>
+<li>Reason codes so generic ('insufficient credit history' for everyone) that they fail specificity and teach applicants nothing.</li>
 </ul>
-<h2 id="follow-up-questions">Follow-up questions</h2>
-<ul>
-<li>What metric would make you kill this after launch?</li>
-<li>Where does a human stay in the loop, and what does that cost at 10x?</li>
-<li>How do you eval this before launch and monitor it after?</li>
-<li>What breaks first at 10x and 100x?</li>
-<li>Build, buy, or partner — and what flips the answer?</li>
-</ul>
-<h2 id="rubric">Rubric</h2>
-<ul>
-<li><strong>Structure and framing</strong> — 20 pts</li>
-<li><strong>Quantification and economics</strong> — 25 pts</li>
-<li><strong>Solution depth and trade-offs</strong> — 25 pts</li>
-<li><strong>Risk, evals and guardrails</strong> — 15 pts</li>
-<li><strong>Communication and recommendation</strong> — 15 pts</li>
-</ul>
-<h2 id="60-90-second-closing">60-90 second closing</h2>
-<p>"My recommendation is the layered path: rules for the safe slice, AI for the ambiguous middle, humans for the high-stakes tail, launched behind an eval gate with [primary metric] and [guardrail] reviewed weekly. The decision flips if [flip condition]. The first thing I would validate this week is [cheapest falsifying experiment]."</p></article><nav class='pager'><a href='0030-acceptance-rate-is-lying-to-you.html'>&larr; Acceptance rate is lying to you</a><a class='next' href='0032-ai-photo-editing-delight-vs-abuse.html'>AI photo editing: delight vs abuse &rarr;</a></nav>
+<h2 id="follow-ups-with-model-answers">Follow-ups with model answers</h2>
+<p><strong>What if SHAP reasons disagree with analyst intuition?</strong> Trust the fidelity tests, not intuition: check reference-population choice and correlated features, which can split attribution. If reasons remain unstable, constrain the model — monotonic constraints, fewer correlated features — and accept a small AUC cost.</p>
+<p><strong>How do you handle applicants with no bureau file?</strong> Separate policy path: cash-flow underwriting with its own validation and reasons, or a secured starter product. Do not let the main model extrapolate silently into a population absent from training.</p>
+<p><strong>When would you kill the launch?</strong> Pre-commit: calibration error beyond agreed bands, unexplained approval gaps after legitimate-factor controls, or reason-fidelity failures in audit. Any one triggers rollback to the scorecard while investigated.</p>
+<h2 id="scoring-rubric">Scoring rubric</h2>
+<div class='table-wrap'><table><thead><tr><th>Criterion</th><th>Strong evidence</th></tr></thead><tbody>
+<tr><td>Economics</td><td>Approval/loss maths at fixed risk, with sensitivity and no double-counted losses</td></tr>
+<tr><td>Explainability</td><td>Faithful, specific, stable reason codes with fidelity tests, not narrative garnish</td></tr>
+<tr><td>Fairness</td><td>Proxy analysis and less-discriminatory-alternative search owned with Compliance</td></tr>
+<tr><td>Rollout</td><td>Shadow, capped live slice, drift caps, appeals path and rollback</td></tr>
+</tbody></table></div>
+<h2 id="60-90-second-closing">60–90 second closing</h2>
+<p>I would approve the gradient-boosting model only as a package: quantified gain at constant expected loss, reason codes proven faithful and stable, and a documented fairness search. On hypothetical numbers the prize is roughly $25m a year, and half that still justifies the work — but a single indefensible decline letter can cost more in remediation and trust than a year of lift. So we shadow first, cap the live slice, watch calibration, approval gaps and reason churn weekly, and keep the scorecard warm as a rollback. The decision I am defending is not 'AI over scorecard'; it is better approvals that we can explain applicant by applicant.</p></article><nav class='pager'><a href='0030-acceptance-rate-is-lying-to-you.html'>&larr; Acceptance rate is lying to you</a><a class='next' href='0032-ai-photo-editing-delight-vs-abuse.html'>AI photo editing: delight vs abuse &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#clarifying-questions-to-ask-first'>Clarifying questions to ask first</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution-outline'>Model solution outline</a><a class='toc-2' href='#alternate-solutions'>Alternate solutions</a><a class='toc-2' href='#scaling'>Scaling</a><a class='toc-2' href='#deployment-aws-google-cloud-azure'>Deployment — AWS / Google Cloud / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-up-questions'>Follow-up questions</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#60-90-second-closing'>60-90 second closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt-objective-and-constraints'>Prompt, objective and constraints</a><a class='toc-2' href='#clarifying-questions-and-the-assumption-i-would-state'>Clarifying questions — and the assumption I would state</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution'>Model solution</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#two-alternates-when-each-wins'>Two alternates — when each wins</a><a class='toc-2' href='#scaling-and-deployment-aws-google-cloud-azure'>Scaling and deployment — AWS / Google Cloud / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-ups-with-model-answers'>Follow-ups with model answers</a><a class='toc-2' href='#scoring-rubric'>Scoring rubric</a><a class='toc-2' href='#60-90-second-closing'>60–90 second closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

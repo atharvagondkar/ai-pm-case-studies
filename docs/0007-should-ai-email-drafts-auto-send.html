@@ -62,7 +62,7 @@
 <li><a href='0046-the-ai-companion-users-cannot-quit.html'>The AI companion users cannot quit</a></li>
 <li><a href='0047-clinical-documentation-copilot-in-hospitals.html'>Clinical documentation copilot in hospitals</a></li>
 <li><a href='0048-ai-answers-eat-your-ad-business.html'>AI answers eat your ad business</a></li>
-<li><a href='0049-evaluating-agents-by-trajectory-not-just-outcome.html'>Evaluating agents by trajectory, not just outcome</a></li>
+<li><a href='0049-evaluating-agents-by-trajectory-not-just-outcome.html'>Evaluating agents by trajectory not just outcome</a></li>
 <li><a href='0050-capstone-your-first-year-as-ai-pm-payments.html'>Capstone: your first year as AI PM, payments</a></li>
 </ul></details>
 <details class='nav-group'><summary>Forward Deployed PM<span class='count'>10</span></summary><ul>
@@ -83,73 +83,78 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="should-ai-email-drafts-auto-send">Should AI email drafts auto-send?</h1>
-<blockquote>Company numbers are hypothetical teaching data, not internal or leaked figures.</blockquote>
-<h2 id="prompt">Prompt</h2>
-<p>You are the AI product management lead facing this situation: <strong>Should AI email drafts auto-send?</strong>. The interviewer wants a decision, not a survey: clarify, structure, quantify with labelled hypothetical numbers, recommend, and defend the trade-off under follow-ups.</p>
-<h2 id="clarifying-questions-to-ask-first">Clarifying questions to ask first</h2>
+<blockquote>All company numbers below are hypothetical teaching data, invented for this case.</blockquote>
+<h2 id="prompt-objective-and-constraints">Prompt, objective and constraints</h2>
+<p>Your product drafts email replies; users accept 68% with minor edits. Leadership asks: why not auto-send the confident ones and save even more time? Objective: decide an autonomy policy that captures time savings without a trust-destroying incident. Constraints: emails are irreversible and attributable to the user, some contain commitments (price, dates, legal), users vary from support agents to executives.</p>
+<h2 id="clarifying-questions">Clarifying questions</h2>
 <ul>
-<li>Who is affected, how many, and what does success look like in one metric plus one guardrail?</li>
-<li>What is the time horizon and what is explicitly out of scope?</li>
-<li>What data exists today, and where is it known to lie?</li>
-<li>What constraints are hard: budget, latency, regulation, team size, existing contracts?</li>
+<li>Which email categories: internal, customer support, sales, executive/external?</li>
+<li>What error rate do accepted drafts contain today — factual, tone, commitment?</li>
+<li>Who bears liability for a wrong auto-sent promise?</li>
+<li>Can auto-send be scoped by sender, recipient, and topic, with undo windows?</li>
+<li>What time is actually saved vs one-click approve?</li>
 </ul>
 <h2 id="structure">Structure</h2>
 <ol>
-<li><strong>Frame</strong> — restate the problem as an outcome gap with a measurable baseline.</li>
-<li><strong>Segment</strong> — split users/requests by value and risk; the average hides the decision.</li>
-<li><strong>Options</strong> — at least three: do nothing/minimal, the recommended path, and the aggressive path.</li>
-<li><strong>Economics</strong> — cost per successful outcome, not cost per attempt; include human review and failure cost.</li>
-<li><strong>Risk and guardrails</strong> — worst credible failure, detection, rollback, owner.</li>
-<li><strong>Rollout</strong> — smallest measurable launch, eval gate, expansion criteria, kill criterion.</li>
+<li>Classify emails by stakes × reversibility × verifiability.</li>
+<li>Quantify time saved vs expected incident cost per category.</li>
+<li>Design graduated autonomy with explicit user opt-in per category.</li>
+<li>Monitoring and instant revocation.</li>
 </ol>
-<h2 id="model-solution-outline">Model solution outline</h2>
-<p>Start from the metric tree: primary outcome, input metrics you control, guardrails you must not break. Hypothetical sizing example (labelled teaching numbers): if 100,000 monthly users hit this flow and 8% fail today, that is 8,000 failures; halving failure at a fully-loaded cost of 2 units per attempt costs 200,000 units to save 4,000 failures — 50 units per saved failure. Compare that with the value of a saved failure before recommending anything. Sensitivity-check the two numbers that flip the decision and say so out loud.</p>
-<p>Then design the intervention in layers: deterministic rules for the known-safe slice, model/AI for the ambiguous middle, human review for the high-stakes tail. Each layer needs an eval set, a quality bar, and monitoring that would catch silent degradation — acceptance rate alone lies, so pair it with outcome and complaint metrics.</p>
-<h2 id="alternate-solutions">Alternate solutions</h2>
+<h2 id="model-solution">Model solution</h2>
+<p>The key insight: acceptance rate measures drafts users <em>reviewed and fixed</em>; it says nothing about errors in drafts they would not have caught, and auto-send removes the reviewer who created that 68% statistic. Hypothetical audit of 1,000 accepted drafts: 4% contained a factual slip the user corrected, 1.5% a wrong commitment (date/price), 6% tone adjustments. Auto-sending that stream sends ~55 flawed emails per 1,000, including 15 false commitments.</p>
+<p>Time maths: review-and-approve takes ~20 seconds; auto-send saves that. At 30 drafts/day, saving is 10 minutes/day/user. Value at $40/hour loaded ≈ $6.70/day. Incident cost: one false price commitment can cost hundreds to thousands in concessions plus trust; if probability is 1.5% per email and average cost $300, expected cost is $4.50/email — $135/day at 30 emails. Auto-send for commitment-bearing mail is wildly negative. For low-stakes categories the maths flips.</p>
+<p>Graduated autonomy policy:</p>
 <ul>
-<li><strong>Minimal / rules-first</strong> — wins when volume is low, stakes are high, or data is thin; loses on coverage and maintenance.</li>
-<li><strong>Platform / build-for-reuse</strong> — wins when three or more teams share the problem; loses on time-to-first-value.</li>
-<li><strong>Buy / partner</strong> — wins when the capability is undifferentiated and time matters; loses on unit cost at scale and roadmap control.</li>
+<li><strong>Tier 0 — never auto-send:</strong> external commitments, pricing, legal, HR, apologies for failures, first contact with a new recipient.</li>
+<li><strong>Tier 1 — one-click approve (default):</strong> most customer/sales mail; draft pre-filled, send button prominent, edits tracked.</li>
+<li><strong>Tier 2 — auto-send with 60-second undo and daily digest:</strong> only user-opted-in categories with proven quality, e.g. meeting confirmations, document acknowledgements, internal status replies with no numbers. Requirements: category eval error &lt;0.2%, no detected commitments/numbers/named dates, recipient previously emailed.</li>
+<li><strong>Tier 3 — full auto-send:</strong> maybe never for person-attributed mail; reserve for clearly-labelled system notifications.</li>
 </ul>
-<p>State the evidence that would switch you between these.</p>
-<h2 id="scaling">Scaling</h2>
-<p>At 10x: unit cost, latency tail, and review-queue capacity break first — automate triage, cache, and tier by risk. At 100x: data freshness, abuse, and organisational ownership break — you need platform guardrails, budgets per team, and evals in CI, not heroics.</p>
-<h2 id="deployment-aws-google-cloud-azure">Deployment — AWS / Google Cloud / Azure</h2>
-<div class='table-wrap'><table><thead><tr><th>Layer</th><th>AWS</th><th>Google Cloud</th><th>Azure</th></tr></thead><tbody>
-<tr><td>Model serving</td><td>Bedrock / SageMaker</td><td>Vertex AI / Gemini Enterprise</td><td>Microsoft Foundry / Azure OpenAI</td></tr>
-<tr><td>Retrieval</td><td>OpenSearch / Kendra</td><td>Vertex AI Search</td><td>Azure AI Search</td></tr>
-<tr><td>Orchestration</td><td>Step Functions / Lambda</td><td>Cloud Run / Workflows</td><td>Container Apps / Functions</td></tr>
-<tr><td>Observability</td><td>CloudWatch / X-Ray</td><td>Cloud Monitoring / Trace</td><td>Azure Monitor / App Insights</td></tr>
-<tr><td>Identity &amp; policy</td><td>IAM / SCPs</td><td>IAM / VPC-SC</td><td>Entra ID / Azure Policy</td></tr>
-</tbody></table></div>
-<p>Pick based on data gravity and existing identity, not feature checklists; keep the eval and prompt layer portable.</p>
+<p>Earn autonomy per user-category: after 50 consecutive approvals with zero substantive edits in a Tier-2-eligible category, <em>offer</em> auto-send; any incident or substantive edit resets the counter. Show users a weekly digest of what was auto-sent; transparency sustains consent. Kill switch per category and global, effective immediately.</p>
+<p>Hypothetical outcome: 25% of volume qualifies for Tier 2, saving ~2.5 min/day/user with expected incident cost near zero; Tier 1 keeps the trust and most of the time saving (drafting was the slow part, not clicking send).</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>[AI email draft] --&gt; [Classify: stakes x reversibility x verifiability]
+                              |
+        +---------------------+----------------------+
+        | low stakes          | commitment-bearing   | sensitive
+        v                     v                      v
+ [Auto-send, opt-in,   [Human approve;        [Human writes;
+  undo window]          price/date flags]      AI assists only]
+        |                     |
+        +----------+----------+
+                   v
+        [Audit log + incident monitor] --&gt; [Revoke category instantly]</code></pre>
+<h2 id="two-alternates-and-when-each-wins">Two alternates, and when each wins</h2>
+<ul>
+<li><strong>Auto-send everything above a confidence threshold.</strong> Wins only if confidence is calibrated per category and stakes are uniformly low (e.g. internal IT ticket replies); loses catastrophically on the first screenshot of a false commitment.</li>
+<li><strong>Never auto-send anything.</strong> Wins in regulated or executive contexts and as a trust brand; loses some efficiency and may cede power users to competitors — mitigated by excellent one-click flow.</li>
+</ul>
+<h2 id="metrics-and-guardrails">Metrics and guardrails</h2>
+<p>Substantive-edit rate by category, auto-send incident rate, undo usage, digest open rate, opt-out rate, complaints referencing auto-sent mail. Guardrails: commitment/number detector blocks Tier 2, any Tier-2 incident pauses that category pending review.</p>
+<h2 id="scaling-and-deployment-aws-gcp-azure">Scaling and deployment — AWS / GCP / Azure</h2>
+<p>Commitment detection and category classification run as small fast models; drafting on larger model. Bedrock/Vertex/Azure OpenAI equivalent; the audit log (draft, model version, detectors fired, undo window) is the product requirement — store immutably, e.g. S3 Object Lock, Cloud Storage retention, Azure Blob immutable storage.</p>
 <h2 id="traps">Traps</h2>
 <ul>
-<li>Solving the stated symptom without checking the baseline or segment mix.</li>
-<li>Quoting model quality without cost per successful outcome.</li>
-<li>No guardrail metric, no rollback, no owner for silent degradation.</li>
-<li>Treating hypothetical numbers as facts instead of labelled assumptions.</li>
+<li>Using reviewed acceptance rate to justify removing review.</li>
+<li>Treating model confidence as calibrated probability.</li>
+<li>Averaging stakes across categories; one legal email outweighs 500 confirmations.</li>
+<li>Opt-in buried in settings; consent must be per category and revocable.</li>
+<li>No digest — users discover auto-sends from recipients, not from you.</li>
 </ul>
-<h2 id="follow-up-questions">Follow-up questions</h2>
-<ul>
-<li>What metric would make you kill this after launch?</li>
-<li>Where does a human stay in the loop, and what does that cost at 10x?</li>
-<li>How do you eval this before launch and monitor it after?</li>
-<li>What breaks first at 10x and 100x?</li>
-<li>Build, buy, or partner — and what flips the answer?</li>
-</ul>
-<h2 id="rubric">Rubric</h2>
-<ul>
-<li><strong>Structure and framing</strong> — 20 pts</li>
-<li><strong>Quantification and economics</strong> — 25 pts</li>
-<li><strong>Solution depth and trade-offs</strong> — 25 pts</li>
-<li><strong>Risk, evals and guardrails</strong> — 15 pts</li>
-<li><strong>Communication and recommendation</strong> — 15 pts</li>
-</ul>
-<h2 id="60-90-second-closing">60-90 second closing</h2>
-<p>"My recommendation is the layered path: rules for the safe slice, AI for the ambiguous middle, humans for the high-stakes tail, launched behind an eval gate with [primary metric] and [guardrail] reviewed weekly. The decision flips if [flip condition]. The first thing I would validate this week is [cheapest falsifying experiment]."</p></article><nav class='pager'><a href='0006-pricing-an-ai-add-on-for-smb-saas.html'>&larr; Pricing an AI add-on for SMB SaaS</a><a class='next' href='0008-build-the-eval-set-before-replacing-rules-with-ml.html'>Build the eval set before replacing rules with ML &rarr;</a></nav>
+<h2 id="follow-ups-with-answers">Follow-ups, with answers</h2>
+<p><strong>Competitor auto-sends and markets speed.</strong> Compete on trusted speed: one-click approve, batch approve for low-stakes; let their incident be your sales asset.</p>
+<p><strong>Power users demand full auto.</strong> Offer Tier 2 expansion with explicit risk acknowledgement for their own mailbox, still excluding commitment detection hits.</p>
+<p><strong>Detector misses a commitment.</strong> Incident process: pause category, notify affected users with the sent text, offer correction draft, add case to eval before re-enabling.</p>
+<p><strong>Exec sponsor wants it for their inbox.</strong> Their mail is highest stakes; propose chief-of-staff approve queue instead.</p>
+<h2 id="rollout-and-decision-timeline">Rollout and decision timeline</h2>
+<p>Phase 1 (weeks 1–3): category classification and commitment detection run in shadow on drafts, measuring detector precision/recall against human labels; no behaviour change yet. Phase 2: one-click approve becomes the polished default everywhere, with edit tracking by category to identify Tier-2 candidates from real data rather than opinions. Phase 3: invite opt-in users whose categories show fifty clean approvals; auto-send with undo and digest for meeting confirmations and acknowledgements only, capped at 5% of volume. Gate to expand categories: incident rate zero in pilot, undo rate under 2%, digest open rate above 40% proving users actually monitor. Sensitivity: if commitment detector recall is under 99% on labelled data, Tier 2 does not launch at all — the expected-value maths depends on that detector. Any incident pauses the category automatically and triggers user notification with the sent text; trust recovery is designed before it is needed.</p>
+<h2 id="rubric-100">Rubric (/100)</h2>
+<p>Stakes classification 25 · expected-value maths 25 · graduated autonomy design 25 · consent/transparency/revocation 15 · monitoring and incident plan 10.</p>
+<h2 id="60-90-second-closing">60–90 second closing</h2>
+<p>"Acceptance rate is the wrong evidence: it exists because a human reviewed and fixed drafts. Hypothetically, 1.5% of accepted drafts had a wrong commitment corrected by the user; auto-sending converts that into false promises costing far more than the twenty seconds saved per email. So autonomy graduates by stakes: commitments, pricing, legal and apologies never auto-send; most mail gets one-click approve; only proven low-stakes categories like meeting confirmations can auto-send, after fifty clean approvals, with a sixty-second undo and a daily digest. That captures the safe quarter of volume, keeps trust intact, and any incident pauses the category automatically."</p></article><nav class='pager'><a href='0006-pricing-an-ai-add-on-for-smb-saas.html'>&larr; Pricing an AI add-on for SMB SaaS</a><a class='next' href='0008-build-the-eval-set-before-replacing-rules-with-ml.html'>Build the eval set before replacing rules with ML &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#clarifying-questions-to-ask-first'>Clarifying questions to ask first</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution-outline'>Model solution outline</a><a class='toc-2' href='#alternate-solutions'>Alternate solutions</a><a class='toc-2' href='#scaling'>Scaling</a><a class='toc-2' href='#deployment-aws-google-cloud-azure'>Deployment — AWS / Google Cloud / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-up-questions'>Follow-up questions</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#60-90-second-closing'>60-90 second closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt-objective-and-constraints'>Prompt, objective and constraints</a><a class='toc-2' href='#clarifying-questions'>Clarifying questions</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution'>Model solution</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#two-alternates-and-when-each-wins'>Two alternates, and when each wins</a><a class='toc-2' href='#metrics-and-guardrails'>Metrics and guardrails</a><a class='toc-2' href='#scaling-and-deployment-aws-gcp-azure'>Scaling and deployment — AWS / GCP / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-ups-with-answers'>Follow-ups, with answers</a><a class='toc-2' href='#rollout-and-decision-timeline'>Rollout and decision timeline</a><a class='toc-2' href='#rubric-100'>Rubric (/100)</a><a class='toc-2' href='#60-90-second-closing'>60–90 second closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

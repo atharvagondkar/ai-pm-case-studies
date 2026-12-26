@@ -62,7 +62,7 @@
 <li><a href='0046-the-ai-companion-users-cannot-quit.html'>The AI companion users cannot quit</a></li>
 <li><a href='0047-clinical-documentation-copilot-in-hospitals.html'>Clinical documentation copilot in hospitals</a></li>
 <li><a href='0048-ai-answers-eat-your-ad-business.html'>AI answers eat your ad business</a></li>
-<li><a href='0049-evaluating-agents-by-trajectory-not-just-outcome.html'>Evaluating agents by trajectory, not just outcome</a></li>
+<li><a href='0049-evaluating-agents-by-trajectory-not-just-outcome.html'>Evaluating agents by trajectory not just outcome</a></li>
 <li><a href='0050-capstone-your-first-year-as-ai-pm-payments.html'>Capstone: your first year as AI PM, payments</a></li>
 </ul></details>
 <details class='nav-group'><summary>Forward Deployed PM<span class='count'>10</span></summary><ul>
@@ -83,73 +83,71 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="build-vs-buy-ai-summaries-for-a-crm">Build vs buy: AI summaries for a CRM</h1>
-<blockquote>Company numbers are hypothetical teaching data, not internal or leaked figures.</blockquote>
-<h2 id="prompt">Prompt</h2>
-<p>You are the AI product management lead facing this situation: <strong>Build vs buy: AI summaries for a CRM</strong>. The interviewer wants a decision, not a survey: clarify, structure, quantify with labelled hypothetical numbers, recommend, and defend the trade-off under follow-ups.</p>
-<h2 id="clarifying-questions-to-ask-first">Clarifying questions to ask first</h2>
+<blockquote>All company numbers below are hypothetical teaching data, invented for this case.</blockquote>
+<h2 id="prompt-objective-and-constraints">Prompt, objective and constraints</h2>
+<p>Your CRM serves 40,000 sales seats. Reps want AI summaries of calls and email threads inside the account page. A vendor offers a summarisation API at $0.06 per summary; your ML team estimates 10 weeks to build on a hosted LLM. Objective: ship something reps trust within one quarter without creating a permanent cost or lock-in problem. Constraints: customer data cannot train third-party models, summaries must cite source messages, EU data residency required, two engineers available.</p>
+<h2 id="clarifying-questions">Clarifying questions</h2>
 <ul>
-<li>Who is affected, how many, and what does success look like in one metric plus one guardrail?</li>
-<li>What is the time horizon and what is explicitly out of scope?</li>
-<li>What data exists today, and where is it known to lie?</li>
-<li>What constraints are hard: budget, latency, regulation, team size, existing contracts?</li>
+<li>Volume: summaries per seat per day, and peak burst after call blocks?</li>
+<li>What quality bar — factual error rate reps will tolerate before abandoning?</li>
+<li>Is summarisation the product differentiator, or table stakes beside pipeline data?</li>
+<li>Vendor terms: retention, sub-processors, price escalation, exit/export of prompts and evals?</li>
+<li>Build estimate includes evals, redaction, and on-call, or only the happy path?</li>
 </ul>
 <h2 id="structure">Structure</h2>
 <ol>
-<li><strong>Frame</strong> — restate the problem as an outcome gap with a measurable baseline.</li>
-<li><strong>Segment</strong> — split users/requests by value and risk; the average hides the decision.</li>
-<li><strong>Options</strong> — at least three: do nothing/minimal, the recommended path, and the aggressive path.</li>
-<li><strong>Economics</strong> — cost per successful outcome, not cost per attempt; include human review and failure cost.</li>
-<li><strong>Risk and guardrails</strong> — worst credible failure, detection, rollback, owner.</li>
-<li><strong>Rollout</strong> — smallest measurable launch, eval gate, expansion criteria, kill criterion.</li>
+<li>Size volume and unit economics for both paths over 3 years.</li>
+<li>Separate commodity layer (LLM call) from owned layer (data, evals, UX, citations).</li>
+<li>Score build vs buy on cost, speed, control, risk — with sensitivity.</li>
+<li>Decide, with a reversal trigger.</li>
 </ol>
-<h2 id="model-solution-outline">Model solution outline</h2>
-<p>Start from the metric tree: primary outcome, input metrics you control, guardrails you must not break. Hypothetical sizing example (labelled teaching numbers): if 100,000 monthly users hit this flow and 8% fail today, that is 8,000 failures; halving failure at a fully-loaded cost of 2 units per attempt costs 200,000 units to save 4,000 failures — 50 units per saved failure. Compare that with the value of a saved failure before recommending anything. Sensitivity-check the two numbers that flip the decision and say so out loud.</p>
-<p>Then design the intervention in layers: deterministic rules for the known-safe slice, model/AI for the ambiguous middle, human review for the high-stakes tail. Each layer needs an eval set, a quality bar, and monitoring that would catch silent degradation — acceptance rate alone lies, so pair it with outcome and complaint metrics.</p>
-<h2 id="alternate-solutions">Alternate solutions</h2>
+<h2 id="model-solution">Model solution</h2>
+<p>Hypothetical volume: 40,000 seats × 60% weekly active × 4 summaries/day × 22 days ≈ 2.1M summaries/month. Buy: 2.1M × $0.06 = $126k/month, $1.51M/year, before your integration and support. Build on hosted LLM: tokens per summary ~3,000 in / 300 out; at hypothetical blended $0.012 per summary plus $18k/month infra and observability, run cost ≈ $43k/month. Build cost: 2 engineers × 10 weeks fully loaded ≈ $115k, plus 0.3 engineer ongoing ≈ $135k/year maintenance.</p>
+<p>Three-year comparison (hypothetical): Buy ≈ $4.54M fees + $0.2M integration. Build ≈ $0.115M + 3 × ($0.52M run + $0.135M maintenance) ≈ $2.08M. Build wins on cost at this volume by ~$2.6M — but only if quality parity holds and the 10-week estimate is honest. Break-even volume: buy premium per summary is $0.06 − $0.012 = $0.048; the <em>fixed</em> build burden is infra $216k/year + maintenance $135k/year + build amortised over 3 years (~$38k/year) ≈ $389k/year (token cost is variable, already in the $0.048), so break-even ≈ 8.1M summaries/year ≈ 0.68M/month. Below that, buy; above, build. We are at 2.1M/month, roughly 3× break-even.</p>
+<p>Recommendation: <strong>build the thin owned layer, rent the model.</strong> Own ingestion, PII redaction, citation anchoring, prompt/eval set (500 labelled threads), and UX; call a hosted LLM behind an abstraction so the model is swappable. This is "build" where differentiation and data control live, "buy" where commodity compute lives. Ship MVP in 6 weeks by cutting scope: email threads first (cleaner than call transcripts), summaries on demand rather than auto-generated for every account (cuts volume ~40% and cost with it).</p>
+<p>Quality gate before launch: factual-error rate under 2% of claims on the eval set, citation precision above 95%, rep acceptance (kept without major edit) above 70% in beta. Contract protections if any vendor component remains: no-training clause, EU region pinning, 90-day price-change notice, deletion certificates.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>[CRM thread] --&gt; [Owned layer: redact PII + anchor citations]
+                         |
+                         v
+                 [Hosted LLM via abstraction] &lt;-- swappable model
+                         |
+                         v
+        [Summary + citations] --&gt; [Rep accepts / edits]
+                         |
+        [Eval set: factual errors, citation precision]
+                         |
+        [Volume vs break-even] --below--&gt; [Reversal trigger: buy]</code></pre>
+<h2 id="two-alternates-and-when-each-wins">Two alternates, and when each wins</h2>
 <ul>
-<li><strong>Minimal / rules-first</strong> — wins when volume is low, stakes are high, or data is thin; loses on coverage and maintenance.</li>
-<li><strong>Platform / build-for-reuse</strong> — wins when three or more teams share the problem; loses on time-to-first-value.</li>
-<li><strong>Buy / partner</strong> — wins when the capability is undifferentiated and time matters; loses on unit cost at scale and roadmap control.</li>
+<li><strong>Pure buy, launch in 3 weeks.</strong> Wins if a competitor launch makes this quarter existential, or volume is under ~0.7M/month; loses on margin and roadmap control, and citations/residency may be roadmap promises.</li>
+<li><strong>Build with self-hosted open model.</strong> Wins at very high volume or strict data-sovereignty deals; loses on GPU ops, model-upgrade lag, and scarce ML hiring — rarely right for summaries.</li>
 </ul>
-<p>State the evidence that would switch you between these.</p>
-<h2 id="scaling">Scaling</h2>
-<p>At 10x: unit cost, latency tail, and review-queue capacity break first — automate triage, cache, and tier by risk. At 100x: data freshness, abuse, and organisational ownership break — you need platform guardrails, budgets per team, and evals in CI, not heroics.</p>
-<h2 id="deployment-aws-google-cloud-azure">Deployment — AWS / Google Cloud / Azure</h2>
-<div class='table-wrap'><table><thead><tr><th>Layer</th><th>AWS</th><th>Google Cloud</th><th>Azure</th></tr></thead><tbody>
-<tr><td>Model serving</td><td>Bedrock / SageMaker</td><td>Vertex AI / Gemini Enterprise</td><td>Microsoft Foundry / Azure OpenAI</td></tr>
-<tr><td>Retrieval</td><td>OpenSearch / Kendra</td><td>Vertex AI Search</td><td>Azure AI Search</td></tr>
-<tr><td>Orchestration</td><td>Step Functions / Lambda</td><td>Cloud Run / Workflows</td><td>Container Apps / Functions</td></tr>
-<tr><td>Observability</td><td>CloudWatch / X-Ray</td><td>Cloud Monitoring / Trace</td><td>Azure Monitor / App Insights</td></tr>
-<tr><td>Identity &amp; policy</td><td>IAM / SCPs</td><td>IAM / VPC-SC</td><td>Entra ID / Azure Policy</td></tr>
-</tbody></table></div>
-<p>Pick based on data gravity and existing identity, not feature checklists; keep the eval and prompt layer portable.</p>
+<h2 id="metrics-and-guardrails">Metrics and guardrails</h2>
+<p>Adoption: weekly active summariser seats; value: minutes saved per rep-week (survey + edit distance); quality: factual errors per 100 summaries from sampled review; economics: cost per accepted summary. Guardrails: PII leakage incidents (zero tolerance), latency p95 under 8 seconds, EU data never leaving region.</p>
+<h2 id="scaling-and-deployment-aws-gcp-azure">Scaling and deployment — AWS / GCP / Azure</h2>
+<p>At 10× seats, token cost dominates: cache thread summaries, summarise incrementally (only new messages), route short threads to a small model. AWS Bedrock, GCP Vertex AI, or Azure OpenAI all satisfy residency with region pinning; choose by where CRM data already sits to avoid egress and cross-cloud identity pain. Keep evals in CI on whichever cloud.</p>
 <h2 id="traps">Traps</h2>
 <ul>
-<li>Solving the stated symptom without checking the baseline or segment mix.</li>
-<li>Quoting model quality without cost per successful outcome.</li>
-<li>No guardrail metric, no rollback, no owner for silent degradation.</li>
-<li>Treating hypothetical numbers as facts instead of labelled assumptions.</li>
+<li>Comparing vendor fee to token cost only, forgetting maintenance, evals, on-call.</li>
+<li>Treating the 10-week estimate as certain; add contingency and scope cuts.</li>
+<li>Letting summaries train a vendor model that later serves competitors.</li>
+<li>Auto-generating summaries nobody opens — volume without value.</li>
+<li>No citation requirement until the first hallucinated commitment to a customer.</li>
 </ul>
-<h2 id="follow-up-questions">Follow-up questions</h2>
-<ul>
-<li>What metric would make you kill this after launch?</li>
-<li>Where does a human stay in the loop, and what does that cost at 10x?</li>
-<li>How do you eval this before launch and monitor it after?</li>
-<li>What breaks first at 10x and 100x?</li>
-<li>Build, buy, or partner — and what flips the answer?</li>
-</ul>
-<h2 id="rubric">Rubric</h2>
-<ul>
-<li><strong>Structure and framing</strong> — 20 pts</li>
-<li><strong>Quantification and economics</strong> — 25 pts</li>
-<li><strong>Solution depth and trade-offs</strong> — 25 pts</li>
-<li><strong>Risk, evals and guardrails</strong> — 15 pts</li>
-<li><strong>Communication and recommendation</strong> — 15 pts</li>
-</ul>
-<h2 id="60-90-second-closing">60-90 second closing</h2>
-<p>"My recommendation is the layered path: rules for the safe slice, AI for the ambiguous middle, humans for the high-stakes tail, launched behind an eval gate with [primary metric] and [guardrail] reviewed weekly. The decision flips if [flip condition]. The first thing I would validate this week is [cheapest falsifying experiment]."</p></article><nav class='pager'><a href='0001-the-support-agent-that-deflects-40-and-angers-everyone.html'>&larr; The support agent that deflects 40% — and angers everyone</a><a class='next' href='0003-design-an-ai-writing-assistant-people-keep-using.html'>Design an AI writing assistant people keep using &rarr;</a></nav>
+<h2 id="follow-ups-with-answers">Follow-ups, with answers</h2>
+<p><strong>Vendor drops price 50%.</strong> Recompute break-even: premium falls to $0.018, break-even rises to ~1.8M/month, close to our 2.1M volume — build still wins narrowly on cost, but speed and risk now argue for buy; keep the owned eval/citation layer so switching either way stays cheap.</p>
+<p><strong>Reps say summaries miss deal risk.</strong> That is a prompt/eval problem, not build-vs-buy: add risk-flag section, label 200 threads for missed risks, gate release on recall of risk mentions.</p>
+<p><strong>Legal blocks hosted LLM entirely.</strong> Then self-host in your VPC or buy vendor with dedicated tenancy; cost model changes, timeline slips a quarter — surface that trade explicitly.</p>
+<p><strong>Usage triples after launch.</strong> Good problem: incremental summarisation and small-model routing cut unit cost ~60%; renegotiate or accelerate build.</p>
+<h2 id="rollout-and-decision-timeline">Rollout and decision timeline</h2>
+<p>Weeks 1–2: instrument current manual summarisation time with 30 beta reps, build the 500-thread eval set with sales ops labelling factual errors and missed risks, and implement redaction plus citation anchoring — the unglamorous layers that decide trust. Weeks 3–5: email-thread summaries on demand for two sales teams, weekly quality review of 100 sampled summaries, and a kill-switch if factual errors exceed 3% in any week. Week 6 decision: expand if acceptance with minor edits exceeds 70% and cost per accepted summary stays under a hypothetical $0.05; if quality passes but adoption lags, the problem is placement inside the account page, not the model. Sensitivity: the build case depends on volume staying above roughly 0.7M summaries a month and maintenance staying near 0.3 engineer; if either breaks — volume halves or the owned layer needs a full-time team — rerun break-even and be willing to buy. Procurement keeps the vendor quote warm as leverage and fallback, with data terms already negotiated so switching is a decision, not a project.</p>
+<h2 id="rubric-100">Rubric (/100)</h2>
+<p>Volume and 3-year economics 25 · break-even/sensitivity 20 · owned-vs-commodity layering 20 · quality gates and data terms 20 · rollout and reversal trigger 15.</p>
+<h2 id="60-90-second-closing">60–90 second closing</h2>
+<p>"At a hypothetical 2.1 million summaries a month, buying costs about $1.5 million a year in fees; building on a hosted model costs roughly $650k a year all-in after a $115k build, with break-even near 0.7 million summaries a month. So I would build the layer we must own — redaction, citations, evals, UX — and rent the model behind an abstraction, launching email-thread summaries on demand within six weeks. Launch gates: under 2% factual errors, 95% citation precision, 70% rep acceptance. If volume falls below break-even or the vendor halves price, the same maths flips me to buy, and owning the eval set keeps that switch cheap."</p></article><nav class='pager'><a href='0001-the-support-agent-that-deflects-40-and-angers-everyone.html'>&larr; The support agent that deflects 40% — and angers everyone</a><a class='next' href='0003-design-an-ai-writing-assistant-people-keep-using.html'>Design an AI writing assistant people keep using &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#clarifying-questions-to-ask-first'>Clarifying questions to ask first</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution-outline'>Model solution outline</a><a class='toc-2' href='#alternate-solutions'>Alternate solutions</a><a class='toc-2' href='#scaling'>Scaling</a><a class='toc-2' href='#deployment-aws-google-cloud-azure'>Deployment — AWS / Google Cloud / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-up-questions'>Follow-up questions</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#60-90-second-closing'>60-90 second closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt-objective-and-constraints'>Prompt, objective and constraints</a><a class='toc-2' href='#clarifying-questions'>Clarifying questions</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution'>Model solution</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#two-alternates-and-when-each-wins'>Two alternates, and when each wins</a><a class='toc-2' href='#metrics-and-guardrails'>Metrics and guardrails</a><a class='toc-2' href='#scaling-and-deployment-aws-gcp-azure'>Scaling and deployment — AWS / GCP / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-ups-with-answers'>Follow-ups, with answers</a><a class='toc-2' href='#rollout-and-decision-timeline'>Rollout and decision timeline</a><a class='toc-2' href='#rubric-100'>Rubric (/100)</a><a class='toc-2' href='#60-90-second-closing'>60–90 second closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

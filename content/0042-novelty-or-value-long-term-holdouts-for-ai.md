@@ -5,81 +5,85 @@ order: 42
 ---
 # Novelty or value? Long-term holdouts for AI
 
-> Company numbers are hypothetical teaching data, not internal or leaked figures.
+## Prompt, objective and constraints
 
+Your AI summary feature launched with a two-week A/B test: engagement up 11%. Three months later the lift looks like 2%, and leadership asks whether the feature earns its inference cost. You own measurement. Objective: design a long-term holdout that separates novelty from durable value without permanently denying users a good feature. Constraints: users share content across groups, the feature improves monthly, and the team resists withholding anything. Figures are hypothetical.
 
-## Prompt
+## Clarifying questions — and the assumption I would state
 
-You are the AI product management lead facing this situation: **Novelty or value? Long-term holdouts for AI**. The interviewer wants a decision, not a survey: clarify, structure, quantify with labelled hypothetical numbers, recommend, and defend the trade-off under follow-ups.
-
-## Clarifying questions to ask first
-
-- Who is affected, how many, and what does success look like in one metric plus one guardrail?
-- What is the time horizon and what is explicitly out of scope?
-- What data exists today, and where is it known to lie?
-- What constraints are hard: budget, latency, regulation, team size, existing contracts?
+- What is the durable value metric — retention, task success, revenue — and over what horizon? I assume 90-day retention and weekly task completion, not clicks.
+- How much cross-contamination exists between treatment and control via sharing? That decides randomisation unit.
+- Is the feature still changing monthly? A holdout against a moving treatment measures a programme, not a version.
+- What decision rides on the result — keep, kill, charge for it? The stakes set holdout size and duration.
 
 ## Structure
 
-1. **Frame** — restate the problem as an outcome gap with a measurable baseline.
-2. **Segment** — split users/requests by value and risk; the average hides the decision.
-3. **Options** — at least three: do nothing/minimal, the recommended path, and the aggressive path.
-4. **Economics** — cost per successful outcome, not cost per attempt; include human review and failure cost.
-5. **Risk and guardrails** — worst credible failure, detection, rollback, owner.
-6. **Rollout** — smallest measurable launch, eval gate, expansion criteria, kill criterion.
+1. Define durable value and the decision threshold in advance. 2. Size and randomise the holdout to survive contamination and attrition. 3. Track novelty decay explicitly with cohort curves. 4. Pre-commit readout dates and what each outcome triggers.
 
-## Model solution outline
+## Model solution
 
-Start from the metric tree: primary outcome, input metrics you control, guardrails you must not break. Hypothetical sizing example (labelled teaching numbers): if 100,000 monthly users hit this flow and 8% fail today, that is 8,000 failures; halving failure at a fully-loaded cost of 2 units per attempt costs 200,000 units to save 4,000 failures — 50 units per saved failure. Compare that with the value of a saved failure before recommending anything. Sensitivity-check the two numbers that flip the decision and say so out loud.
+Name the decision: if durable lift in 90-day retention is under 0.5 percentage points, the feature moves behind the paid tier; above 1 point, it stays free and gets more investment. Hypothetical economics: inference costs $0.9m a year at current usage; a retained user is worth $26 a year; with 4m monthly users, 0.5 points of retention is 20,000 users × $26 = $520k — below cost — while 1 point is $1.04m, above it. That arithmetic sets the effect size worth detecting.
 
-Then design the intervention in layers: deterministic rules for the known-safe slice, model/AI for the ambiguous middle, human review for the high-stakes tail. Each layer needs an eval set, a quality bar, and monitoring that would catch silent degradation — acceptance rate alone lies, so pair it with outcome and complaint metrics.
+Design: hold out 5% of users (200,000) from the feature for two quarters, randomised at account level, stratified by tenure and activity so heavy users do not skew arms. Five percent is large enough to detect ~0.4-point retention differences with reasonable power, small enough to defend ethically and commercially — and holdout users get the feature at readout, with the delay disclosed internally as a measurement cost. Contamination via shared summaries: tag shared artefacts, measure control-group exposure, and if exposure exceeds roughly 10%, switch analysis to cluster randomisation by team/workspace.
 
-## Alternate solutions
+Read novelty decay directly: plot weekly engagement lift by cohort week since exposure. Hypothetical pattern: +11% week one, +6% week four, +2.5% week twelve, flattening — the flattening level, not the launch spike, is the value estimate. Pair with task-success sampling (did the summary save a meeting, answer the question) so engagement is not just curiosity clicks, and watch guardrails: complaint rate, summary-error reports, and support contacts.
 
-- **Minimal / rules-first** — wins when volume is low, stakes are high, or data is thin; loses on coverage and maintenance.
-- **Platform / build-for-reuse** — wins when three or more teams share the problem; loses on time-to-first-value.
-- **Buy / partner** — wins when the capability is undifferentiated and time matters; loses on unit cost at scale and roadmap control.
-State the evidence that would switch you between these.
+Governance: pre-register metrics, thresholds and readout dates; freeze major feature changes during the holdout or version the treatment and analyse by version; report interim results only on guardrails, not the primary metric, to avoid peeking-driven decisions. When the holdout ends, ramp the feature to holdout users and keep a small rolling 1% holdout if the feature keeps changing — measurement as infrastructure, not a one-off trial.
 
-## Scaling
+## Sensitivity — what would change the decision
 
-At 10x: unit cost, latency tail, and review-queue capacity break first — automate triage, cache, and tier by risk. At 100x: data freshness, abuse, and organisational ownership break — you need platform guardrails, budgets per team, and evals in CI, not heroics.
+Sensitivity check: if inference cost halves through smaller models, the retention threshold for keeping the feature free falls to roughly 0.25 points, and the same holdout result flips the decision. If retained-user value is mostly advertising rather than subscription, value estimates get noisier and thresholds need wider confidence bands. State both sensitivities in the readout so leadership sees the decision as a function of costs they control. A holdout that only answers keep-or-kill, without the cost curve, wastes half its information.
 
-## Deployment — AWS / Google Cloud / Azure
+## Diagram
 
-| Layer | AWS | Google Cloud | Azure |
-| --- | --- | --- | --- |
-| Model serving | Bedrock / SageMaker | Vertex AI / Gemini Enterprise | Microsoft Foundry / Azure OpenAI |
-| Retrieval | OpenSearch / Kendra | Vertex AI Search | Azure AI Search |
-| Orchestration | Step Functions / Lambda | Cloud Run / Workflows | Container Apps / Functions |
-| Observability | CloudWatch / X-Ray | Cloud Monitoring / Trace | Azure Monitor / App Insights |
-| Identity & policy | IAM / SCPs | IAM / VPC-SC | Entra ID / Azure Policy |
+```text
+[Users] --> [Randomise: 95% feature / 5% long-term holdout]
+                        |
+              [Pre-registered threshold: retention lift
+               that covers inference cost]
+                        |
+              [Cohort curves: novelty decay week 1 -> 12]
+                        |
+              [Contamination check: shared artefacts]
+                        |
+        +---------------+---------------+
+        | lift > threshold              | lift < threshold
+        v                               v
+ [Keep free, invest]             [Move behind paid tier]
+```
 
-Pick based on data gravity and existing identity, not feature checklists; keep the eval and prompt layer portable.
+## Two alternates — when each wins
+
+**Short A/B tests only, decide fast.** Wins on speed and team morale; loses exactly the novelty question, and you will fund decaying features. Fine for reversible UI tweaks, wrong for costly AI. **Staggered rollout by region as a natural experiment.** Wins when withholding is politically impossible; loses cleanliness — regions differ in seasonality and mix. Choose with difference-in-differences analysis and honest caveats.
+
+## Scaling and deployment — AWS / Google Cloud / Azure
+
+At 10× scale, holdout infrastructure must be platformised: assignment service with consistent hashing, exposure logging, and experiment registries so teams do not run overlapping holdouts on the same users. Deployment: feature flags via AppConfig/LaunchDarkly-style tooling, assignment and events into S3/GCS/Blob-backed warehouses (Athena/BigQuery/Azure Synapse Analytics), and inference cost attribution per arm from Bedrock/Vertex/Azure OpenAI usage logs so value and cost share one dashboard.
 
 ## Traps
 
-- Solving the stated symptom without checking the baseline or segment mix.
-- Quoting model quality without cost per successful outcome.
-- No guardrail metric, no rollback, no owner for silent degradation.
-- Treating hypothetical numbers as facts instead of labelled assumptions.
+- Reading a two-week novelty spike as durable value and staffing to it.
+- Peeking weekly and stopping when the chart looks good.
+- Holdout so small it can only detect effects larger than the decision threshold.
+- Control users exposed via sharing, silently shrinking the measured lift toward zero.
 
-## Follow-up questions
+## Follow-ups with model answers
 
-- What metric would make you kill this after launch?
-- Where does a human stay in the loop, and what does that cost at 10x?
-- How do you eval this before launch and monitor it after?
-- What breaks first at 10x and 100x?
-- Build, buy, or partner — and what flips the answer?
+**Team says withholding a loved feature is unethical. Answer?** Five percent for two quarters, with guardrails and guaranteed later access, is how we avoid charging everyone — or killing the feature — on a guess. The unethical option is deciding blind.
 
-## Rubric
+**Feature improves mid-holdout. Restart?** Version the treatment; if the improvement is material, extend the holdout and analyse by version rather than pretending it is one feature.
 
-- **Structure and framing** — 20 pts
-- **Quantification and economics** — 25 pts
-- **Solution depth and trade-offs** — 25 pts
-- **Risk, evals and guardrails** — 15 pts
-- **Communication and recommendation** — 15 pts
+**Lift lands at 0.7 points, between thresholds. Decide how?** Pre-committed middle action: keep free, cut inference cost via smaller models, re-read in a quarter. Ambiguity planned for is not indecision.
 
-## 60-90 second closing
+## Scoring rubric
 
-"My recommendation is the layered path: rules for the safe slice, AI for the ambiguous middle, humans for the high-stakes tail, launched behind an eval gate with [primary metric] and [guardrail] reviewed weekly. The decision flips if [flip condition]. The first thing I would validate this week is [cheapest falsifying experiment]."
+| Criterion | Strong evidence |
+| --- | --- |
+| Decision framing | Thresholds tied to inference cost vs retained-user value |
+| Design | Account-level holdout sized for the effect that matters, contamination measured |
+| Novelty analysis | Cohort decay curves, task success beside engagement |
+| Governance | Pre-registration, guardrail-only interim reads, versioned treatment |
+
+## 60–90 second closing
+
+A two-week test measured curiosity, not value. I would hold out five percent of accounts for two quarters, sized to detect the retention lift that actually covers inference cost, and read the cohort decay curve until it flattens. Thresholds are committed in advance: under half a point, the feature goes paid; over a point, it stays free and grows. Holdout users get it at readout. That is the honest price of knowing whether we built durable value or a novelty — and it is cheaper than funding the wrong answer for years.

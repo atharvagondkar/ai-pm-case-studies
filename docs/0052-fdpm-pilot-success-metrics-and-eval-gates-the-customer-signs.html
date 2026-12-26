@@ -62,7 +62,7 @@
 <li><a href='0046-the-ai-companion-users-cannot-quit.html'>The AI companion users cannot quit</a></li>
 <li><a href='0047-clinical-documentation-copilot-in-hospitals.html'>Clinical documentation copilot in hospitals</a></li>
 <li><a href='0048-ai-answers-eat-your-ad-business.html'>AI answers eat your ad business</a></li>
-<li><a href='0049-evaluating-agents-by-trajectory-not-just-outcome.html'>Evaluating agents by trajectory, not just outcome</a></li>
+<li><a href='0049-evaluating-agents-by-trajectory-not-just-outcome.html'>Evaluating agents by trajectory not just outcome</a></li>
 <li><a href='0050-capstone-your-first-year-as-ai-pm-payments.html'>Capstone: your first year as AI PM, payments</a></li>
 </ul></details>
 <details class='nav-group' open><summary>Forward Deployed PM<span class='count'>10</span></summary><ul>
@@ -83,73 +83,64 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="fdpm-pilot-success-metrics-and-eval-gates-the-customer-signs">FDPM: pilot success metrics and eval gates the customer signs</h1>
-<blockquote>Company numbers are hypothetical teaching data, not internal or leaked figures.</blockquote>
-<h2 id="prompt">Prompt</h2>
-<p>You are the AI product management lead facing this situation: <strong>FDPM: pilot success metrics and eval gates the customer signs</strong>. The interviewer wants a decision, not a survey: clarify, structure, quantify with labelled hypothetical numbers, recommend, and defend the trade-off under follow-ups.</p>
-<h2 id="clarifying-questions-to-ask-first">Clarifying questions to ask first</h2>
+<h2 id="prompt-objective-and-constraints">Prompt, objective and constraints</h2>
+<p>Your pilot at an insurance customer processes claims documents. The customer will expand to production if it 'works'; nobody has defined works. Their operations VP cares about cycle time, their risk lead about extraction errors, finance about cost per claim. You own the pilot agreement. Objective: metrics and eval gates all three sign before the pilot starts, so the expansion decision is evidence, not negotiation. Constraints: six-week pilot, 3,000 historical claims available, production data access pending security review. Figures are hypothetical.</p>
+<h2 id="clarifying-questions-and-the-assumption-i-would-state">Clarifying questions — and the assumption I would state</h2>
 <ul>
-<li>Who is affected, how many, and what does success look like in one metric plus one guardrail?</li>
-<li>What is the time horizon and what is explicitly out of scope?</li>
-<li>What data exists today, and where is it known to lie?</li>
-<li>What constraints are hard: budget, latency, regulation, team size, existing contracts?</li>
+<li>Which metric is primary, which are guardrails, and who arbitrates conflict? I assume cycle time primary, error rate and cost as guardrails with veto power.</li>
+<li>What is the human baseline for accuracy and cycle time on comparable claims?</li>
+<li>What sample size proves the error rate the risk lead needs? Rare-error claims need large samples.</li>
+<li>What happens on a near-miss — extend, shrink scope, or stop? Agree it now.</li>
 </ul>
 <h2 id="structure">Structure</h2>
 <ol>
-<li><strong>Frame</strong> — restate the problem as an outcome gap with a measurable baseline.</li>
-<li><strong>Segment</strong> — split users/requests by value and risk; the average hides the decision.</li>
-<li><strong>Options</strong> — at least three: do nothing/minimal, the recommended path, and the aggressive path.</li>
-<li><strong>Economics</strong> — cost per successful outcome, not cost per attempt; include human review and failure cost.</li>
-<li><strong>Risk and guardrails</strong> — worst credible failure, detection, rollback, owner.</li>
-<li><strong>Rollout</strong> — smallest measurable launch, eval gate, expansion criteria, kill criterion.</li>
+<li>Translate each stakeholder's concern into a metric with a baseline. 2. Build the eval set from historical claims with adjudicated labels. 3. Set gates with sample sizes that make them meaningful. 4. Sign the one-page scorecard before processing a single document.</li>
 </ol>
-<h2 id="model-solution-outline">Model solution outline</h2>
-<p>Start from the metric tree: primary outcome, input metrics you control, guardrails you must not break. Hypothetical sizing example (labelled teaching numbers): if 100,000 monthly users hit this flow and 8% fail today, that is 8,000 failures; halving failure at a fully-loaded cost of 2 units per attempt costs 200,000 units to save 4,000 failures — 50 units per saved failure. Compare that with the value of a saved failure before recommending anything. Sensitivity-check the two numbers that flip the decision and say so out loud.</p>
-<p>Then design the intervention in layers: deterministic rules for the known-safe slice, model/AI for the ambiguous middle, human review for the high-stakes tail. Each layer needs an eval set, a quality bar, and monitoring that would catch silent degradation — acceptance rate alone lies, so pair it with outcome and complaint metrics.</p>
-<h2 id="alternate-solutions">Alternate solutions</h2>
-<ul>
-<li><strong>Minimal / rules-first</strong> — wins when volume is low, stakes are high, or data is thin; loses on coverage and maintenance.</li>
-<li><strong>Platform / build-for-reuse</strong> — wins when three or more teams share the problem; loses on time-to-first-value.</li>
-<li><strong>Buy / partner</strong> — wins when the capability is undifferentiated and time matters; loses on unit cost at scale and roadmap control.</li>
-</ul>
-<p>State the evidence that would switch you between these.</p>
-<h2 id="scaling">Scaling</h2>
-<p>At 10x: unit cost, latency tail, and review-queue capacity break first — automate triage, cache, and tier by risk. At 100x: data freshness, abuse, and organisational ownership break — you need platform guardrails, budgets per team, and evals in CI, not heroics.</p>
-<h2 id="deployment-aws-google-cloud-azure">Deployment — AWS / Google Cloud / Azure</h2>
-<div class='table-wrap'><table><thead><tr><th>Layer</th><th>AWS</th><th>Google Cloud</th><th>Azure</th></tr></thead><tbody>
-<tr><td>Model serving</td><td>Bedrock / SageMaker</td><td>Vertex AI / Gemini Enterprise</td><td>Microsoft Foundry / Azure OpenAI</td></tr>
-<tr><td>Retrieval</td><td>OpenSearch / Kendra</td><td>Vertex AI Search</td><td>Azure AI Search</td></tr>
-<tr><td>Orchestration</td><td>Step Functions / Lambda</td><td>Cloud Run / Workflows</td><td>Container Apps / Functions</td></tr>
-<tr><td>Observability</td><td>CloudWatch / X-Ray</td><td>Cloud Monitoring / Trace</td><td>Azure Monitor / App Insights</td></tr>
-<tr><td>Identity &amp; policy</td><td>IAM / SCPs</td><td>IAM / VPC-SC</td><td>Entra ID / Azure Policy</td></tr>
-</tbody></table></div>
-<p>Pick based on data gravity and existing identity, not feature checklists; keep the eval and prompt layer portable.</p>
+<h2 id="model-solution">Model solution</h2>
+<p>The scorecard, hypothetical numbers: primary — median cycle time from document receipt to adjuster-ready summary, baseline 26 hours, gate ≤8 hours. Guardrails — critical field error rate (policy number, amount, dates) ≤0.5% against adjudicated labels, human baseline 0.8%; cost per claim ≤$4.20 all-in versus $11 manual; adjuster acceptance (summary used without major rewrite) ≥80%. Each metric names its measurement method and owner, because a metric without a method is a future argument.</p>
+<p>Eval set design: 3,000 historical claims stratified by type, complexity and scan quality, labels adjudicated by two senior adjusters on critical fields. Sample-size honesty: to claim error rate ≤0.5% with confidence, observing zero critical errors in 600 claims bounds the true rate around 0.5% (rule of three: 3/600); the full 3,000 gives resolution to distinguish 0.5% from the 0.8% baseline. State this in the agreement so nobody over-reads a clean small sample. Hold out 20% of the eval set untouched until final scoring, preventing tuning-to-the-test.</p>
+<p>Run the pilot in shadow for two weeks (outputs compared, not used), then assisted mode for four (adjusters use summaries, edits logged). Weekly scorecard review with all three stakeholders; no metric definitions change mid-pilot without written amendment. Pre-agree outcomes: gates met → production contract for the pilot claim types with expansion pricing; primary met but guardrail missed → scoped extension fixing the guardrail; primary missed → stop, with a joint findings document. The customer signs because the gates protect them; you insist because they protect you from moving goalposts.</p>
+<h2 id="sensitivity-what-would-change-the-decision">Sensitivity — what would change the decision</h2>
+<p>Sensitivity check: if claim mix shifts seasonally — storm claims, holiday travel — a six-week pilot may not represent production, so the agreement should name mix assumptions and a re-baseline trigger. If adjuster acceptance is high but cycle time barely moves, the bottleneck sits elsewhere in their workflow and expansion value must be re-argued honestly. Gates protect against self-deception only if the conditions behind them are stated alongside the numbers.</p>
+<p>One more protection: name the data-freeze date for eval labels and the exact model/prompt version scored. Pilots quietly improved mid-flight produce results nobody can reproduce in production, and the customer's risk team will ask. Version discipline during the pilot is what makes the signed gates evidence rather than theatre, and it costs nothing beyond refusing silent tweaks.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>[Stakeholder concerns] --&gt; [Metric + baseline + method + owner each]
+                                        |
+                    [Eval set: historical claims, adjudicated labels,
+                     20% held out untouched]
+                                        |
+                    [Gates sized by sample-size maths:
+                     cycle time | critical errors | cost | acceptance]
+                                        |
+                    [One-page scorecard SIGNED before pilot starts]
+                                        |
+                    [Score once, against the signed gates]</code></pre>
+<h2 id="two-alternates-when-each-wins">Two alternates — when each wins</h2>
+<p><strong>Customer satisfaction as the sole criterion.</strong> Wins on simplicity; loses when the VP loves it and Risk vetoes on unmeasured errors. Choose only for low-stakes internal tools. <strong>Vendor-standard benchmark suite.</strong> Wins on comparability across customers; loses relevance to this customer's claim mix. Use as a supplement, never the gate.</p>
+<h2 id="scaling-and-deployment-aws-google-cloud-azure">Scaling and deployment — AWS / Google Cloud / Azure</h2>
+<p>Eval infrastructure must be reusable across customers: versioned eval sets and scoring pipelines deployable in the customer's AWS/GCP/Azure tenancy, results exported to their BI tool, and model/prompt versions pinned per scoring run. Store adjudicated labels with access controls — they contain claim data — in S3/GCS/Blob with retention agreed in the pilot contract.</p>
 <h2 id="traps">Traps</h2>
 <ul>
-<li>Solving the stated symptom without checking the baseline or segment mix.</li>
-<li>Quoting model quality without cost per successful outcome.</li>
-<li>No guardrail metric, no rollback, no owner for silent degradation.</li>
-<li>Treating hypothetical numbers as facts instead of labelled assumptions.</li>
+<li>Starting the pilot with 'we will know success when we see it'.</li>
+<li>Error-rate claims from samples too small to support them.</li>
+<li>Tuning on the full eval set, then reporting it as validation.</li>
+<li>Metrics owned by the vendor alone; the customer must co-own measurement.</li>
 </ul>
-<h2 id="follow-up-questions">Follow-up questions</h2>
-<ul>
-<li>What metric would make you kill this after launch?</li>
-<li>Where does a human stay in the loop, and what does that cost at 10x?</li>
-<li>How do you eval this before launch and monitor it after?</li>
-<li>What breaks first at 10x and 100x?</li>
-<li>Build, buy, or partner — and what flips the answer?</li>
-</ul>
-<h2 id="rubric">Rubric</h2>
-<ul>
-<li><strong>Structure and framing</strong> — 20 pts</li>
-<li><strong>Quantification and economics</strong> — 25 pts</li>
-<li><strong>Solution depth and trade-offs</strong> — 25 pts</li>
-<li><strong>Risk, evals and guardrails</strong> — 15 pts</li>
-<li><strong>Communication and recommendation</strong> — 15 pts</li>
-</ul>
-<h2 id="60-90-second-closing">60-90 second closing</h2>
-<p>"My recommendation is the layered path: rules for the safe slice, AI for the ambiguous middle, humans for the high-stakes tail, launched behind an eval gate with [primary metric] and [guardrail] reviewed weekly. The decision flips if [flip condition]. The first thing I would validate this week is [cheapest falsifying experiment]."</p></article><nav class='pager'><a href='0051-fdpm-embedded-discovery-pick-the-first-use-case-that-earns-trust.html'>&larr; FDPM: embedded discovery — pick the first use case that earns trust</a><a class='next' href='0053-fdpm-the-bespoke-request-that-could-break-the-platform.html'>FDPM: the bespoke request that could break the platform &rarr;</a></nav>
+<h2 id="follow-ups-with-model-answers">Follow-ups with model answers</h2>
+<p><strong>Adjusters love it, error gate misses narrowly. Expansion?</strong> By the signed agreement: scoped extension on the error cause, production only for claim types meeting gates. Waiving guardrails under enthusiasm is how incidents get scheduled.</p>
+<p><strong>Historical claims prove easier than live ones. Adjustment?</strong> Report shadow vs assisted results separately, refresh eval set with live-sampled claims, and re-baseline gates transparently if mix shifted.</p>
+<p><strong>Finance wants cost per claim including their staff time. Include?</strong> Yes — all-in cost is the honest number; define inclusions in the scorecard so both sides compute identically.</p>
+<h2 id="scoring-rubric">Scoring rubric</h2>
+<div class='table-wrap'><table><thead><tr><th>Criterion</th><th>Strong evidence</th></tr></thead><tbody>
+<tr><td>Scorecard</td><td>Primary metric plus veto guardrails, each with method and owner</td></tr>
+<tr><td>Eval set</td><td>Stratified, adjudicated, holdout protected from tuning</td></tr>
+<tr><td>Statistics</td><td>Sample sizes matched to error-rate claims, limits stated</td></tr>
+<tr><td>Pre-agreed outcomes</td><td>Expand, extend or stop decided before results arrive</td></tr>
+</tbody></table></div>
+<h2 id="60-90-second-closing">60–90 second closing</h2>
+<p>A pilot without signed gates is a demo with a longer runtime. I would put cycle time, critical error rate, all-in cost and adjuster acceptance on one page, each with a baseline, a measurement method and an owner, and size the eval set so the error claims actually mean something. Shadow first, then assisted, with weekly reviews and no mid-pilot redefinitions. Gates met means production; guardrail missed means a scoped fix; primary missed means we stop. All three stakeholders sign because the scorecard protects everyone — including us.</p></article><nav class='pager'><a href='0051-fdpm-embedded-discovery-pick-the-first-use-case-that-earns-trust.html'>&larr; FDPM: embedded discovery — pick the first use case that earns trust</a><a class='next' href='0053-fdpm-the-bespoke-request-that-could-break-the-platform.html'>FDPM: the bespoke request that could break the platform &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#clarifying-questions-to-ask-first'>Clarifying questions to ask first</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution-outline'>Model solution outline</a><a class='toc-2' href='#alternate-solutions'>Alternate solutions</a><a class='toc-2' href='#scaling'>Scaling</a><a class='toc-2' href='#deployment-aws-google-cloud-azure'>Deployment — AWS / Google Cloud / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-up-questions'>Follow-up questions</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#60-90-second-closing'>60-90 second closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt-objective-and-constraints'>Prompt, objective and constraints</a><a class='toc-2' href='#clarifying-questions-and-the-assumption-i-would-state'>Clarifying questions — and the assumption I would state</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution'>Model solution</a><a class='toc-2' href='#sensitivity-what-would-change-the-decision'>Sensitivity — what would change the decision</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#two-alternates-when-each-wins'>Two alternates — when each wins</a><a class='toc-2' href='#scaling-and-deployment-aws-google-cloud-azure'>Scaling and deployment — AWS / Google Cloud / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-ups-with-model-answers'>Follow-ups with model answers</a><a class='toc-2' href='#scoring-rubric'>Scoring rubric</a><a class='toc-2' href='#60-90-second-closing'>60–90 second closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

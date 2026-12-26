@@ -62,7 +62,7 @@
 <li><a href='0046-the-ai-companion-users-cannot-quit.html'>The AI companion users cannot quit</a></li>
 <li><a href='0047-clinical-documentation-copilot-in-hospitals.html'>Clinical documentation copilot in hospitals</a></li>
 <li><a href='0048-ai-answers-eat-your-ad-business.html'>AI answers eat your ad business</a></li>
-<li><a href='0049-evaluating-agents-by-trajectory-not-just-outcome.html'>Evaluating agents by trajectory, not just outcome</a></li>
+<li><a href='0049-evaluating-agents-by-trajectory-not-just-outcome.html'>Evaluating agents by trajectory not just outcome</a></li>
 <li><a href='0050-capstone-your-first-year-as-ai-pm-payments.html'>Capstone: your first year as AI PM, payments</a></li>
 </ul></details>
 <details class='nav-group'><summary>Forward Deployed PM<span class='count'>10</span></summary><ul>
@@ -83,73 +83,63 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="outcome-based-pricing-for-a-support-agent">Outcome-based pricing for a support agent</h1>
-<blockquote>Company numbers are hypothetical teaching data, not internal or leaked figures.</blockquote>
-<h2 id="prompt">Prompt</h2>
-<p>You are the AI product management lead facing this situation: <strong>Outcome-based pricing for a support agent</strong>. The interviewer wants a decision, not a survey: clarify, structure, quantify with labelled hypothetical numbers, recommend, and defend the trade-off under follow-ups.</p>
-<h2 id="clarifying-questions-to-ask-first">Clarifying questions to ask first</h2>
+<h2 id="prompt-objective-and-constraints">Prompt, objective and constraints</h2>
+<p>You sell an AI support agent to mid-market SaaS companies. Prospects resist per-seat pricing ('your agent replaces seats') and per-conversation pricing ('you profit when our product breaks'). Sales proposes charging per resolved ticket. You own pricing design. Objective: align price with customer value while keeping revenue predictable and the metric ungameable — by either side. Constraints: resolution is partly outside your control, customers' ticket mixes differ wildly, and finance needs forecastable ARR. Figures are hypothetical.</p>
+<h2 id="clarifying-questions-and-the-assumption-i-would-state">Clarifying questions — and the assumption I would state</h2>
 <ul>
-<li>Who is affected, how many, and what does success look like in one metric plus one guardrail?</li>
-<li>What is the time horizon and what is explicitly out of scope?</li>
-<li>What data exists today, and where is it known to lie?</li>
-<li>What constraints are hard: budget, latency, regulation, team size, existing contracts?</li>
+<li>How is 'resolved' defined and verified — customer confirmation, no reopen in 7 days, agent action completed? I assume a composite with a reopen window.</li>
+<li>What share of tickets can the agent plausibly resolve per customer? Pricing must survive mix differences.</li>
+<li>What does a human-resolved ticket cost the customer today? That anchors willingness to pay.</li>
+<li>Who bears risk when the customer's product outage floods tickets? Pure outcome pricing can punish or enrich randomly.</li>
 </ul>
 <h2 id="structure">Structure</h2>
 <ol>
-<li><strong>Frame</strong> — restate the problem as an outcome gap with a measurable baseline.</li>
-<li><strong>Segment</strong> — split users/requests by value and risk; the average hides the decision.</li>
-<li><strong>Options</strong> — at least three: do nothing/minimal, the recommended path, and the aggressive path.</li>
-<li><strong>Economics</strong> — cost per successful outcome, not cost per attempt; include human review and failure cost.</li>
-<li><strong>Risk and guardrails</strong> — worst credible failure, detection, rollback, owner.</li>
-<li><strong>Rollout</strong> — smallest measurable launch, eval gate, expansion criteria, kill criterion.</li>
+<li>Define a resolution both sides can audit. 2. Price against the customer's avoided cost, with floors and caps. 3. Segment by ticket complexity so easy tickets do not subsidise hard ones. 4. Pilot with shadow billing before contracts depend on it.</li>
 </ol>
-<h2 id="model-solution-outline">Model solution outline</h2>
-<p>Start from the metric tree: primary outcome, input metrics you control, guardrails you must not break. Hypothetical sizing example (labelled teaching numbers): if 100,000 monthly users hit this flow and 8% fail today, that is 8,000 failures; halving failure at a fully-loaded cost of 2 units per attempt costs 200,000 units to save 4,000 failures — 50 units per saved failure. Compare that with the value of a saved failure before recommending anything. Sensitivity-check the two numbers that flip the decision and say so out loud.</p>
-<p>Then design the intervention in layers: deterministic rules for the known-safe slice, model/AI for the ambiguous middle, human review for the high-stakes tail. Each layer needs an eval set, a quality bar, and monitoring that would catch silent degradation — acceptance rate alone lies, so pair it with outcome and complaint metrics.</p>
-<h2 id="alternate-solutions">Alternate solutions</h2>
-<ul>
-<li><strong>Minimal / rules-first</strong> — wins when volume is low, stakes are high, or data is thin; loses on coverage and maintenance.</li>
-<li><strong>Platform / build-for-reuse</strong> — wins when three or more teams share the problem; loses on time-to-first-value.</li>
-<li><strong>Buy / partner</strong> — wins when the capability is undifferentiated and time matters; loses on unit cost at scale and roadmap control.</li>
-</ul>
-<p>State the evidence that would switch you between these.</p>
-<h2 id="scaling">Scaling</h2>
-<p>At 10x: unit cost, latency tail, and review-queue capacity break first — automate triage, cache, and tier by risk. At 100x: data freshness, abuse, and organisational ownership break — you need platform guardrails, budgets per team, and evals in CI, not heroics.</p>
-<h2 id="deployment-aws-google-cloud-azure">Deployment — AWS / Google Cloud / Azure</h2>
-<div class='table-wrap'><table><thead><tr><th>Layer</th><th>AWS</th><th>Google Cloud</th><th>Azure</th></tr></thead><tbody>
-<tr><td>Model serving</td><td>Bedrock / SageMaker</td><td>Vertex AI / Gemini Enterprise</td><td>Microsoft Foundry / Azure OpenAI</td></tr>
-<tr><td>Retrieval</td><td>OpenSearch / Kendra</td><td>Vertex AI Search</td><td>Azure AI Search</td></tr>
-<tr><td>Orchestration</td><td>Step Functions / Lambda</td><td>Cloud Run / Workflows</td><td>Container Apps / Functions</td></tr>
-<tr><td>Observability</td><td>CloudWatch / X-Ray</td><td>Cloud Monitoring / Trace</td><td>Azure Monitor / App Insights</td></tr>
-<tr><td>Identity &amp; policy</td><td>IAM / SCPs</td><td>IAM / VPC-SC</td><td>Entra ID / Azure Policy</td></tr>
-</tbody></table></div>
-<p>Pick based on data gravity and existing identity, not feature checklists; keep the eval and prompt layer portable.</p>
+<h2 id="model-solution">Model solution</h2>
+<p>Define resolution contractually: ticket closed by agent action or answer, no customer reopen within 7 days, no human agent touch, and CSAT not negative where surveyed. Each clause blocks a gaming path — closing fast and hoping, deflecting to a help article, or resolving angrily. Publish a per-ticket audit log the customer can sample; disputes get credited automatically below a threshold rather than argued.</p>
+<p>Price against avoided cost. Hypothetical customer: 20,000 tickets/month, fully loaded human cost $14 per ticket, agent resolves 45% = 9,000 tickets. At $5 per resolution, customer pays $45,000 versus $126,000 human cost for those tickets — a clear win — while your delivery cost at $0.85 per attempted conversation across 20,000 attempts is $17,000, leaving healthy margin. But mix matters: password resets and complex billing disputes cannot share one price, or you will cherry-pick easy intents and the customer will route hard ones to you. Tier by intent complexity agreed at onboarding: $2 simple, $5 standard, $11 complex, with the tier mix re-baselined quarterly from actuals.</p>
+<p>Predictability: add a platform fee (hypothetical $4,000/month) covering integration and minimums, plus a monthly cap at, say, 130% of forecast so an outage-driven ticket flood does not produce a shocking invoice — and a floor at 70% so your revenue survives their quiet month. Cap and floor convert outcome pricing from a gamble into a band both finance teams can model. Expansion then comes from resolution-rate improvement you can prove: if tuning lifts resolution from 45% to 52%, revenue grows because value grew, which is the story sales wants to tell.</p>
+<p>Shadow-bill for one quarter: invoice on the old model, report the outcome model alongside, reconcile discrepancies with the customer weekly. Most pricing disputes are definition disputes discovered too late; shadow billing surfaces them while they are cheap.</p>
+<h2 id="sensitivity-what-would-change-the-decision">Sensitivity — what would change the decision</h2>
+<p>Sensitivity check: if resolution rate plateaus at 30% rather than 45%, outcome revenue per customer falls by a third while delivery cost barely moves, so the platform fee and floor carry the model. If human ticket cost is $6 rather than $14 — offshore or heavily templated support — willingness to pay per resolution compresses and tier prices must fall or the segment is wrong. Validate both numbers per prospect during discovery; pricing designed on the average customer fails at both tails of the mix.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>[Customer tickets] --&gt; [Agent attempts resolution]
+                              |
+                    [Auditable resolution definition:
+                     resolved + no reopen in window]
+                              |
+                    [Tiered price: simple / standard / complex]
+                              |
+                    [Platform fee + cap/floor band]
+                              |
+                    [Shadow billing pilot] --&gt; [Contract on outcomes]</code></pre>
+<h2 id="two-alternates-when-each-wins">Two alternates — when each wins</h2>
+<p><strong>Per-conversation pricing with resolution SLA.</strong> Wins on simplicity and forecastability; loses the alignment story and invites 'you profit from our failures'. Choose for customers whose finance teams refuse variability. <strong>Hybrid: platform fee plus outcome tiers (my recommendation).</strong> Wins on alignment with bounded variance; loses on contract complexity and needs audit tooling. Pure outcome with no floor wins only when landing a flagship logo whose reference value exceeds revenue risk.</p>
+<h2 id="scaling-and-deployment-aws-google-cloud-azure">Scaling and deployment — AWS / Google Cloud / Azure</h2>
+<p>At 10× customers, metering integrity is the product: immutable event logs per resolution, idempotent billing keys, and anomaly alerts when a customer's resolution rate jumps implausibly (gaming or a broken integration). Deployment: event pipeline through Kinesis/EventBridge, Pub/Sub, or Event Hubs into S3/GCS/Blob-backed billing stores; agent serving on Bedrock/Vertex/Azure OpenAI with per-customer cost attribution so margin per account is visible before the invoice is.</p>
 <h2 id="traps">Traps</h2>
 <ul>
-<li>Solving the stated symptom without checking the baseline or segment mix.</li>
-<li>Quoting model quality without cost per successful outcome.</li>
-<li>No guardrail metric, no rollback, no owner for silent degradation.</li>
-<li>Treating hypothetical numbers as facts instead of labelled assumptions.</li>
+<li>Defining resolution as 'chat ended', which rewards abandonment and deflection.</li>
+<li>One flat price across intents, guaranteeing cherry-picking accusations and mix disputes.</li>
+<li>No cap, so the customer's worst outage month becomes your best revenue month — and churn trigger.</li>
+<li>Letting the agent mark its own homework without customer-auditable logs.</li>
 </ul>
-<h2 id="follow-up-questions">Follow-up questions</h2>
-<ul>
-<li>What metric would make you kill this after launch?</li>
-<li>Where does a human stay in the loop, and what does that cost at 10x?</li>
-<li>How do you eval this before launch and monitor it after?</li>
-<li>What breaks first at 10x and 100x?</li>
-<li>Build, buy, or partner — and what flips the answer?</li>
-</ul>
-<h2 id="rubric">Rubric</h2>
-<ul>
-<li><strong>Structure and framing</strong> — 20 pts</li>
-<li><strong>Quantification and economics</strong> — 25 pts</li>
-<li><strong>Solution depth and trade-offs</strong> — 25 pts</li>
-<li><strong>Risk, evals and guardrails</strong> — 15 pts</li>
-<li><strong>Communication and recommendation</strong> — 15 pts</li>
-</ul>
-<h2 id="60-90-second-closing">60-90 second closing</h2>
-<p>"My recommendation is the layered path: rules for the safe slice, AI for the ambiguous middle, humans for the high-stakes tail, launched behind an eval gate with [primary metric] and [guardrail] reviewed weekly. The decision flips if [flip condition]. The first thing I would validate this week is [cheapest falsifying experiment]."</p></article><nav class='pager'><a href='0036-build-an-ai-platform-or-ship-point-solutions.html'>&larr; Build an AI platform or ship point solutions?</a><a class='next' href='0038-red-teaming-as-a-launch-gate.html'>Red-teaming as a launch gate &rarr;</a></nav>
+<h2 id="follow-ups-with-model-answers">Follow-ups with model answers</h2>
+<p><strong>Customer routes only hard tickets to the agent, keeping easy ones for humans. Fair?</strong> That is their right; tiered pricing and quarterly re-baselining handle it, and resolution rate by tier keeps the value story honest.</p>
+<p><strong>Resolution rate drops because the customer's product shipped a bug. Who pays?</strong> The floor protects you partially; beyond that, a shared-fate clause pausing outcome fees for declared incidents builds the trust that renewals need.</p>
+<p><strong>How do you prevent your own team gaming resolution?</strong> Reopen window, CSAT clause, customer audit rights and internal incentives tied to retained revenue, not raw resolution count.</p>
+<h2 id="scoring-rubric">Scoring rubric</h2>
+<div class='table-wrap'><table><thead><tr><th>Criterion</th><th>Strong evidence</th></tr></thead><tbody>
+<tr><td>Resolution definition</td><td>Auditable composite with reopen window and no-human-touch clause</td></tr>
+<tr><td>Value pricing</td><td>Priced vs avoided human cost, tiered by complexity</td></tr>
+<tr><td>Risk bounds</td><td>Platform fee, floor and cap making revenue forecastable</td></tr>
+<tr><td>Trust mechanics</td><td>Shadow billing, audit logs, automatic dispute credits</td></tr>
+</tbody></table></div>
+<h2 id="60-90-second-closing">60–90 second closing</h2>
+<p>Outcome pricing works only if 'outcome' survives audit. I would define resolution with a reopen window and no human touch, tier price by ticket complexity, and bound the whole thing with a platform fee, floor and cap so neither finance team is gambling. On hypothetical numbers the customer pays $45,000 for work that cost $126,000, and we earn margin that grows when resolution improves. Shadow-bill a quarter first, publish the audit log, and let the definition earn trust before the contract depends on it.</p></article><nav class='pager'><a href='0036-build-an-ai-platform-or-ship-point-solutions.html'>&larr; Build an AI platform or ship point solutions?</a><a class='next' href='0038-red-teaming-as-a-launch-gate.html'>Red-teaming as a launch gate &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#clarifying-questions-to-ask-first'>Clarifying questions to ask first</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution-outline'>Model solution outline</a><a class='toc-2' href='#alternate-solutions'>Alternate solutions</a><a class='toc-2' href='#scaling'>Scaling</a><a class='toc-2' href='#deployment-aws-google-cloud-azure'>Deployment — AWS / Google Cloud / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-up-questions'>Follow-up questions</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#60-90-second-closing'>60-90 second closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt-objective-and-constraints'>Prompt, objective and constraints</a><a class='toc-2' href='#clarifying-questions-and-the-assumption-i-would-state'>Clarifying questions — and the assumption I would state</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution'>Model solution</a><a class='toc-2' href='#sensitivity-what-would-change-the-decision'>Sensitivity — what would change the decision</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#two-alternates-when-each-wins'>Two alternates — when each wins</a><a class='toc-2' href='#scaling-and-deployment-aws-google-cloud-azure'>Scaling and deployment — AWS / Google Cloud / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-ups-with-model-answers'>Follow-ups with model answers</a><a class='toc-2' href='#scoring-rubric'>Scoring rubric</a><a class='toc-2' href='#60-90-second-closing'>60–90 second closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

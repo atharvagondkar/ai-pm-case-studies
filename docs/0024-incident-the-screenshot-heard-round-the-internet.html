@@ -62,7 +62,7 @@
 <li><a href='0046-the-ai-companion-users-cannot-quit.html'>The AI companion users cannot quit</a></li>
 <li><a href='0047-clinical-documentation-copilot-in-hospitals.html'>Clinical documentation copilot in hospitals</a></li>
 <li><a href='0048-ai-answers-eat-your-ad-business.html'>AI answers eat your ad business</a></li>
-<li><a href='0049-evaluating-agents-by-trajectory-not-just-outcome.html'>Evaluating agents by trajectory, not just outcome</a></li>
+<li><a href='0049-evaluating-agents-by-trajectory-not-just-outcome.html'>Evaluating agents by trajectory not just outcome</a></li>
 <li><a href='0050-capstone-your-first-year-as-ai-pm-payments.html'>Capstone: your first year as AI PM, payments</a></li>
 </ul></details>
 <details class='nav-group'><summary>Forward Deployed PM<span class='count'>10</span></summary><ul>
@@ -83,73 +83,80 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="incident-the-screenshot-heard-round-the-internet">Incident: the screenshot heard round the internet</h1>
-<blockquote>Company numbers are hypothetical teaching data, not internal or leaked figures.</blockquote>
-<h2 id="prompt">Prompt</h2>
-<p>You are the AI product management lead facing this situation: <strong>Incident: the screenshot heard round the internet</strong>. The interviewer wants a decision, not a survey: clarify, structure, quantify with labelled hypothetical numbers, recommend, and defend the trade-off under follow-ups.</p>
-<h2 id="clarifying-questions-to-ask-first">Clarifying questions to ask first</h2>
+<blockquote>All company numbers below are hypothetical teaching data, invented for this case.</blockquote>
+<h2 id="prompt-objective-and-constraints">Prompt, objective and constraints</h2>
+<p>A screenshot of your AI product giving an offensive/dangerous/absurd answer is viral. Press is calling, users are testing the product for more failures, leadership wants a response. Objective: contain harm, communicate credibly, fix root cause, and emerge with stronger safeguards. Constraints: facts incomplete in first hours, legal/reputation risk, copycat probing, team is defensive.</p>
+<h2 id="clarifying-questions">Clarifying questions</h2>
 <ul>
-<li>Who is affected, how many, and what does success look like in one metric plus one guardrail?</li>
-<li>What is the time horizon and what is explicitly out of scope?</li>
-<li>What data exists today, and where is it known to lie?</li>
-<li>What constraints are hard: budget, latency, regulation, team size, existing contracts?</li>
+<li>Is the screenshot authentic, current version, reproducible?</li>
+<li>What harm category: safety, discrimination, misinformation, privacy, absurdity?</li>
+<li>How many users could receive similar output; is it still live?</li>
+<li>What do logs show: prompt, model version, filters fired?</li>
+<li>Who speaks publicly; what must Legal approve?</li>
 </ul>
 <h2 id="structure">Structure</h2>
 <ol>
-<li><strong>Frame</strong> — restate the problem as an outcome gap with a measurable baseline.</li>
-<li><strong>Segment</strong> — split users/requests by value and risk; the average hides the decision.</li>
-<li><strong>Options</strong> — at least three: do nothing/minimal, the recommended path, and the aggressive path.</li>
-<li><strong>Economics</strong> — cost per successful outcome, not cost per attempt; include human review and failure cost.</li>
-<li><strong>Risk and guardrails</strong> — worst credible failure, detection, rollback, owner.</li>
-<li><strong>Rollout</strong> — smallest measurable launch, eval gate, expansion criteria, kill criterion.</li>
+<li>First hour: verify, contain, assign incident owner.</li>
+<li>Communication: acknowledge, facts, action, timeline — no minimising.</li>
+<li>Root cause: data, prompt, filter, model, adversarial input.</li>
+<li>Fix, regression tests, monitored relaunch, postmortem.</li>
 </ol>
-<h2 id="model-solution-outline">Model solution outline</h2>
-<p>Start from the metric tree: primary outcome, input metrics you control, guardrails you must not break. Hypothetical sizing example (labelled teaching numbers): if 100,000 monthly users hit this flow and 8% fail today, that is 8,000 failures; halving failure at a fully-loaded cost of 2 units per attempt costs 200,000 units to save 4,000 failures — 50 units per saved failure. Compare that with the value of a saved failure before recommending anything. Sensitivity-check the two numbers that flip the decision and say so out loud.</p>
-<p>Then design the intervention in layers: deterministic rules for the known-safe slice, model/AI for the ambiguous middle, human review for the high-stakes tail. Each layer needs an eval set, a quality bar, and monitoring that would catch silent degradation — acceptance rate alone lies, so pair it with outcome and complaint metrics.</p>
-<h2 id="alternate-solutions">Alternate solutions</h2>
+<h2 id="model-solution">Model solution</h2>
+<p>Hour 0–1: incident owner named; reproduce from logs (exact prompt/context/model version); if reproducible and harmful, disable or constrain the feature/surface immediately — a paused feature beats a second screenshot. Preserve logs; do not delete evidence. Internal fact sheet: what happened, scope, current status, unknowns.</p>
+<p>Communication within a few hours, before facts are perfect: acknowledge the output, state it is unacceptable by your standards, say what you have done (feature constrained, investigation open), commit to update time. Do not blame the user for adversarial prompting even if true — the public hears excuse-making; do not claim "rare" without data. Hypothetical template structure: what happened, what we did, what happens next, where affected users get help.</p>
+<p>Scope quantification: search logs for similar outputs (pattern/classifier over last 30 days). Hypothetical: 0.003% of responses in category, 41 instances, concentrated in one prompt pattern. That number guides fix and honest disclosure; if scope is large, proactive user notification may be required with Legal.</p>
+<p>Root cause classes and fixes:</p>
 <ul>
-<li><strong>Minimal / rules-first</strong> — wins when volume is low, stakes are high, or data is thin; loses on coverage and maintenance.</li>
-<li><strong>Platform / build-for-reuse</strong> — wins when three or more teams share the problem; loses on time-to-first-value.</li>
-<li><strong>Buy / partner</strong> — wins when the capability is undifferentiated and time matters; loses on unit cost at scale and roadmap control.</li>
+<li><strong>Filter gap:</strong> output classifier missed category → add/retrain filter, add eval cases.</li>
+<li><strong>Prompt/context issue:</strong> system prompt allowed persona drift → tighten, add refusal patterns.</li>
+<li><strong>Retrieval poisoning:</strong> bad source content → remove source, add provenance checks.</li>
+<li><strong>Adversarial jailbreak:</strong> novel technique → add to red-team suite, layered defences; accept no single filter is perfect, monitor probing.</li>
 </ul>
-<p>State the evidence that would switch you between these.</p>
-<h2 id="scaling">Scaling</h2>
-<p>At 10x: unit cost, latency tail, and review-queue capacity break first — automate triage, cache, and tier by risk. At 100x: data freshness, abuse, and organisational ownership break — you need platform guardrails, budgets per team, and evals in CI, not heroics.</p>
-<h2 id="deployment-aws-google-cloud-azure">Deployment — AWS / Google Cloud / Azure</h2>
-<div class='table-wrap'><table><thead><tr><th>Layer</th><th>AWS</th><th>Google Cloud</th><th>Azure</th></tr></thead><tbody>
-<tr><td>Model serving</td><td>Bedrock / SageMaker</td><td>Vertex AI / Gemini Enterprise</td><td>Microsoft Foundry / Azure OpenAI</td></tr>
-<tr><td>Retrieval</td><td>OpenSearch / Kendra</td><td>Vertex AI Search</td><td>Azure AI Search</td></tr>
-<tr><td>Orchestration</td><td>Step Functions / Lambda</td><td>Cloud Run / Workflows</td><td>Container Apps / Functions</td></tr>
-<tr><td>Observability</td><td>CloudWatch / X-Ray</td><td>Cloud Monitoring / Trace</td><td>Azure Monitor / App Insights</td></tr>
-<tr><td>Identity &amp; policy</td><td>IAM / SCPs</td><td>IAM / VPC-SC</td><td>Entra ID / Azure Policy</td></tr>
-</tbody></table></div>
-<p>Pick based on data gravity and existing identity, not feature checklists; keep the eval and prompt layer portable.</p>
+<p>Relaunch: fix validated on incident regression set (the screenshot case plus 200 variants), canary with enhanced monitoring, probing detection (rate limits, abuse signals), support briefed, public update closing the loop with concrete changes. Blameless postmortem within a week: timeline, detection gaps (why users found it before monitoring), action items with owners/dates.</p>
+<p>Longer term: pre-launch red-teaming, output monitoring classifiers on live traffic with alert thresholds, screenshot-risk review for new surfaces ("what is the worst plausible screenshot?"), incident playbook rehearsed.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>[Screenshot / report] --&gt; [Verify + contain + incident owner]  (hour 1)
+                                        |
+                              [Scope search over logs: how many?]
+                                        |
+                    [Communicate: facts, action, timeline]
+                                        |
+                    [Root cause: data / prompt / filter / model]
+                                        |
+                    [Fix + regression tests] --&gt; [Monitored relaunch]
+                                        |
+                                   [Postmortem]</code></pre>
+<h2 id="two-alternates-and-when-each-wins">Two alternates, and when each wins</h2>
+<ul>
+<li><strong>Silent fix, no statement.</strong> Wins only if screenshot is fake or trivial and traction is minimal; loses badly once press/users are engaged — silence reads as indifference.</li>
+<li><strong>Full product shutdown.</strong> Wins if harm is severe and unbounded (privacy leak, dangerous advice at scale); loses if scope is narrow and constraint suffices.</li>
+</ul>
+<h2 id="metrics-and-guardrails">Metrics and guardrails</h2>
+<p>Time to contain, time to first statement, similar-output rate in logs, probing volume, sentiment/support contacts, regression-set pass rate. Guardrail: feature stays constrained until regression set passes and monitoring alerts are live.</p>
+<h2 id="scaling-and-deployment-aws-gcp-azure">Scaling and deployment — AWS / GCP / Azure</h2>
+<p>Output filtering and logging: Bedrock Guardrails, Vertex AI safety filters, Azure AI Content Safety as layers plus custom classifiers; immutable incident logs; feature flags for instant constraint per surface/region. Keep kill-switch tested, not theoretical.</p>
 <h2 id="traps">Traps</h2>
 <ul>
-<li>Solving the stated symptom without checking the baseline or segment mix.</li>
-<li>Quoting model quality without cost per successful outcome.</li>
-<li>No guardrail metric, no rollback, no owner for silent degradation.</li>
-<li>Treating hypothetical numbers as facts instead of labelled assumptions.</li>
+<li>Minimising or joking before facts known.</li>
+<li>Blaming adversarial users publicly.</li>
+<li>Deleting logs or quietly editing history.</li>
+<li>Fixing the exact screenshot prompt only (overfitting to incident).</li>
+<li>Relaunching without monitoring that would catch recurrence.</li>
 </ul>
-<h2 id="follow-up-questions">Follow-up questions</h2>
-<ul>
-<li>What metric would make you kill this after launch?</li>
-<li>Where does a human stay in the loop, and what does that cost at 10x?</li>
-<li>How do you eval this before launch and monitor it after?</li>
-<li>What breaks first at 10x and 100x?</li>
-<li>Build, buy, or partner — and what flips the answer?</li>
-</ul>
-<h2 id="rubric">Rubric</h2>
-<ul>
-<li><strong>Structure and framing</strong> — 20 pts</li>
-<li><strong>Quantification and economics</strong> — 25 pts</li>
-<li><strong>Solution depth and trade-offs</strong> — 25 pts</li>
-<li><strong>Risk, evals and guardrails</strong> — 15 pts</li>
-<li><strong>Communication and recommendation</strong> — 15 pts</li>
-</ul>
-<h2 id="60-90-second-closing">60-90 second closing</h2>
-<p>"My recommendation is the layered path: rules for the safe slice, AI for the ambiguous middle, humans for the high-stakes tail, launched behind an eval gate with [primary metric] and [guardrail] reviewed weekly. The decision flips if [flip condition]. The first thing I would validate this week is [cheapest falsifying experiment]."</p></article><nav class='pager'><a href='0023-showing-uncertainty-without-killing-usefulness.html'>&larr; Showing uncertainty without killing usefulness</a><a class='next' href='0025-turning-user-corrections-into-a-data-flywheel.html'>Turning user corrections into a data flywheel &rarr;</a></nav>
+<h2 id="follow-ups-with-answers">Follow-ups, with answers</h2>
+<p><strong>Screenshot is partly fabricated/edited.</strong> Verify via logs; if fake, say so with evidence calmly, still review whether similar output is possible.</p>
+<p><strong>Press deadline in 30 minutes.</strong> Holding statement with known facts and update commitment; never speculate on scope.</p>
+<p><strong>Users flood product with jailbreak attempts.</strong> Rate-limit, tighten filters temporarily, monitor; probing data becomes red-team gold.</p>
+<p><strong>Employee wants to post defence personally.</strong> Single spokesperson; internal guidance issued quickly and kindly.</p>
+<h2 id="rollout-and-decision-timeline">Rollout and decision timeline</h2>
+<p>First day: containment, holding statement, log preservation, support briefing, and a single incident channel with decision log. Days 2–3: scope quantification from logs, root-cause hypothesis tested, fix developed with regression variants, Legal and policy review of disclosure. Relaunch only through canary with enhanced output monitoring and probing detection; public update when fix is live, describing concrete changes without overclaiming perfection. Week 2: blameless postmortem, detection-gap actions (why monitoring missed what users found), red-team suite updated, playbook rehearsed with the next on-call rotation. Sensitivity: if scope analysis shows widespread similar output, disclosure and user notification expand accordingly; if the screenshot proves fabricated, evidence is shared calmly and the review still happens. Trust metrics — support contacts, sentiment, churn signals — tracked for a month, not a news cycle.</p>
+<p>Prepare the internal side with equal care: employees will see the screenshot before leadership does, and their social posts can become the second story. A short internal note within the first hour — facts known, feature constrained, single spokesperson, where to direct press and user reports — prevents well-meaning improvisation. Support and community teams need approved language for affected users, including how to get help or refunds where relevant, before the public statement drives contact volume their way.</p>
+<h2 id="rubric-100">Rubric (/100)</h2>
+<p>Containment speed 20 · communication quality 25 · scope quantification 20 · root-cause fix and regression 25 · postmortem/prevention 10.</p>
+<h2 id="60-90-second-closing">60–90 second closing</h2>
+<p>"First hour: verify from logs, name an incident owner, and constrain the feature if the output is reproducible — a paused feature beats a second screenshot. Communicate within hours: acknowledge, state our standard, say what we have done and when we will update; no minimising, no blaming the user. Then quantify scope in logs, fix the root-cause class — filter, prompt, retrieval or jailbreak — and validate on the incident case plus two hundred variants before canary relaunch with live output monitoring. Close with a public update and a blameless postmortem. Credibility comes from speed, honesty and demonstrable change, in that order."</p></article><nav class='pager'><a href='0023-showing-uncertainty-without-killing-usefulness.html'>&larr; Showing uncertainty without killing usefulness</a><a class='next' href='0025-turning-user-corrections-into-a-data-flywheel.html'>Turning user corrections into a data flywheel &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#clarifying-questions-to-ask-first'>Clarifying questions to ask first</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution-outline'>Model solution outline</a><a class='toc-2' href='#alternate-solutions'>Alternate solutions</a><a class='toc-2' href='#scaling'>Scaling</a><a class='toc-2' href='#deployment-aws-google-cloud-azure'>Deployment — AWS / Google Cloud / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-up-questions'>Follow-up questions</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#60-90-second-closing'>60-90 second closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt-objective-and-constraints'>Prompt, objective and constraints</a><a class='toc-2' href='#clarifying-questions'>Clarifying questions</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution'>Model solution</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#two-alternates-and-when-each-wins'>Two alternates, and when each wins</a><a class='toc-2' href='#metrics-and-guardrails'>Metrics and guardrails</a><a class='toc-2' href='#scaling-and-deployment-aws-gcp-azure'>Scaling and deployment — AWS / GCP / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-ups-with-answers'>Follow-ups, with answers</a><a class='toc-2' href='#rollout-and-decision-timeline'>Rollout and decision timeline</a><a class='toc-2' href='#rubric-100'>Rubric (/100)</a><a class='toc-2' href='#60-90-second-closing'>60–90 second closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

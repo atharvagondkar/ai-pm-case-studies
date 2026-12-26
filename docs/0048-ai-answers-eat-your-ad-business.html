@@ -62,7 +62,7 @@
 <li><a href='0046-the-ai-companion-users-cannot-quit.html'>The AI companion users cannot quit</a></li>
 <li><a href='0047-clinical-documentation-copilot-in-hospitals.html'>Clinical documentation copilot in hospitals</a></li>
 <li><a class='active' href='0048-ai-answers-eat-your-ad-business.html'>AI answers eat your ad business</a></li>
-<li><a href='0049-evaluating-agents-by-trajectory-not-just-outcome.html'>Evaluating agents by trajectory, not just outcome</a></li>
+<li><a href='0049-evaluating-agents-by-trajectory-not-just-outcome.html'>Evaluating agents by trajectory not just outcome</a></li>
 <li><a href='0050-capstone-your-first-year-as-ai-pm-payments.html'>Capstone: your first year as AI PM, payments</a></li>
 </ul></details>
 <details class='nav-group'><summary>Forward Deployed PM<span class='count'>10</span></summary><ul>
@@ -83,73 +83,66 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="ai-answers-eat-your-ad-business">AI answers eat your ad business</h1>
-<blockquote>Company numbers are hypothetical teaching data, not internal or leaked figures.</blockquote>
-<h2 id="prompt">Prompt</h2>
-<p>You are the AI product management lead facing this situation: <strong>AI answers eat your ad business</strong>. The interviewer wants a decision, not a survey: clarify, structure, quantify with labelled hypothetical numbers, recommend, and defend the trade-off under follow-ups.</p>
-<h2 id="clarifying-questions-to-ask-first">Clarifying questions to ask first</h2>
+<h2 id="prompt-objective-and-constraints">Prompt, objective and constraints</h2>
+<p>You run a search/content product where ads fund free answers. AI-generated direct answers raise user satisfaction but cut click-through to ad-bearing pages by 35%. Advertisers notice; finance projects a revenue hole. You own the response. Objective: keep the answer experience users now expect while rebuilding monetisation that does not depend on withholding answers. Constraints: competitors already ship AI answers, ad load increases churn, and sponsored content inside answers raises trust questions. Figures are hypothetical.</p>
+<h2 id="clarifying-questions-and-the-assumption-i-would-state">Clarifying questions — and the assumption I would state</h2>
 <ul>
-<li>Who is affected, how many, and what does success look like in one metric plus one guardrail?</li>
-<li>What is the time horizon and what is explicitly out of scope?</li>
-<li>What data exists today, and where is it known to lie?</li>
-<li>What constraints are hard: budget, latency, regulation, team size, existing contracts?</li>
+<li>How much revenue is actually at risk, by query type? I assume informational queries cannibalise first; transactional intent still clicks.</li>
+<li>What do users value — speed, citations, follow-ups — and what would they pay or tolerate ads for?</li>
+<li>Which advertisers buy outcomes versus impressions? Outcome buyers can follow users into answer surfaces.</li>
+<li>What is the cost of AI answers per query at current volume, and how does it scale with adoption?</li>
 </ul>
 <h2 id="structure">Structure</h2>
 <ol>
-<li><strong>Frame</strong> — restate the problem as an outcome gap with a measurable baseline.</li>
-<li><strong>Segment</strong> — split users/requests by value and risk; the average hides the decision.</li>
-<li><strong>Options</strong> — at least three: do nothing/minimal, the recommended path, and the aggressive path.</li>
-<li><strong>Economics</strong> — cost per successful outcome, not cost per attempt; include human review and failure cost.</li>
-<li><strong>Risk and guardrails</strong> — worst credible failure, detection, rollback, owner.</li>
-<li><strong>Rollout</strong> — smallest measurable launch, eval gate, expansion criteria, kill criterion.</li>
+<li>Quantify cannibalisation by intent segment. 2. Move monetisation into the answer journey without corrupting it. 3. Sell outcomes and actions, not pageviews. 4. Protect trust with labelling and relevance bars for sponsored elements.</li>
 </ol>
-<h2 id="model-solution-outline">Model solution outline</h2>
-<p>Start from the metric tree: primary outcome, input metrics you control, guardrails you must not break. Hypothetical sizing example (labelled teaching numbers): if 100,000 monthly users hit this flow and 8% fail today, that is 8,000 failures; halving failure at a fully-loaded cost of 2 units per attempt costs 200,000 units to save 4,000 failures — 50 units per saved failure. Compare that with the value of a saved failure before recommending anything. Sensitivity-check the two numbers that flip the decision and say so out loud.</p>
-<p>Then design the intervention in layers: deterministic rules for the known-safe slice, model/AI for the ambiguous middle, human review for the high-stakes tail. Each layer needs an eval set, a quality bar, and monitoring that would catch silent degradation — acceptance rate alone lies, so pair it with outcome and complaint metrics.</p>
-<h2 id="alternate-solutions">Alternate solutions</h2>
-<ul>
-<li><strong>Minimal / rules-first</strong> — wins when volume is low, stakes are high, or data is thin; loses on coverage and maintenance.</li>
-<li><strong>Platform / build-for-reuse</strong> — wins when three or more teams share the problem; loses on time-to-first-value.</li>
-<li><strong>Buy / partner</strong> — wins when the capability is undifferentiated and time matters; loses on unit cost at scale and roadmap control.</li>
-</ul>
-<p>State the evidence that would switch you between these.</p>
-<h2 id="scaling">Scaling</h2>
-<p>At 10x: unit cost, latency tail, and review-queue capacity break first — automate triage, cache, and tier by risk. At 100x: data freshness, abuse, and organisational ownership break — you need platform guardrails, budgets per team, and evals in CI, not heroics.</p>
-<h2 id="deployment-aws-google-cloud-azure">Deployment — AWS / Google Cloud / Azure</h2>
-<div class='table-wrap'><table><thead><tr><th>Layer</th><th>AWS</th><th>Google Cloud</th><th>Azure</th></tr></thead><tbody>
-<tr><td>Model serving</td><td>Bedrock / SageMaker</td><td>Vertex AI / Gemini Enterprise</td><td>Microsoft Foundry / Azure OpenAI</td></tr>
-<tr><td>Retrieval</td><td>OpenSearch / Kendra</td><td>Vertex AI Search</td><td>Azure AI Search</td></tr>
-<tr><td>Orchestration</td><td>Step Functions / Lambda</td><td>Cloud Run / Workflows</td><td>Container Apps / Functions</td></tr>
-<tr><td>Observability</td><td>CloudWatch / X-Ray</td><td>Cloud Monitoring / Trace</td><td>Azure Monitor / App Insights</td></tr>
-<tr><td>Identity &amp; policy</td><td>IAM / SCPs</td><td>IAM / VPC-SC</td><td>Entra ID / Azure Policy</td></tr>
-</tbody></table></div>
-<p>Pick based on data gravity and existing identity, not feature checklists; keep the eval and prompt layer portable.</p>
+<h2 id="model-solution">Model solution</h2>
+<p>Segment the damage. Hypothetical: 500m queries/month; informational 55% with ad revenue $0.018/query, transactional 30% at $0.11, navigational 15% at $0.006. AI answers cut informational click-through 45% and transactional 12%, so monthly revenue impact ≈ 500m × [(0.55 × 0.018 × 0.45) + (0.30 × 0.11 × 0.12)] = 500m × (0.004455 + 0.00396) ≈ $4.2m/month at risk, partly offset by query growth as answers attract usage (+8% volume) and by inference cost of roughly $0.004 per answered query on 60% of queries = $1.2m/month. The hole is real but concentrated; a uniform ad-load increase would punish transactional users who still fund the business.</p>
+<p>Rebuild monetisation inside the journey: (1) sponsored actions beneath the answer — book, buy, compare — clearly labelled, relevance-gated, priced per completed action where possible; (2) affiliate/commerce modules for product queries with disclosed relationships; (3) a paid tier removing ads and adding deeper research features, converting the heaviest answer users; (4) advertiser measurement based on assisted conversions, since last-click undervalues answer exposure. Hypothetical recovery: action ads on 18% of transactional queries at $0.35 per action with 6% completion = 500m × 0.30 × 0.18 × 0.06 × $0.35 ≈ $0.57m/month initially, growing with advertiser adoption; paid tier at 0.8% of 90m monthly users × $8 = $5.8m/month at maturity. The paid tier, not ad ingenuity, closes the gap — which reframes the product as subscription-led with ads for reach.</p>
+<p>Trust rules are revenue rules: sponsored elements never alter the answer text, labelling is unambiguous, relevance thresholds reject low-quality advertisers even at high bids, and answer quality metrics (groundedness, citation accuracy) gate monetisation experiments. Users who suspect answers are bought will leave for the competitor whose answers they trust.</p>
+<h2 id="sensitivity-what-would-change-the-decision">Sensitivity — what would change the decision</h2>
+<p>Sensitivity check: if query growth from better answers reaches 20% rather than 8%, volume offsets much of the click loss and the transition funds itself; if growth is flat, the paid tier must carry more weight sooner. If advertisers shift budgets to outcome pricing faster than expected, action modules become the main recovery rather than a supplement. Track revenue per thousand queries by intent weekly during transition — blended averages will hide which segment is funding the future.</p>
+<p>Sequence the transition publicly enough that advertisers can plan: announce action formats and measurement changes a quarter ahead, so budget shifts feel like partnership rather than ambush when click inventory shrinks.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>[500m queries] --&gt; [Segment by intent: informational /
+                     transactional / navigational]
+                              |
+                    [AI answer] --&gt; [Click-through falls where?]
+                              |
+        +---------------------+----------------------+
+        v                     v                      v
+ [Sponsored actions,   [Commerce modules,    [Paid tier:
+  labelled, relevant]   disclosed]            no ads + research]
+        |                     |                      |
+        +---------- [Assisted-conversion measurement] -+
+                              |
+                    [Trust guardrail: relevance bar for ads]</code></pre>
+<h2 id="two-alternates-when-each-wins">Two alternates — when each wins</h2>
+<p><strong>Delay AI answers, defend the click model.</strong> Wins on near-term revenue; loses users to competitors who answer directly — a slower, larger loss. Choose only if your content is uniquely deep and users must click anyway. <strong>Full subscription pivot, drop ads.</strong> Wins on alignment and simplicity; loses reach and the free funnel. Choose if paid conversion evidence beats the hybrid maths.</p>
+<h2 id="scaling-and-deployment-aws-google-cloud-azure">Scaling and deployment — AWS / Google Cloud / Azure</h2>
+<p>At 10× answer volume, inference cost and cache hit rate decide margin: cache answers for head queries with freshness tiers, route simple queries to small models, and precompute for trending topics. Deployment: answer generation on Bedrock/Vertex/Azure OpenAI with per-query cost logging, retrieval over OpenSearch/Vertex AI Search/Azure AI Search, ad/action serving with strict separation from answer generation services, and experiment assignment consistent across surfaces.</p>
 <h2 id="traps">Traps</h2>
 <ul>
-<li>Solving the stated symptom without checking the baseline or segment mix.</li>
-<li>Quoting model quality without cost per successful outcome.</li>
-<li>No guardrail metric, no rollback, no owner for silent degradation.</li>
-<li>Treating hypothetical numbers as facts instead of labelled assumptions.</li>
+<li>Withholding the answer to force a click users resent and competitors do not require.</li>
+<li>Sponsored text woven into answers without labelling, spending trust for quarters of revenue.</li>
+<li>Raising ad load on transactional users to compensate for informational losses.</li>
+<li>Reporting answer engagement while revenue per query quietly halves.</li>
 </ul>
-<h2 id="follow-up-questions">Follow-up questions</h2>
-<ul>
-<li>What metric would make you kill this after launch?</li>
-<li>Where does a human stay in the loop, and what does that cost at 10x?</li>
-<li>How do you eval this before launch and monitor it after?</li>
-<li>What breaks first at 10x and 100x?</li>
-<li>Build, buy, or partner — and what flips the answer?</li>
-</ul>
-<h2 id="rubric">Rubric</h2>
-<ul>
-<li><strong>Structure and framing</strong> — 20 pts</li>
-<li><strong>Quantification and economics</strong> — 25 pts</li>
-<li><strong>Solution depth and trade-offs</strong> — 25 pts</li>
-<li><strong>Risk, evals and guardrails</strong> — 15 pts</li>
-<li><strong>Communication and recommendation</strong> — 15 pts</li>
-</ul>
-<h2 id="60-90-second-closing">60-90 second closing</h2>
-<p>"My recommendation is the layered path: rules for the safe slice, AI for the ambiguous middle, humans for the high-stakes tail, launched behind an eval gate with [primary metric] and [guardrail] reviewed weekly. The decision flips if [flip condition]. The first thing I would validate this week is [cheapest falsifying experiment]."</p></article><nav class='pager'><a href='0047-clinical-documentation-copilot-in-hospitals.html'>&larr; Clinical documentation copilot in hospitals</a><a class='next' href='0049-evaluating-agents-by-trajectory-not-just-outcome.html'>Evaluating agents by trajectory, not just outcome &rarr;</a></nav>
+<h2 id="follow-ups-with-model-answers">Follow-ups with model answers</h2>
+<p><strong>Advertisers demand placement inside answer text. Response?</strong> Offer labelled action modules and measurement instead; explain that answer integrity is why users — and therefore their customers — are here.</p>
+<p><strong>Paid conversion disappoints. Plan B?</strong> Deepen action/commerce monetisation, license answers via API to partners, and cut inference cost via caching and routing before touching answer quality.</p>
+<p><strong>Answer errors create liability. Mitigation?</strong> Citations, groundedness gates, conservative answers on medical/legal/financial queries, and correction workflows with visible updates.</p>
+<h2 id="scoring-rubric">Scoring rubric</h2>
+<div class='table-wrap'><table><thead><tr><th>Criterion</th><th>Strong evidence</th></tr></thead><tbody>
+<tr><td>Cannibalisation maths</td><td>Revenue at risk by intent, offset by growth and inference cost</td></tr>
+<tr><td>New monetisation</td><td>Labelled actions, commerce, paid tier, assisted-conversion measurement</td></tr>
+<tr><td>Trust guardrails</td><td>Sponsored elements never alter answer text; relevance bars enforced</td></tr>
+<tr><td>Decision honesty</td><td>Subscription-led future named if the maths says so</td></tr>
+</tbody></table></div>
+<h2 id="60-90-second-closing">60–90 second closing</h2>
+<p>Users will not un-expect direct answers, so defending clicks is defending decline. I would quantify the hole by intent — about four million dollars a month on hypothetical numbers — then rebuild monetisation inside the journey: labelled sponsored actions, commerce modules, assisted-conversion measurement, and a paid tier that ultimately closes the gap. Sponsored elements never touch answer text, because trust is the asset advertisers are really buying access to. The business becomes subscription-led with ads for reach. That is a better business than withholding answers and hoping users keep clicking.</p></article><nav class='pager'><a href='0047-clinical-documentation-copilot-in-hospitals.html'>&larr; Clinical documentation copilot in hospitals</a><a class='next' href='0049-evaluating-agents-by-trajectory-not-just-outcome.html'>Evaluating agents by trajectory not just outcome &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#clarifying-questions-to-ask-first'>Clarifying questions to ask first</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution-outline'>Model solution outline</a><a class='toc-2' href='#alternate-solutions'>Alternate solutions</a><a class='toc-2' href='#scaling'>Scaling</a><a class='toc-2' href='#deployment-aws-google-cloud-azure'>Deployment — AWS / Google Cloud / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-up-questions'>Follow-up questions</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#60-90-second-closing'>60-90 second closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt-objective-and-constraints'>Prompt, objective and constraints</a><a class='toc-2' href='#clarifying-questions-and-the-assumption-i-would-state'>Clarifying questions — and the assumption I would state</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution'>Model solution</a><a class='toc-2' href='#sensitivity-what-would-change-the-decision'>Sensitivity — what would change the decision</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#two-alternates-when-each-wins'>Two alternates — when each wins</a><a class='toc-2' href='#scaling-and-deployment-aws-google-cloud-azure'>Scaling and deployment — AWS / Google Cloud / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-ups-with-model-answers'>Follow-ups with model answers</a><a class='toc-2' href='#scoring-rubric'>Scoring rubric</a><a class='toc-2' href='#60-90-second-closing'>60–90 second closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

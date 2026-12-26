@@ -5,81 +5,85 @@ order: 22
 ---
 # AI roadmap for a payments company
 
-> Company numbers are hypothetical teaching data, not internal or leaked figures.
+> All company numbers below are hypothetical teaching data, invented for this case.
 
+## Prompt, objective and constraints
+You are the new AI PM at a payments company. Leadership wants an AI roadmap for the next 12 months. Objective: sequence initiatives by value, risk, and readiness in a regulated, trust-critical business. Constraints: fraud losses and false declines both cost money, regulators require explainability for credit/fraud decisions, legacy core systems, limited ML team.
 
-## Prompt
-
-You are the AI product management lead facing this situation: **AI roadmap for a payments company**. The interviewer wants a decision, not a survey: clarify, structure, quantify with labelled hypothetical numbers, recommend, and defend the trade-off under follow-ups.
-
-## Clarifying questions to ask first
-
-- Who is affected, how many, and what does success look like in one metric plus one guardrail?
-- What is the time horizon and what is explicitly out of scope?
-- What data exists today, and where is it known to lie?
-- What constraints are hard: budget, latency, regulation, team size, existing contracts?
+## Clarifying questions
+- Business priorities: growth, loss reduction, cost, new revenue?
+- Current fraud loss rate, false-decline rate, dispute/chargeback cost?
+- Data assets: transaction history, device signals, merchant data, support transcripts?
+- Regulatory obligations by market: explainability, model risk management, data residency?
+- Team capacity and build/buy posture?
 
 ## Structure
+1. Value pools sized in money: fraud, false declines, operations, merchant experience, new products.
+2. Score initiatives: value × confidence ÷ effort, with risk/regulatory gate.
+3. Sequence: foundations first where they unblock multiple bets.
+4. Governance: model risk, evals, human oversight per decision type.
 
-1. **Frame** — restate the problem as an outcome gap with a measurable baseline.
-2. **Segment** — split users/requests by value and risk; the average hides the decision.
-3. **Options** — at least three: do nothing/minimal, the recommended path, and the aggressive path.
-4. **Economics** — cost per successful outcome, not cost per attempt; include human review and failure cost.
-5. **Risk and guardrails** — worst credible failure, detection, rollback, owner.
-6. **Rollout** — smallest measurable launch, eval gate, expansion criteria, kill criterion.
+## Model solution
+Hypothetical sizing: $40B annual volume; fraud losses 8 bps = $32M; false declines: 2.1% of good transactions declined, each costing margin and churn — recoverable value estimated $18M; disputes operations cost $14M/year; support contacts 3M/year at $6 = $18M; merchant onboarding manual review 6 days, costing conversion.
 
-## Model solution outline
+Roadmap by quarter:
+- **Q1 foundations + quick wins:** model/eval platform basics (feature store hygiene, offline/online consistency, decision logging), support copilot for agents (human-in-loop, low regulatory risk), dispute document summarisation. Value: agent handle time −15% hypothetical ≈ $2.7M annualised; foundations unblock everything else.
+- **Q2 fraud and false-decline optimisation:** gradient-boosted/ML scoring upgrade with explainability (reason codes), threshold optimisation per segment, step-up authentication instead of hard decline for borderline. Target: fraud 8→6.5 bps ($6M) and false declines −20% relative ($3.6M) — note the trade-off curve; optimise total cost, not fraud alone.
+- **Q3 merchant experience:** AI onboarding risk assessment with human review for edge cases (6 days → same day for 70%), merchant insights/reporting assistant, chargeback representment drafting with evidence assembly.
+- **Q4 new value:** credit/lending decision support only if explainability and fairness testing mature; consumer-facing AI features (spending insights) with strict advice boundaries.
 
-Start from the metric tree: primary outcome, input metrics you control, guardrails you must not break. Hypothetical sizing example (labelled teaching numbers): if 100,000 monthly users hit this flow and 8% fail today, that is 8,000 failures; halving failure at a fully-loaded cost of 2 units per attempt costs 200,000 units to save 4,000 failures — 50 units per saved failure. Compare that with the value of a saved failure before recommending anything. Sensitivity-check the two numbers that flip the decision and say so out loud.
+Governance throughout: model risk management (validation, challenger models, drift monitoring), fairness testing across protected groups where applicable, reason codes for adverse decisions, human override paths, audit trails. Every initiative has owner, value hypothesis, eval gate, and kill criterion.
 
-Then design the intervention in layers: deterministic rules for the known-safe slice, model/AI for the ambiguous middle, human review for the high-stakes tail. Each layer needs an eval set, a quality bar, and monitoring that would catch silent degradation — acceptance rate alone lies, so pair it with outcome and complaint metrics.
+Explicit non-goals year one: autonomous credit decisions, generative customer advice on financial products, replacing core processing. Saying no protects the yeses.
 
-## Alternate solutions
+Team allocation hypothetical: 40% fraud/declines, 25% operations/support, 20% merchant, 15% platform/governance. Rebalance quarterly by measured value, not enthusiasm.
 
-- **Minimal / rules-first** — wins when volume is low, stakes are high, or data is thin; loses on coverage and maintenance.
-- **Platform / build-for-reuse** — wins when three or more teams share the problem; loses on time-to-first-value.
-- **Buy / partner** — wins when the capability is undifferentiated and time matters; loses on unit cost at scale and roadmap control.
-State the evidence that would switch you between these.
+## Diagram
 
-## Scaling
+```text
+[Value pools: fraud | false declines | disputes | support | onboarding]
+                              |
+                    [Score: value x confidence / effort
+                     + regulatory risk gate]
+                              |
+        Q1 foundations+copilot --> Q2 fraud/declines --> Q3 merchant
+                              |
+                              v
+                    Q4 credit/new value (only if explainability ready)
+                              |
+              [Model-risk governance, reason codes, kill criteria]
+```
 
-At 10x: unit cost, latency tail, and review-queue capacity break first — automate triage, cache, and tier by risk. At 100x: data freshness, abuse, and organisational ownership break — you need platform guardrails, budgets per team, and evals in CI, not heroics.
+## Two alternates, and when each wins
+- **GenAI-first roadmap (chatbots everywhere).** Wins for demo-driven fundraising; loses in payments where fraud/decline economics dwarf chat savings and regulators scrutinise decisions.
+- **Buy everything from vendors.** Wins for speed in commodity areas (document OCR, support copilot); loses on fraud differentiation where proprietary data is the moat.
 
-## Deployment — AWS / Google Cloud / Azure
+## Metrics and guardrails
+Fraud bps, false-decline rate, total cost of fraud+declines, dispute win rate and ops cost, support handle time/CSAT, onboarding time/conversion. Guardrails: fairness metrics, reason-code coverage, model drift, complaint rates, regulatory findings.
 
-| Layer | AWS | Google Cloud | Azure |
-| --- | --- | --- | --- |
-| Model serving | Bedrock / SageMaker | Vertex AI / Gemini Enterprise | Microsoft Foundry / Azure OpenAI |
-| Retrieval | OpenSearch / Kendra | Vertex AI Search | Azure AI Search |
-| Orchestration | Step Functions / Lambda | Cloud Run / Workflows | Container Apps / Functions |
-| Observability | CloudWatch / X-Ray | Cloud Monitoring / Trace | Azure Monitor / App Insights |
-| Identity & policy | IAM / SCPs | IAM / VPC-SC | Entra ID / Azure Policy |
-
-Pick based on data gravity and existing identity, not feature checklists; keep the eval and prompt layer portable.
+## Scaling and deployment — AWS / GCP / Azure
+Real-time scoring latency budget (hypothetical <100ms added) drives architecture: feature store, low-latency inference (SageMaker/Vertex/Azure ML or self-hosted), decision logging to warehouse. Data residency and PCI scope: card data tokenised, AI systems work on tokens/features, never raw PANs in prompts.
 
 ## Traps
+- Roadmap as feature list without value sizing.
+- Optimising fraud down while false declines quietly cost more.
+- GenAI demos crowding out ML economics.
+- Explainability/fairness as afterthought in regulated decisions.
+- No foundations quarter; every team rebuilds features and evals.
 
-- Solving the stated symptom without checking the baseline or segment mix.
-- Quoting model quality without cost per successful outcome.
-- No guardrail metric, no rollback, no owner for silent degradation.
-- Treating hypothetical numbers as facts instead of labelled assumptions.
+## Follow-ups, with answers
+**CEO wants a consumer chatbot first.** Show value pools: support copilot captures much of the saving with human oversight; consumer advice carries regulatory risk — sequence it Q4 with boundaries.
+**Fraud team and growth team fight over thresholds.** Total-cost optimisation with shared metric; segment thresholds by risk/value.
+**Regulator asks how decisions are explained.** Reason codes, validation docs, challenger results, audit trail — governance built in Q1 pays off.
+**Vendor promises fraud reduction.** Pilot on historical + shadow live traffic with our cost matrix; pay on measured bps improvement.
 
-## Follow-up questions
+## Rollout and decision timeline
+Quarterly roadmap reviews re-score initiatives on measured value, not launch announcements: fraud bps and false-decline cost, operations savings, onboarding conversion, each against the hypothesis made when funded. Q1 foundation work is protected from feature raids; its payoff is measured in later initiatives' speed and eval quality. Hiring and vendor decisions follow the roadmap: fraud ML depth in-house, commodity document and support tooling bought where sensible. Regulatory engagement is scheduled, not reactive — model risk documentation and fairness testing results shared with compliance before launches that need them. Sensitivity: if fraud losses spike from a new attack pattern, roadmap flexes to defence within the quarter and merchant features slip; if false-decline recovery beats forecast, growth investment accelerates. The roadmap is a portfolio with rebalancing rules, presented to leadership as value pools and trade-offs rather than a feature calendar.
 
-- What metric would make you kill this after launch?
-- Where does a human stay in the loop, and what does that cost at 10x?
-- How do you eval this before launch and monitor it after?
-- What breaks first at 10x and 100x?
-- Build, buy, or partner — and what flips the answer?
+Roadmap credibility also needs capacity honesty: name the teams, their current commitments, and what stops to make room. A twelve-month roadmap that assumes the same engineers deliver fraud, merchant, support, and platform work in parallel is a wish list. Present leadership with the trade-off explicitly — for example, accelerating consumer features by a quarter delays false-decline recovery worth a stated amount — and let them choose with numbers attached. Recorded trade-offs protect the roadmap when priorities are relitigated mid-year.
 
-## Rubric
+## Rubric (/100)
+Value-pool sizing 30 · sequencing and foundations 25 · fraud/decline trade-off 20 · governance/regulatory readiness 15 · non-goals and team allocation 10.
 
-- **Structure and framing** — 20 pts
-- **Quantification and economics** — 25 pts
-- **Solution depth and trade-offs** — 25 pts
-- **Risk, evals and guardrails** — 15 pts
-- **Communication and recommendation** — 15 pts
-
-## 60-90 second closing
-
-"My recommendation is the layered path: rules for the safe slice, AI for the ambiguous middle, humans for the high-stakes tail, launched behind an eval gate with [primary metric] and [guardrail] reviewed weekly. The decision flips if [flip condition]. The first thing I would validate this week is [cheapest falsifying experiment]."
+## 60–90 second closing
+"In payments, AI value hides in basis points and operations, not demos. Hypothetically fraud costs $32 million, false declines about $18 million, disputes and support another $32 million. My roadmap sequences foundations and a support copilot in Q1, fraud and false-decline optimisation in Q2 — optimising total cost, not fraud alone, with reason codes and fairness testing — merchant onboarding and chargeback automation in Q3, and only then consumer-facing features. Explicit non-goals: autonomous credit decisions and generative financial advice in year one. Every initiative carries a value hypothesis, eval gate and kill criterion, and team allocation follows measured value quarterly."
