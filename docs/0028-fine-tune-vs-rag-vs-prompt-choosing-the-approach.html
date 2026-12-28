@@ -186,8 +186,8 @@
 <p><strong>Days 1-30 (AI PM owns taxonomy; Eval Lead owns the frozen set):</strong> classify 300 fresh failures, ship prompt and structured-output fixes for the format slice, instrument cost and latency per successful outcome. Gate: format validity measurably up on its slice, no regression elsewhere, p95 inside budget. <strong>Days 31-60 (Search/RAG Engineering leads; Data Governance approves sources):</strong> governed-document RAG with chunking, hybrid retrieval, reranking, citations, freshness pipeline and ACL enforcement at retrieval time. Gate: knowledge-slice accuracy up with retrieval recall reported separately, citation correctness at or above \(95\%\), freshness lag under \(24\) hours. <strong>Days 61-90 (AI PM and ML Lead jointly; Finance checks unit economics):</strong> fine-tune decision on evidence — only a stable, high-volume behaviour slice whose per-request saving clears the break-even above, with retraining cadence budgeted. Gate: monthly error sampling refreshes the taxonomy; if knowledge failures persist, retrieval is fixed before generation is blamed; if format failures persist at volume, the fine-tune case is re-run with real numbers.</p>
 <h3 id="sources">Sources</h3>
 <ul>
-<li>Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks: https://arxiv.org/abs/2005.11401</li>
-<li>Amazon Bedrock documentation: https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html</li>
+<li>Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks: <a href="https://arxiv.org/abs/2005.11401">https://arxiv.org/abs/2005.11401</a></li>
+<li>Amazon Bedrock documentation: <a href="https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html">https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html</a></li>
 </ul>
 <h2 id="rubric-100">Rubric (/100)</h2>
 <p>Failure taxonomy diagnosis 30 · approach matching 30 · cost/latency/maintenance 20 · sequencing with eval gates 20.</p>

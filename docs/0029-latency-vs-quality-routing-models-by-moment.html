@@ -188,8 +188,8 @@
 <p><strong>Days 1-30 (ML Platform leads; Product owns moment map and budgets):</strong> deterministic rule routing by surface, task and tier; per-route eval sets; route-decision logging for cost attribution. Gate: p95 budgets instrumented per surface, blended cost baseline verified against the USD \(0.00681\) model. <strong>Days 31-60 (ML Lead owns classifier; SRE owns fallbacks and circuit breakers):</strong> complexity classifier and confidence escalation in shadow mode, cache policy with per-tenant isolation and freshness TTLs. Gate: shadow misroute rate under \(2\%\) overall and under the value-derived bound on high-stakes surfaces, escalation rate stable. <strong>Days 61-90 (Product and FinOps jointly; SRE on call for provider degradation):</strong> A/B routing policy on interactive surfaces, then async analysis; enterprise tier floors priced explicitly. Gate: quality within \(2\) points per surface, p95 targets met, realised saving within \(10\%\) of forecast; quarterly route re-evaluation scheduled as prices and small-model quality move.</p>
 <h3 id="sources">Sources</h3>
 <ul>
-<li>Amazon Bedrock documentation: https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html</li>
-<li>Google SRE Book, service best practices: https://sre.google/sre-book/service-best-practices/</li>
+<li>Amazon Bedrock documentation: <a href="https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html">https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html</a></li>
+<li>Google SRE Book, service best practices: <a href="https://sre.google/sre-book/service-best-practices/">https://sre.google/sre-book/service-best-practices/</a></li>
 </ul>
 <h2 id="rubric-100">Rubric (/100)</h2>
 <p>Moment/latency/quality mapping 25 · router and escalation design 30 · quantified cost/latency impact 20 · quality measurement per route 15 · fallback/UX patterns 10.</p>

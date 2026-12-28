@@ -187,8 +187,8 @@
 <p><strong>Days 1-30 (Product Manager and Data Engineering lead; Privacy/Legal approves):</strong> ship diff capture with model version and context, consent flows, PII scrubbing and per-user caps. Gate: at least \(90\%\) of edits captured with full context, consent coverage measured (not assumed), zero PII hits in sampled batches. <strong>Days 31-60 (ML Lead owns; Support Operations supplies reviewers):</strong> corrections refresh the eval set and drive prompt/retrieval fixes; sampled human review estimates accuracy by correction type weekly. Gate: factual accuracy estimate at or above \(90\%\) with a confidence interval excluding \(85\%\), first holdout read showing error-rate movement, segment-level quality reported. <strong>Days 61-90 (ML Lead and PM jointly; Privacy audits):</strong> launch personalisation for consenting users, visible "your corrections helped" summaries, and the first training run only if consent clears \(41.7\%\) and accuracy clears \(90\%\). Gate: holdout factual error trending toward \(2.1\%\) with no segment regressing more than \(0.3\) percentage points; otherwise training stays off and eval-only use continues.</p>
 <h3 id="sources">Sources</h3>
 <ul>
-<li>NIST Privacy Framework: https://www.nist.gov/privacy-framework</li>
-<li>Regulation (EU) 2016/679 (GDPR): https://eur-lex.europa.eu/eli/reg/2016/679/oj</li>
+<li>NIST Privacy Framework: <a href="https://www.nist.gov/privacy-framework">https://www.nist.gov/privacy-framework</a></li>
+<li>Regulation (EU) 2016/679 (GDPR): <a href="https://eur-lex.europa.eu/eli/reg/2016/679/oj">https://eur-lex.europa.eu/eli/reg/2016/679/oj</a></li>
 </ul>
 <h2 id="rubric-100">Rubric (/100)</h2>
 <p>Capture design 20 · quality/bias/poisoning pipeline 30 · eval-first usage 20 · consent/privacy governance 15 · proof and loop-closing 15.</p>
