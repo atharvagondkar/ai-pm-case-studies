@@ -4,6 +4,9 @@
 <title>Build vs buy: AI summaries for a CRM · AI PM Case Studies</title>
 <meta name="description" content="AI product management case studies with detailed model solutions, alternates, follow-ups, traps and rubrics. Company numbers are hypothetical teaching data.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -82,7 +85,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="build-vs-buy-ai-summaries-for-a-crm">Build vs buy: AI summaries for a CRM</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; AI PM Cases &rsaquo; <span>Build vs buy: AI summaries for a CRM</span></nav><div class='page-meta'>AI PM Cases · 1,855 words · ~9 min read</div><article><h1 id="build-vs-buy-ai-summaries-for-a-crm">Build vs buy: AI summaries for a CRM</h1>
 <blockquote>All company numbers below are hypothetical teaching data, invented for this case.</blockquote>
 <h2 id="prompt-objective-and-constraints">Prompt, objective and constraints</h2>
 <p>Your CRM serves 40,000 sales seats. Reps want AI summaries of calls and email threads inside the account page. A vendor offers a summarisation API at $0.06 per summary; your ML team estimates 10 weeks to build on a hosted LLM. Objective: ship something reps trust within one quarter without creating a permanent cost or lock-in problem. Constraints: customer data cannot train third-party models, summaries must cite source messages, EU data residency required, two engineers available.</p>
@@ -102,12 +105,38 @@
 <li>Decide, with a reversal trigger.</li>
 </ol>
 <h2 id="model-solution">Model solution</h2>
-<p>Hypothetical volume: 40,000 seats × 60% weekly active × 4 summaries/day × 22 days ≈ 2.1M summaries/month. Buy: 2.1M × $0.06 = $126k/month, $1.51M/year, before your integration and support. Build on hosted LLM: tokens per summary ~3,000 in / 300 out; at hypothetical blended $0.012 per summary plus $18k/month infra and observability, run cost ≈ $43k/month. Build cost: 2 engineers × 10 weeks fully loaded ≈ $115k, plus 0.3 engineer ongoing ≈ $135k/year maintenance.</p>
-<p>Three-year comparison (hypothetical): Buy ≈ $4.54M fees + $0.2M integration. Build ≈ $0.115M + 3 × ($0.52M run + $0.135M maintenance) ≈ $2.08M. Build wins on cost at this volume by ~$2.6M — but only if quality parity holds and the 10-week estimate is honest. Break-even volume: buy premium per summary is $0.06 − $0.012 = $0.048; the <em>fixed</em> build burden is infra $216k/year + maintenance $135k/year + build amortised over 3 years (~$38k/year) ≈ $389k/year (token cost is variable, already in the $0.048), so break-even ≈ 8.1M summaries/year ≈ 0.68M/month. Below that, buy; above, build. We are at 2.1M/month, roughly 3× break-even.</p>
+<p>Hypothetical volume: 40,000 seats × 60% weekly active × 4 summaries/day × 22 days ≈ 2.1M summaries/month. Buy: 2.1M × \(0.06 =\)126k/month, $1.51M/year, before your integration and support. Build on hosted LLM: tokens per summary ~3,000 in / 300 out; at hypothetical blended $0.012 per summary plus $18k/month infra and observability, run cost ≈ $43k/month. Build cost: 2 engineers × 10 weeks fully loaded ≈ $115k, plus 0.3 engineer ongoing ≈ $135k/year maintenance.</p>
+<p>Three-year comparison (hypothetical): Buy ≈ \(4.54M fees +\)0.2M integration. Build ≈ \(0.115M + 3 × (\)0.52M run + \(0.135M maintenance) ≈\)2.08M. Build wins on cost at this volume by ~$2.6M — but only if quality parity holds and the 10-week estimate is honest. Break-even volume: buy premium per summary is $0.06 − \(0.012 =\)0.048; the <em>fixed</em> build burden is infra \(216k/year + maintenance\)135k/year + build amortised over 3 years (~\(38k/year) ≈\)389k/year (token cost is variable, already in the $0.048), so break-even ≈ 8.1M summaries/year ≈ 0.68M/month. Below that, buy; above, build. We are at 2.1M/month, roughly 3× break-even.</p>
 <p>Recommendation: <strong>build the thin owned layer, rent the model.</strong> Own ingestion, PII redaction, citation anchoring, prompt/eval set (500 labelled threads), and UX; call a hosted LLM behind an abstraction so the model is swappable. This is "build" where differentiation and data control live, "buy" where commodity compute lives. Ship MVP in 6 weeks by cutting scope: email threads first (cleaner than call transcripts), summaries on demand rather than auto-generated for every account (cuts volume ~40% and cost with it).</p>
 <p>Quality gate before launch: factual-error rate under 2% of claims on the eval set, citation precision above 95%, rep acceptance (kept without major edit) above 70% in beta. Contract protections if any vendor component remains: no-training clause, EU region pinning, 90-day price-change notice, deletion certificates.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>[CRM thread] --&gt; [Owned layer: redact PII + anchor citations]
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="38" text-anchor="middle">[CRM thread]</text>
+<line class="dg-arrow" x1="406" y1="34" x2="454" y2="34" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="14" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="38" text-anchor="middle">[Owned layer: redact PII + anchor citations]</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">[Hosted LLM via abstraction] &lt;-- swappable model</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="206" text-anchor="middle">[Summary + citations]</text>
+<line class="dg-arrow" x1="406" y1="202" x2="454" y2="202" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="182" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="206" text-anchor="middle">[Rep accepts / edits]</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">[Eval set: factual errors, citation precision]</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="374" text-anchor="middle">[Volume vs break-even] --below</text>
+<line class="dg-arrow" x1="406" y1="370" x2="454" y2="370" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="350" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="374" text-anchor="middle">[Reversal trigger: buy]</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>[CRM thread] --&gt; [Owned layer: redact PII + anchor citations]
                          |
                          v
                  [Hosted LLM via abstraction] &lt;-- swappable model
@@ -117,7 +146,7 @@
                          |
         [Eval set: factual errors, citation precision]
                          |
-        [Volume vs break-even] --below--&gt; [Reversal trigger: buy]</code></pre>
+        [Volume vs break-even] --below--&gt; [Reversal trigger: buy]</code></pre></details></figure>
 <h2 id="two-alternates-and-when-each-wins">Two alternates, and when each wins</h2>
 <ul>
 <li><strong>Pure buy, launch in 3 weeks.</strong> Wins if a competitor launch makes this quarter existential, or volume is under ~0.7M/month; loses on margin and roadmap control, and citations/residency may be roadmap promises.</li>
@@ -142,12 +171,26 @@
 <p><strong>Usage triples after launch.</strong> Good problem: incremental summarisation and small-model routing cut unit cost ~60%; renegotiate or accelerate build.</p>
 <h2 id="rollout-and-decision-timeline">Rollout and decision timeline</h2>
 <p>Weeks 1–2: instrument current manual summarisation time with 30 beta reps, build the 500-thread eval set with sales ops labelling factual errors and missed risks, and implement redaction plus citation anchoring — the unglamorous layers that decide trust. Weeks 3–5: email-thread summaries on demand for two sales teams, weekly quality review of 100 sampled summaries, and a kill-switch if factual errors exceed 3% in any week. Week 6 decision: expand if acceptance with minor edits exceeds 70% and cost per accepted summary stays under a hypothetical $0.05; if quality passes but adoption lags, the problem is placement inside the account page, not the model. Sensitivity: the build case depends on volume staying above roughly 0.7M summaries a month and maintenance staying near 0.3 engineer; if either breaks — volume halves or the owned layer needs a full-time team — rerun break-even and be willing to buy. Procurement keeps the vendor quote warm as leverage and fallback, with data terms already negotiated so switching is a decision, not a project.</p>
+<h2 id="deep-dive-sensitivity-failure-drills-and-operating-plan">Deep dive — sensitivity, failure drills and operating plan</h2>
+<h3 id="sensitivity-three-ways-the-build-case-breaks">Sensitivity: three ways the build case breaks</h3>
+<p>Monthly build cost at 2.1M summaries is token spend plus fixed burden: \(2.1\text{M} \times 0.012 = \text{USD }25{,}200\) tokens, plus USD 18,000 infra, USD 11,250 maintenance (USD 135,000 yearly) and USD 3,194 build amortisation (USD 115,000 over 36 months), totalling about USD 57,600 against USD 126,000 for the vendor. Break-even volume is</p>
+<div class="math-display">\[V^{*} = \frac{18{,}000 + 11{,}250 + 3{,}194}{0.06 - 0.012} = \frac{32{,}444}{0.048} \approx 676{,}000 \text{ summaries/month}\]</div>
+<p>Scenario one, volume: on-demand generation cutting volume 40% gives 1.26M summaries; buy costs USD 75,600, build costs \(1.26\text{M} \times 0.012 + 32{,}444 \approx \text{USD }47{,}600\), so build still wins. At 500,000 summaries, buy is USD 30,000 versus build at USD 38,400 — buy wins, as the formula predicts. Scenario two, vendor price: at USD 0.03 per summary the vendor bill is USD 63,000, barely above build; the flip price is \(57{,}600/2.1\text{M} \approx \text{USD }0.027\) per summary, so any quote under roughly 2.7 cents reverses the decision on cost and speed then argues for buying. Scenario three, token inflation: if longer threads double unit token cost to USD 0.024, build rises to \(50{,}400 + 32{,}444 \approx \text{USD }82{,}800\), still cheaper; token cost would need to reach \((126{,}000 - 32{,}444)/2.1\text{M} \approx \text{USD }0.045\) per summary — nearly quadruple — before buy wins at current volume. Even doubling maintenance to 0.6 engineer only lifts build to about USD 68,900. The fragile assumption is therefore volume, not engineering overrun: a summary nobody requests is the one input that flips the answer.</p>
+<h3 id="failure-drill-the-summary-invents-a-discount">Failure drill: the summary invents a discount</h3>
+<p>Pre-mortem: a rep pastes a summary stating the customer agreed to a 20% discount; the thread only discussed 20% as a hypothetical. The customer forwards it back during renewal and Procurement asks why an AI commitment exists in writing. Detection: sampled factual-error rate above 2% of claims in the weekly 100-summary review, citation precision below 95%, rep major-edit rate above 30%, or any single error involving price, dates or contractual terms reported through the in-product flag. That last trigger is severity-one regardless of averages. Containment: disable auto-insert into customer-facing fields while keeping internal drafts, pin the previous prompt and model version, and search logs for summaries containing discount or commitment language sent externally in the last 30 days so account owners can correct them before customers do. Rollback means reverting the model route behind the abstraction layer — the reason the abstraction exists — and re-running the 500-thread eval set; generative summaries return only when factual errors are back under 2% and price/commitment errors are zero across two consecutive weekly samples.</p>
+<h3 id="30-60-90-day-operating-plan">30-60-90 day operating plan</h3>
+<p>Days 0-30, owner AI PM with Sales Ops: build the 500-thread labelled eval set, ship redaction and citation anchoring, and instrument cost per accepted summary. Gate: citation precision at least 95% in shadow mode and EU region pinning verified by Security. Days 31-60, owner ML Engineer with CRM Platform lead: email-thread summaries on demand for two sales teams, weekly review of 100 sampled summaries, small-model routing for short threads. Gate: factual errors under 2%, rep acceptance above 70%, p95 latency under 8 seconds, volume tracked against the 676,000 monthly break-even line. Days 61-90, owner AI PM with Procurement: decide expansion to call transcripts, renegotiate the warm vendor quote using real volume, and publish the reversal trigger. Gate: if trailing volume falls below break-even for two consecutive months, or the vendor quotes under USD 0.027 per summary with no-training and residency terms, the plan flips to buy while keeping the owned eval and citation layer.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>Amazon Bedrock documentation: https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html</li>
+<li>EU General Data Protection Regulation: https://eur-lex.europa.eu/eli/reg/2016/679/oj</li>
+</ul>
 <h2 id="rubric-100">Rubric (/100)</h2>
 <p>Volume and 3-year economics 25 · break-even/sensitivity 20 · owned-vs-commodity layering 20 · quality gates and data terms 20 · rollout and reversal trigger 15.</p>
 <h2 id="60-90-second-closing">60–90 second closing</h2>
 <p>"At a hypothetical 2.1 million summaries a month, buying costs about $1.5 million a year in fees; building on a hosted model costs roughly $650k a year all-in after a $115k build, with break-even near 0.7 million summaries a month. So I would build the layer we must own — redaction, citations, evals, UX — and rent the model behind an abstraction, launching email-thread summaries on demand within six weeks. Launch gates: under 2% factual errors, 95% citation precision, 70% rep acceptance. If volume falls below break-even or the vendor halves price, the same maths flips me to buy, and owning the eval set keeps that switch cheap."</p></article><nav class='pager'><a href='0001-the-support-agent-that-deflects-40-and-angers-everyone.html'>&larr; The support agent that deflects 40% — and angers everyone</a><a class='next' href='0003-design-an-ai-writing-assistant-people-keep-using.html'>Design an AI writing assistant people keep using &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt-objective-and-constraints'>Prompt, objective and constraints</a><a class='toc-2' href='#clarifying-questions'>Clarifying questions</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution'>Model solution</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#two-alternates-and-when-each-wins'>Two alternates, and when each wins</a><a class='toc-2' href='#metrics-and-guardrails'>Metrics and guardrails</a><a class='toc-2' href='#scaling-and-deployment-aws-gcp-azure'>Scaling and deployment — AWS / GCP / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-ups-with-answers'>Follow-ups, with answers</a><a class='toc-2' href='#rollout-and-decision-timeline'>Rollout and decision timeline</a><a class='toc-2' href='#rubric-100'>Rubric (/100)</a><a class='toc-2' href='#60-90-second-closing'>60–90 second closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt-objective-and-constraints'>Prompt, objective and constraints</a><a class='toc-2' href='#clarifying-questions'>Clarifying questions</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution'>Model solution</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#two-alternates-and-when-each-wins'>Two alternates, and when each wins</a><a class='toc-2' href='#metrics-and-guardrails'>Metrics and guardrails</a><a class='toc-2' href='#scaling-and-deployment-aws-gcp-azure'>Scaling and deployment — AWS / GCP / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-ups-with-answers'>Follow-ups, with answers</a><a class='toc-2' href='#rollout-and-decision-timeline'>Rollout and decision timeline</a><a class='toc-2' href='#deep-dive-sensitivity-failure-drills-and-operating-plan'>Deep dive — sensitivity, failure drills and operating plan</a><a class='toc-3' href='#sensitivity-three-ways-the-build-case-breaks'>Sensitivity: three ways the build case breaks</a><a class='toc-3' href='#failure-drill-the-summary-invents-a-discount'>Failure drill: the summary invents a discount</a><a class='toc-3' href='#30-60-90-day-operating-plan'>30-60-90 day operating plan</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#rubric-100'>Rubric (/100)</a><a class='toc-2' href='#60-90-second-closing'>60–90 second closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

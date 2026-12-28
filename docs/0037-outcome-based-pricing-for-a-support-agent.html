@@ -4,6 +4,9 @@
 <title>Outcome-based pricing for a support agent · AI PM Case Studies</title>
 <meta name="description" content="AI product management case studies with detailed model solutions, alternates, follow-ups, traps and rubrics. Company numbers are hypothetical teaching data.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -82,7 +85,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="outcome-based-pricing-for-a-support-agent">Outcome-based pricing for a support agent</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; AI PM Cases &rsaquo; <span>Outcome-based pricing for a support agent</span></nav><div class='page-meta'>AI PM Cases · 1,751 words · ~9 min read</div><article><h1 id="outcome-based-pricing-for-a-support-agent">Outcome-based pricing for a support agent</h1>
 <h2 id="prompt-objective-and-constraints">Prompt, objective and constraints</h2>
 <p>You sell an AI support agent to mid-market SaaS companies. Prospects resist per-seat pricing ('your agent replaces seats') and per-conversation pricing ('you profit when our product breaks'). Sales proposes charging per resolved ticket. You own pricing design. Objective: align price with customer value while keeping revenue predictable and the metric ungameable — by either side. Constraints: resolution is partly outside your control, customers' ticket mixes differ wildly, and finance needs forecastable ARR. Figures are hypothetical.</p>
 <h2 id="clarifying-questions-and-the-assumption-i-would-state">Clarifying questions — and the assumption I would state</h2>
@@ -98,13 +101,39 @@
 </ol>
 <h2 id="model-solution">Model solution</h2>
 <p>Define resolution contractually: ticket closed by agent action or answer, no customer reopen within 7 days, no human agent touch, and CSAT not negative where surveyed. Each clause blocks a gaming path — closing fast and hoping, deflecting to a help article, or resolving angrily. Publish a per-ticket audit log the customer can sample; disputes get credited automatically below a threshold rather than argued.</p>
-<p>Price against avoided cost. Hypothetical customer: 20,000 tickets/month, fully loaded human cost $14 per ticket, agent resolves 45% = 9,000 tickets. At $5 per resolution, customer pays $45,000 versus $126,000 human cost for those tickets — a clear win — while your delivery cost at $0.85 per attempted conversation across 20,000 attempts is $17,000, leaving healthy margin. But mix matters: password resets and complex billing disputes cannot share one price, or you will cherry-pick easy intents and the customer will route hard ones to you. Tier by intent complexity agreed at onboarding: $2 simple, $5 standard, $11 complex, with the tier mix re-baselined quarterly from actuals.</p>
+<p>Price against avoided cost. Hypothetical customer: 20,000 tickets/month, fully loaded human cost $14 per ticket, agent resolves 45% = 9,000 tickets. At $5 per resolution, customer pays $45,000 versus $126,000 human cost for those tickets — a clear win — while your delivery cost at $0.85 per attempted conversation across 20,000 attempts is $17,000, leaving healthy margin. But mix matters: password resets and complex billing disputes cannot share one price, or you will cherry-pick easy intents and the customer will route hard ones to you. Tier by intent complexity agreed at onboarding: \(2 simple,\)5 standard, $11 complex, with the tier mix re-baselined quarterly from actuals.</p>
 <p>Predictability: add a platform fee (hypothetical $4,000/month) covering integration and minimums, plus a monthly cap at, say, 130% of forecast so an outage-driven ticket flood does not produce a shocking invoice — and a floor at 70% so your revenue survives their quiet month. Cap and floor convert outcome pricing from a gamble into a band both finance teams can model. Expansion then comes from resolution-rate improvement you can prove: if tuning lifts resolution from 45% to 52%, revenue grows because value grew, which is the story sales wants to tell.</p>
 <p>Shadow-bill for one quarter: invoice on the old model, report the outcome model alongside, reconcile discrepancies with the customer weekly. Most pricing disputes are definition disputes discovered too late; shadow billing surfaces them while they are cheap.</p>
 <h2 id="sensitivity-what-would-change-the-decision">Sensitivity — what would change the decision</h2>
-<p>Sensitivity check: if resolution rate plateaus at 30% rather than 45%, outcome revenue per customer falls by a third while delivery cost barely moves, so the platform fee and floor carry the model. If human ticket cost is $6 rather than $14 — offshore or heavily templated support — willingness to pay per resolution compresses and tier prices must fall or the segment is wrong. Validate both numbers per prospect during discovery; pricing designed on the average customer fails at both tails of the mix.</p>
+<p>Sensitivity check: if resolution rate plateaus at 30% rather than 45%, outcome revenue per customer falls by a third while delivery cost barely moves, so the platform fee and floor carry the model. If human ticket cost is \(6 rather than\)14 — offshore or heavily templated support — willingness to pay per resolution compresses and tier prices must fall or the segment is wrong. Validate both numbers per prospect during discovery; pricing designed on the average customer fails at both tails of the mix.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>[Customer tickets] --&gt; [Agent attempts resolution]
+<figure class="diagram"><svg viewBox="0 0 860 488" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="38" text-anchor="middle">[Customer tickets]</text>
+<line class="dg-arrow" x1="406" y1="34" x2="454" y2="34" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="14" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="38" text-anchor="middle">[Agent attempts resolution]</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">[Auditable resolution definition:</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">resolved + no reopen in window]</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">[Tiered price: simple / standard / complex]</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">[Platform fee + cap/floor band]</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="458" text-anchor="middle">[Shadow billing pilot]</text>
+<line class="dg-arrow" x1="406" y1="454" x2="454" y2="454" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="434" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="458" text-anchor="middle">[Contract on outcomes]</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>[Customer tickets] --&gt; [Agent attempts resolution]
                               |
                     [Auditable resolution definition:
                      resolved + no reopen in window]
@@ -113,7 +142,7 @@
                               |
                     [Platform fee + cap/floor band]
                               |
-                    [Shadow billing pilot] --&gt; [Contract on outcomes]</code></pre>
+                    [Shadow billing pilot] --&gt; [Contract on outcomes]</code></pre></details></figure>
 <h2 id="two-alternates-when-each-wins">Two alternates — when each wins</h2>
 <p><strong>Per-conversation pricing with resolution SLA.</strong> Wins on simplicity and forecastability; loses the alignment story and invites 'you profit from our failures'. Choose for customers whose finance teams refuse variability. <strong>Hybrid: platform fee plus outcome tiers (my recommendation).</strong> Wins on alignment with bounded variance; loses on contract complexity and needs audit tooling. Pure outcome with no floor wins only when landing a flagship logo whose reference value exceeds revenue risk.</p>
 <h2 id="scaling-and-deployment-aws-google-cloud-azure">Scaling and deployment — AWS / Google Cloud / Azure</h2>
@@ -129,6 +158,21 @@
 <p><strong>Customer routes only hard tickets to the agent, keeping easy ones for humans. Fair?</strong> That is their right; tiered pricing and quarterly re-baselining handle it, and resolution rate by tier keeps the value story honest.</p>
 <p><strong>Resolution rate drops because the customer's product shipped a bug. Who pays?</strong> The floor protects you partially; beyond that, a shared-fate clause pausing outcome fees for declared incidents builds the trust that renewals need.</p>
 <p><strong>How do you prevent your own team gaming resolution?</strong> Reopen window, CSAT clause, customer audit rights and internal incentives tied to retained revenue, not raw resolution count.</p>
+<h2 id="deep-dive-sensitivity-failure-drills-and-operating-plan">Deep dive — sensitivity, failure drills and operating plan</h2>
+<h3 id="sensitivity-where-the-band-breaks">Sensitivity: where the band breaks</h3>
+<p>Take the blended standard price as the test case: \(N=20{,}000\) tickets monthly, resolution rate \(r\), price \(p=\text{USD }5\), platform fee \(F=\text{USD }4{,}000\), and attempt cost \(c=\text{USD }0.85\). Monthly vendor gross profit before overheads is</p>
+<div class="math-display">\[\Pi = F + prN - cN = 4{,}000 + 100{,}000r - 17{,}000.\]</div>
+<p>At the modelled \(r=45\%\), revenue is USD 49,000 and gross profit USD 32,000, a \(65.3\%\) margin. At \(r=30\%\), revenue falls to USD 34,000 and profit to USD 17,000; at \(r=20\%\), profit is only USD 7,000. Break-even is \(r^*=(17{,}000-4{,}000)/100{,}000=13\%\), so the hybrid survives weak resolution provided attempt cost stays near USD 0.85. That proviso matters: if longer contexts and tool calls double \(c\) to USD 1.70, delivery cost becomes USD 34,000 and \(r^*\) rises to \((34{,}000-4{,}000)/100{,}000=30\%\). The recommendation then flips for any customer resolving below 30%: raise the platform fee, move that account to per-conversation pricing, or exclude expensive intents until automation improves.</p>
+<p>The customer's flip point is different. Their avoided cost is \(rN \times h\), where \(h\) is human cost per ticket. At \(r=45\%\) and \(h=\text{USD }14\), avoided cost is USD 126,000 against a USD 49,000 invoice. Break-even human cost is \(h^*=49{,}000/9{,}000=\text{USD }5.44\). With offshore support at \(h=\text{USD }6\), avoided cost is only USD 54,000, leaving USD 5,000 before their integration effort; a modest CSAT dip erases the case. Tier mix creates a third sensitivity: shifting 1,000 resolutions from standard (USD 5) to complex (USD 11) adds USD 6,000 revenue, but if those tickets need three attempts each, extra delivery cost is \(2{,}000 \times \text{USD }0.85=\text{USD }1{,}700\), still profitable; shifting them to simple (USD 2) instead removes USD 3,000. Quarterly re-baselining therefore protects margin only if intent classification accuracy is audited, not merely reported. The cap and floor also need stress-testing together: on a USD 45,000 outcome forecast, the 70% floor guarantees USD 31,500 and the 130% cap limits outcome fees to USD 58,500, so finance can model a USD 27,000 band rather than an open-ended exposure in either direction.</p>
+<h3 id="failure-drill-the-outage-invoice">Failure drill: the outage invoice</h3>
+<p>Pre-mortem: the customer's release breaks checkout, ticket volume triples for nine days, the agent confidently closes password and order-status tickets, but reopens spike on day eight, just outside a naive reporting view. Detection thresholds: reopen rate above \(8\%\) of claimed resolutions in any rolling seven days, dispute rate above \(2\%\), negative CSAT above \(5\%\) of surveyed resolutions, or resolution rate moving more than 10 percentage points week on week. Any two triggers freeze outcome invoicing at the pre-incident forecast, switch the account to shadow billing, and page the Pricing PM and Customer Success lead. Containment is contractual and technical: declare the incident window, apply the 130% cap, credit disputed resolutions automatically, and suppress agent auto-close for incident-linked intents. Rollback means reverting that account to platform-fee-only billing until reopen rate stays below \(5\%\) for fourteen consecutive days and a sampled audit of 200 tickets agrees with the meter on at least \(98\%\) of cases.</p>
+<h3 id="30-60-90-day-operating-plan">30-60-90 day operating plan</h3>
+<p>Days 1-30, Pricing PM with RevOps and Finance: freeze the resolution definition, instrument reopen, human-touch and CSAT joins, and shadow-bill three design partners; gate is meter-to-CRM agreement above \(98\%\) on sampled tickets. Days 31-60, Data Engineering and Support Operations: launch tier classification, per-account attempt-cost attribution and anomaly alerts; gate is classification precision above \(90\%\) per tier and no account with negative gross margin unexplained. Days 61-90, Customer Success and Sales Engineering: convert partners whose \(r\) exceeds \(30\%\) and whose \(h^*\) headroom is at least twofold, publish dispute-credit reports, and set quarterly re-baselining; gate is forecast error within \(\pm 15\%\) and dispute rate below \(2\%\). Accounts failing either economic gate stay hybrid-lite rather than forcing outcome pricing.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>NIST AI Risk Management Framework: https://www.nist.gov/itl/ai-risk-management-framework</li>
+<li>AWS Well-Architected Framework: https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html</li>
+</ul>
 <h2 id="scoring-rubric">Scoring rubric</h2>
 <div class='table-wrap'><table><thead><tr><th>Criterion</th><th>Strong evidence</th></tr></thead><tbody>
 <tr><td>Resolution definition</td><td>Auditable composite with reopen window and no-human-touch clause</td></tr>
@@ -139,7 +183,7 @@
 <h2 id="60-90-second-closing">60–90 second closing</h2>
 <p>Outcome pricing works only if 'outcome' survives audit. I would define resolution with a reopen window and no human touch, tier price by ticket complexity, and bound the whole thing with a platform fee, floor and cap so neither finance team is gambling. On hypothetical numbers the customer pays $45,000 for work that cost $126,000, and we earn margin that grows when resolution improves. Shadow-bill a quarter first, publish the audit log, and let the definition earn trust before the contract depends on it.</p></article><nav class='pager'><a href='0036-build-an-ai-platform-or-ship-point-solutions.html'>&larr; Build an AI platform or ship point solutions?</a><a class='next' href='0038-red-teaming-as-a-launch-gate.html'>Red-teaming as a launch gate &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt-objective-and-constraints'>Prompt, objective and constraints</a><a class='toc-2' href='#clarifying-questions-and-the-assumption-i-would-state'>Clarifying questions — and the assumption I would state</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution'>Model solution</a><a class='toc-2' href='#sensitivity-what-would-change-the-decision'>Sensitivity — what would change the decision</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#two-alternates-when-each-wins'>Two alternates — when each wins</a><a class='toc-2' href='#scaling-and-deployment-aws-google-cloud-azure'>Scaling and deployment — AWS / Google Cloud / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-ups-with-model-answers'>Follow-ups with model answers</a><a class='toc-2' href='#scoring-rubric'>Scoring rubric</a><a class='toc-2' href='#60-90-second-closing'>60–90 second closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt-objective-and-constraints'>Prompt, objective and constraints</a><a class='toc-2' href='#clarifying-questions-and-the-assumption-i-would-state'>Clarifying questions — and the assumption I would state</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution'>Model solution</a><a class='toc-2' href='#sensitivity-what-would-change-the-decision'>Sensitivity — what would change the decision</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#two-alternates-when-each-wins'>Two alternates — when each wins</a><a class='toc-2' href='#scaling-and-deployment-aws-google-cloud-azure'>Scaling and deployment — AWS / Google Cloud / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-ups-with-model-answers'>Follow-ups with model answers</a><a class='toc-2' href='#deep-dive-sensitivity-failure-drills-and-operating-plan'>Deep dive — sensitivity, failure drills and operating plan</a><a class='toc-3' href='#sensitivity-where-the-band-breaks'>Sensitivity: where the band breaks</a><a class='toc-3' href='#failure-drill-the-outage-invoice'>Failure drill: the outage invoice</a><a class='toc-3' href='#30-60-90-day-operating-plan'>30-60-90 day operating plan</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#scoring-rubric'>Scoring rubric</a><a class='toc-2' href='#60-90-second-closing'>60–90 second closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

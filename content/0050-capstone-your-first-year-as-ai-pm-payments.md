@@ -74,6 +74,33 @@ At 10× transaction volume, feature freshness for fraud signals and inference la
 
 **A wedge misses its target. Kill or persevere?** Pre-committed criteria decide: if deflection or time saving is under half target after two improvement cycles, kill it publicly and reallocate — credibility compounds.
 
+## Deep dive — sensitivity, failure drills and operating plan
+
+### Sensitivity analysis on the two wedges
+
+Wedge B's headline saving rests on three multipliers: $140{,}000$ monthly contacts, $38\%$ status questions, $45\%$ deflection at USD 6.80 per contact. The addressable pool is $140{,}000 \times 0.38 = 53{,}200$ contacts, so monthly saving as a function of deflection $d$ is:
+
+$$
+S(d) = 53{,}200 \times d \times 6.80 \approx 361{,}760\,d \text{ USD per month}
+$$
+
+At $d = 20\%$ that is about USD 72,400 a month; at the case's $d = 45\%$, about USD 162,800; at $d = 60\%$, about USD 217,100. If the loaded programme cost (pod, platform share, model-risk overhead) is assumed at USD 90,000 a month for sensitivity purposes, break-even deflection is $d^* = 90{,}000 / 361{,}760 \approx 24.9\%$. Below roughly $25\%$ sustained deflection with CSAT held, Wedge B alone does not fund the programme and the CFO conversation must lean on Wedge A; above $45\%$, support alone carries year one. Note deflection bought by frustrating users into abandoning contact would inflate $d$ while destroying trust, which is why the CSAT guardrail is a veto, not a footnote.
+
+Wedge A is linear in minutes saved: $9{,}000$ cases monthly, from $35$ to $8$ minutes, returns $9{,}000 \times 27 / 60 = 4{,}050$ analyst-hours. If the copilot only reaches $20$ minutes, the return falls to $9{,}000 \times 15/60 = 2{,}250$ hours; at an assumed loaded USD 35 per analyst-hour that is the difference between about USD 141,800 and USD 78,800 a month. The wedge-order flip is also computable: fraud losses of USD 18 million a year mean each $1\%$ reduction is worth USD 180,000 a year, so a fraud intervention must cut losses by $1{,}953{,}000 / 18{,}000{,}000 \approx 10.9\%$ to match Wedge B's annualised saving at target deflection — a high bar that justifies starting with analyst tooling rather than autonomous fraud decisions, unless the $2.1\%$ false-positive rate is costing more in churn than the fraud itself, which the day-30 baseline must price explicitly.
+
+### Failure drill: the confident wrong payout date
+
+Pre-mortem: the support assistant, asked where a payout is, synthesises a plausible arrival date from stale help content instead of citing a live status; screenshots circulate and merchants plan cash flow around fiction. Detection: sampled answer audits showing uncited or mis-cited status claims above $0.5\%$ of status answers, CSAT on deflected contacts dropping more than $3$ points against the human-handled baseline, and repeat-contact rate within $72$ hours rising above its pre-launch level. Containment: a kill switch reverts status questions to human handoff and approved static content within the hour, the offending content source is frozen, and affected merchants identified from interaction logs receive a correction. Rollback covers prompt, retrieval index and model version as one pinned bundle, because rolling back only the model while leaving the stale index recreates the failure. The analyst copilot has its parallel drill — a summary that omits an exculpatory transaction — caught by the accuracy audit against analyst judgement, with the same freeze-and-revert path owned by Fraud Operations.
+
+### 30-60-90 day operating plan
+
+Days 1–30 (AI PM with Fraud Operations and Support Operations leads): shadow analysts and agents, publish the pain baseline in money and the selection criteria, and agree read-only scope with Model Risk. Gate: baseline signed by Finance and Risk; no solution announced before it exists. Days 31–60 (ML engineer and data engineer, AI PM owning evals): build golden eval sets for both wedges, interaction logging and PII handling, and pilot the analyst copilot with a named analyst cohort. Gate: evidence-assembly time trending from $35$ toward $8$ minutes with audited summary accuracy at or above analyst agreement thresholds; support assistant in shadow mode only. Days 61–90 (AI PM with Support Operations and the CFO sponsor): launch cited support answers to a limited segment, report deflection, CSAT and repeat-contact rate weekly against baseline, and run the first kill-list review. Gate: deflection path consistent with at least the $25\%$ break-even trajectory, CSAT within $3$ points of baseline, zero uncited status answers in audit samples; miss any leg and expansion pauses, however good the demo looks.
+
+### Sources
+
+- NIST, AI Risk Management Framework: https://www.nist.gov/itl/ai-risk-management-framework
+- European Union, Regulation (EU) 2024/1689 (AI Act): https://eur-lex.europa.eu/eli/reg/2024/1689/oj
+
 ## Scoring rubric
 
 | Criterion | Strong evidence |

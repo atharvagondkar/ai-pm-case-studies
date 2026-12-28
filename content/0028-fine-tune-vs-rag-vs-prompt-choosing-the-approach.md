@@ -81,6 +81,30 @@ Week 1: failure taxonomy from 300 sampled errors, eval set sliced by failure typ
 
 Data governance can veto an approach before quality is considered: fine-tuning on customer data may breach contracts or residency rules, RAG indexes inherit document permissions that must be enforced at retrieval, and prompt context may leak data to a provider without appropriate terms. Check consent, retention, and no-training clauses for each option during selection, not after the architecture is chosen. The best technical approach that legal cannot approve is not an approach.
 
+## Deep dive — sensitivity, failure drills and operating plan
+
+### Sensitivity: slice arithmetic and the fine-tune break-even
+
+The 300 sampled failures split into $165$ knowledge, $75$ format, $36$ reasoning and $24$ refusal cases. Expected failures removed per 300 depend on fix rates within each slice: if prompting with structured outputs fixes $80\%$ of format failures, that is $60$ cases; if RAG fixes $70\%$ of knowledge failures, that is about $116$ cases; together about $176$ of $300$, a $58.5\%$ failure reduction, leaving reasoning and refusal largely untouched — which is why no single approach "wins". Retrieval quality is the swing variable: at $50\%$ knowledge-fix rate RAG removes about $83$ cases, at $90\%$ about $149$, a spread larger than the entire format slice, so chunking, hybrid search and reranking deserve budget before any training run. Fine-tuning economics flip on volume and retraining cadence. Annualised cost is roughly
+
+$$
+C_{\text{ft}} = 25{,}000 + 4R
+$$
+
+in USD, for quarterly retraining cost $R$; at an assumed USD $6{,}000$ per retrain, $C_{\text{ft}} \approx \text{USD }49{,}000$ a year. At $1$M requests a month ($12$M a year), a tuned smaller model must save at least $49{,}000/12{,}000{,}000 \approx \text{USD }0.0041$ per request to break even; saving only USD $0.002$ returns USD $24{,}000$ and loses money. At $5$M requests a month the threshold falls to about USD $0.0008$ per request and fine-tuning a stable slice becomes attractive. Knowledge churn flips it back: if weekly-changing facts force monthly retraining, $C_{\text{ft}} = 25{,}000 + 12 \times 6{,}000 = \text{USD }97{,}000$, doubling the required saving — exactly why facts belong in RAG, whose USD $0.003$ per request (USD $3{,}000$ a month at current volume) buys freshness by re-indexing. Latency is the other constraint: RAG adding $200$-$600$ ms against a hypothetical $900$ ms base and $1{,}500$ ms p95 budget leaves the top of that range with zero headroom, so retrieval must be budgeted like a model call, not treated as free.
+
+### Failure drill: confident citations to a document nobody may see
+
+Pre-mortem: the RAG index inherits a permissions bug, and answers begin citing a restricted document — correctly retrieved, correctly quoted, and a data leak. A quieter variant: a superseded policy stays indexed, so answers cite last quarter's rule with perfect formatting. Detection thresholds: any ACL test case returning a document the test user cannot open (zero tolerance, blocks release); citation-correctness on the frozen eval below $95\%$; retrieval recall on the knowledge slice dropping more than $5$ points week over week; freshness lag for changed documents exceeding $24$ hours; answers citing documents older than their supersession date above $1\%$ of sampled responses. Containment: disable the affected index version and fall back to the previous snapshot, purge answer caches, revert to prompt-only behaviour for the affected surface if no clean index exists, and notify Data Governance with the list of exposed documents and querying users. Fine-tuned models get the symmetric drill: if a tuned model memorises training examples, it is withdrawn rather than patched, because unlearning cannot be verified. Re-release requires the ACL test suite green and citation correctness back above threshold on the frozen set.
+
+### 30-60-90 day operating plan
+
+**Days 1-30 (AI PM owns taxonomy; Eval Lead owns the frozen set):** classify 300 fresh failures, ship prompt and structured-output fixes for the format slice, instrument cost and latency per successful outcome. Gate: format validity measurably up on its slice, no regression elsewhere, p95 inside budget. **Days 31-60 (Search/RAG Engineering leads; Data Governance approves sources):** governed-document RAG with chunking, hybrid retrieval, reranking, citations, freshness pipeline and ACL enforcement at retrieval time. Gate: knowledge-slice accuracy up with retrieval recall reported separately, citation correctness at or above $95\%$, freshness lag under $24$ hours. **Days 61-90 (AI PM and ML Lead jointly; Finance checks unit economics):** fine-tune decision on evidence — only a stable, high-volume behaviour slice whose per-request saving clears the break-even above, with retraining cadence budgeted. Gate: monthly error sampling refreshes the taxonomy; if knowledge failures persist, retrieval is fixed before generation is blamed; if format failures persist at volume, the fine-tune case is re-run with real numbers.
+
+### Sources
+- Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks: https://arxiv.org/abs/2005.11401
+- Amazon Bedrock documentation: https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html
+
 ## Rubric (/100)
 Failure taxonomy diagnosis 30 · approach matching 30 · cost/latency/maintenance 20 · sequencing with eval gates 20.
 

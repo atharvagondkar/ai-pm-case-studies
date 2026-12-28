@@ -4,6 +4,9 @@
 <title>FDPM: pilot success metrics and eval gates the customer signs · AI PM Case Studies</title>
 <meta name="description" content="AI product management case studies with detailed model solutions, alternates, follow-ups, traps and rubrics. Company numbers are hypothetical teaching data.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -82,7 +85,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="fdpm-pilot-success-metrics-and-eval-gates-the-customer-signs">FDPM: pilot success metrics and eval gates the customer signs</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Forward Deployed PM &rsaquo; <span>FDPM: pilot success metrics and eval gates the customer signs</span></nav><div class='page-meta'>Forward Deployed PM · 1,801 words · ~9 min read</div><article><h1 id="fdpm-pilot-success-metrics-and-eval-gates-the-customer-signs">FDPM: pilot success metrics and eval gates the customer signs</h1>
 <h2 id="prompt-objective-and-constraints">Prompt, objective and constraints</h2>
 <p>Your pilot at an insurance customer processes claims documents. The customer will expand to production if it 'works'; nobody has defined works. Their operations VP cares about cycle time, their risk lead about extraction errors, finance about cost per claim. You own the pilot agreement. Objective: metrics and eval gates all three sign before the pilot starts, so the expansion decision is evidence, not negotiation. Constraints: six-week pilot, 3,000 historical claims available, production data access pending security review. Figures are hypothetical.</p>
 <h2 id="clarifying-questions-and-the-assumption-i-would-state">Clarifying questions — and the assumption I would state</h2>
@@ -104,7 +107,33 @@
 <p>Sensitivity check: if claim mix shifts seasonally — storm claims, holiday travel — a six-week pilot may not represent production, so the agreement should name mix assumptions and a re-baseline trigger. If adjuster acceptance is high but cycle time barely moves, the bottleneck sits elsewhere in their workflow and expansion value must be re-argued honestly. Gates protect against self-deception only if the conditions behind them are stated alongside the numbers.</p>
 <p>One more protection: name the data-freeze date for eval labels and the exact model/prompt version scored. Pilots quietly improved mid-flight produce results nobody can reproduce in production, and the customer's risk team will ask. Version discipline during the pilot is what makes the signed gates evidence rather than theatre, and it costs nothing beyond refusing silent tweaks.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>[Stakeholder concerns] --&gt; [Metric + baseline + method + owner each]
+<figure class="diagram"><svg viewBox="0 0 860 572" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="38" text-anchor="middle">[Stakeholder concerns]</text>
+<line class="dg-arrow" x1="406" y1="34" x2="454" y2="34" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="14" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="38" text-anchor="middle">[Metric + baseline + method + owner each]</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">[Eval set: historical claims, adjudicated labels,</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">20% held out untouched]</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">[Gates sized by sample-size maths:</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">cycle time | critical errors | cost | acceptance]</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">[One-page scorecard SIGNED before pilot starts]</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="542" text-anchor="middle">[Score once, against the signed gates]</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>[Stakeholder concerns] --&gt; [Metric + baseline + method + owner each]
                                         |
                     [Eval set: historical claims, adjudicated labels,
                      20% held out untouched]
@@ -114,7 +143,7 @@
                                         |
                     [One-page scorecard SIGNED before pilot starts]
                                         |
-                    [Score once, against the signed gates]</code></pre>
+                    [Score once, against the signed gates]</code></pre></details></figure>
 <h2 id="two-alternates-when-each-wins">Two alternates — when each wins</h2>
 <p><strong>Customer satisfaction as the sole criterion.</strong> Wins on simplicity; loses when the VP loves it and Risk vetoes on unmeasured errors. Choose only for low-stakes internal tools. <strong>Vendor-standard benchmark suite.</strong> Wins on comparability across customers; loses relevance to this customer's claim mix. Use as a supplement, never the gate.</p>
 <h2 id="scaling-and-deployment-aws-google-cloud-azure">Scaling and deployment — AWS / Google Cloud / Azure</h2>
@@ -130,6 +159,20 @@
 <p><strong>Adjusters love it, error gate misses narrowly. Expansion?</strong> By the signed agreement: scoped extension on the error cause, production only for claim types meeting gates. Waiving guardrails under enthusiasm is how incidents get scheduled.</p>
 <p><strong>Historical claims prove easier than live ones. Adjustment?</strong> Report shadow vs assisted results separately, refresh eval set with live-sampled claims, and re-baseline gates transparently if mix shifted.</p>
 <p><strong>Finance wants cost per claim including their staff time. Include?</strong> Yes — all-in cost is the honest number; define inclusions in the scorecard so both sides compute identically.</p>
+<h2 id="deep-dive-sensitivity-failure-drills-and-operating-plan">Deep dive — sensitivity, failure drills and operating plan</h2>
+<h3 id="sensitivity-analysis-on-the-signed-gates">Sensitivity analysis on the signed gates</h3>
+<p>The four gates interact, and acceptance is the hinge. Cycle time must fall from a \(26\)-hour baseline to at most \(8\) hours, cost from USD 11 to at most USD 4.20 per claim, critical-field errors to at most \(0.5\%\) against a \(0.8\%\) human baseline, with adjuster acceptance at least \(80\%\). Treat assisted cycle time illustratively as a mean: accepted summaries flow in \(8\) hours, rejected ones fall back to the \(26\)-hour manual path, so blended time at acceptance \(a\) is:</p>
+<div class="math-display">\[T(a) = 8a + 26(1-a) = 26 - 18a\]</div>
+<p>At \(a = 80\%\), \(T = 11.6\) hours; at \(a = 60\%\), \(T = 15.2\) hours; holding blended time at or below \(12\) hours requires \(a \geq 14/18 \approx 77.8\%\) — which is why the \(80\%\) acceptance gate is load-bearing rather than cosmetic, and why the scorecard should state whether the \(8\)-hour gate is a median on assisted claims or a blended figure, since the two diverge exactly when acceptance disappoints. Cost sensitivity is linear and forgiving: saving per claim is \(11 - c\), so at the gate \(c = 4.20\) the saving is USD 6.80, or USD 20,400 across the \(3{,}000\) pilot claims; if all-in cost drifts to USD 7.00, saving falls to USD 4.00 per claim but the case survives until \(c = 11\), the true break-even. Error-rate sensitivity is the unforgiving one. On \(3{,}000\) claims, \(9\) critical errors is \(0.3\%\) (pass), \(15\) is exactly \(0.5\%\) (borderline), and \(24\) is \(0.8\%\) (human parity, gate failed). The standard error at \(p = 0.5\%\) is \(\sqrt{0.005 \times 0.995 / 3{,}000} \approx 0.13\) percentage points, so an observed \(0.5\%\) is consistent with a true rate near \(0.75\%\) — close to the human baseline the risk lead wants beaten. The untouched \(600\)-claim holdout is weaker still: zero errors there bounds the true rate only around \(3/600 = 0.5\%\) by the rule of three. The recommendation flips accordingly: a borderline error result should trigger the pre-agreed scoped extension with a larger adjudicated sample, not a production signature argued from a point estimate.</p>
+<h3 id="failure-drill-storm-season-mix-shift">Failure drill: storm-season mix shift</h3>
+<p>Pre-mortem: a storm surge floods the pilot with water-damage claims whose scanned documents are far messier than the historical mix; extraction errors on amounts climb while headline cycle time still looks fine, and adjusters quietly stop trusting summaries. Detection: critical-error rate above \(0.5\%\) on a rolling \(600\) adjudicated claims, acceptance below \(70\%\) for two consecutive weeks, cost per claim above USD 5.50 as retries multiply, and claim-mix monitoring showing any stratum's share moving more than \(10\) percentage points from the eval-set composition. Containment: route the affected claim types back to manual processing, freeze model and prompt versions (no silent mid-pilot fixes), and notify the operations VP, risk lead and finance owner the same day with the stratified numbers. Rollback is to shadow mode for those strata while a refreshed eval set is adjudicated from live claims; production expansion proceeds, if at all, only for claim types still meeting every gate. Because outcomes were pre-agreed, this is executing the contract, not renegotiating it under pressure.</p>
+<h3 id="30-60-90-day-operating-plan">30-60-90 day operating plan</h3>
+<p>Days 1–30 (forward-deployed PM with operations VP, risk lead and finance owner): agree the one-page scorecard with baselines, methods and owners; build the stratified \(3{,}000\)-claim eval set with two-adjuster adjudication and a sealed \(20\%\) holdout; run shadow mode. Gate: all three stakeholders sign before any output is used; shadow error and cycle-time results reported against gates without tuning on the holdout. Days 31–60 (pod engineers with senior adjusters): assisted mode with edits logged, weekly scorecard reviews, no metric redefinitions without written amendment. Gate: acceptance tracking to \(80\%\), blended cycle time consistent with the \(T(a)\) arithmetic, error rate inside \(0.5\%\) on accumulating adjudicated samples. Days 61–90 (forward-deployed PM with the three signatories): final scoring including the untouched holdout, then execute the pre-agreed outcome — production for passing claim types, scoped extension for a missed guardrail, or stop with a joint findings document. Gate: the decision cites the signed numbers, including confidence limits on the error rate, so expansion is evidence the customer's own risk lead can defend internally.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>NIST, Artificial Intelligence Risk Management Framework: Generative AI Profile: https://doi.org/10.6028/NIST.AI.600-1</li>
+<li>OpenAI, getting started with OpenAI Evals: https://developers.openai.com/cookbook/examples/evaluation/getting_started_with_openai_evals</li>
+</ul>
 <h2 id="scoring-rubric">Scoring rubric</h2>
 <div class='table-wrap'><table><thead><tr><th>Criterion</th><th>Strong evidence</th></tr></thead><tbody>
 <tr><td>Scorecard</td><td>Primary metric plus veto guardrails, each with method and owner</td></tr>
@@ -140,7 +183,7 @@
 <h2 id="60-90-second-closing">60–90 second closing</h2>
 <p>A pilot without signed gates is a demo with a longer runtime. I would put cycle time, critical error rate, all-in cost and adjuster acceptance on one page, each with a baseline, a measurement method and an owner, and size the eval set so the error claims actually mean something. Shadow first, then assisted, with weekly reviews and no mid-pilot redefinitions. Gates met means production; guardrail missed means a scoped fix; primary missed means we stop. All three stakeholders sign because the scorecard protects everyone — including us.</p></article><nav class='pager'><a href='0051-fdpm-embedded-discovery-pick-the-first-use-case-that-earns-trust.html'>&larr; FDPM: embedded discovery — pick the first use case that earns trust</a><a class='next' href='0053-fdpm-the-bespoke-request-that-could-break-the-platform.html'>FDPM: the bespoke request that could break the platform &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt-objective-and-constraints'>Prompt, objective and constraints</a><a class='toc-2' href='#clarifying-questions-and-the-assumption-i-would-state'>Clarifying questions — and the assumption I would state</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution'>Model solution</a><a class='toc-2' href='#sensitivity-what-would-change-the-decision'>Sensitivity — what would change the decision</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#two-alternates-when-each-wins'>Two alternates — when each wins</a><a class='toc-2' href='#scaling-and-deployment-aws-google-cloud-azure'>Scaling and deployment — AWS / Google Cloud / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-ups-with-model-answers'>Follow-ups with model answers</a><a class='toc-2' href='#scoring-rubric'>Scoring rubric</a><a class='toc-2' href='#60-90-second-closing'>60–90 second closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt-objective-and-constraints'>Prompt, objective and constraints</a><a class='toc-2' href='#clarifying-questions-and-the-assumption-i-would-state'>Clarifying questions — and the assumption I would state</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution'>Model solution</a><a class='toc-2' href='#sensitivity-what-would-change-the-decision'>Sensitivity — what would change the decision</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#two-alternates-when-each-wins'>Two alternates — when each wins</a><a class='toc-2' href='#scaling-and-deployment-aws-google-cloud-azure'>Scaling and deployment — AWS / Google Cloud / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-ups-with-model-answers'>Follow-ups with model answers</a><a class='toc-2' href='#deep-dive-sensitivity-failure-drills-and-operating-plan'>Deep dive — sensitivity, failure drills and operating plan</a><a class='toc-3' href='#sensitivity-analysis-on-the-signed-gates'>Sensitivity analysis on the signed gates</a><a class='toc-3' href='#failure-drill-storm-season-mix-shift'>Failure drill: storm-season mix shift</a><a class='toc-3' href='#30-60-90-day-operating-plan'>30-60-90 day operating plan</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#scoring-rubric'>Scoring rubric</a><a class='toc-2' href='#60-90-second-closing'>60–90 second closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

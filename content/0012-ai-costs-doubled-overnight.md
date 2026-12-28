@@ -88,6 +88,30 @@ Use native cost tooling plus your own metering: AWS Cost Explorer + Bedrock logs
 ## Rollout and decision timeline
 Week 1: attribution report from request-level logs tagged by feature, tenant, model, and tokens; if tagging gaps exist, that instrumentation is the first fix, because unattributed cost cannot be governed. Week 2: routing fix and retry/idempotency fix ship behind eval checks — these are pure waste with no quality debate. Weeks 3–4: context discipline with quality eval on long-conversation slices, caching with conservative thresholds, per-tenant limits with customer notice where needed. Leadership update at week 4: new run-rate, cost per successful outcome versus baseline, remaining waste, and forecast under growth scenarios. Sensitivity: if volume growth is actually 60% rather than 30%, the bill target rises but unit-cost conclusion stands; if context cuts hurt quality on the long tail, tier context by task value instead of uniform caps. Monthly cost review becomes a standing ritual with feature owners, not a finance ambush.
 
+## Deep dive — sensitivity, failure drills and operating plan
+
+### Sensitivity: growth, waste and the price of two quality points
+
+The bill rose from USD 80,000 to USD 165,000, an increase of USD 85,000, of which USD 24,000 is volume growth and about USD 61,000 is waste. Cost per successful outcome rose from USD 0.41 to USD 0.72, a $\frac{0.72-0.41}{0.41}\approx75.6\%$ deterioration while success rate was flat, which is the number that proves waste rather than growth. The cut plan saves roughly USD 65,000, landing near USD 100,000 with 30% more users; unit cost relative to baseline is then $\frac{100{,}000/1.30}{80{,}000}\approx0.962$, about 4% below the original, so leadership's demand for a flat USD 80,000 would require unit cost $\frac{80{,}000/1.30}{80{,}000}\approx0.769$ of baseline, a 23% unit cut beyond removing waste, which is where quality or growth must give. Scenario two changes growth: if volume actually rose 60% rather than 30%, the growth-justified bill is $80{,}000\times1.60=\text{USD }128{,}000$ before waste, and a USD 100,000 landing would imply deep unit savings that should prompt suspicion about quality. Scenario three weakens context discipline: if capping history recovers only half the assumed USD 25,000, savings fall to about USD 52,500 and the bill lands near USD 112,500, still defensible if long-conversation quality holds, but the forecast must say so. The small-model trade-off can be priced directly. Routing classification back saves USD 18,000 a month; if the small model is 2 points worse, extra errors are $0.02\times N$ for $N$ classifications, and break-even error cost is:
+
+$$
+c^{*}=\frac{18{,}000}{0.02N}
+$$
+
+At $N=1{,}000{,}000$ classifications, $c^{*}=\text{USD }0.90$ per extra error; if a misclassification costs more than that in rework, route low-confidence cases to the large model and keep only part of the saving. Caching and output caps, USD 6,000 plus USD 4,000, are the most fragile savings because hit rates and answer lengths drift with traffic mix.
+
+### Failure drill: the loop returns through a new surface
+
+Pre-mortem: per-tenant limits stop the original automation loop, but a customer's new integration retries through a second API key, context caps quietly truncate enterprise conversations, and a semantic cache serves a stale support answer after a policy change. Detection is per-tenant and per-feature cost dashboards, tokens per request distribution, model-mix percentage, retry rate, cache hit rate with stale-answer reports, and budget alerts at 50%, 80% and 100% of forecast. Thresholds are any tenant exceeding twice its seven-day median daily cost, retry rate above 2% of billed calls, input tokens per request up 20% week on week, or enterprise success rate falling while cost per outcome improves, which signals quality being bought down. Containment rate-limits the tenant with customer notice and a bulk-tier offer, disables semantic cache for policy-sensitive topics, restores larger context for contracted enterprise tiers, and freezes prompt changes until attribution is clean. Rollback is selective: routing and retry fixes stay, because they are pure waste, while context and cache changes revert per feature if evals or enterprise success rates breach guardrails. The incident review must add the new surface to metering before limits are relaxed.
+
+### 30-60-90 day operating plan
+
+Days 0-30, owner Product Manager with Platform and FinOps: tag every request by tenant, feature, model and tokens, publish the growth-versus-waste attribution, and ship routing plus retry and idempotency fixes behind eval checks, targeting the USD 18,000 and USD 12,000 waste lines first. Days 31-60, owner ML Engineering with Enterprise Customer Success: roll out context discipline, caching and output caps feature by feature, gating each on quality evals, latency p95 and enterprise success rate, with per-tenant limits communicated before enforcement. Days 61-90, owner FinOps with feature owners: run the first monthly model-mix and cost-per-outcome review, set budget alerts at 50%, 80% and 100%, and require a cost estimate for every prompt or context change in launch reviews. Success at day 90 is a run-rate near USD 100,000 at 30% higher volume, cost per successful outcome at or below USD 0.41, and no enterprise quality regression.
+
+### Sources
+- AWS Well-Architected Framework: https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html
+- Google Cloud Architecture Framework: https://cloud.google.com/architecture/framework
+
 ## Rubric (/100)
 Cost decomposition 30 · waste vs growth separation 20 · sequenced cuts with evals 25 · governance/unit metrics 15 · stakeholder communication 10.
 

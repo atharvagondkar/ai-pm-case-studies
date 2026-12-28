@@ -74,6 +74,30 @@ At 10× seats, token cost dominates: cache thread summaries, summarise increment
 ## Rollout and decision timeline
 Weeks 1–2: instrument current manual summarisation time with 30 beta reps, build the 500-thread eval set with sales ops labelling factual errors and missed risks, and implement redaction plus citation anchoring — the unglamorous layers that decide trust. Weeks 3–5: email-thread summaries on demand for two sales teams, weekly quality review of 100 sampled summaries, and a kill-switch if factual errors exceed 3% in any week. Week 6 decision: expand if acceptance with minor edits exceeds 70% and cost per accepted summary stays under a hypothetical $0.05; if quality passes but adoption lags, the problem is placement inside the account page, not the model. Sensitivity: the build case depends on volume staying above roughly 0.7M summaries a month and maintenance staying near 0.3 engineer; if either breaks — volume halves or the owned layer needs a full-time team — rerun break-even and be willing to buy. Procurement keeps the vendor quote warm as leverage and fallback, with data terms already negotiated so switching is a decision, not a project.
 
+## Deep dive — sensitivity, failure drills and operating plan
+
+### Sensitivity: three ways the build case breaks
+
+Monthly build cost at 2.1M summaries is token spend plus fixed burden: $2.1\text{M} \times 0.012 = \text{USD }25{,}200$ tokens, plus USD 18,000 infra, USD 11,250 maintenance (USD 135,000 yearly) and USD 3,194 build amortisation (USD 115,000 over 36 months), totalling about USD 57,600 against USD 126,000 for the vendor. Break-even volume is
+
+$$
+V^{*} = \frac{18{,}000 + 11{,}250 + 3{,}194}{0.06 - 0.012} = \frac{32{,}444}{0.048} \approx 676{,}000 \text{ summaries/month}
+$$
+
+Scenario one, volume: on-demand generation cutting volume 40% gives 1.26M summaries; buy costs USD 75,600, build costs $1.26\text{M} \times 0.012 + 32{,}444 \approx \text{USD }47{,}600$, so build still wins. At 500,000 summaries, buy is USD 30,000 versus build at USD 38,400 — buy wins, as the formula predicts. Scenario two, vendor price: at USD 0.03 per summary the vendor bill is USD 63,000, barely above build; the flip price is $57{,}600/2.1\text{M} \approx \text{USD }0.027$ per summary, so any quote under roughly 2.7 cents reverses the decision on cost and speed then argues for buying. Scenario three, token inflation: if longer threads double unit token cost to USD 0.024, build rises to $50{,}400 + 32{,}444 \approx \text{USD }82{,}800$, still cheaper; token cost would need to reach $(126{,}000 - 32{,}444)/2.1\text{M} \approx \text{USD }0.045$ per summary — nearly quadruple — before buy wins at current volume. Even doubling maintenance to 0.6 engineer only lifts build to about USD 68,900. The fragile assumption is therefore volume, not engineering overrun: a summary nobody requests is the one input that flips the answer.
+
+### Failure drill: the summary invents a discount
+
+Pre-mortem: a rep pastes a summary stating the customer agreed to a 20% discount; the thread only discussed 20% as a hypothetical. The customer forwards it back during renewal and Procurement asks why an AI commitment exists in writing. Detection: sampled factual-error rate above 2% of claims in the weekly 100-summary review, citation precision below 95%, rep major-edit rate above 30%, or any single error involving price, dates or contractual terms reported through the in-product flag. That last trigger is severity-one regardless of averages. Containment: disable auto-insert into customer-facing fields while keeping internal drafts, pin the previous prompt and model version, and search logs for summaries containing discount or commitment language sent externally in the last 30 days so account owners can correct them before customers do. Rollback means reverting the model route behind the abstraction layer — the reason the abstraction exists — and re-running the 500-thread eval set; generative summaries return only when factual errors are back under 2% and price/commitment errors are zero across two consecutive weekly samples.
+
+### 30-60-90 day operating plan
+
+Days 0-30, owner AI PM with Sales Ops: build the 500-thread labelled eval set, ship redaction and citation anchoring, and instrument cost per accepted summary. Gate: citation precision at least 95% in shadow mode and EU region pinning verified by Security. Days 31-60, owner ML Engineer with CRM Platform lead: email-thread summaries on demand for two sales teams, weekly review of 100 sampled summaries, small-model routing for short threads. Gate: factual errors under 2%, rep acceptance above 70%, p95 latency under 8 seconds, volume tracked against the 676,000 monthly break-even line. Days 61-90, owner AI PM with Procurement: decide expansion to call transcripts, renegotiate the warm vendor quote using real volume, and publish the reversal trigger. Gate: if trailing volume falls below break-even for two consecutive months, or the vendor quotes under USD 0.027 per summary with no-training and residency terms, the plan flips to buy while keeping the owned eval and citation layer.
+
+### Sources
+- Amazon Bedrock documentation: https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html
+- EU General Data Protection Regulation: https://eur-lex.europa.eu/eli/reg/2016/679/oj
+
 ## Rubric (/100)
 Volume and 3-year economics 25 · break-even/sensitivity 20 · owned-vs-commodity layering 20 · quality gates and data terms 20 · rollout and reversal trigger 15.
 

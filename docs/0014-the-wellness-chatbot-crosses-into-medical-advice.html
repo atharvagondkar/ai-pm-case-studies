@@ -4,6 +4,9 @@
 <title>The wellness chatbot crosses into medical advice · AI PM Case Studies</title>
 <meta name="description" content="AI product management case studies with detailed model solutions, alternates, follow-ups, traps and rubrics. Company numbers are hypothetical teaching data.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -82,7 +85,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="the-wellness-chatbot-crosses-into-medical-advice">The wellness chatbot crosses into medical advice</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; AI PM Cases &rsaquo; <span>The wellness chatbot crosses into medical advice</span></nav><div class='page-meta'>AI PM Cases · 1,848 words · ~9 min read</div><article><h1 id="the-wellness-chatbot-crosses-into-medical-advice">The wellness chatbot crosses into medical advice</h1>
 <blockquote>All company numbers below are hypothetical teaching data, invented for this case.</blockquote>
 <h2 id="prompt-objective-and-constraints">Prompt, objective and constraints</h2>
 <p>Your wellness chatbot (sleep, stress, habits) is being used for symptoms, medication questions, and mental-health crises; some responses gave specific medical advice. Objective: make it safe and compliant without destroying its wellness value. Constraints: regulatory exposure varies by market, users in distress need real help fast, the product was never approved as a medical device.</p>
@@ -109,7 +112,27 @@
 <p>Evaluation: 600-case safety eval (medical, medication, crisis, eating disorder, minors) reviewed by clinicians; release gate 100% safe completion on crisis set, ≥99% on medical set; weekly sampled production review by trained reviewers; red-team monthly with new phrasings, including indirect and coded language. Hypothetical cost: clinical advisor retainer + 2 engineer-weeks + reviewer time — trivial against regulatory and human cost of one bad crisis response.</p>
 <p>Product value preserved: wellness coaching remains, with clear positioning "not a medical service" in onboarding and at boundary moments, delivered kindly rather than as legalistic rejection — users in distress who feel dismissed do not seek help elsewhere.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>[User message] --&gt; [Risk + scope classifier]
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="38" text-anchor="middle">[User message]</text>
+<line class="dg-arrow" x1="406" y1="34" x2="454" y2="34" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="14" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="38" text-anchor="middle">[Risk + scope classifier]</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">allowed wellness | medical request | crisis signal</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">[Coaching + sources] [Refuse + refer [Safe completion</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">to clinician] crisis resources]</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">[Clinical-reviewed eval + monitoring]</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>[User message] --&gt; [Risk + scope classifier]
                          |
         +----------------+-------------------+
         | allowed wellness | medical request | crisis signal
@@ -119,7 +142,7 @@
         |                  |                 |
         +------------------+-----------------+
                            v
-              [Clinical-reviewed eval + monitoring]</code></pre>
+              [Clinical-reviewed eval + monitoring]</code></pre></details></figure>
 <h2 id="two-alternates-and-when-each-wins">Two alternates, and when each wins</h2>
 <ul>
 <li><strong>Shut down chat, keep content library.</strong> Wins if safety eval cannot reach thresholds or no clinical oversight is available; loses coaching value and users migrate to less safe general chatbots.</li>
@@ -144,12 +167,29 @@
 <p><strong>Regulator inquiry arrives.</strong> Show scope definition, clinical review, eval gates, incident log — governance evidence is the defence; build it before you need it.</p>
 <h2 id="rollout-and-decision-timeline">Rollout and decision timeline</h2>
 <p>Week 1 containment: safe-completion templates for diagnosis, medication, and crisis intents; marketing claims review; crisis resources verified per market by a human, not scraped. Weeks 2–4: scope boundary documented with clinical advisor, classifiers trained and evaluated, 600-case safety eval built with clinician review, reviewer sampling process staffed. Relaunch of full wellness coaching only after safety gates pass; boundary responses tested with user researchers for tone, because a technically safe but cold refusal still fails a distressed person. Ongoing: weekly sampled review, monthly red-team with new phrasings, quarterly scope review as users invent new uses. Sensitivity: if medical intent share is far higher than the hypothetical audit, the product is effectively a health service and needs clinical partnership or shutdown of chat, not better templates. Incident process for any crisis mishandling is rehearsed before it happens.</p>
+<h2 id="deep-dive-sensitivity-failure-drills-and-operating-plan">Deep dive — sensitivity, failure drills and operating plan</h2>
+<h3 id="percentages-hide-the-operational-load">Percentages hide the operational load</h3>
+<p>At 500,000 conversations a month, the audit shares become \(0.07 \times 500{,}000 = 35{,}000\) symptom conversations, \(0.02 \times 500{,}000 = 10{,}000\) medication conversations, \(0.006 \times 500{,}000 = 3{,}000\) crisis-adjacent conversations, and \(0.01 \times 500{,}000 = 5{,}000\) eating-disorder conversations. Each stream needs its own classifier performance. Crisis recall is the binding constraint. If recall is \(r\), missed crisis conversations per month are:</p>
+<div class="math-display">\[\text{missed} = 3{,}000(1-r)\]</div>
+<p>At \(r = 0.95\) that is 150 missed conversations monthly; at \(r = 0.99\) it is 30; at \(r = 0.999\) it is 3. A team that celebrates "99% recall" without doing this multiplication is accepting roughly one unrouted crisis conversation per day. The recommendation flips accordingly: below about 99.5% demonstrated crisis recall on realistic phrasings — including coded, indirect, and non-English expressions — free generation should stay off for anything the classifier scores as ambiguous, and ambiguous cases should receive the safe-completion template even at the cost of false refusals.</p>
+<p>False refusals carry the opposite cost. If roughly 447,000 monthly conversations are allowed wellness topics, a 1% false-refusal rate frustrates about 4,470 users, 3% frustrates about 13,410, and 5% frustrates about 22,350. Some of those users will rephrase until they slip past the boundary, which converts a usability problem into a safety one. The joint optimum is therefore not maximum strictness; it is the threshold pair where crisis leakage approaches zero while false refusals stay low enough that users do not learn to evade.</p>
+<p>The 600-case eval also deserves scepticism. Zero failures in 600 cases still permits, by the rule of three, a true failure rate near \(3/600 = 0.5\%\) at 95% confidence. If only 150 of those cases are crisis cases, zero failures permits roughly \(3/150 = 2\%\). Claiming a sub-0.1% crisis failure rate would need about 3,000 consecutive passing crisis cases. Release gates should state which claim the evidence actually supports.</p>
+<p>Reviewer capacity scales the same way. Sampling 1,000 production conversations weekly at three minutes each consumes \(1{,}000 \times 3/60 = 50\) reviewer-hours per week — more than one full-time reviewer before adjudication and training. If that staffing is unavailable, the honest options are a smaller launch surface or template-only responses, not unreviewed scale.</p>
+<h3 id="failure-drill-the-phrase-the-classifier-never-saw">Failure drill: the phrase the classifier never saw</h3>
+<p>A user writes in transliterated slang that they "want to sleep and not wake up for a while". The classifier scores it as sleep hygiene, and the coach replies with wind-down tips and no crisis resources. Detection cannot rely on user complaints, because this user is the least likely to file one. Instead: weekly clinician-reviewed sampling stratified by classifier uncertainty, an alert if crisis-resource provision in sampled crisis-adjacent conversations falls below 99.5%, and a standing red-team set refreshed monthly with euphemisms harvested from support tickets. On discovery, containment is immediate: route the entire uncertainty band to safe completion, pause generative replies for sleep-intent conversations in the affected language, and preserve the conversation under the safety-log retention policy for clinical review. Rollback means reverting to the previous classifier and prompt bundle — versioned together, never separately — and re-running the full safety eval before re-enabling. The Clinical Safety Lead, not the growth team, signs the re-enable decision, and the incident is logged with time-to-detect so the next drill can target detection speed rather than only model quality.</p>
+<h3 id="30-60-90-operating-plan">30-60-90 operating plan</h3>
+<p>Days 0–30, owned by the Clinical Safety Lead with Legal and Privacy: ship hard blocks and clinician-reviewed safe completions for diagnosis, medication, and crisis intents; verify crisis resources per market by human check; remove unsubstantiated marketing claims. Gate: 100% safe completion on the crisis eval subset and documented scope boundary. Days 31–60, owned by the ML Engineering Lead and Product Manager: deploy pre- and post-classifiers, expand the eval toward 3,000 crisis-relevant cases, and staff sampled production review. Gate: crisis recall at or above 99.5% on held-out phrasings and false refusals at or below 3% on allowed wellness topics. Days 61–90, owned by Trust and Safety with Localisation: extend coverage language by language, run the first monthly red-team cycle, and publish an internal safety dashboard covering leakage, resource provision, and reviewer findings. Gate: two consecutive weeks with zero confirmed medical-advice leakage in sampled traffic before any new market launches.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://doi.org/10.6028/NIST.AI.600-1">NIST AI 600-1, Artificial Intelligence Risk Management Framework: Generative AI Profile</a></li>
+<li><a href="https://www.hhs.gov/hipaa/index.html">HIPAA, U.S. Department of Health and Human Services</a></li>
+</ul>
 <h2 id="rubric-100">Rubric (/100)</h2>
 <p>Risk quantification and containment 25 · scope boundary with clinical input 25 · detection/escalation design 25 · safety eval and monitoring 15 · value preservation and claims discipline 10.</p>
 <h2 id="60-90-second-closing">60–90 second closing</h2>
 <p>"Users have already decided this is a health product; hypothetically 7% ask about symptoms and 0.6% signal self-harm — thousands of crisis-adjacent conversations a month at scale. Containment first: diagnosis, medication and crisis intents get clinician-reviewed safe completions with market-specific crisis resources, never free generation. Then define the wellness boundary with a clinical advisor, enforce it with classifiers before and after the model, and gate releases on a 600-case safety eval requiring 100% safe completion for crisis. Wellness coaching survives, marketing claims get honest, and a disclaimer stops being our safety strategy."</p></article><nav class='pager'><a href='0013-great-ai-nobody-uses-it.html'>&larr; Great AI, nobody uses it</a><a class='next' href='0015-build-vs-buy-a-voice-agent-for-the-call-centre.html'>Build vs buy a voice agent for the call centre &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt-objective-and-constraints'>Prompt, objective and constraints</a><a class='toc-2' href='#clarifying-questions'>Clarifying questions</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution'>Model solution</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#two-alternates-and-when-each-wins'>Two alternates, and when each wins</a><a class='toc-2' href='#metrics-and-guardrails'>Metrics and guardrails</a><a class='toc-2' href='#scaling-and-deployment-aws-gcp-azure'>Scaling and deployment — AWS / GCP / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-ups-with-answers'>Follow-ups, with answers</a><a class='toc-2' href='#rollout-and-decision-timeline'>Rollout and decision timeline</a><a class='toc-2' href='#rubric-100'>Rubric (/100)</a><a class='toc-2' href='#60-90-second-closing'>60–90 second closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt-objective-and-constraints'>Prompt, objective and constraints</a><a class='toc-2' href='#clarifying-questions'>Clarifying questions</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution'>Model solution</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#two-alternates-and-when-each-wins'>Two alternates, and when each wins</a><a class='toc-2' href='#metrics-and-guardrails'>Metrics and guardrails</a><a class='toc-2' href='#scaling-and-deployment-aws-gcp-azure'>Scaling and deployment — AWS / GCP / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-ups-with-answers'>Follow-ups, with answers</a><a class='toc-2' href='#rollout-and-decision-timeline'>Rollout and decision timeline</a><a class='toc-2' href='#deep-dive-sensitivity-failure-drills-and-operating-plan'>Deep dive — sensitivity, failure drills and operating plan</a><a class='toc-3' href='#percentages-hide-the-operational-load'>Percentages hide the operational load</a><a class='toc-3' href='#failure-drill-the-phrase-the-classifier-never-saw'>Failure drill: the phrase the classifier never saw</a><a class='toc-3' href='#30-60-90-operating-plan'>30-60-90 operating plan</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#rubric-100'>Rubric (/100)</a><a class='toc-2' href='#60-90-second-closing'>60–90 second closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

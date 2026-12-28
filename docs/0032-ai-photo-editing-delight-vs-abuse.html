@@ -4,6 +4,9 @@
 <title>AI photo editing: delight vs abuse · AI PM Case Studies</title>
 <meta name="description" content="AI product management case studies with detailed model solutions, alternates, follow-ups, traps and rubrics. Company numbers are hypothetical teaching data.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -82,7 +85,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="ai-photo-editing-delight-vs-abuse">AI photo editing: delight vs abuse</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; AI PM Cases &rsaquo; <span>AI photo editing: delight vs abuse</span></nav><div class='page-meta'>AI PM Cases · 1,771 words · ~9 min read</div><article><h1 id="ai-photo-editing-delight-vs-abuse">AI photo editing: delight vs abuse</h1>
 <h2 id="prompt-objective-and-constraints">Prompt, objective and constraints</h2>
 <p>A photo app with 50 million monthly users wants one-tap generative editing: remove objects, extend backgrounds, restyle portraits. Growth forecasts a step-change in sharing; Trust &amp; Safety warns the same tools enable non-consensual intimate imagery, impersonation and synthetic evidence. You own the launch. Objective: ship editing people love while making the harmful uses hard, detectable and reversible. Constraints: edits must feel instant on mid-range phones, minors use the app, and several jurisdictions are tightening synthetic-media law. Figures are hypothetical.</p>
 <h2 id="clarifying-questions-and-the-assumption-i-would-state">Clarifying questions — and the assumption I would state</h2>
@@ -99,10 +102,36 @@
 <h2 id="model-solution">Model solution</h2>
 <p>Tier the feature set. Tier 1 (launch): object removal, background extend, colour/style on any photo. Tier 2 (gated): portrait retouching of the account holder, verified by a liveness-matched selfie. Tier 3 (not shipping): face-swap, undress-adjacent body edits, editing identifiable third parties. This is a product decision disguised as a policy one: most delight lives in Tier 1, most catastrophic harm in Tier 3.</p>
 <p>Screening happens at three points. Input: hash-matching against known CSAM databases (PhotoDNA-style) plus classifiers for nudity involving apparent minors — any hit blocks and routes to the legally required reporting path, no appeal to a growth metric. Prompt/instruction: block sexualised edits of real people and instructions targeting protected contexts (elections, emergencies) with a maintained policy list. Output: re-screen the generated image, because inpainting can create what the input did not contain; attach C2PA content credentials and an invisible watermark so downstream platforms can detect AI origin. Rate-limit by account age and behaviour: hypothetical new accounts get 5 generative edits a day, established accounts 100, and burst patterns trigger step-up verification — abuse at scale needs volume, so make volume expensive.</p>
-<p>Economics, hypothetical: 8 million users try editing monthly, 6 edits each = 48m generations. At $0.012 inference plus $0.004 screening/provenance per edit, monthly cost is 48m × $0.016 = $768k. If editing lifts 30-day retention by 1.2 percentage points among triers and a retained user is worth $3.50/month in ads/subscription, incremental value is 8m × 1.2% × $3.50 = $336k/month — less than cost. So either inference must fall (smaller model, on-device for Tier 1), editing must sit partly behind subscription, or retention lift must be proven larger. That arithmetic, not enthusiasm, sets the free quota: cap free edits where marginal cost meets marginal retention value, and sell headroom.</p>
+<p>Economics, hypothetical: 8 million users try editing monthly, 6 edits each = 48m generations. At \(0.012 inference plus\)0.004 screening/provenance per edit, monthly cost is 48m × \(0.016 =\)768k. If editing lifts 30-day retention by 1.2 percentage points among triers and a retained user is worth $3.50/month in ads/subscription, incremental value is 8m × 1.2% × $3.50 = $336k/month — less than cost. So either inference must fall (smaller model, on-device for Tier 1), editing must sit partly behind subscription, or retention lift must be proven larger. That arithmetic, not enthusiasm, sets the free quota: cap free edits where marginal cost meets marginal retention value, and sell headroom.</p>
 <p>Measurement pairs delight with harm on one dashboard: edit completion, share rate and 7-day return beside reports per 10,000 edited shares, confirmed-violation rate, median takedown time and watermark-detection rate on re-uploads. Expansion gates pre-commit: confirmed non-consensual imagery above a near-zero threshold pauses Tier 2 automatically.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>[Photo + edit request] --&gt; [Tier by harm potential]
+<figure class="diagram"><svg viewBox="0 0 860 572" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="38" text-anchor="middle">[Photo + edit request]</text>
+<line class="dg-arrow" x1="406" y1="34" x2="454" y2="34" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="14" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="38" text-anchor="middle">[Tier by harm potential]</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">[Input screening BEFORE generation]</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">pass | blocked</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">[Generate edit] [Refuse / safe alternative]</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">[Provenance manifest attached]</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">[Report rate + retention gate expansion]</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="542" text-anchor="middle">[Quota priced from inference + screening cost]</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>[Photo + edit request] --&gt; [Tier by harm potential]
                                         |
                     [Input screening BEFORE generation]
                               | pass            | blocked
@@ -113,7 +142,7 @@
                               |
                     [Report rate + retention gate expansion]
                               |
-                    [Quota priced from inference + screening cost]</code></pre>
+                    [Quota priced from inference + screening cost]</code></pre></details></figure>
 <h2 id="two-alternates-when-each-wins">Two alternates — when each wins</h2>
 <p><strong>On-device-only editing with a small model.</strong> Wins on privacy, latency and marginal cost, and nothing leaves the phone to screen; loses on quality, and you cannot update safety classifiers quickly or see abuse patterns. Best if Tier 1 quality is good enough. <strong>Server-side with heavy screening (my recommendation).</strong> Wins on model quality and central policy updates within hours; loses on cost and creates a data-protection burden for uploaded photos. Switch if inference cost per edit falls below roughly $0.003 or regulators require on-device processing for minors.</p>
 <h2 id="scaling-and-deployment-aws-google-cloud-azure">Scaling and deployment — AWS / Google Cloud / Azure</h2>
@@ -129,6 +158,24 @@
 <p><strong>A viral trend uses edits to mock a private individual. Response?</strong> Treat as a policy incident: detect the template/prompt pattern, block the specific transformation, expedite reports from the depicted person, and publish what changed. Speed matters more than perfect classification.</p>
 <p><strong>How do you protect minors specifically?</strong> Default private accounts, no portrait editing of apparent minors beyond basic filters, stricter rate limits, and no generative edits on photos flagged as containing minors. When age is uncertain, apply the stricter rule.</p>
 <p><strong>What would make you pull the feature?</strong> Confirmed CSAM generation, a bypass that produces non-consensual imagery at scale, or takedown times breaching our published commitment. Pre-commit these so the decision is execution, not debate.</p>
+<h2 id="deep-dive-sensitivity-failure-drills-and-operating-plan">Deep dive — sensitivity, failure drills and operating plan</h2>
+<h3 id="sensitivity-retention-must-nearly-triple-or-someone-must-pay">Sensitivity: retention must nearly triple, or someone must pay</h3>
+<p>The base case loses money: \(48\text{m edits} \times \text{USD }0.016 = \text{USD }768{,}000\) per month, against retention value of \(8\text{m} \times 1.2\% \times \text{USD }3.50 = \text{USD }336{,}000\). The break-even retention lift is therefore</p>
+<div class="math-display">\[\frac{768{,}000}{8{,}000{,}000 \times 3.50} \approx 2.74\%\]</div>
+<p>That is 2.74 percentage points, not 2.74% relative — more than double the forecast 1.2 points. Three scenarios show what could rescue it. First, if a smaller model halves unit cost to USD 0.008, monthly cost falls to USD 384,000 and break-even lift falls to \(384{,}000/28{,}000{,}000 \approx 1.37\) points, close enough that the forecast 1.2 points leaves only a USD 48,000 monthly gap that sharing-driven acquisition could plausibly close. Second, if a retained user is worth USD 8.00 rather than USD 3.50, retention value becomes \(8\text{m} \times 1.2\% \times \text{USD }8 = \text{USD }768{,}000\), exactly break-even at today's cost; the recommendation flips on monetisation quality, not on editing quality. Third, virality hurts before it helps: if edits per trier rise from 6 to 10, volume becomes 80m edits and cost USD 1.28m, pushing break-even lift to 4.57 points. A subscription changes the shape instead: at USD 5 per month, covering the USD 432,000 shortfall needs \(432{,}000/5 = 86{,}400\) subscribers, just \(86{,}400/8{,}000{,}000 \approx 1.08\%\) of triers. So I would cap free edits, sell headroom, and treat any proposal for unlimited free generation as a request to subsidise the heaviest users — who include abuse farms — at USD 0.016 per attempt.</p>
+<h3 id="failure-drill-a-bypass-becomes-a-viral-template">Failure drill: a bypass becomes a viral template</h3>
+<p>Pre-mortem: a prompt phrasing slips past instruction screening and produces sexualised edits of identifiable private individuals; screenshots circulate before reports arrive, and the watermark is cropped out. Leading detection matters more than report volume: blocked-attempt rate for portrait edits spiking to three times its seven-day baseline, a single prompt cluster exceeding 0.1% of daily generations, confirmed non-consensual imagery above a near-zero threshold of 5 cases in a day, reports above 2 per 10,000 edited shares, or median takedown time above 4 hours. Any two triggers page the Trust and Safety on-call. Containment is surgical before it is total: block the prompt cluster and its near-duplicates, disable Tier 2 portrait editing while leaving Tier 1 object removal running, hash confirmed abusive outputs so re-uploads are caught, and move depicted-person reports to an expedited queue with a 1-hour first-action target. Legal and Privacy decide evidence preservation and regulator notification; Support Operations gets a script that never asks victims to prove a negative. Rollback means reverting to the previous screening-model and policy-list version, then replaying the abusive prompts against the restored stack in a test environment to prove the bypass is closed before Tier 2 reopens. If replay still succeeds, Tier 2 stays off — delight metrics do not outvote that gate.</p>
+<h3 id="30-60-90-day-operating-plan">30-60-90 day operating plan</h3>
+<ul>
+<li><strong>Days 0–30 — Tier 1 only, instrumented.</strong> Owner: Trust and Safety Product Manager, with ML Safety Engineering. Ship object removal, background extension and styles behind quotas; baseline reports per 10,000 shares and blocked-attempt rates. Gate: median takedown under 4 hours in drills, watermark detection verified on re-uploads.</li>
+<li><strong>Days 31–60 — price the quota.</strong> Owner: Growth Product Manager, with Infrastructure Engineering. Test free-edit caps and a subscription tier; trial the smaller model for Tier 1. Gate: unit cost at or below USD 0.010 per edit, or subscriber conversion at or above 1.08% of triers.</li>
+<li><strong>Days 61–90 — gated Tier 2.</strong> Owner: Trust and Safety Lead, with Legal and Support Operations. Enable verified-self portrait edits for established accounts only. Gate to expand: confirmed-violation rate near zero, retention lift measured against the 2.74-point break-even, abuse-drill replay passed.</li>
+</ul>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://doi.org/10.6028/NIST.AI.600-1">NIST generative AI profile</a></li>
+<li><a href="https://eur-lex.europa.eu/eli/reg/2016/679/oj">GDPR regulation text</a></li>
+</ul>
 <h2 id="scoring-rubric">Scoring rubric</h2>
 <div class='table-wrap'><table><thead><tr><th>Criterion</th><th>Strong evidence</th></tr></thead><tbody>
 <tr><td>Harm tiering</td><td>Edits segmented by abuse potential with explicit not-shipping list</td></tr>
@@ -139,7 +186,7 @@
 <h2 id="60-90-second-closing">60–90 second closing</h2>
 <p>My launch is deliberately narrower than the demo: object removal, background extension and styles for everyone; portrait edits only of the verified account holder; no face-swap. Screening runs before and after generation, every output carries provenance, and volume limits make abuse farms uneconomic. The hypothetical maths says unlimited free editing loses money, so quotas and a subscription tier fund the safety stack. We expand only while report rates and takedown times stay inside pre-committed gates. Delight that depends on ignoring the worst use is not a feature; it is a liability with good engagement.</p></article><nav class='pager'><a href='0031-explainable-ai-credit-decisions.html'>&larr; Explainable AI credit decisions</a><a class='next' href='0033-your-llm-judge-is-biased-now-what.html'>Your LLM judge is biased. Now what? &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt-objective-and-constraints'>Prompt, objective and constraints</a><a class='toc-2' href='#clarifying-questions-and-the-assumption-i-would-state'>Clarifying questions — and the assumption I would state</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution'>Model solution</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#two-alternates-when-each-wins'>Two alternates — when each wins</a><a class='toc-2' href='#scaling-and-deployment-aws-google-cloud-azure'>Scaling and deployment — AWS / Google Cloud / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-ups-with-model-answers'>Follow-ups with model answers</a><a class='toc-2' href='#scoring-rubric'>Scoring rubric</a><a class='toc-2' href='#60-90-second-closing'>60–90 second closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt-objective-and-constraints'>Prompt, objective and constraints</a><a class='toc-2' href='#clarifying-questions-and-the-assumption-i-would-state'>Clarifying questions — and the assumption I would state</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution'>Model solution</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#two-alternates-when-each-wins'>Two alternates — when each wins</a><a class='toc-2' href='#scaling-and-deployment-aws-google-cloud-azure'>Scaling and deployment — AWS / Google Cloud / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-ups-with-model-answers'>Follow-ups with model answers</a><a class='toc-2' href='#deep-dive-sensitivity-failure-drills-and-operating-plan'>Deep dive — sensitivity, failure drills and operating plan</a><a class='toc-3' href='#sensitivity-retention-must-nearly-triple-or-someone-must-pay'>Sensitivity: retention must nearly triple, or someone must pay</a><a class='toc-3' href='#failure-drill-a-bypass-becomes-a-viral-template'>Failure drill: a bypass becomes a viral template</a><a class='toc-3' href='#30-60-90-day-operating-plan'>30-60-90 day operating plan</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#scoring-rubric'>Scoring rubric</a><a class='toc-2' href='#60-90-second-closing'>60–90 second closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

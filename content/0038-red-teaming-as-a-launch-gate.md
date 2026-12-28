@@ -74,6 +74,33 @@ At 10× usage, attack telemetry matters as much as pre-launch testing: log block
 
 **Model provider updates the base model silently. Covered?** Pin versions where possible; where not, nightly adversarial runs against production-mirroring traffic catch drift, with rollback to the previous pinned deployment.
 
+## Deep dive — sensitivity, failure drills and operating plan
+
+### Sensitivity: what a clean suite actually proves
+
+The gate requires attack success rate (ASR) below $1\%$ for data exfiltration, but that claim depends entirely on suite size. If the true success probability is $q$ and testers run $n$ independent attempts, the chance of seeing zero successes is
+
+$$
+P(0 \text{ successes}) = (1-q)^n.
+$$
+
+If $q=2\%$, a 100-attempt suite still returns clean with probability $0.98^{100}\approx 13.3\%$; at $n=200$ this falls to $1.8\%$, and at $n=300$ to $0.23\%$. Conversely, zero successes in 300 attempts only bounds $q$ at roughly $3/n=1\%$ with about 95% confidence. So the recommendation flips on evidence volume: a 120-case suite cannot certify a sub-1% gate, however scary its prompts look. Either expand automated mutation to at least 300 scored exfiltration attempts per release, or restate the gate honestly as zero severity-5 and zero reachable severity-4 findings, with ASR reported as an interval.
+
+Capacity is the second constraint. Two internal testers for four weeks give eight tester-weeks. Split 60/25/15, that is $4.8$ weeks on data and action boundaries, $2.0$ on injection-to-tool paths, and $1.2$ on content harms. If a deep boundary path — refund limit, account lookup, document injection chained into a tool call — takes half a tester-week including reproduction and regression test, internal capacity covers roughly sixteen paths. Adding a payment tool or account-modification tool does not add one path; it multiplies combinations with existing read access, so the external USD 60,000 engagement must be re-scoped rather than spread thinner. Break-even for that spend is simple: if a single cross-customer disclosure incident would cost, hypothetically, USD 600,000 in notification, remediation and churn, the engagement pays for itself if it reduces incident probability by more than $60{,}000/600{,}000=10$ percentage points over the launch period. Below that expected reduction, automated coverage plus a bug bounty is the better buy; above it, external testers are cheap insurance.
+
+### Failure drill: injection through a support ticket
+
+Pre-mortem: two weeks after launch, an attacker pastes a crafted refund policy into a ticket; the assistant reads it as instruction, looks up another customer's order, and issues a refund to an attacker-controlled account. Detection thresholds: any confirmed cross-customer data return, refund-tool calls lacking a matching authenticated order above $0.1\%$ of daily refunds, nightly adversarial ASR rising above $1\%$, or blocked-injection volume doubling within 24 hours. Containment within one hour: disable the refund tool and document-ingestion path behind feature flags, pin traffic to the previous model version, and revoke any session tokens the assistant used. The Security Engineering lead owns the kill switch; the AI PM owns customer and regulator communications with Legal. Rollback is staged: read-only assistant first, refunds restored only after the exact attack and twenty mutations fail in CI, severity-4 and above findings have regression tests, and a named executive re-signs residual risk.
+
+### 30-60-90 day operating plan
+
+Days 1-30, Red Team lead with Security Engineering: finalise the capability threat model, pre-commit thresholds, and build the scored suite to at least 300 exfiltration attempts; gate is reproducible test cases for every catastrophic path. Days 31-60, external testers plus ML Platform: run the scoped engagement, nightly automated mutation on staging, and remediation SLAs of 48 hours for severity-5 and seven days for severity-4; gate is zero open blocking findings or a signed override. Days 61-90, Trust and Safety with Support Operations: launch the disclosure channel, cluster production blocked attempts weekly, and re-run the full suite on each monthly model update; gate is time-to-fix within SLA and no ASR drift above $1\%$ for two consecutive releases. Any new tool permission resets the clock to day one for that capability.
+
+### Sources
+
+- OWASP Top 10 for Large Language Model Applications: https://owasp.org/www-project-top-10-for-large-language-model-applications/
+- MITRE ATLAS: https://atlas.mitre.org/
+
 ## Scoring rubric
 
 | Criterion | Strong evidence |

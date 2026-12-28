@@ -4,6 +4,9 @@
 <title>Should AI email drafts auto-send? · AI PM Case Studies</title>
 <meta name="description" content="AI product management case studies with detailed model solutions, alternates, follow-ups, traps and rubrics. Company numbers are hypothetical teaching data.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -82,7 +85,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="should-ai-email-drafts-auto-send">Should AI email drafts auto-send?</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; AI PM Cases &rsaquo; <span>Should AI email drafts auto-send?</span></nav><div class='page-meta'>AI PM Cases · 1,675 words · ~8 min read</div><article><h1 id="should-ai-email-drafts-auto-send">Should AI email drafts auto-send?</h1>
 <blockquote>All company numbers below are hypothetical teaching data, invented for this case.</blockquote>
 <h2 id="prompt-objective-and-constraints">Prompt, objective and constraints</h2>
 <p>Your product drafts email replies; users accept 68% with minor edits. Leadership asks: why not auto-send the confident ones and save even more time? Objective: decide an autonomy policy that captures time savings without a trust-destroying incident. Constraints: emails are irreversible and attributable to the user, some contain commitments (price, dates, legal), users vary from support agents to executives.</p>
@@ -103,7 +106,7 @@
 </ol>
 <h2 id="model-solution">Model solution</h2>
 <p>The key insight: acceptance rate measures drafts users <em>reviewed and fixed</em>; it says nothing about errors in drafts they would not have caught, and auto-send removes the reviewer who created that 68% statistic. Hypothetical audit of 1,000 accepted drafts: 4% contained a factual slip the user corrected, 1.5% a wrong commitment (date/price), 6% tone adjustments. Auto-sending that stream sends ~55 flawed emails per 1,000, including 15 false commitments.</p>
-<p>Time maths: review-and-approve takes ~20 seconds; auto-send saves that. At 30 drafts/day, saving is 10 minutes/day/user. Value at $40/hour loaded ≈ $6.70/day. Incident cost: one false price commitment can cost hundreds to thousands in concessions plus trust; if probability is 1.5% per email and average cost $300, expected cost is $4.50/email — $135/day at 30 emails. Auto-send for commitment-bearing mail is wildly negative. For low-stakes categories the maths flips.</p>
+<p>Time maths: review-and-approve takes ~20 seconds; auto-send saves that. At 30 drafts/day, saving is 10 minutes/day/user. Value at \(40/hour loaded ≈\)6.70/day. Incident cost: one false price commitment can cost hundreds to thousands in concessions plus trust; if probability is 1.5% per email and average cost $300, expected cost is $4.50/email — $135/day at 30 emails. Auto-send for commitment-bearing mail is wildly negative. For low-stakes categories the maths flips.</p>
 <p>Graduated autonomy policy:</p>
 <ul>
 <li><strong>Tier 0 — never auto-send:</strong> external commitments, pricing, legal, HR, apologies for failures, first contact with a new recipient.</li>
@@ -114,7 +117,30 @@
 <p>Earn autonomy per user-category: after 50 consecutive approvals with zero substantive edits in a Tier-2-eligible category, <em>offer</em> auto-send; any incident or substantive edit resets the counter. Show users a weekly digest of what was auto-sent; transparency sustains consent. Kill switch per category and global, effective immediately.</p>
 <p>Hypothetical outcome: 25% of volume qualifies for Tier 2, saving ~2.5 min/day/user with expected incident cost near zero; Tier 1 keeps the trust and most of the time saving (drafting was the slow part, not clicking send).</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>[AI email draft] --&gt; [Classify: stakes x reversibility x verifiability]
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="38" text-anchor="middle">[AI email draft]</text>
+<line class="dg-arrow" x1="406" y1="34" x2="454" y2="34" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="14" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="38" text-anchor="middle">[Classify: stakes x reversibility x verifiability]</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">low stakes | commitment-bearing | sensitive</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">[Auto-send, opt-in, [Human approve; [Human writes;</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">undo window] price/date flags] AI assists only]</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="374" text-anchor="middle">[Audit log + incident monitor]</text>
+<line class="dg-arrow" x1="406" y1="370" x2="454" y2="370" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="350" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="374" text-anchor="middle">[Revoke category instantly]</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>[AI email draft] --&gt; [Classify: stakes x reversibility x verifiability]
                               |
         +---------------------+----------------------+
         | low stakes          | commitment-bearing   | sensitive
@@ -124,7 +150,7 @@
         |                     |
         +----------+----------+
                    v
-        [Audit log + incident monitor] --&gt; [Revoke category instantly]</code></pre>
+        [Audit log + incident monitor] --&gt; [Revoke category instantly]</code></pre></details></figure>
 <h2 id="two-alternates-and-when-each-wins">Two alternates, and when each wins</h2>
 <ul>
 <li><strong>Auto-send everything above a confidence threshold.</strong> Wins only if confidence is calibrated per category and stakes are uniformly low (e.g. internal IT ticket replies); loses catastrophically on the first screenshot of a false commitment.</li>
@@ -149,12 +175,26 @@
 <p><strong>Exec sponsor wants it for their inbox.</strong> Their mail is highest stakes; propose chief-of-staff approve queue instead.</p>
 <h2 id="rollout-and-decision-timeline">Rollout and decision timeline</h2>
 <p>Phase 1 (weeks 1–3): category classification and commitment detection run in shadow on drafts, measuring detector precision/recall against human labels; no behaviour change yet. Phase 2: one-click approve becomes the polished default everywhere, with edit tracking by category to identify Tier-2 candidates from real data rather than opinions. Phase 3: invite opt-in users whose categories show fifty clean approvals; auto-send with undo and digest for meeting confirmations and acknowledgements only, capped at 5% of volume. Gate to expand categories: incident rate zero in pilot, undo rate under 2%, digest open rate above 40% proving users actually monitor. Sensitivity: if commitment detector recall is under 99% on labelled data, Tier 2 does not launch at all — the expected-value maths depends on that detector. Any incident pauses the category automatically and triggers user notification with the sent text; trust recovery is designed before it is needed.</p>
+<h2 id="deep-dive-sensitivity-failure-drills-and-operating-plan">Deep dive — sensitivity, failure drills and operating plan</h2>
+<h3 id="sensitivity-when-does-auto-send-flip">Sensitivity: when does auto-send flip?</h3>
+<p>The case values review at 20 seconds and USD 40 per loaded hour, so the gross saving from removing review is \(v=\frac{20}{3600}\times 40=\text{USD }0.222\) per email, or \(\text{USD }6.67\) across 30 drafts a day. Auto-send only wins when \(p \times c &lt; v\), where \(p\) is the flawed-send probability and \(c\) is the average incident cost. The break-even error rate is therefore:</p>
+<div class="math-display">\[p^{*}=\frac{v}{c}=\frac{0.222}{c}\]</div>
+<p>For commitment-bearing mail at \(c=\text{USD }300\), \(p^{*}=0.074\%\). The audited wrong-commitment rate is \(1.5\%\), roughly twenty times too high, giving expected incident cost \(0.015\times300=\text{USD }4.50\) per email and a net of about \(-\text{USD }4.28\) per email, or \(-\text{USD }128\) per user-day before counting the smaller factual slips. Scenario two is a genuinely low-stakes acknowledgement: if \(p=0.2\%\) and \(c=\text{USD }5\) for a corrected confirmation, expected cost is \(\text{USD }0.01\) and the net is \(+\text{USD }0.212\) per email, so Tier 2 wins comfortably. Scenario three sits near the flip point: an internal status reply with \(p=0.5\%\) and \(c=\text{USD }50\) in rework costs \(\text{USD }0.25\) in expectation, slightly more than the \(\text{USD }0.222\) saved, so one-click approval should stay. Sensitivity to labour cost does not rescue commitments: even at USD 100 per hour, \(v=\text{USD }0.556\) and \(p^{*}\) at \(c=\text{USD }300\) is only \(0.185\%\), still far below \(1.5\%\). If review actually takes 60 seconds for executives, \(v\) triples to \(\text{USD }0.667\), yet the commitment stream still loses about \(\text{USD }3.83\) per email. Conversely, the Tier 2 slice in the case, 25% of 30 drafts, saves \(7.5\times20=150\) seconds, matching the stated 2.5 minutes a day, and only needs its incident cost kept below \(\text{USD }1.67\) per user-day to stay positive. The recommendation flips by category, never by a global confidence score.</p>
+<h3 id="failure-drill-the-waived-fee-email">Failure drill: the waived-fee email</h3>
+<p>Pre-mortem: a support user has earned Tier 2 for acknowledgements, but a draft saying "we will waive the fee and confirm by Friday" is misclassified as a document acknowledgement, the commitment detector misses the implied promise, and the 60-second undo expires while the user is in a meeting. Detection must not wait for the recipient's reply. Signals are detector-score distribution drift, any Tier 2 send containing numerals, currency words, dates or promise verbs in post-send scanning, undo rate above 2%, digest open rate below 40%, opt-outs above 1% of enrolled users in a week, and complaints tagged to auto-sent mail. The hard threshold is one confirmed commitment incident: the category pauses automatically, the kill switch revokes Tier 2 for that category for all users, and affected senders receive the exact sent text plus a correction draft within one business hour. Containment then freezes new Tier 2 enrolments, replays the last 30 days of auto-sends through the improved detector to find siblings, and requires the incident example, plus near-miss paraphrases, to pass the category eval before re-enabling. Rollback is to Tier 1 one-click approval, which preserves drafting value while review is restored; re-launch needs detector recall at least 99% on labelled commitments and a fresh 50-clean-approval streak per user-category.</p>
+<h3 id="30-60-90-day-operating-plan">30-60-90 day operating plan</h3>
+<p>Days 0-30, owner Product Manager with ML Engineering: run classification and commitment detection in shadow, label at least 1,000 drafts per candidate category, and gate on detector recall \(\geq 99\%\) and category error below \(0.2\%\); no user sees auto-send. Days 31-60, owner Trust and Safety with Support Operations: pilot Tier 2 with opted-in users only, capped at 5% of volume, measuring incident rate, undo rate under 2%, digest opens above 40%, and substantive-edit rate in Tier 1 as the counterfactual. Days 61-90, owner Product Manager with Customer Success: expand only categories with zero commitment incidents and stable opt-outs, publish a weekly transparency report to enrolled users, and review whether the 25% eligible-volume assumption held. Any gate failure returns that category to one-click approval rather than lowering the threshold.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>NIST AI Risk Management Framework: https://www.nist.gov/itl/ai-risk-management-framework</li>
+<li>OWASP Top 10 for LLM Applications: https://owasp.org/www-project-top-10-for-large-language-model-applications/</li>
+</ul>
 <h2 id="rubric-100">Rubric (/100)</h2>
 <p>Stakes classification 25 · expected-value maths 25 · graduated autonomy design 25 · consent/transparency/revocation 15 · monitoring and incident plan 10.</p>
 <h2 id="60-90-second-closing">60–90 second closing</h2>
 <p>"Acceptance rate is the wrong evidence: it exists because a human reviewed and fixed drafts. Hypothetically, 1.5% of accepted drafts had a wrong commitment corrected by the user; auto-sending converts that into false promises costing far more than the twenty seconds saved per email. So autonomy graduates by stakes: commitments, pricing, legal and apologies never auto-send; most mail gets one-click approve; only proven low-stakes categories like meeting confirmations can auto-send, after fifty clean approvals, with a sixty-second undo and a daily digest. That captures the safe quarter of volume, keeps trust intact, and any incident pauses the category automatically."</p></article><nav class='pager'><a href='0006-pricing-an-ai-add-on-for-smb-saas.html'>&larr; Pricing an AI add-on for SMB SaaS</a><a class='next' href='0008-build-the-eval-set-before-replacing-rules-with-ml.html'>Build the eval set before replacing rules with ML &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt-objective-and-constraints'>Prompt, objective and constraints</a><a class='toc-2' href='#clarifying-questions'>Clarifying questions</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution'>Model solution</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#two-alternates-and-when-each-wins'>Two alternates, and when each wins</a><a class='toc-2' href='#metrics-and-guardrails'>Metrics and guardrails</a><a class='toc-2' href='#scaling-and-deployment-aws-gcp-azure'>Scaling and deployment — AWS / GCP / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-ups-with-answers'>Follow-ups, with answers</a><a class='toc-2' href='#rollout-and-decision-timeline'>Rollout and decision timeline</a><a class='toc-2' href='#rubric-100'>Rubric (/100)</a><a class='toc-2' href='#60-90-second-closing'>60–90 second closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt-objective-and-constraints'>Prompt, objective and constraints</a><a class='toc-2' href='#clarifying-questions'>Clarifying questions</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution'>Model solution</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#two-alternates-and-when-each-wins'>Two alternates, and when each wins</a><a class='toc-2' href='#metrics-and-guardrails'>Metrics and guardrails</a><a class='toc-2' href='#scaling-and-deployment-aws-gcp-azure'>Scaling and deployment — AWS / GCP / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-ups-with-answers'>Follow-ups, with answers</a><a class='toc-2' href='#rollout-and-decision-timeline'>Rollout and decision timeline</a><a class='toc-2' href='#deep-dive-sensitivity-failure-drills-and-operating-plan'>Deep dive — sensitivity, failure drills and operating plan</a><a class='toc-3' href='#sensitivity-when-does-auto-send-flip'>Sensitivity: when does auto-send flip?</a><a class='toc-3' href='#failure-drill-the-waived-fee-email'>Failure drill: the waived-fee email</a><a class='toc-3' href='#30-60-90-day-operating-plan'>30-60-90 day operating plan</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#rubric-100'>Rubric (/100)</a><a class='toc-2' href='#60-90-second-closing'>60–90 second closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

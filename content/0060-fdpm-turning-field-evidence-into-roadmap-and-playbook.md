@@ -79,6 +79,31 @@ Evidence systems must respect boundaries: tagged metadata aggregated in your ana
 
 **Playbook entries conflict with a customer's reality. Guidance?** Playbook is default, not doctrine: deviations are allowed and logged, and repeated deviations rewrite the playbook.
 
+## Deep dive — sensitivity, failure drills and operating plan
+
+### Weighting 214 tagged items without worshipping the loudest logo
+
+The hypothetical quarter yields 214 items: connectors at 38 percent is $0.38 \times 214 \approx 81$ items, audit and evidence tooling at 22 percent is about 47, eval templates at 17 percent about 36, leaving roughly 50 scattered elsewhere. Tag percentages measure pod pain, not customer value; weighting must convert counts into independent customers. The audit-evidence export illustrates the conversion: requested by 9 of 12 enterprise customers, blocking 3 renewals, costing an estimated 4 engineer-weeks. At an assumed USD 9,000 per engineer-week, build cost is USD 36,000. If it saves each adopting customer one engineer-week of bespoke evidence assembly per review cycle, nine adopters save $9 \times 9{,}000 = \text{USD }81{,}000$ per cycle, a net USD 45,000 before renewal protection. Break-even adoption is $36{,}000 / 9{,}000 = 4$ customers; if only three actually adopt, the export loses USD 9,000 per cycle on effort alone and must justify itself purely through the three blocked renewals. That prediction is testable next quarter.
+
+Scoring sensitivity shows where judgement hides. Define a simple score, where $C$ is independent customer count, $A$ is affected ARR in millions of USD, and $B$ is renewals blocked:
+
+$$
+S = 10C + A + 20B
+$$ The audit export, assuming USD 6 million affected ARR, scores $90 + 6 + 60 = 156$. A flagship feature from one large customer with USD 3 million ARR and one threatened renewal scores $10 + 3 + 20 = 33$. The flagship flips ahead only if ARR weight grows roughly fortyfold or its blocked-renewal count reaches seven — conditions nobody would defend aloud, which is the point of publishing weights. Capture cost is the final sensitivity: 214 items at 30 seconds each is $214 \times 0.5 = 107$ minutes per quarter, trivial. Let the form creep to 10 minutes per item and capture costs $214 \times 10 = 2{,}140$ minutes, about 35.7 hours, at which point pods rationally stop tagging and the dataset selects for whoever has spare time. The mechanism's budget is therefore a hard design constraint: five fields, thirty seconds, audited quarterly.
+
+### Drill: the evidence system leaks, or learns to lie
+
+Pre-mortem two corruptions. First, confidentiality: an aggregated roadmap deck includes a distinctive deployment detail that identifies a customer's unannounced programme to another account. Detection: pre-publication review checklist with a named privacy reviewer, automated flagging of customer names and rare segment combinations in exported materials, and a rule that no cell describing fewer than three customers leaves the building. Containment: withdraw the deck, notify the affected account team and privacy owner within one business day, and record exactly who received which version. Rollback means reverting to the last reviewed aggregation, re-issuing with coarser segments, and suspending that export path until the review step is enforced by tooling rather than memory. Second, gaming: pods inflate severity to push favourite features. Detection thresholds: any single customer contributing over 30 percent of a pattern's items, severity distributions diverging sharply between pods, or blocker tags that never correspond to a stalled milestone. A rotating aggregator spot-audits 10 percent of tags monthly; patterns failing audit lose their severity bonus for that cycle. Both protect belief that the system is honest.
+
+### Ninety days to an evidence loop that changes numbers
+
+Days 1–30, owner named evidence-system lead with allocated monthly time, product leadership sponsoring: ship the five-field capture inside existing pod tools, define anonymisation and minimum-cell rules with privacy, and backfill one quarter of bespoke-request logs as a baseline. Gate: median capture time measured under 30 seconds in real pod workflows. Days 31–60, owner rotating pod lead aggregating, FDPM reviewing: publish the first weighted pattern list with scoring inputs visible, convert the top patterns into roadmap candidates with build estimates, and version the first playbook entries carrying deployment evidence such as median time-to-value. Gate: every top-ten pattern has a customer count, ARR figure and disposition. Days 61–90, owners product lead and evidence lead jointly: close the loop with pods and customers — shipped, scheduled, rejected with reasons — prune playbook entries evidence no longer supports, and report the system's own metrics. Gate: repeat bespoke requests trending down against baseline, security-review surprises counted explicitly, and capture-cost audit completed. If repeat requests do not fall within two quarters, simplify the taxonomy before adding fields.
+
+### Sources
+
+- NIST Privacy Framework: https://www.nist.gov/privacy-framework
+- EU General Data Protection Regulation: https://eur-lex.europa.eu/eli/reg/2016/679/oj
+
 ## Scoring rubric
 
 | Criterion | Strong evidence |

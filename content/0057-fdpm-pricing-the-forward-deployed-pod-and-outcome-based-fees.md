@@ -75,6 +75,33 @@ Deployment pricing must include cloud reality: customer-tenancy deployment on AW
 
 **Pod member becomes indispensable to the customer. Risk?** Rotate knowledge into playbooks and customer operators from month one; indispensability is a handoff failure, not a compliment.
 
+## Deep dive — sensitivity, failure drills and operating plan
+
+### The uncomfortable arithmetic inside a USD 350,000 deployment fee
+
+A pod at USD 210,000 per quarter costs $2 \times 210{,}000 = \text{USD }420{,}000$ across the two full-embed quarters. Against a USD 350,000 implementation fee, deployment alone therefore loses USD 70,000 before inference, travel overruns or management time. Splitting the fee at the midpoint of the proposed range makes the gap clearer: with 25 percent outcome-linked, the fixed portion is USD 262,500 and the outcome portion is USD 87,500. Even at the 130 percent cap, outcome revenue is $1.30 \times 87{,}500 = \text{USD }113{,}750$, for a total of USD 376,250 — still USD 43,750 short of pod cost. At the 60 percent floor the total is $262{,}500 + 52{,}500 = \text{USD }315{,}000$, a USD 105,000 shortfall, and a vendor-caused zero leaves USD 262,500 against USD 420,000 of cost.
+
+The break-even outcome multiplier $m$ would need to satisfy:
+
+$$
+262{,}500 + m \times 87{,}500 = 420{,}000 \quad\Rightarrow\quad m = \frac{157{,}500}{87{,}500} = 1.80
+$$
+
+That is 180 percent of the outcome portion, above the 130 percent cap: no outcome performance covers the pod. The model only works if platform margin subsidises deployment deliberately: a USD 600,000 ARR licence at an assumed 80 percent gross margin contributes USD 480,000, which absorbs the deployment gap in year one but must be named as a subsidy with an expiry, not discovered by finance later. Sensitivity to pod cost is brutal: a 15 percent rise in senior salaries takes quarterly cost to USD 241,500 and two-quarter cost to USD 483,000, widening the at-cap shortfall to USD 106,750. Conversely, raising the fee to USD 450,000 changes the character of the deal: fixed USD 337,500, outcome USD 112,500, break-even multiplier $(420{,}000 - 337{,}500)/112{,}500 = 0.733$, so the floor outcome of 60 percent nearly covers cost and the cap yields USD 483,750, a 13.2 percent deployment margin. That is the flip threshold to take to finance: below roughly USD 450,000, sell deployment as a priced subsidy against platform ARR; at or above it, deployment stands alone. A one-quarter extension at full intensity adds USD 210,000 of cost, which is why graduation pricing must exceed that figure or the taper is fictional.
+
+### Drill: the outcome metric improves while the service rots
+
+Pre-mortem the first outcome review. Cycle time is down 40 percent, the cap looks reachable, but operators are quietly closing cases early and error guardrails were measured on a sample the customer team selected. Detection: independent audit sample of at least 300 cases monthly, reopen rate rising above its baseline by 2 percentage points, complaint rate per 1,000 cases up 25 percent, or divergence between the contractual metric and the guardrail metric for two consecutive measurement windows. Any trigger suspends outcome payment calculation — not the deployment — pending joint review. Containment: freeze the scorecard definition, re-measure the disputed window from raw system logs with the method named in the contract, and expand the audit sample to 1,000 cases at vendor cost if the discrepancy exceeds 3 percentage points. Rollback, in commercial terms, means reverting that quarter to the fixed portion only, resetting the baseline with both signatures, and adding the gamed pathway to the guardrail set. Co-produced outcomes create co-produced temptation; a fee without an audit right invites it.
+
+### Ninety days to a price finance and sales both defend
+
+Days 1–30, owner FDPM with finance partner: publish fully loaded pod cost, model fee scenarios at USD 350,000 and USD 450,000, and agree which accounts qualify for explicit deployment subsidy against platform ARR. Gate: no proposal leaves without deployment margin shown separately from licence. Days 31–60, owners sales leadership and delivery lead: rewrite contract templates with outcome caps, floors, attribution rules, customer obligations, measurement source and audit rights; retrain sellers on graduation pricing. Gate: two live deals priced under the new template, with discount authority for deployment separated from licence discounting. Days 61–90, owner FDPM: first quarterly per-account report covering pod margin, time-to-value, outcome realisation against the $m = 0.733$ style break-even for each fee level, and taper adherence. Gate: any account still at full pod intensity beyond two quarters carries a signed extension price or a handoff plan with dates. If outcome realisation clusters at the floor across accounts, the metric — not the pod — gets redesigned next quarter.
+
+### Sources
+
+- OpenAI Evals getting-started guide: https://developers.openai.com/cookbook/examples/evaluation/getting_started_with_openai_evals
+- NIST AI Risk Management Framework: https://www.nist.gov/itl/ai-risk-management-framework
+
 ## Scoring rubric
 
 | Criterion | Strong evidence |

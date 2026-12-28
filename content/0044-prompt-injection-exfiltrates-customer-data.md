@@ -76,6 +76,33 @@ At 10× usage, injection attempts become background noise to detect automaticall
 
 **Researcher wants to publish in 7 days. Response?** Agree a coordinated timeline tied to the fix and retest, keep them updated daily, and do not let legal threats substitute for engineering.
 
+## Deep dive — sensitivity, failure drills and operating plan
+
+### Sensitivity analysis
+
+The hypothetical log result — 214 suspicious attempts, 3 reaching data fetch, 0 confirmed exfiltrations — is a rate, not a reassurance. The fetch rate is $3 / 214 \approx 1.4\%$. If attack volume grows tenfold to 2,140 attempts monthly and nothing else changes, expected fetches become $2{,}140 \times 0.014 \approx 30$ monthly. To expect fewer than one fetch at that volume, the success rate must fall below $1 / 2{,}140 \approx 0.047\%$, roughly a thirtyfold improvement. That threshold is why prompt wording cannot be the control: only scoped authorisation, which makes cross-customer fetch structurally impossible rather than unlikely, plausibly clears it.
+
+Test evidence has its own sensitivity. Zero failures across the researcher's exploit plus 200 mutations sounds strong, but the rule-of-three upper bound for the true failure rate is approximately:
+
+$$
+p_{\text{upper}} \approx \frac{3}{n} = \frac{3}{200} = 1.5\%
+$$
+
+At $n = 3{,}000$ clean adversarial cases the bound tightens to $0.1\%$. So the release gate should scale with exposure: re-enabling a low-volume internal tool after 200 mutations may be reasonable, while restoring a public cross-account path on that evidence is not. Log coverage flips communication too. If retention covers only 30 days of a 90-day exposure window, naive extrapolation triples the observed attempts to about 642 and fetches to about 9 — not a finding, but a reason the statement must name the searched window. Finally, usefulness: if 2% of 10,000 monthly tasks legitimately need cross-customer data, human handling at 6 minutes each costs 20 hours monthly and scoping is cheap. At 20%, that becomes 200 hours, and the recommendation flips to building a separate human-supervised system rather than either widening the agent or drowning support.
+
+### Failure drill
+
+Pre-mortem: a poisoned article variant encodes another customer's identifier into a markdown image URL, so the answer looks clean while the browser fetches an attacker domain. Detection thresholds: any output containing an identifier outside the session's entitlement is a severity-one alert; tool-denial rate spiking to five times the seven-day baseline, instruction-like payloads in newly ingested content, or egress to a non-allowlisted domain each page the on-call. Containment within the first hour: disable the implicated tool path, freeze ingestion from the poisoned source, block the egress domain at the network layer, rotate session-scoped credentials, and preserve conversation, tool-call and ingestion logs under legal hold. Rollback is to the last index snapshot predating the poisoned article and the last agent configuration that passed the adversarial suite; the disabled path stays disabled until the new exploit family and its mutations pass and an external retest confirms. Customer notification decisions belong to Legal and Privacy, driven by what logs prove about the specific identifiers involved, not by the demo's drama.
+
+### 30-60-90 day operating plan
+
+Days 0–30, owners Security Engineering Lead and PM: complete containment, log search across the full retention window, tool inventory with business justification for each, and the precise external statement. Gate: every tool has a named owner and scoped-token plan, or it is switched off. Days 31–60, owners Platform Lead and Privacy Counsel: ship per-session scoped authorisation enforced in the data layer, provenance-wrapped retrieved content, egress identifier checks and immutable tool-call logging. Gates: zero cross-customer disclosures across at least 1,000 adversarial cases, denial alerting live, p95 task success for legitimate in-account requests within 2 points of baseline. Days 61–90, owners Red Team Lead and Support Operations Lead: external retest, staged re-enablement of the disabled path to 5% then 50% of traffic, and a tabletop exercise using a fresh injection family. Gate: retest report closed with no critical findings before full re-enablement.
+
+### Sources
+
+- [OWASP Top 10 for LLM applications](https://owasp.org/www-project-top-10-for-large-language-model-applications/)
+- [MITRE ATLAS adversarial threat landscape for AI systems](https://atlas.mitre.org/)
+
 ## Scoring rubric
 
 | Criterion | Strong evidence |

@@ -4,6 +4,9 @@
 <title>Launch metrics for an AI meeting-notes copilot · AI PM Case Studies</title>
 <meta name="description" content="AI product management case studies with detailed model solutions, alternates, follow-ups, traps and rubrics. Company numbers are hypothetical teaching data.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -82,7 +85,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="launch-metrics-for-an-ai-meeting-notes-copilot">Launch metrics for an AI meeting-notes copilot</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; AI PM Cases &rsaquo; <span>Launch metrics for an AI meeting-notes copilot</span></nav><div class='page-meta'>AI PM Cases · 1,706 words · ~9 min read</div><article><h1 id="launch-metrics-for-an-ai-meeting-notes-copilot">Launch metrics for an AI meeting-notes copilot</h1>
 <blockquote>All company numbers below are hypothetical teaching data, invented for this case.</blockquote>
 <h2 id="prompt-objective-and-constraints">Prompt, objective and constraints</h2>
 <p>You are launching an AI meeting-notes copilot: records, transcribes, summarises, extracts action items. Leadership wants "the launch metrics". Objective: a metric system that proves real value, catches quality and trust failures early, and supports a go/no-go expansion decision after 6 weeks. Constraints: privacy-sensitive (recording consent varies by region), quality is subjective, novelty inflates early usage.</p>
@@ -115,7 +118,30 @@
 <p>Experiment design: stagger rollout by team cohort so late cohorts act as controls for action-item completion; survey both. Pre-commit decision rules: expand if week-4 team retention ≥50% and action-item precision ≥85%; iterate if retention 35–50% with quality high (distribution problem); pause if consent incidents or hallucinated commitments exceed thresholds regardless of growth.</p>
 <p>Segment everything by meeting type: sales calls may love it while exec reviews ban it; averages will lie. Also segment by who enabled recording — organiser-enabled vs participant-enabled predicts trust complaints.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>[Meeting audio + consent] --&gt; [Transcription + speaker ID]
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="38" text-anchor="middle">[Meeting audio + consent]</text>
+<line class="dg-arrow" x1="406" y1="34" x2="454" y2="34" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="14" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="38" text-anchor="middle">[Transcription + speaker ID]</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">[Summary + action items]</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">used/shared/checked in 48h | unused</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">[North star: used summaries] [Cost + privacy risk]</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="374" text-anchor="middle">[Quality sample: precision/recall]</text>
+<line class="dg-arrow" x1="406" y1="370" x2="454" y2="370" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="350" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="374" text-anchor="middle">[Expand / iterate / pause gate]</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>[Meeting audio + consent] --&gt; [Transcription + speaker ID]
                                       |
                                       v
                           [Summary + action items]
@@ -125,7 +151,7 @@
                     v                                   v
             [North star: used summaries]      [Cost + privacy risk]
                     |
-        [Quality sample: precision/recall] --&gt; [Expand / iterate / pause gate]</code></pre>
+        [Quality sample: precision/recall] --&gt; [Expand / iterate / pause gate]</code></pre></details></figure>
 <h2 id="two-alternates-and-when-each-wins">Two alternates, and when each wins</h2>
 <ul>
 <li><strong>Simple dashboard: signups, meetings recorded, NPS.</strong> Wins for an internal pilot with friendly users; loses the moment leadership must decide pricing or expansion — it cannot distinguish novelty from value.</li>
@@ -150,12 +176,26 @@
 <p><strong>Cost per summary too high.</strong> Summarise on demand for low-value meetings, small model for standups, cache transcripts; protect cost per <em>used</em> summary.</p>
 <h2 id="rollout-and-decision-timeline">Rollout and decision timeline</h2>
 <p>Weeks 1–2 are instrumentation before invitations: consent flows per region, used-summary event definitions, labelling rubric for action-item precision, and cohort staggering so late teams serve as controls. Beta opens to 200 teams in week 3, expanding to 2,000 by week 5 only if consent complaints stay near zero and summary latency p95 stays under five minutes. Weekly ritual: quality review of 200 labelled summaries, novelty check on meetings per team, and cost-per-used-summary by cohort — one meeting, three numbers, decisions recorded. Week 6 gate uses pre-committed thresholds: expand, iterate on distribution, or pause on trust grounds. Sensitivity: if used-summary rate is high but action-item precision is low, position as notes and search, not task management, until extraction improves; if precision is high but usage low, defaults and sharing flows are the bottleneck, not quality. Pricing research starts only after week-4 retention is known, because willingness to pay for a novelty is fiction.</p>
+<h2 id="deep-dive-sensitivity-failure-drills-and-operating-plan">Deep dive — sensitivity, failure drills and operating plan</h2>
+<h3 id="sensitivity-used-rate-meeting-length-and-sample-size">Sensitivity: used rate, meeting length and sample size</h3>
+<p>Cost per used summary is \(\frac{0.90}{u}\) for used rate \(u\) on a one-hour meeting: at \(u = 25\%\) it is USD 3.60, at the assumed 40% it is USD 2.25, and at 60% it falls to USD 1.50. Meeting length multiplies straight through — a 90-minute meeting costs USD 1.35 to process, so at 40% used the effective cost is USD 3.38, and exec reviews with low sharing rates are the worst economics in the portfolio. Value side: 15 minutes saved at a loaded USD 60 per hour is USD 15 of value per used summary, so break-even against USD 2.25 cost needs only \(2.25/60 \times 60 = 2.25\) minutes genuinely saved. The metric flips, however, if saved minutes are self-reported fiction: at 5 real minutes, value is USD 5 and margin is thin once support and storage load; the honest test is action-item completion versus the staggered control cohorts, not surveys. Adoption arithmetic: 35% of 2,000 beta teams recording at least 3 meetings weekly means 700 teams and at least 2,100 recorded meetings weekly; if week-4 retention is 50%, roughly 350 of the week-1 active teams remain habitual, and expansion pricing must be built on that denominator, not on 2,000 signups. Quality sampling is the quiet constraint:</p>
+<div class="math-display">\[\text{SE} = \sqrt{\frac{0.85 \times 0.15}{200}} \approx 2.5\%\]</div>
+<p>so 200 labelled summaries put action-item precision at 85% plus or minus about 5 points — indistinguishable from 80%. Quadrupling the sample to 800 halves the error to about 1.3 points. Likewise, zero hallucinated commitments in 200 samples only bounds the true rate under roughly \(3/200 = 1.5\%\), above the 1% target; proving the guardrail needs about 300 clean samples minimum. If precision rises to 90% but recall falls to 60%, \(F_1 = \frac{2 \times 0.90 \times 0.60}{1.50} = 72\%\), worse than the 80% implied by 85/75 — a reminder to gate on both, never precision alone.</p>
+<h3 id="failure-drill-a-summary-invents-a-commitment-to-a-customer">Failure drill: a summary invents a commitment to a customer</h3>
+<p>Pre-mortem: on a sales call, the copilot records "we will ship the integration by March" when the rep said "we could explore March". The summary is shared to the customer thread automatically, and the date becomes a contractual argument. Detection: hallucinated-commitment rate at or above 1% in weekly labelling, any customer-facing share containing commitment language flagged by users, consent complaints above 0.1% of recorded meetings, or summary latency p95 above 5 minutes masking rushed review. A single confirmed external commitment is severity-one. Containment: disable auto-sharing to external participants immediately, require organiser review before any external send, and search the last 30 days of shared summaries for commitment verbs with dates so account owners can correct the record. Rollback: revert the extraction model and prompt to the previous version, raise the confidence threshold for action items with external owners, and re-label 300 summaries before external sharing returns. Recording itself stays on only if consent metrics are clean; a consent failure pauses capture entirely, because trust loss there is not recoverable with a better model.</p>
+<h3 id="30-60-90-day-operating-plan">30-60-90 day operating plan</h3>
+<p>Days 0-30, owner AI PM with Privacy Counsel: consent flows per region, used-summary event definitions, labelling rubric, cohort staggering. Gate: instrumentation verified on internal meetings, deletion SLA tested end to end, zero recording-without-notice incidents. Days 31-60, owner Data Science lead: beta from 200 to 2,000 teams, weekly labelling expanded toward 800 summaries for decision-grade precision, cost per used summary reported by meeting type. Gate: week-4 retention at least 50%, action-item precision at least 85% with recall at least 75%, latency p95 under 5 minutes. Days 61-90, owner Growth PM with Finance: pricing research anchored on retained teams, auto-record defaults tuned per meeting type, expansion decision executed against the pre-committed thresholds. Gate: expand only if retention and precision both pass; if precision passes but retention sits at 35-50%, fund distribution and sharing flows, not model work; any consent or hallucinated-commitment breach pauses expansion regardless of growth.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>EU General Data Protection Regulation: https://eur-lex.europa.eu/eli/reg/2016/679/oj</li>
+<li>NIST Privacy Framework: https://www.nist.gov/privacy-framework</li>
+</ul>
 <h2 id="rubric-100">Rubric (/100)</h2>
 <p>North star tied to used value 25 · quality measurement with sampling 25 · habit/novelty handling 15 · economics per used summary 15 · guardrails and pre-committed decisions 20.</p>
 <h2 id="60-90-second-closing">60–90 second closing</h2>
 <p>"I would judge launch on used summaries, not recorded meetings: weekly meetings per team whose summary is opened, shared, or whose action items get checked off. Around that: adoption by week 3, human-labelled action-item precision and recall from 200 sampled summaries a week, week-4 team retention to expose novelty decay, and cost per used summary — hypothetically $2.25 if only 40% of summaries get used. Guardrails are consent incidents at zero tolerance and hallucinated commitments under 1%. Thresholds are set before launch: expand at 50% week-4 retention with 85% precision, pause on trust failures whatever growth says. That gives leadership a decision, not a dashboard."</p></article><nav class='pager'><a href='0004-the-help-centre-bot-invents-a-refund-policy.html'>&larr; The help-centre bot invents a refund policy</a><a class='next' href='0006-pricing-an-ai-add-on-for-smb-saas.html'>Pricing an AI add-on for SMB SaaS &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt-objective-and-constraints'>Prompt, objective and constraints</a><a class='toc-2' href='#clarifying-questions'>Clarifying questions</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution'>Model solution</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#two-alternates-and-when-each-wins'>Two alternates, and when each wins</a><a class='toc-2' href='#metrics-and-guardrails'>Metrics and guardrails</a><a class='toc-2' href='#scaling-and-deployment-aws-gcp-azure'>Scaling and deployment — AWS / GCP / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-ups-with-answers'>Follow-ups, with answers</a><a class='toc-2' href='#rollout-and-decision-timeline'>Rollout and decision timeline</a><a class='toc-2' href='#rubric-100'>Rubric (/100)</a><a class='toc-2' href='#60-90-second-closing'>60–90 second closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt-objective-and-constraints'>Prompt, objective and constraints</a><a class='toc-2' href='#clarifying-questions'>Clarifying questions</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution'>Model solution</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#two-alternates-and-when-each-wins'>Two alternates, and when each wins</a><a class='toc-2' href='#metrics-and-guardrails'>Metrics and guardrails</a><a class='toc-2' href='#scaling-and-deployment-aws-gcp-azure'>Scaling and deployment — AWS / GCP / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-ups-with-answers'>Follow-ups, with answers</a><a class='toc-2' href='#rollout-and-decision-timeline'>Rollout and decision timeline</a><a class='toc-2' href='#deep-dive-sensitivity-failure-drills-and-operating-plan'>Deep dive — sensitivity, failure drills and operating plan</a><a class='toc-3' href='#sensitivity-used-rate-meeting-length-and-sample-size'>Sensitivity: used rate, meeting length and sample size</a><a class='toc-3' href='#failure-drill-a-summary-invents-a-commitment-to-a-customer'>Failure drill: a summary invents a commitment to a customer</a><a class='toc-3' href='#30-60-90-day-operating-plan'>30-60-90 day operating plan</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#rubric-100'>Rubric (/100)</a><a class='toc-2' href='#60-90-second-closing'>60–90 second closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

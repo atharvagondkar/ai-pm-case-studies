@@ -4,6 +4,9 @@
 <title>FDPM: handoff to steady state without the quality cliff · AI PM Case Studies</title>
 <meta name="description" content="AI product management case studies with detailed model solutions, alternates, follow-ups, traps and rubrics. Company numbers are hypothetical teaching data.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -82,7 +85,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="fdpm-handoff-to-steady-state-without-the-quality-cliff">FDPM: handoff to steady state without the quality cliff</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Forward Deployed PM &rsaquo; <span>FDPM: handoff to steady state without the quality cliff</span></nav><div class='page-meta'>Forward Deployed PM · 1,819 words · ~9 min read</div><article><h1 id="fdpm-handoff-to-steady-state-without-the-quality-cliff">FDPM: handoff to steady state without the quality cliff</h1>
 <h2 id="prompt-objective-and-constraints">Prompt, objective and constraints</h2>
 <p>Your deployment succeeded; the pod is scheduled to leave in six weeks. The customer's operators are willing but have never run evals, handled an incident, or tuned a prompt. Past handoffs at your company produced a quality cliff at month three. You own the transition. Objective: transfer capability, not just documents, so quality holds after the pod leaves. Constraints: customer team is two operators and a part-time PM, model updates continue monthly, and support contract is standard tier. Figures are hypothetical.</p>
 <h2 id="clarifying-questions-and-the-assumption-i-would-state">Clarifying questions — and the assumption I would state</h2>
@@ -105,7 +108,36 @@
 <p>Sensitivity check: if operator turnover is high, capability lives in runbooks and automation rather than individuals, and training must be repeatable in days. If the customer's usage grows sharply post-handoff, support tiers need volume triggers agreed in advance. Design the steady state for the organisation as it is — part-time PM, two operators — not the one the org chart promises.</p>
 <p>Schedule the first post-handoff health check before the pod leaves, with the scorecard agenda fixed. A dated commitment prevents the slow drift where nobody reviews quality until users complain, by which point the cliff has already happened and trust must be rebuilt rather than maintained.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>[Pod's tacit work] --&gt; [Inventory: improvements | eval tuning |
+<figure class="diagram"><svg viewBox="0 0 860 488" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="38" text-anchor="middle">[Pod's tacit work]</text>
+<line class="dg-arrow" x1="406" y1="34" x2="454" y2="34" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="14" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="38" text-anchor="middle">[Inventory: improvements | eval tuning</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">data firefighting | reporting | incidents]</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">[Each: automate | runbook | train | stop]</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">[Reverse-shadow: operators lead, pod coaches]</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">[Incident drill passed + quality bands held 4 wks]</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="240" height="40" rx="10"/>
+<text class="dg-text" x="134" y="458" text-anchor="middle">[Taper: daily</text>
+<line class="dg-arrow" x1="258" y1="454" x2="306" y2="454" marker-end="url(#ah)"/>
+<rect class="dg-node" x="310" y="434" width="240" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">weekly</text>
+<line class="dg-arrow" x1="554" y1="454" x2="602" y2="454" marker-end="url(#ah)"/>
+<rect class="dg-node" x="606" y="434" width="240" height="40" rx="10"/>
+<text class="dg-text" x="726" y="458" text-anchor="middle">monthly, escalation path]</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>[Pod's tacit work] --&gt; [Inventory: improvements | eval tuning |
                          data firefighting | reporting | incidents]
                                         |
                     [Each: automate | runbook | train | stop]
@@ -114,7 +146,7 @@
                                         |
                     [Incident drill passed + quality bands held 4 wks]
                                         |
-                    [Taper: daily -&gt; weekly -&gt; monthly, escalation path]</code></pre>
+                    [Taper: daily -&gt; weekly -&gt; monthly, escalation path]</code></pre></details></figure>
 <h2 id="two-alternates-when-each-wins">Two alternates — when each wins</h2>
 <p><strong>Permanent managed service by the vendor.</strong> Wins on quality continuity; loses customer capability and margin structure, and may breach their operating model. Choose where the customer explicitly wants outcome-as-service, priced accordingly. <strong>Hard exit on contract date.</strong> Wins on pod availability for the next deal; loses the reference when quality cliffs. Choose only if capability transfer is genuinely complete early.</p>
 <h2 id="scaling-and-deployment-aws-google-cloud-azure">Scaling and deployment — AWS / Google Cloud / Azure</h2>
@@ -130,6 +162,21 @@
 <p><strong>Operators are not ready at week six. Extend?</strong> Extend against specific competency gaps with a revised gate date, priced transparently; leaving on schedule into a known cliff costs more than the extension.</p>
 <p><strong>Customer PM role is part-time and overloaded. Mitigation?</strong> Automate reporting, shrink the change cadence, and agree which decisions truly need the PM versus operator authority.</p>
 <p><strong>Model provider ships a major update post-handoff. Who evaluates?</strong> Operators run the eval gate they were drilled on; support contract includes advisory review for major updates in the first two quarters.</p>
+<h2 id="deep-dive-sensitivity-failure-drills-and-operating-plan">Deep dive — sensitivity, failure drills and operating plan</h2>
+<h3 id="pricing-the-cliff-against-six-weeks-at-half-a-pod">Pricing the cliff against six weeks at half a pod</h3>
+<p>The stated hypothetical puts proper handoff at roughly USD 105,000 against a USD 1.2 million account. The break-even question is how much cliff probability that spend must remove. If the cliff costs the full renewal, the required reduction is \(105{,}000 / 1{,}200{,}000 = 8.75\) percentage points. If quality decay costs only 30 percent of ARR through downgrade and churned seats, the loss is USD 360,000 and the required reduction rises to \(105{,}000 / 360{,}000 = 29.2\) percentage points — a much harder claim. On margin rather than revenue, at an assumed 75 percent gross margin the renewal contributes USD 900,000, so the threshold is \(105{,}000 / 900{,}000 = 11.7\) percentage points. Anyone calling the handoff expensive must argue it buys under a 9-to-12-point reduction in cliff probability, given the month-three history.</p>
+<p>Operator capacity is the quieter sensitivity. The pod week splits 30 percent improvements, 25 percent eval and prompt tuning, 20 percent data firefighting, 15 percent reporting and 10 percent incidents. On an assumed 90-hour pod week that is 27, 22.5, 18, 13.5 and 9 hours respectively. Two operators plus a part-time PM might realistically offer 35 focused hours weekly for this system. Automating data checks could halve firefighting to 9 hours, stopping bespoke reports could cut reporting to 4 hours, and pausing improvements during steady state removes 27 hours, leaving \(22.5 + 9 + 4 + 9 = 44.5\) hours — still above 35. The gap closes only if eval review is partly automated or the support contract absorbs incident load, which is a design decision to make before departure, not a hope. Measurement sensitivity completes the picture: to detect accuracy falling from 92 to 89 percent, the standard error at sample size \(n\) is \(\sqrt{p(1-p)/n}\). At \(n = 100\) that is about 2.7 percentage points, so a real 3-point drop hides inside noise; at \(n = 400\):</p>
+<div class="math-display">\[\sqrt{\frac{0.92 \times 0.08}{400}} \approx 1.36 \text{ percentage points}\]</div>
+<p>so the same drop is a roughly 2.2-sigma signal operators can act on. Eval sample size is therefore a handoff deliverable, not a statistical nicety.</p>
+<h3 id="drill-the-month-three-poisoned-feed-rehearsed-in-week-five">Drill: the month-three poisoned feed, rehearsed in week five</h3>
+<p>Simulate the known failure before it schedules itself: an upstream feed begins sending duplicated records with subtly stale fields, accuracy holds, but acceptance and cycle time decay as operators rework outputs. Detection thresholds on operator-owned dashboards: duplicate-record rate above 1 percent of daily intake, input-field completeness below 98 percent, acceptance rate down 5 percentage points week on week, or eval accuracy outside its agreed band on the 400-case sample. Containment, executed by operators while the pod only observes: quarantine the suspect feed partition, switch processing to the last known-good snapshot, and post the incident note to stakeholders using the runbook template. Rollback: revert to the previous prompt and model version if the eval gate also fails, replay quarantined records after the feed owner confirms correction, and log every decision in the change log. Passing means detection inside four working hours, containment without pod hands on keyboards, and a written post-incident note within two days. Failing any leg extends reverse-shadowing for that specific competency, priced transparently, rather than extending everything vaguely.</p>
+<h3 id="ninety-days-across-the-departure-boundary">Ninety days across the departure boundary</h3>
+<p>Days 1–30, owner FDPM with customer operations lead: complete the tacit-work inventory, convert each category to automation, runbook, training or explicit stop, and start reverse-shadowing with operators chairing the eval review. Gate: every pod activity has a named customer owner or a stop date. Days 31–60, owners the two operators, pod coaching: run the rollback, poisoned-feed and model-update drills, hold quality bands for four consecutive weeks under operator leadership, and move dashboards and alerts into the customer's cloud tenancy. Gate: drills passed and eval ownership demonstrated on a live monthly model update. Days 61–90, owner customer part-time PM with vendor support lead: pod departs, support tapers from daily office hours to weekly review, first health check held on the pre-booked date with the fixed scorecard agenda. Gate: acceptance, accuracy and incident response inside bands without pod intervention; any breach triggers the agreed escalation path, not informal pod resurrection. If operator turnover strikes inside this window, repeatable training inside five days is the test of whether capability lives in the system or in two individuals.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>OpenAI Evals getting-started guide: https://developers.openai.com/cookbook/examples/evaluation/getting_started_with_openai_evals</li>
+<li>Microsoft Azure Well-Architected Framework: https://learn.microsoft.com/en-us/azure/well-architected/</li>
+</ul>
 <h2 id="scoring-rubric">Scoring rubric</h2>
 <div class='table-wrap'><table><thead><tr><th>Criterion</th><th>Strong evidence</th></tr></thead><tbody>
 <tr><td>Tacit inventory</td><td>Unwritten pod work converted to automation, runbooks, training</td></tr>
@@ -140,7 +187,7 @@
 <h2 id="60-90-second-closing">60–90 second closing</h2>
 <p>Handoff fails when documents transfer and capability does not. I would inventory the pod's tacit work, automate or runbook what can be, then reverse-shadow for four weeks while operators run evals, incidents and reporting with the pod coaching. Competency is drilled — rollback, poisoned data, model update — and support tapers only after quality holds under their leadership for four straight weeks. Six weeks at half pod cost is cheap insurance on a seven-figure renewal. The goal is a customer who no longer needs us daily and knows exactly when to call.</p></article><nav class='pager'><a href='0058-fdpm-three-customers-one-pod-conflicting-priorities.html'>&larr; FDPM: three customers, one pod, conflicting priorities</a><a class='next' href='0060-fdpm-turning-field-evidence-into-roadmap-and-playbook.html'>FDPM: turning field evidence into roadmap and playbook &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt-objective-and-constraints'>Prompt, objective and constraints</a><a class='toc-2' href='#clarifying-questions-and-the-assumption-i-would-state'>Clarifying questions — and the assumption I would state</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution'>Model solution</a><a class='toc-2' href='#sensitivity-what-would-change-the-decision'>Sensitivity — what would change the decision</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#two-alternates-when-each-wins'>Two alternates — when each wins</a><a class='toc-2' href='#scaling-and-deployment-aws-google-cloud-azure'>Scaling and deployment — AWS / Google Cloud / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-ups-with-model-answers'>Follow-ups with model answers</a><a class='toc-2' href='#scoring-rubric'>Scoring rubric</a><a class='toc-2' href='#60-90-second-closing'>60–90 second closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt-objective-and-constraints'>Prompt, objective and constraints</a><a class='toc-2' href='#clarifying-questions-and-the-assumption-i-would-state'>Clarifying questions — and the assumption I would state</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution'>Model solution</a><a class='toc-2' href='#sensitivity-what-would-change-the-decision'>Sensitivity — what would change the decision</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#two-alternates-when-each-wins'>Two alternates — when each wins</a><a class='toc-2' href='#scaling-and-deployment-aws-google-cloud-azure'>Scaling and deployment — AWS / Google Cloud / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-ups-with-model-answers'>Follow-ups with model answers</a><a class='toc-2' href='#deep-dive-sensitivity-failure-drills-and-operating-plan'>Deep dive — sensitivity, failure drills and operating plan</a><a class='toc-3' href='#pricing-the-cliff-against-six-weeks-at-half-a-pod'>Pricing the cliff against six weeks at half a pod</a><a class='toc-3' href='#drill-the-month-three-poisoned-feed-rehearsed-in-week-five'>Drill: the month-three poisoned feed, rehearsed in week five</a><a class='toc-3' href='#ninety-days-across-the-departure-boundary'>Ninety days across the departure boundary</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#scoring-rubric'>Scoring rubric</a><a class='toc-2' href='#60-90-second-closing'>60–90 second closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

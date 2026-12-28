@@ -75,6 +75,33 @@ At 10× usage, routing and caching decide margin: semantic cache for repeated br
 
 **How do you prove the flywheel works?** Hold out a cohort from data-driven improvements and show acceptance/edit-distance divergence; if it does not diverge, stop claiming it.
 
+## Deep dive — sensitivity, failure drills and operating plan
+
+### Sensitivity: how much friction is enough
+
+The switching-cost example is a 12-person team paying USD 49 per user monthly, or USD 588 per team monthly, facing roughly 25 recreation hours at USD 75 per hour, about USD 1,875. Expressed against price, friction equals
+
+$$
+\frac{25 \times 75}{12 \times 49} = \frac{1{,}875}{588} \approx 3.2 \text{ months of subscription.}
+$$
+
+That is meaningful only if the competitor's saving is smaller. If a rival undercuts by $30\%$, saving USD 176 monthly, payback on switching is $1{,}875/176\approx 10.6$ months, so most teams stay. But sensitivity cuts both ways: if templates export cleanly and recreation takes 8 hours, friction falls to USD 600, barely one month of subscription, and a $30\%$ undercut pays back in $600/176\approx 3.4$ months — churn follows. The moat claim therefore flips on measured recreation time, which should be tested by timing real migrations, not asserted from asset counts. The 340 templates matter only insofar as they are used: if $20\%$ generate $90\%$ of documents, the effective asset stock is nearer 68 templates and friction shrinks accordingly.
+
+Model routing funds the strategy but has its own break-even. Cutting blended cost from USD 0.11 to USD 0.04 per document saves USD 0.07; across 2 million accepted drafts monthly that is USD 140,000 monthly, or USD 1.68 million annualised, against 18 months of runway. If cheaper routing lowers acceptance enough to add, say, 2 minutes of human editing per document at USD 75 per hour, that edit cost is USD 2.50 per document, dwarfing the USD 0.07 saving. Break-even is tiny: routing may add at most $0.07/75$ hours, about $3.4$ seconds of editing per document, before it destroys value. The edit-signal flywheel scales similarly: $5\%$ of 2 million drafts gives 100,000 labelled examples monthly, but at $1\%$ usable consent it is 20,000, and if those skew to one industry, segment-level learning stalls. Net revenue retention decides focus: at $125\%$ in the best segment, verticalising compounds; below $100\%$, the same move concentrates leakage, exactly as the case warns.
+
+### Failure drill: the consent audit fails
+
+Pre-mortem: a large customer asks how edit data trains the system, and the audit finds opt-in language covering product improvement but not model training, with deletion requests not propagating to derived datasets. Detection thresholds: consent coverage below $95\%$ of training examples traceable to an explicit opt-in, deletion propagation exceeding 30 days, or edit-distance improvement in the treated cohort failing to beat the holdout cohort for two consecutive months. Containment: freeze training on disputed data within 48 hours, quarantine affected datasets and model versions, and notify affected customers with Privacy and Legal leading. Rollback means reverting to the last model trained only on cleanly consented data, even if acceptance dips, and shifting roadmap weight to workflow embedding — templates, approvals, integrations — until consent is re-collected. The flywheel narrative to the board is withdrawn until holdout divergence is demonstrated again.
+
+### 30-60-90 day operating plan
+
+Days 1-30, Product Strategy lead with Data Analytics: audit moat candidates, measure template usage concentration, active integrations per account and recreation time in timed migration tests; gate is switching cost quantified per segment, not averaged. Days 31-60, ML lead with Privacy and Legal: ship task routing behind quality gates, verify consent lineage for every training example, and start the holdout cohort; gate is cost per document at or below USD 0.05 with acceptance rate statistically unchanged. Days 61-90, Growth and Partnerships: deepen CMS and DAM integrations for the highest-retention segment, publish board metrics on assets per account and net revenue retention, and renegotiate model contracts; gate is best-segment retention at or above $110\%$ or a documented decision not to verticalise yet.
+
+### Sources
+
+- Regulation (EU) 2016/679 (GDPR): https://eur-lex.europa.eu/eli/reg/2016/679/oj
+- Amazon Bedrock documentation: https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html
+
 ## Scoring rubric
 
 | Criterion | Strong evidence |

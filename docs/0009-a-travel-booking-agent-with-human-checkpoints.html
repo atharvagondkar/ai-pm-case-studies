@@ -4,6 +4,9 @@
 <title>A travel-booking agent with human checkpoints · AI PM Case Studies</title>
 <meta name="description" content="AI product management case studies with detailed model solutions, alternates, follow-ups, traps and rubrics. Company numbers are hypothetical teaching data.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -82,7 +85,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="a-travel-booking-agent-with-human-checkpoints">A travel-booking agent with human checkpoints</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; AI PM Cases &rsaquo; <span>A travel-booking agent with human checkpoints</span></nav><div class='page-meta'>AI PM Cases · 1,739 words · ~9 min read</div><article><h1 id="a-travel-booking-agent-with-human-checkpoints">A travel-booking agent with human checkpoints</h1>
 <blockquote>All company numbers below are hypothetical teaching data, invented for this case.</blockquote>
 <h2 id="prompt-objective-and-constraints">Prompt, objective and constraints</h2>
 <p>Design an AI travel agent that plans and books multi-leg trips for business travellers. Objective: real time saved with near-zero expensive mistakes. Constraints: bookings spend real money and are partly irreversible, fares change minute to minute, traveller preferences and policy (cabin, budget, preferred airlines) vary, disruption handling matters as much as booking.</p>
@@ -115,7 +118,33 @@
 <p>Preference memory with consent: seat, airline, hotel chains, wake-up times, dietary needs — visible and editable, per traveller. Disruption mode: if a flight is cancelled, agent proposes rebooking options ranked by arrival time, auto-holds the best refundable option, and asks before ticketing anything non-refundable; traveller in an airport at midnight needs speed with a human escape hatch (24/7 agent handoff with full context).</p>
 <p>Trust ladder: new users get hard checkpoints on everything; after 5 successful trips, offer to relax refundable bookings to soft; never relax non-refundable above threshold. Log every decision: options considered, prices at decision time, policy checks, approvals — disputes and audits need the trail.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>[Traveller request] --&gt; [Agent searches: flights/hotels, policy engine]
+<figure class="diagram"><svg viewBox="0 0 860 488" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="38" text-anchor="middle">[Traveller request]</text>
+<line class="dg-arrow" x1="406" y1="34" x2="454" y2="34" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="14" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="38" text-anchor="middle">[Agent searches: flights/hotels, policy engine]</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">[Checkpoint: price/date/irreversible?]</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">yes | no</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">[Human confirms] [Book refundable option]</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="374" text-anchor="middle">[Ticket + itinerary]</text>
+<line class="dg-arrow" x1="406" y1="370" x2="454" y2="370" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="350" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="374" text-anchor="middle">[Disruption mode:</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">rebook options, human escape]</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>[Traveller request] --&gt; [Agent searches: flights/hotels, policy engine]
                                       |
                           [Checkpoint: price/date/irreversible?]
                               | yes              | no
@@ -125,7 +154,7 @@
                               +--------+---------+
                                        v
                     [Ticket + itinerary] --&gt; [Disruption mode:
-                                               rebook options, human escape]</code></pre>
+                                               rebook options, human escape]</code></pre></details></figure>
 <h2 id="two-alternates-and-when-each-wins">Two alternates, and when each wins</h2>
 <ul>
 <li><strong>Fully autonomous booking.</strong> Wins for low-value, refundable, repeat trips (same shuttle route weekly); loses on first expensive mistake screenshot.</li>
@@ -150,12 +179,26 @@
 <p><strong>Airline API returns partial failure.</strong> Idempotent retries, hold-before-ticket, human ops queue with context; never leave traveller half-booked silently.</p>
 <h2 id="rollout-and-decision-timeline">Rollout and decision timeline</h2>
 <p>MVP scope is deliberately narrow: flights plus hotels for domestic business trips, hard checkpoints on all ticketing, soft checkpoints only after five successful trips per traveller. Pilot with 50 frequent travellers and their assistants for four weeks, measuring time-to-booked, checkpoint edit rate, and error rate; assistants' feedback weighs heavily because they see failure modes travellers forgive. Disruption handling ships in pilot, not later — one stranded traveller with a helpful agent creates more trust than fifty smooth bookings. Expansion gates: error rate under 0.1%, policy compliance above 95%, traveller CSAT above 4.5, and support handoff tested under simulated cancellation. Sensitivity: if checkpoint edits exceed 25%, options ranking or preference memory is weak and autonomy must not expand; if edits are under 5% with zero errors, soft-checkpoint scope can widen. International, multi-traveller, and events travel arrive only after the core loop is boringly reliable.</p>
+<h2 id="deep-dive-sensitivity-failure-drills-and-operating-plan">Deep dive — sensitivity, failure drills and operating plan</h2>
+<h3 id="sensitivity-time-saved-versus-ticket-risk">Sensitivity: time saved versus ticket risk</h3>
+<p>Manual booking takes 35 minutes and the agent flow takes 6, so saving is 29 minutes per trip. At four trips a month and USD 50 per loaded hour, that is \(\frac{29\times4}{60}\times50=\text{USD }96.67\) per traveller-month, matching the case. Per booking the time value is \(\frac{29}{60}\times50=\text{USD }24.17\). Against a wrong-date non-refundable ticket averaging USD 420, the break-even error rate is:</p>
+<div class="math-display">\[p^{*}=\frac{24.17}{420}\approx5.75\%\]</div>
+<p>At the assumed unchecked error rate of \(1.5\%\), expected error cost is \(0.015\times420=\text{USD }6.30\) per booking, so even unchecked automation looks positive on average, which is precisely why averages mislead here. Scenario two raises the fare at risk to USD 1,500 for a long-haul non-refundable ticket: \(p^{*}\) falls to \(24.17/1500\approx1.61\%\), almost exactly the assumed error rate, so one bad month erases the benefit and a hard checkpoint is clearly warranted above the USD 750 threshold. Scenario three shrinks the time saving: if travellers already book a familiar route in 16 minutes, saving is only 10 minutes worth USD 8.33, and \(p^{*}\) at USD 420 drops to \(1.98\%\); at USD 1,500 it is \(0.56\%\), below any plausible unchecked agent error rate. The checkpoint itself is cheap insurance: 40 seconds costs \(\frac{40}{3600}\times50=\text{USD }0.56\), and if it cuts error from \(1.5\%\) to \(0.15\%\) on a USD 420 ticket it saves \((0.015-0.0015)\times420=\text{USD }5.67\) in expectation, a ten-to-one return. Policy compliance adds a second ledger: moving from 82% human compliance toward near-full compliance avoids exception fares that never appear in the time calculation. The flip rule is therefore fare-at-risk and reversibility, not traveller seniority: refundable and low-value can relax, non-refundable above threshold cannot.</p>
+<h3 id="failure-drill-the-midnight-rebooking-cascade">Failure drill: the midnight rebooking cascade</h3>
+<p>Pre-mortem: a cancelled evening flight triggers disruption mode; the agent holds a refundable option, but a retry after an airline API timeout tickets a second, non-refundable itinerary for the wrong airport, and the traveller discovers both charges at midnight. Detection signals are duplicate-ticket alerts from idempotency-key collisions, bookings without a matching approval record, fare movement above 5% between quote and ticketing, checkpoint edit rate above 25%, wrong-date or wrong-airport reports, and disruption resolution time. The hard thresholds are any unapproved non-refundable charge, error rate at or above \(0.1\%\) of bookings, or policy compliance below 95% in the pilot cohort. Containment immediately suspends autonomous ticketing, keeps search and refundable holds running, routes affected travellers to the 24/7 human desk with full decision logs, and voids or refunds duplicate tickets before departure where fare rules allow. Rollback returns every traveller to hard checkpoints on all ticketing, regardless of trust-ladder level, until the retry path passes fault-injection tests simulating timeouts, partial failures and price jumps. Re-expansion requires five clean trips per traveller again, because trust was spent by the incident, not merely paused.</p>
+<h3 id="30-60-90-day-operating-plan">30-60-90 day operating plan</h3>
+<p>Days 0-30, owner Product Manager with Travel Operations: pilot with 50 frequent travellers and their assistants on domestic flights and hotels, hard checkpoints on all ticketing, and gates of error rate below \(0.1\%\), time-to-booked near 6 minutes, and checkpoint edits below 25%. Days 31-60, owner Payments and Platform Engineering with Support: prove idempotency, price-change re-confirmation above 5%, delegated approval for assistants, and a simulated cancellation exercise measuring disruption resolution and handoff quality. Days 61-90, owner Product Manager with Finance and Travel Policy owners: relax refundable bookings to soft checkpoints only for travellers with five successful trips, report policy compliance above 95% and CSAT above 4.5, and decide on international expansion. Non-refundable spend above USD 750 stays hard-checkpointed at every phase, and any unapproved charge resets the cohort to day-0 controls.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>Google SRE Workbook, error budget policy: https://sre.google/workbook/error-budget-policy/</li>
+<li>EU AI Act, Regulation 2024/1689: https://eur-lex.europa.eu/eli/reg/2024/1689/oj</li>
+</ul>
 <h2 id="rubric-100">Rubric (/100)</h2>
 <p>Checkpoint placement by irreversibility 30 · confirm-screen information design 20 · economics of time vs error 20 · preferences/policy/disruption 20 · trust ladder and audit 10.</p>
 <h2 id="60-90-second-closing">60–90 second closing</h2>
 <p>"The agent should be autonomous where actions are reversible and supervised where money becomes unrecoverable. Searching, comparing and holding refundable options need no checkpoint; non-refundable fares, spend above a threshold, and policy exceptions get explicit approval with total price, cancellation terms and local times on one clear screen. Hypothetically that cuts booking from 35 minutes to 6, saving about $97 per traveller a month, while checkpoints crush the expected cost of wrong-date tickets. Trust is earned per user — relax refundable bookings after five good trips, never relax big non-refundable spend — and disruption handling, with a human escape hatch, is designed from day one, not bolted on."</p></article><nav class='pager'><a href='0008-build-the-eval-set-before-replacing-rules-with-ml.html'>&larr; Build the eval set before replacing rules with ML</a><a class='next' href='0010-cold-start-an-ai-tutor-with-no-data.html'>Cold start: an AI tutor with no data &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt-objective-and-constraints'>Prompt, objective and constraints</a><a class='toc-2' href='#clarifying-questions'>Clarifying questions</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution'>Model solution</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#two-alternates-and-when-each-wins'>Two alternates, and when each wins</a><a class='toc-2' href='#metrics-and-guardrails'>Metrics and guardrails</a><a class='toc-2' href='#scaling-and-deployment-aws-gcp-azure'>Scaling and deployment — AWS / GCP / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-ups-with-answers'>Follow-ups, with answers</a><a class='toc-2' href='#rollout-and-decision-timeline'>Rollout and decision timeline</a><a class='toc-2' href='#rubric-100'>Rubric (/100)</a><a class='toc-2' href='#60-90-second-closing'>60–90 second closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt-objective-and-constraints'>Prompt, objective and constraints</a><a class='toc-2' href='#clarifying-questions'>Clarifying questions</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution'>Model solution</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#two-alternates-and-when-each-wins'>Two alternates, and when each wins</a><a class='toc-2' href='#metrics-and-guardrails'>Metrics and guardrails</a><a class='toc-2' href='#scaling-and-deployment-aws-gcp-azure'>Scaling and deployment — AWS / GCP / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-ups-with-answers'>Follow-ups, with answers</a><a class='toc-2' href='#rollout-and-decision-timeline'>Rollout and decision timeline</a><a class='toc-2' href='#deep-dive-sensitivity-failure-drills-and-operating-plan'>Deep dive — sensitivity, failure drills and operating plan</a><a class='toc-3' href='#sensitivity-time-saved-versus-ticket-risk'>Sensitivity: time saved versus ticket risk</a><a class='toc-3' href='#failure-drill-the-midnight-rebooking-cascade'>Failure drill: the midnight rebooking cascade</a><a class='toc-3' href='#30-60-90-day-operating-plan'>30-60-90 day operating plan</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#rubric-100'>Rubric (/100)</a><a class='toc-2' href='#60-90-second-closing'>60–90 second closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

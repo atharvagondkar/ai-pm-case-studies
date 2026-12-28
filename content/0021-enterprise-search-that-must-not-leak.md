@@ -83,6 +83,32 @@ AWS Kendra/OpenSearch with IAM, GCP Vertex AI Search with VPC-SC, Azure AI Searc
 ## Rollout and decision timeline
 Phase 1 (weeks 1–6): one department, two low-sensitivity sources, ACL mapping signed by source owners, canary documents planted, synthetic-user leakage tests automated. Security review gate before any executive-visible launch; findings fixed, not waived. Phase 2: add sources one at a time, each with ACL-model mapping, revocation-lag measurement, and over-sharing report to owners — search rollout doubles as permission hygiene programme. Phase 3: AI answers expand only where citation accuracy and zero-leakage hold; excluded classes remain excluded until a separately governed deployment is approved. Sensitivity: if a source's ACLs cannot be represented faithfully in the index, that source does not launch, however popular; usefulness never outranks leakage. Ongoing: quarterly red-team, permission-change drills, audit-log review with security, and user education that search respects source permissions — so nobody treats absence of results as absence of documents.
 
+## Deep dive — sensitivity, failure drills and operating plan
+
+### Sensitivity analysis on the case numbers
+
+Scale figures expose where this design bends. Two million documents becoming 18M chunks means nine chunks per document on average; ACL metadata adding roughly $30\%$ turns a notional index of size $I$ into $1.3I$ before replicas. If document count doubles while chunking stays constant, chunks reach 36M and re-embedding on change, not query serving, dominates cost, because every permission edit touching a document may force metadata rewrites across its nine chunks. A source whose ACLs churn hourly is therefore far more expensive than a larger but static archive.
+
+Post-filtering starvation can be quantified. If only a fraction $f$ of retrieved material is authorised for a typical employee, expected useful hits from a top-20 retrieval are:
+
+$$
+E[\text{authorised hits}] = 20f
+$$
+
+At $f = 0.5$ that yields ten usable chunks, workable; at $f = 0.1$, plausible when executive, legal, and project material pollutes the corpus, it yields two, and answers become thin or hallucinated around gaps. Security trimming inside retrieval avoids that collapse, which is why the architecture flips only for a tiny, uniformly permissioned corpus where $f$ approaches one. Revocation sensitivity is sharper: with a five-minute identity cache plus fifteen-minute propagation target, worst-case exposure after a transfer approaches twenty minutes; if propagation slips to sixty minutes, the window quadruples, and a departing employee probing deliberately needs only minutes. Canary testing also has a statistical floor: zero leaks in 3,000 automated probes still permits an upper bound near $3 / 3{,}000 = 0.1\%$ per probe by the rule of three, so probe volume must grow with source sensitivity. Latency sensitivity cuts the other way: if ACL filtering pushes p95 beyond the 2.5-second target toward four seconds, users bypass search for direct document browsing, and usefulness, not safety, becomes the binding constraint.
+
+### Failure drill: transferred employee, stale groups
+
+Pre-mortem: an employee moves from a restructuring project to a generalist team, source groups update, but the identity cache and one connector's polling lag leave old memberships alive; a canary string from the restricted project appears in an answer screenshot shared internally. Detection thresholds: any canary leakage at all, revocation p95 above fifteen minutes, identity-cache entries older than five minutes for changed users, and audit records showing chunk IDs whose ACL no longer includes the querier. The Security Engineering Lead immediately tombstones the implicated source, purges the user's cached groups, and invokes the emergency purge API for the affected documents. Containment includes pausing AI answers for that source while plain authorised search continues, preserving audit logs, and notifying the data owner. Rollback is re-indexing the source from source-of-truth ACLs and re-running synthetic-user probes for intern, contractor, manager, and transferred-employee personas; the source relaunches only after zero canary hits across an expanded probe set and a signed ACL-mapping review.
+
+### 30-60-90 day operating plan
+
+Days 0-30, Search PM with Security Engineering: pilot one department on two low-sensitivity sources, plant canaries, and automate leakage probes; gates are zero leakage, revocation p95 under fifteen minutes, and audit completeness at $100\%$. Days 31-60, Identity Lead with source owners: add sources one at a time with signed ACL mappings and over-sharing reports; gate is each source holding zero-leakage and p95 latency at or below 2.5 seconds for two consecutive weeks. Days 61-90, AI PM with Legal and HR partners: expand answer generation where citation accuracy holds, keep excluded classes excluded, and run the first red-team including document prompt injection; gate is a passed quarterly-style exercise with no existence leakage in refusal wording.
+
+### Sources
+- [OWASP Top 10 for LLM Applications](https://owasp.org/www-project-top-10-for-large-language-model-applications/)
+- [NIST Privacy Framework](https://www.nist.gov/privacy-framework)
+
 ## Rubric (/100)
 ACL-first architecture 30 · identity/revocation handling 20 · answer-layer leakage prevention 20 · leakage testing/audit 20 · rollout by source 10.
 

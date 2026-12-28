@@ -68,6 +68,33 @@ At 10× volume, judging cost and latency dominate: cache rubric-anchored scores 
 
 **How often do you re-validate?** Monthly gold refresh, probe suite on every judge model or prompt change, and immediate re-validation when candidate distribution shifts, such as a new task category.
 
+## Deep dive — sensitivity, failure drills and operating plan
+
+### Sensitivity: margins smaller than the bias are coin flips
+
+The measured self-preference of $+6$ points sets the decision rule: any past launch approved on a margin below 6 points may have been approved by the bias, not the model. A candidate that "won" by $+3$ points from the judge's own family has a bias-corrected margin of $3-6=-3$ points — the decision flips. Even after protocol fixes, I would require the surviving margin to exceed residual bias plus measurement noise. The gold set bounds that noise: at 85% judge–human agreement on 1,200 items, the standard error is
+
+$$
+\sqrt{\frac{0.85 \times 0.15}{1200}} \approx 1.03\%
+$$
+
+so the 95% interval is roughly $\pm2.0$ percentage points. Halve the gold set to 300 items and the interval widens to about $\pm4.0$ points, too coarse to certify a 2-point improvement; the 1,200-item design is a statistical requirement, not gold-plating. Routing volume is the second sensitivity. Human review of 8% of 40,000 weekly items is 3,200 reviews; at 4 minutes each that is about 213 rater-hours, or $213 \times \text{USD }35 \approx \text{USD }7{,}467$ per week. If judge disagreement rises to 20% after a task-distribution shift, routing becomes 8,000 reviews, 533 hours and roughly USD 18,667 weekly — still cheaper than one bad launch, but a staffing plan built for 8% collapses. Conversely, if disagreement falls to 3%, cost drops to about USD 2,800 weekly and I would spend the saving on harder gold items rather than bank it. The flip threshold for abandoning the judge at launch gates remains agreement below $\kappa = 0.6$ after fixes, or order-flip rate still above 5%; past either line, all-human gating wins despite its cost.
+
+### Failure drill: the judge silently changes underneath the gates
+
+Pre-mortem: the judge provider updates the model behind a floating alias, average scores inflate by 4 points overnight, length correlation rises, and two teams ship regressions that "passed" eval. Detection runs on canaries, not vibes: a frozen 300-item probe set scored daily, alerting if mean score moves more than 1.5 points, order-flip rate exceeds 5%, verbose-padding win rate exceeds 55%, or agreement with gold drops below $\kappa = 0.7$. A score-distribution shift with no candidate change is treated as a judge incident until proven otherwise. Containment: freeze all launch gates that depend on judge scores, pin the previous judge version and prompt, and mark every score produced since the shift as non-comparable in the eval changelog. Release Managers identify launches approved inside the contaminated window and re-grade their comparisons under the pinned judge; any launch whose corrected margin turns negative goes back for a rollback decision with the owning team. The drill ends only when the probe suite passes on the pinned configuration and the provider alias is replaced with an immutable version identifier in configuration, reviewed like code.
+
+### 30-60-90 day operating plan
+
+- **Days 0–30 — measure and anchor.** Owner: Eval Product Manager, with Human Labelling Operations. Run position, length and self-preference probes; build the 1,200-item stratified gold set with double labelling and adjudication. Gate: bias deltas published with confidence intervals, rater agreement reported.
+- **Days 31–60 — fix the protocol.** Owner: ML Platform Lead, with Model Teams. Ship swapped-order double judging, anonymisation, anchored rubrics and disagreement routing to humans. Gate: flip rate under 5%, length effect under 2 points, $\kappa \geq 0.7$ against gold.
+- **Days 61–90 — re-audit and harden.** Owner: Release Management Lead, with the Eval Product Manager. Re-grade past launches approved on margins under 6 points, publish the eval changelog, pin judge versions and start daily canary probes. Gate: every contaminated decision re-decided or explicitly accepted with its corrected margin recorded.
+
+### Sources
+
+- [OpenAI evals cookbook guide](https://developers.openai.com/cookbook/examples/evaluation/getting_started_with_openai_evals)
+- [InstructGPT paper](https://arxiv.org/abs/2203.02155)
+
 ## Scoring rubric
 
 | Criterion | Strong evidence |

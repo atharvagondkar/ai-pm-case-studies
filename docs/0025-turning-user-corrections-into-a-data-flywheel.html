@@ -4,6 +4,9 @@
 <title>Turning user corrections into a data flywheel · AI PM Case Studies</title>
 <meta name="description" content="AI product management case studies with detailed model solutions, alternates, follow-ups, traps and rubrics. Company numbers are hypothetical teaching data.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -82,7 +85,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="turning-user-corrections-into-a-data-flywheel">Turning user corrections into a data flywheel</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; AI PM Cases &rsaquo; <span>Turning user corrections into a data flywheel</span></nav><div class='page-meta'>AI PM Cases · 1,724 words · ~9 min read</div><article><h1 id="turning-user-corrections-into-a-data-flywheel">Turning user corrections into a data flywheel</h1>
 <blockquote>All company numbers below are hypothetical teaching data, invented for this case.</blockquote>
 <h2 id="prompt-objective-and-constraints">Prompt, objective and constraints</h2>
 <p>Users correct your AI's outputs daily (edit drafts, fix extractions, re-route tickets) but corrections evaporate. Objective: build a flywheel where corrections improve the product measurably, with consent and quality control. Constraints: corrections are noisy and biased toward engaged users, privacy/consent for training use, risk of learning user errors or gaming.</p>
@@ -115,7 +118,27 @@
 <p>Flywheel proof: holdout eval refreshed monthly from corrections; report quality trend (hypothetical target: factual error rate 3.2% → 2.1% in two quarters; edit distance down 15%). Visible loop-closing: "Your corrections improved invoice extraction" release notes, per-user "assistant learned your style" summaries — users who see impact keep teaching.</p>
 <p>Governance: dataset versioning, correction provenance, ability to remove a user's data and retrain/adjust, bias audits by segment/language.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>[AI output] --&gt; [User edits / rejects / corrects, with context]
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="38" text-anchor="middle">[AI output]</text>
+<line class="dg-arrow" x1="406" y1="34" x2="454" y2="34" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="14" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="38" text-anchor="middle">[User edits / rejects / corrects, with context]</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">[Dedupe + quality filter + weighting]</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">personal preference | global truth</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">[Per-user profile] [Eval set first, training second]</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">[Visible loop-closing: 'your corrections helped']</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>[AI output] --&gt; [User edits / rejects / corrects, with context]
                               |
                     [Dedupe + quality filter + weighting]
                               |
@@ -126,7 +149,7 @@
               |                               |
               +---------------+---------------+
                               v
-              [Visible loop-closing: 'your corrections helped']</code></pre>
+              [Visible loop-closing: 'your corrections helped']</code></pre></details></figure>
 <h2 id="two-alternates-and-when-each-wins">Two alternates, and when each wins</h2>
 <ul>
 <li><strong>Explicit labelling programme (paid annotators).</strong> Wins for gold-standard eval and rare categories; loses on real-distribution coverage and cost at scale — complement, not substitute.</li>
@@ -153,12 +176,26 @@
 <p>Month 1: correction capture with context and consent flows, PII scrubbing, quality pipeline with sampled human review to estimate correction accuracy by type. Month 2: corrections feed eval-set refresh and prompt/retrieval fixes; first before/after quality read on holdout. Month 3: personalisation loop for consenting users, visible learning summaries, and training-data pipeline with bias weighting and poisoning checks if volume and quality justify. Gate: measurable quality improvement on holdout without segment regressions; otherwise flywheel claims stop until the pipeline improves. Sensitivity: if correction accuracy is low for a category, that category needs expert labelling rather than user signals; if consent coverage is thin, aggregate and eval uses carry the value. Dataset versioning and deletion propagation are audited before any model trains on corrections.</p>
 <p>Measure flywheel health itself, not only product quality: correction rate per thousand outputs, share of corrections that become eval cases, time from correction pattern detection to shipped fix, and repeat-error rate for previously corrected failure types. If users keep correcting the same mistake, the loop is broken regardless of dataset size. Publishing a short monthly internal note on top correction themes and fixes shipped keeps product, ML, and support aligned on what users are actually teaching us.</p>
 <p>That discipline turns corrections from exhaust into an asset with an owner, a budget, and a measurable return each quarter.</p>
+<h2 id="deep-dive-sensitivity-failure-drills-and-operating-plan">Deep dive — sensitivity, failure drills and operating plan</h2>
+<h3 id="sensitivity-when-does-the-flywheel-stop-being-a-flywheel">Sensitivity: when does the flywheel stop being a flywheel?</h3>
+<p>The base arithmetic is \(200{,}000 \times (0.18+0.04)=44{,}000\) signals a day, of which \(12{,}000\) survive filtering, a usable yield of \(y=12/44 \approx 27.3\%\). Write training-eligible volume as</p>
+<div class="math-display">\[U = 200{,}000\,(e+r)\,y\,c\]</div>
+<p>where \(e\) is edit rate, \(r\) rejection rate and \(c\) the share with training consent. Three stresses matter. First, engagement: if edits fall to \(10\%\) and rejections to \(2\%\), signals drop to \(24{,}000\) and usable volume to \(24{,}000 \times 0.273 \approx 6{,}545\) a day — still workable, so capture volume is not the fragile variable. Second, consent: at \(c=0.4\), only \(12{,}000 \times 0.4=4{,}800\) corrections a day may train global models; at \(c=0.8\) that doubles to \(9{,}600\). If a training refresh needs \(5{,}000\) fresh examples a day to avoid recycling stale failures, the consent break-even is \(c^{*}=5{,}000/12{,}000 \approx 41.7\%\); below it, corrections should feed eval sets and personalisation only, and the training claim must be dropped. Third, correctness: wrong usable labels per day equal \(12{,}000(1-a)\) for correction accuracy \(a\), giving \(960\) at the hypothetical \(92\%\), \(1{,}800\) at \(85\%\) and \(3{,}000\) at \(75\%\). If governance caps wrong labels at \(10\%\) of a training batch, the recommendation flips at \(a&lt;90\%\) — uncomfortably close to the \(92\%\) base, so factual corrections need sampled verification continuously, not once at launch. Bias caps are cheaper than they look: capping power users can discard up to \(1-5/12 \approx 58.3\%\) of usable volume before hitting the \(5{,}000\) floor, so fairness weighting should be aggressive. Finally, the prize: cutting factual errors from \(3.2\%\) to \(2.1\%\) on \(200{,}000\) outputs avoids \(0.011 \times 200{,}000=2{,}200\) errors a day; delivering only a third of that gain still avoids about \(600\) a day, which sets the bar the review operation must beat.</p>
+<h3 id="failure-drill-poisoned-payee-names">Failure drill: poisoned payee names</h3>
+<p>Pre-mortem: a coordinated group (or one enterprise tenant with a broken template) systematically "corrects" invoice extractions so a fraudulent payee name replaces the real one; the pipeline learns it, and extraction starts proposing the wrong payee to everyone. Detection thresholds: correction rate for a single entity or tenant exceeding twice its 7-day median; sampled correction accuracy in any category falling below \(88\%\) (inside the \(90\%\) training gate, allowing sampling noise); one segment supplying over \(40\%\) of a training batch; any PII-scanner hit in a batch cleared for training; repeat-error rate for previously corrected failure types rising for two consecutive weeks. Containment within hours: freeze the current dataset version and stop scheduled training, quarantine the suspect cohort and entity from all datasets, revert prompts or model to the last version trained on the prior dataset, and purge affected per-user profiles. Privacy lead confirms whether consent and deletion records cover the quarantined data and whether notification duties arise. Rollback is complete only when a holdout eval containing the poisoned pattern passes and a deletion-propagation test proves a removed user's corrections no longer appear in any dataset version.</p>
+<h3 id="30-60-90-day-operating-plan">30-60-90 day operating plan</h3>
+<p><strong>Days 1-30 (Product Manager and Data Engineering lead; Privacy/Legal approves):</strong> ship diff capture with model version and context, consent flows, PII scrubbing and per-user caps. Gate: at least \(90\%\) of edits captured with full context, consent coverage measured (not assumed), zero PII hits in sampled batches. <strong>Days 31-60 (ML Lead owns; Support Operations supplies reviewers):</strong> corrections refresh the eval set and drive prompt/retrieval fixes; sampled human review estimates accuracy by correction type weekly. Gate: factual accuracy estimate at or above \(90\%\) with a confidence interval excluding \(85\%\), first holdout read showing error-rate movement, segment-level quality reported. <strong>Days 61-90 (ML Lead and PM jointly; Privacy audits):</strong> launch personalisation for consenting users, visible "your corrections helped" summaries, and the first training run only if consent clears \(41.7\%\) and accuracy clears \(90\%\). Gate: holdout factual error trending toward \(2.1\%\) with no segment regressing more than \(0.3\) percentage points; otherwise training stays off and eval-only use continues.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>NIST Privacy Framework: https://www.nist.gov/privacy-framework</li>
+<li>Regulation (EU) 2016/679 (GDPR): https://eur-lex.europa.eu/eli/reg/2016/679/oj</li>
+</ul>
 <h2 id="rubric-100">Rubric (/100)</h2>
 <p>Capture design 20 · quality/bias/poisoning pipeline 30 · eval-first usage 20 · consent/privacy governance 15 · proof and loop-closing 15.</p>
 <h2 id="60-90-second-closing">60–90 second closing</h2>
 <p>"Corrections are labelled failure data users give free — if we capture them with context and respect consent. Every edit becomes a diff with input, sources and model version; one-tap reason tags supplement implicit edits. Hypothetically 44,000 signals a day filter to about 12,000 usable after validation, bias weighting and poisoning checks. Use them eval-first, then prompt and retrieval fixes, then training and personalisation, proving improvement on a monthly holdout — factual errors down from 3.2 to 2.1% is the kind of claim we must earn. Show users their corrections mattered, and the flywheel keeps spinning."</p></article><nav class='pager'><a href='0024-incident-the-screenshot-heard-round-the-internet.html'>&larr; Incident: the screenshot heard round the internet</a><a class='next' href='0026-autonomy-levels-for-a-coding-agent.html'>Autonomy levels for a coding agent &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt-objective-and-constraints'>Prompt, objective and constraints</a><a class='toc-2' href='#clarifying-questions'>Clarifying questions</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution'>Model solution</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#two-alternates-and-when-each-wins'>Two alternates, and when each wins</a><a class='toc-2' href='#metrics-and-guardrails'>Metrics and guardrails</a><a class='toc-2' href='#scaling-and-deployment-aws-gcp-azure'>Scaling and deployment — AWS / GCP / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-ups-with-answers'>Follow-ups, with answers</a><a class='toc-2' href='#rollout-and-decision-timeline'>Rollout and decision timeline</a><a class='toc-2' href='#rubric-100'>Rubric (/100)</a><a class='toc-2' href='#60-90-second-closing'>60–90 second closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt-objective-and-constraints'>Prompt, objective and constraints</a><a class='toc-2' href='#clarifying-questions'>Clarifying questions</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution'>Model solution</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#two-alternates-and-when-each-wins'>Two alternates, and when each wins</a><a class='toc-2' href='#metrics-and-guardrails'>Metrics and guardrails</a><a class='toc-2' href='#scaling-and-deployment-aws-gcp-azure'>Scaling and deployment — AWS / GCP / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-ups-with-answers'>Follow-ups, with answers</a><a class='toc-2' href='#rollout-and-decision-timeline'>Rollout and decision timeline</a><a class='toc-2' href='#deep-dive-sensitivity-failure-drills-and-operating-plan'>Deep dive — sensitivity, failure drills and operating plan</a><a class='toc-3' href='#sensitivity-when-does-the-flywheel-stop-being-a-flywheel'>Sensitivity: when does the flywheel stop being a flywheel?</a><a class='toc-3' href='#failure-drill-poisoned-payee-names'>Failure drill: poisoned payee names</a><a class='toc-3' href='#30-60-90-day-operating-plan'>30-60-90 day operating plan</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#rubric-100'>Rubric (/100)</a><a class='toc-2' href='#60-90-second-closing'>60–90 second closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

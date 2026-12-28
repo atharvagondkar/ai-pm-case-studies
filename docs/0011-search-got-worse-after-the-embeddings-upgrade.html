@@ -4,6 +4,9 @@
 <title>Search got worse after the embeddings upgrade · AI PM Case Studies</title>
 <meta name="description" content="AI product management case studies with detailed model solutions, alternates, follow-ups, traps and rubrics. Company numbers are hypothetical teaching data.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -82,7 +85,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="search-got-worse-after-the-embeddings-upgrade">Search got worse after the embeddings upgrade</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; AI PM Cases &rsaquo; <span>Search got worse after the embeddings upgrade</span></nav><div class='page-meta'>AI PM Cases · 1,647 words · ~8 min read</div><article><h1 id="search-got-worse-after-the-embeddings-upgrade">Search got worse after the embeddings upgrade</h1>
 <blockquote>All company numbers below are hypothetical teaching data, invented for this case.</blockquote>
 <h2 id="prompt-objective-and-constraints">Prompt, objective and constraints</h2>
 <p>You upgraded the embedding model for product/help search; offline benchmarks improved, but click-through fell 12%, zero-result complaints rose, and support tickets mention "search can't find anything". Objective: diagnose, decide rollback vs fix-forward, and prevent recurrence. Constraints: re-indexing takes 9 hours, the old model is deprecated by the vendor in 60 days, traffic peaks in 3 weeks.</p>
@@ -109,7 +112,33 @@
 <p>Rollout: shadow-evaluate hybrid against live queries (no user impact) for 3 days, then A/B 10% → 50% → 100% with guardrails on reformulation rate, CTR by query class, and latency. Communicate to support with known-issue note and workaround (quote SKU) during fix.</p>
 <p>Prevention: production-derived search eval set refreshed monthly from logs (including failures), model upgrades gated on per-slice non-regression, dual-index capability maintained so embedding changes are A/B-able, and chunking/index changes versioned separately from model changes so regressions are attributable.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>[User query] --&gt; [Query classifier: exact SKU/code vs semantic]
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="38" text-anchor="middle">[User query]</text>
+<line class="dg-arrow" x1="406" y1="34" x2="454" y2="34" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="14" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="38" text-anchor="middle">[Query classifier: exact SKU/code vs semantic]</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">[BM25 lexical] [Dense embeddings]</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">reciprocal rank fusion</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="290" text-anchor="middle">[Exact-match boost]</text>
+<line class="dg-arrow" x1="406" y1="286" x2="454" y2="286" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="266" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="290" text-anchor="middle">[Ranked results]</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="374" text-anchor="middle">[Per-class CTR / reformulation / nDCG gate]</text>
+<line class="dg-arrow" x1="406" y1="370" x2="454" y2="370" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="350" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="374" text-anchor="middle">[Rollback trigger]</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>[User query] --&gt; [Query classifier: exact SKU/code vs semantic]
                         |
               +---------+----------+
               v                    v
@@ -119,7 +148,7 @@
                               |
                     [Exact-match boost] --&gt; [Ranked results]
                               |
-        [Per-class CTR / reformulation / nDCG gate] --&gt; [Rollback trigger]</code></pre>
+        [Per-class CTR / reformulation / nDCG gate] --&gt; [Rollback trigger]</code></pre></details></figure>
 <h2 id="two-alternates-and-when-each-wins">Two alternates, and when each wins</h2>
 <ul>
 <li><strong>Immediate rollback.</strong> Wins if degradation hits revenue-critical navigational queries during peak or hybrid fix estimate slips; loses semantic gains and still faces deprecation deadline.</li>
@@ -144,12 +173,26 @@
 <p><strong>How to stop recurrence?</strong> Production-derived eval, per-slice gates, shadow mode, dual-index — process, not vigilance.</p>
 <h2 id="rollout-and-decision-timeline">Rollout and decision timeline</h2>
 <p>Days 1–3: segment logs by query class, build the 1,500-query labelled set from production including failures, and give support a known-issue note with the quote-the-SKU workaround. Week 1–2: hybrid retrieval in shadow mode against live queries, comparing nDCG and exact-match ranking with no user impact; tune fusion weights and exact-match boosts on the labelled set, not on anecdotes. Week 3: A/B at 10% with per-class guardrails; expand only if exact-match CTR recovers to within two points of the old system and semantic gains hold. Rollback trigger and owner are named before the A/B starts, while everyone is calm. Sensitivity: if exact-match degradation is actually caused by a chunking change shipped with the model, hybrid search masks rather than fixes it — the forensic timeline must separate those changes. Vendor deprecation deadline goes on the roadmap as a migration budget line: re-embedding and dual-indexing are recurring costs of search, planned annually.</p>
+<h2 id="deep-dive-sensitivity-failure-drills-and-operating-plan">Deep dive — sensitivity, failure drills and operating plan</h2>
+<h3 id="sensitivity-where-the-12-ctr-fall-actually-lives">Sensitivity: where the 12% CTR fall actually lives</h3>
+<p>Exact-match queries are 28% of volume and their CTR fell 31%, so their contribution to the overall relative decline is approximately \(0.28\times31\%\approx8.7\) percentage points of the 12% fall, before any other class moves. Semantic long-tail queries gaining 6% cannot offset that unless they are a large share: even if they were 40% of volume, their contribution is only \(0.40\times6\%=2.4\) points in the other direction. That arithmetic is why averaging CTR hides the wound and why the fix targets lexical precision rather than rolling back semantic gains. Reformulation rose from 18% to 27%, a 9-point absolute rise and a \(9/18=50\%\) relative increase, consistent with users retrying after exact items vanish. The support-cost line is \(180{,}000\) extra reformulations a month; at a 4% ticket rate and USD 9 per ticket, cost is:</p>
+<div class="math-display">\[180{,}000\times0.04\times9=\text{USD }64{,}800\text{ per month}\]</div>
+<p>Scenario two halves the ticket rate to 1%: cost falls to USD 16,200 a month, still enough to justify two engineer-weeks of hybrid work quickly, but no longer enough to justify a risky rushed rollback during peak. Scenario three raises the ticket rate to 8%: cost doubles to USD 129,600 a month, and each week of delay costs roughly USD 30,000 in support alone, flipping the decision toward immediate rollback if hybrid cannot ship inside a week. Conversion loss, unquantified in the case, only strengthens fix-forward speed. Latency sensitivity is bounded: hybrid fusion adding 30 to 60 milliseconds against a p95 budget of 300 milliseconds consumes 10% to 20% of budget, acceptable if parallel retrieval holds, but a serial implementation adding 150 milliseconds would breach the budget at peak and flip the design toward caching and precomputation. The A/B gate is equally concrete: exact-match CTR must recover to within 2 points of the old system, otherwise the pre-agreed rollback triggers regardless of semantic gains.</p>
+<h3 id="failure-drill-hybrid-overfits-skus-before-peak">Failure drill: hybrid overfits SKUs before peak</h3>
+<p>Pre-mortem: fusion weights tuned on the 1,500-query labelled set restore SKU searches in shadow mode, but three weeks later peak traffic brings new product codes, stale index replicas, and exact-match boosting that buries the correct help article under a similarly named product. Detection is per-class CTR, reformulation rate by query class, zero-result rate, nDCG at 10 and MRR on the refreshed labelled set, index freshness lag, and p95 latency. Thresholds are any query class CTR down more than 5 points in A/B, reformulation back above 22%, p95 latency above 300 milliseconds, or index lag beyond the freshness objective. Containment freezes rollout at the current traffic share, pins exact-match boosting to verified SKU and error-code patterns, and serves the old index for navigational queries while hybrid continues for semantic ones. Rollback is a traffic shift to the retained old index, which is why dual-index capability is a requirement rather than a luxury; the 9-hour re-index must never be the emergency path. Re-entry needs a refreshed production-derived eval including peak-season codes, per-slice non-regression, and shadow results for three days before A/B resumes.</p>
+<h3 id="30-60-90-day-operating-plan">30-60-90 day operating plan</h3>
+<p>Days 0-30, owner Search Product Manager with Information Retrieval Engineering: segment logs by query class, build the 1,500-query production-labelled set, ship hybrid retrieval through shadow mode and a 10% A/B, and gate expansion on exact-match CTR within 2 points of old, reformulation falling toward 18%, and p95 under 300 milliseconds. Days 31-60, owner Support Operations with Search Engineering: retire the quote-the-SKU workaround only after ticket tags for search failure normalise, refresh the eval set from live failures, and separate chunking, index and model versioning so future regressions are attributable. Days 61-90, owner Platform Engineering with Product: complete migration ahead of the vendor deprecation deadline at day 60 from the original decision point, keep dual indexes as standard practice, and budget re-embedding as a recurring annual cost. Any per-class regression above 5 points halts expansion and invokes the named rollback owner without a fresh debate.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>Retrieval-Augmented Generation paper: https://arxiv.org/abs/2005.11401</li>
+<li>Google SRE Book, service best practices: https://sre.google/sre-book/service-best-practices/</li>
+</ul>
 <h2 id="rubric-100">Rubric (/100)</h2>
 <p>Segmented diagnosis 30 · eval-set critique and rebuild 25 · hybrid solution with targets 20 · rollback/fix-forward decision maths 15 · prevention process 10.</p>
 <h2 id="60-90-second-closing">60–90 second closing</h2>
 <p>"The upgrade improved meaning and broke exactness: hypothetically, semantic queries gained 6% CTR while SKU and error-code searches fell 31%, and our benchmark never contained those queries. I would not roll back and lose the semantic gains; I would ship hybrid retrieval — lexical BM25 plus dense vectors with exact-match boosting — proven first in shadow mode, then A/B, against a 1,500-query production-labelled set with per-class non-regression gates. If exact-match CTR does not recover within two points, we roll back on a pre-agreed trigger. Afterwards, model changes require production-derived evals and dual indexes, so the next upgrade is an experiment, not an incident."</p></article><nav class='pager'><a href='0010-cold-start-an-ai-tutor-with-no-data.html'>&larr; Cold start: an AI tutor with no data</a><a class='next' href='0012-ai-costs-doubled-overnight.html'>AI costs doubled overnight &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt-objective-and-constraints'>Prompt, objective and constraints</a><a class='toc-2' href='#clarifying-questions'>Clarifying questions</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution'>Model solution</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#two-alternates-and-when-each-wins'>Two alternates, and when each wins</a><a class='toc-2' href='#metrics-and-guardrails'>Metrics and guardrails</a><a class='toc-2' href='#scaling-and-deployment-aws-gcp-azure'>Scaling and deployment — AWS / GCP / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-ups-with-answers'>Follow-ups, with answers</a><a class='toc-2' href='#rollout-and-decision-timeline'>Rollout and decision timeline</a><a class='toc-2' href='#rubric-100'>Rubric (/100)</a><a class='toc-2' href='#60-90-second-closing'>60–90 second closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt-objective-and-constraints'>Prompt, objective and constraints</a><a class='toc-2' href='#clarifying-questions'>Clarifying questions</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution'>Model solution</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#two-alternates-and-when-each-wins'>Two alternates, and when each wins</a><a class='toc-2' href='#metrics-and-guardrails'>Metrics and guardrails</a><a class='toc-2' href='#scaling-and-deployment-aws-gcp-azure'>Scaling and deployment — AWS / GCP / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-ups-with-answers'>Follow-ups, with answers</a><a class='toc-2' href='#rollout-and-decision-timeline'>Rollout and decision timeline</a><a class='toc-2' href='#deep-dive-sensitivity-failure-drills-and-operating-plan'>Deep dive — sensitivity, failure drills and operating plan</a><a class='toc-3' href='#sensitivity-where-the-12-ctr-fall-actually-lives'>Sensitivity: where the 12% CTR fall actually lives</a><a class='toc-3' href='#failure-drill-hybrid-overfits-skus-before-peak'>Failure drill: hybrid overfits SKUs before peak</a><a class='toc-3' href='#30-60-90-day-operating-plan'>30-60-90 day operating plan</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#rubric-100'>Rubric (/100)</a><a class='toc-2' href='#60-90-second-closing'>60–90 second closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

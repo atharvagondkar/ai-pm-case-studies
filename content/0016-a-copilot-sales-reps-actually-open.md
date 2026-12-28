@@ -82,6 +82,36 @@ Integrations dominate: CRM, email, calendar, call recording, enrichment. LLM on 
 ## Rollout and decision timeline
 Weeks 1–4: pilot with 30 volunteer reps, morning brief and post-call autopilot only; weekly sessions where reps watch their own edit patterns and tell us which brief items they ignored. Weeks 5–8: expand to three full teams, add in-call assist as opt-in, publish the trust contract with sales leadership signatures, and instrument pipeline comparison against matched control teams. Week 12 gate: 60% daily active among pilot population, post-call review completion above 70% within an hour, CRM completeness up, zero trust-contract violations. Sensitivity: if brief open rate is high but pipeline does not move, we built a pleasant newspaper, not a copilot — shift investment to post-call and next-action quality. Manager coaching materials ship with expansion; a copilot managers misuse in reviews will be abandoned by reps within a month.
 
+## Deep dive — sensitivity, failure drills and operating plan
+
+### The economics are easy; the behaviour is the risk
+
+The headline maths is almost embarrassingly favourable. Six calls a day saving ten minutes each returns $6 \times 10 = 60$ minutes daily. Against a USD 1.2 million quota, the licence break-even attainment lift is:
+
+$$
+\text{break-even lift} = \frac{600}{1{,}200{,}000} = 0.05\%
+$$
+
+Even loading implementation, integration, and support to an assumed USD 3,000 per rep per year, break-even is only $3{,}000/1{,}200{,}000 = 0.25\%$ of quota. A 2% lift worth USD 24,000 per rep dwarfs either figure. So the investment case does not flip on licence price; it flips on whether saved minutes become selling minutes and whether reps keep opening the thing after the novelty month.
+
+Stress the time saving. If post-call review actually saves four minutes per call rather than ten, the day returns $6 \times 4 = 24$ minutes; if half converts to selling time across 220 working days, that is $12 \times 220/60 = 44$ extra selling hours a year, against 110 hours in the base case. If reps complete the post-call review on only 40% of calls instead of the 70% gate, effective saving at ten minutes per completed review is $6 \times 0.40 \times 10 = 24$ minutes a day — the same disappointing place by a different route. Adoption and per-call saving multiply, so weakness in either halves the story.
+
+Accuracy sensitivity is where trust is won or lost. Suppose each call writes ten CRM fields. At 95% field accuracy, a rep absorbs $6 \times 10 \times 0.05 = 3$ wrong fields a day; at 98%, about 1.2. Averages hide the dangerous field, though: if the next-step date specifically is wrong 2% of the time, that is roughly one wrong commitment date per rep every eight working days, each capable of silently killing a deal. Hence the design rule that dates require explicit confirmation is not pedantry; it prices the one error reps will retell in the team channel.
+
+The flip threshold should therefore be behavioural. If daily active usage is under 30% of the pilot population by week 12 despite in-flow delivery, or review completion within one hour stays under 40%, the copilot is a pleasant summary generator and investment should shift to whichever single job — brief or post-call — shows repeat use, rather than spreading across all three.
+
+### Failure drill: the draft that promised a discount
+
+A follow-up draft, assembled from a call where pricing was discussed hypothetically, states a 20% discount as agreed. The rep, between meetings, clicks send without reading closely. The prospect replies accepting terms nobody approved. Detection: sampled draft factual-error rate with an alert above 1% of reviewed drafts, tracking of send-without-edit rate by rep cohort, and a hard check flagging drafts containing discount, price, or contractual language for mandatory slower review. Containment is to disable one-click send for commercially sensitive drafts, revert those to copy-into-email with the flagged sentence highlighted, and give the rep and their manager a same-day correction template rather than leaving the rep to improvise. Rollback of the drafting model version follows if the error traces to a recent prompt change. A parallel trust drill matters just as much: if audit logs ever show a manager accessing rep-private notes or queries, access is revoked first and explained second, because one confirmed surveillance incident will cost more adoption than a quarter of mediocre summaries.
+
+### 30-60-90 operating plan
+
+Days 0–30, owned by Sales Operations with the Product Manager: recruit 30 volunteer reps including one sceptical top performer, ship morning brief and post-call autopilot only, and publish the trust contract signed by sales leadership. Gate: brief open rate and review completion instrumented per rep, with private-versus-visible data enforced in permissions, not just promised. Days 31–60, owned by RevOps and CRM Engineering: expand to three full teams, add opt-in in-call assist, and stand up matched control teams for pipeline comparison. Gate: review completion within one hour above 60% and sampled CRM field accuracy at or above 95%, with date errors near zero. Days 61–90, owned by Enablement with Sales Leadership: coach managers to use briefs in pipeline reviews without punishing copilot data, publish attainment and pipeline deltas against control, and kill whichever feature reps ignore. Gate: 60% daily active usage, zero trust-contract violations, and a written decision on which job earns the next quarter of investment.
+
+### Sources
+- [NIST Privacy Framework](https://www.nist.gov/privacy-framework)
+- [Web Content Accessibility Guidelines, W3C](https://www.w3.org/WAI/standards-guidelines/wcag/)
+
 ## Rubric (/100)
 Daily-job selection 25 · in-flow, zero-extra-work design 25 · trust contract 20 · adoption rollout 15 · outcome metrics 15.
 

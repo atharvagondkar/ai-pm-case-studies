@@ -4,6 +4,9 @@
 <title>FDPM: from one department's win to enterprise expansion · AI PM Case Studies</title>
 <meta name="description" content="AI product management case studies with detailed model solutions, alternates, follow-ups, traps and rubrics. Company numbers are hypothetical teaching data.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -82,7 +85,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="fdpm-from-one-department-s-win-to-enterprise-expansion">FDPM: from one department's win to enterprise expansion</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Forward Deployed PM &rsaquo; <span>FDPM: from one department's win to enterprise expansion</span></nav><div class='page-meta'>Forward Deployed PM · 1,791 words · ~9 min read</div><article><h1 id="fdpm-from-one-department-s-win-to-enterprise-expansion">FDPM: from one department's win to enterprise expansion</h1>
 <h2 id="prompt-objective-and-constraints">Prompt, objective and constraints</h2>
 <p>Your pilot in claims operations beat its gates: cycle time down 62%, error rate inside guardrails, adjusters asking for more. Now the enterprise wants a rollout plan across underwriting, billing and customer service — each with different data, risk and politics. You own expansion. Objective: scale the win without diluting what made it work or promising the same numbers everywhere. Constraints: security review per department, two pods available, and the original sponsor wants credit and control. Figures are hypothetical.</p>
 <h2 id="clarifying-questions-and-the-assumption-i-would-state">Clarifying questions — and the assumption I would state</h2>
@@ -97,7 +100,7 @@
 <li>Codify the pilot into a repeatable playbook with honest prerequisites. 2. Sequence departments by similarity and readiness. 3. Productise the repeated 80%, configure the rest. 4. Govern expansion with per-department gates, not enterprise promises.</li>
 </ol>
 <h2 id="model-solution">Model solution</h2>
-<p>Codify before scaling. The playbook documents: data prerequisites (document types, quality thresholds), integration pattern, eval-set construction, training clinics, champion model, and the metrics scorecard — with the pilot's actual numbers and the conditions that produced them. Hypothetical pilot economics: 1,800 claims/day, cycle time 26→10 hours, cost per claim $11→$4.60, saving roughly $11,500/day at full volume. Expansion business cases use each department's own baseline; importing claims numbers into underwriting is how credibility dies.</p>
+<p>Codify before scaling. The playbook documents: data prerequisites (document types, quality thresholds), integration pattern, eval-set construction, training clinics, champion model, and the metrics scorecard — with the pilot's actual numbers and the conditions that produced them. Hypothetical pilot economics: 1,800 claims/day, cycle time 26→10 hours, cost per claim \(11→\)4.60, saving roughly $11,500/day at full volume. Expansion business cases use each department's own baseline; importing claims numbers into underwriting is how credibility dies.</p>
 <p>Sequence by similarity: billing document processing shares document types and error tolerance — next. Customer service summarisation is adjacent but user-facing risk differs — third, with tighter guardrails. Underwriting needs different data and model-risk review — last, with its own discovery. Each department gets a mini-pilot with signed gates (the pattern from the first pilot), a named champion, and a baseline before build. Two pods run two departments in parallel; the original claims pod transitions to a centre-of-excellence role — eval templates, training, escalation — so knowledge scales without cloning heroes.</p>
 <p>Productise the repeated 80%: document connectors, extraction schemas as configuration, eval harness, audit logging, admin console. Department-specific needs enter the bespoke classification process; expansion is exactly when forks sneak in wearing urgency. Commercially, move from pilot pricing to enterprise agreement with per-department activation fees and usage tiers, so expansion is a contract exercise, not a renegotiation each time.</p>
 <p>Governance: monthly steering with sponsor and department leads, scorecards per department, and a shared risk register. Protect the original win: claims metrics keep reporting, and regression there pauses expansion — the reference site must stay reference-worthy.</p>
@@ -105,7 +108,33 @@
 <p>Sensitivity check: if billing's document quality is far worse than claims', its mini-pilot gates must reflect remediation time or the expansion narrative stalls on an unfair comparison. If enterprise leadership changes mid-rollout, the playbook and per-department scorecards become the continuity asset. Expansion plans that depend on specific executives rather than documented evidence are fragile; write everything down as if the sponsor leaves next quarter.</p>
 <p>Commercially, expansion pricing should reward the enterprise for standardising: lower per-department activation when they adopt the playbook unchanged, higher when they demand variants. That price signal does governance work no steering committee can, because departments feel the cost of uniqueness in their own budgets rather than debating it abstractly.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>[Department 1 pilot win] --&gt; [Codify playbook: prerequisites,
+<figure class="diagram"><svg viewBox="0 0 860 572" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="38" text-anchor="middle">[Department 1 pilot win]</text>
+<line class="dg-arrow" x1="406" y1="34" x2="454" y2="34" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="14" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="38" text-anchor="middle">[Codify playbook: prerequisites,</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">integration, evals, training, scorecard]</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">[Sequence departments by similarity + readiness]</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">[Productise repeated 80%, configure rest]</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">[Per-department baseline + gates</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">(never import pilot numbers)]</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="542" text-anchor="middle">[Enterprise expansion, department by department]</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>[Department 1 pilot win] --&gt; [Codify playbook: prerequisites,
                                integration, evals, training, scorecard]
                                         |
                     [Sequence departments by similarity + readiness]
@@ -115,7 +144,7 @@
                     [Per-department baseline + gates
                      (never import pilot numbers)]
                                         |
-                    [Enterprise expansion, department by department]</code></pre>
+                    [Enterprise expansion, department by department]</code></pre></details></figure>
 <h2 id="two-alternates-when-each-wins">Two alternates — when each wins</h2>
 <p><strong>Big-bang enterprise rollout on a fixed date.</strong> Wins on executive simplicity; loses on per-department readiness and turns local issues into enterprise failure. Choose only where departments are near-identical. <strong>Let each department buy independently.</strong> Wins on local fit; loses platform leverage, pricing and shared learning. Choose if the enterprise genuinely has no central authority.</p>
 <h2 id="scaling-and-deployment-aws-google-cloud-azure">Scaling and deployment — AWS / Google Cloud / Azure</h2>
@@ -131,6 +160,22 @@
 <p><strong>A department head wants to skip the mini-pilot gates. Response?</strong> Offer a compressed gate set using the playbook's eval templates; skipping measurement entirely converts expansion into faith, and the first incident will re-litigate everything.</p>
 <p><strong>Original sponsor resists losing control. Handling?</strong> Give them the centre-of-excellence chair and public credit; expansion governance needs their sponsorship, not their bottleneck.</p>
 <p><strong>Second department's results are half the pilot's. Failure?</strong> Compare against its own baseline and prerequisites; half of claims' gain may still clear its business case, and the gap teaches where the playbook needs strengthening.</p>
+<h2 id="deep-dive-sensitivity-failure-drills-and-operating-plan">Deep dive — sensitivity, failure drills and operating plan</h2>
+<h3 id="stress-testing-the-claims-arithmetic-before-billing-inherits-it">Stress-testing the claims arithmetic before billing inherits it</h3>
+<p>The pilot saving is a product, not a constant: daily saving \(S = V \times (c_0 - c_1)\), where \(V = 1{,}800\) claims per day, \(c_0 = \text{USD }11.00\) and \(c_1 = \text{USD }4.60\). Hence \(S = 1{,}800 \times 6.40 = \text{USD }11{,}520\) per day, or USD 2.88 million over an assumed 250 operating days. That annualisation is itself an assumption to state in the steering pack, because a seven-day claims operation and a weekday billing operation do not share a denominator.</p>
+<p>Vary volume first. If only 70 percent of claims actually route through the new path, \(V\) falls to 1,260 and \(S = 1{,}260 \times 6.40 = \text{USD }8{,}064\) per day, USD 2.016 million annually. Vary unit economics next: if messier documents push handling cost to USD 7.50 rather than USD 4.60, the unit saving shrinks to USD 3.50 and full volume yields only \(1{,}800 \times 3.50 = \text{USD }6{,}300\) per day. Combine both disappointments and \(S = 1{,}260 \times 3.50 = \text{USD }4{,}410\) per day, USD 1.1025 million a year — still positive, but no longer obviously funding two pods plus a centre of excellence.</p>
+<p>Put an explicit programme cost against it. Suppose, purely for this sensitivity, that two pods, platform run costs and the centre of excellence cost USD 1.2 million a year. Break-even then requires:</p>
+<div class="math-display">\[S^{*} = \frac{1{,}200{,}000}{250} = \text{USD }4{,}800 \text{ per day}\]</div>
+<p>At 1,800 claims daily that means a unit saving of at least \(4{,}800 / 1{,}800 = \text{USD }2.67\), i.e. handling cost no worse than USD 8.33. At the pilot unit saving of USD 6.40, volume could fall to \(4{,}800 / 6.40 = 750\) claims per day before the programme stops covering itself. The combined downside above, USD 4,410 per day, sits below USD 4,800, so that is the flip point: pause the third department, run one pod instead of two, and spend the freed capacity on document-quality remediation in billing rather than opening customer service. Cycle time deserves the same treatment: 26 to 10 hours is a \(16/26 = 61.5\) percent reduction, but if billing starts at 14 hours, promising 62 percent implies 5.3 hours, a claim nobody has measured.</p>
+<h3 id="pre-mortem-billing-quietly-poisons-the-reference-story">Pre-mortem: billing quietly poisons the reference story</h3>
+<p>Imagine week six in billing: a new invoice template from a major supplier shifts field positions, extraction confidence stays high, yet amounts land in the wrong fields. Adjusters in claims hear about it first and trust in the whole programme wobbles. Detection must therefore be department-local and fast: straight-through rate falling more than 5 percentage points week on week, field-level accuracy on a daily 200-document labelled sample below 97 percent for amounts or below 95 percent overall, rework queue age exceeding 24 hours, or claims cycle time regressing above 12 hours for three consecutive days. Any two triggers freeze new billing document types. Containment is to route the offending template family back to manual handling via schema version pinning, keep other templates flowing, and notify the billing champion and sponsor with counts of affected documents, not adjectives. Rollback means reverting to the previous extraction schema and prompt version, reprocessing the affected cohort, and requiring a fresh 500-document eval pass before that template re-enters automation. Claims keeps its own pinned versions throughout, so a billing incident cannot mutate the reference deployment.</p>
+<h3 id="ninety-days-sequenced-by-similarity">Ninety days, sequenced by similarity</h3>
+<p>Days 1–30, owner FDPM with the claims centre-of-excellence lead: publish the playbook with prerequisites, instrument billing baselines (volume, unit cost, template mix, error tolerance), and agree mini-pilot gates with the billing champion. Gate: baseline signed and document-quality sample scored; no build beyond connectors until then. Days 31–60, owner billing pod lead, security reviewer named per department: ship the billing mini-pilot on two template families, reuse eval harness and audit logging unchanged, log every requested variant with its activation-price consequence. Gate: field accuracy and rework inside guardrails for two consecutive weeks, claims metrics unregressed. Days 61–90, owner enterprise sponsor with FDPM: decide customer-service entry using billing evidence, open its security review, and price the enterprise agreement with per-department activation tiers. Gate: billing unit saving measured against its own baseline clears the USD 4,800-per-day programme logic in aggregate, or expansion slows to one pod. Underwriting discovery may start, but no date is promised.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>NIST AI Risk Management Framework: https://www.nist.gov/itl/ai-risk-management-framework</li>
+<li>AWS Well-Architected Framework: https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html</li>
+</ul>
 <h2 id="scoring-rubric">Scoring rubric</h2>
 <div class='table-wrap'><table><thead><tr><th>Criterion</th><th>Strong evidence</th></tr></thead><tbody>
 <tr><td>Playbook</td><td>Pilot codified with prerequisites and honest conditions</td></tr>
@@ -141,7 +186,7 @@
 <h2 id="60-90-second-closing">60–90 second closing</h2>
 <p>Expansion fails when companies scale the story instead of the system. I would codify the claims pilot into a playbook with prerequisites, sequence departments by similarity — billing next, underwriting last — and give each its own baseline and signed gates rather than borrowed numbers. The repeated eighty percent gets productised, the original pod becomes a centre of excellence, and claims metrics keep reporting so the reference stays true. Hypothetical savings of eleven thousand dollars a day in claims fund the journey, but each department earns its own business case. That is how a win becomes an enterprise platform.</p></article><nav class='pager'><a href='0054-fdpm-technically-live-nobody-uses-it.html'>&larr; FDPM: technically live, nobody uses it</a><a class='next' href='0056-fdpm-security-review-blocks-you-mid-deployment.html'>FDPM: security review blocks you mid-deployment &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt-objective-and-constraints'>Prompt, objective and constraints</a><a class='toc-2' href='#clarifying-questions-and-the-assumption-i-would-state'>Clarifying questions — and the assumption I would state</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution'>Model solution</a><a class='toc-2' href='#sensitivity-what-would-change-the-decision'>Sensitivity — what would change the decision</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#two-alternates-when-each-wins'>Two alternates — when each wins</a><a class='toc-2' href='#scaling-and-deployment-aws-google-cloud-azure'>Scaling and deployment — AWS / Google Cloud / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-ups-with-model-answers'>Follow-ups with model answers</a><a class='toc-2' href='#scoring-rubric'>Scoring rubric</a><a class='toc-2' href='#60-90-second-closing'>60–90 second closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt-objective-and-constraints'>Prompt, objective and constraints</a><a class='toc-2' href='#clarifying-questions-and-the-assumption-i-would-state'>Clarifying questions — and the assumption I would state</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution'>Model solution</a><a class='toc-2' href='#sensitivity-what-would-change-the-decision'>Sensitivity — what would change the decision</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#two-alternates-when-each-wins'>Two alternates — when each wins</a><a class='toc-2' href='#scaling-and-deployment-aws-google-cloud-azure'>Scaling and deployment — AWS / Google Cloud / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-ups-with-model-answers'>Follow-ups with model answers</a><a class='toc-2' href='#deep-dive-sensitivity-failure-drills-and-operating-plan'>Deep dive — sensitivity, failure drills and operating plan</a><a class='toc-3' href='#stress-testing-the-claims-arithmetic-before-billing-inherits-it'>Stress-testing the claims arithmetic before billing inherits it</a><a class='toc-3' href='#pre-mortem-billing-quietly-poisons-the-reference-story'>Pre-mortem: billing quietly poisons the reference story</a><a class='toc-3' href='#ninety-days-sequenced-by-similarity'>Ninety days, sequenced by similarity</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#scoring-rubric'>Scoring rubric</a><a class='toc-2' href='#60-90-second-closing'>60–90 second closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

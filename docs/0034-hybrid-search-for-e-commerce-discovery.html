@@ -4,6 +4,9 @@
 <title>Hybrid search for e-commerce discovery · AI PM Case Studies</title>
 <meta name="description" content="AI product management case studies with detailed model solutions, alternates, follow-ups, traps and rubrics. Company numbers are hypothetical teaching data.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -82,7 +85,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="hybrid-search-for-e-commerce-discovery">Hybrid search for e-commerce discovery</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; AI PM Cases &rsaquo; <span>Hybrid search for e-commerce discovery</span></nav><div class='page-meta'>AI PM Cases · 1,781 words · ~9 min read</div><article><h1 id="hybrid-search-for-e-commerce-discovery">Hybrid search for e-commerce discovery</h1>
 <h2 id="prompt-objective-and-constraints">Prompt, objective and constraints</h2>
 <p>A marketplace search team replaced keyword search with pure vector embeddings. Semantic queries improved, but exact-model searches ('iPhone 15 Pro 256GB'), SKU lookups and brand+size queries got worse, and conversion dipped 3%. You own discovery. Objective: design hybrid retrieval that keeps semantic gains without losing exact-match precision. Constraints: p95 latency under 300ms, catalogue of 40 million listings with hourly churn, and ranking must respect stock, price and seller quality. Figures are hypothetical.</p>
 <h2 id="clarifying-questions-and-the-assumption-i-would-state">Clarifying questions — and the assumption I would state</h2>
@@ -104,7 +107,27 @@
 <h2 id="sensitivity-what-would-change-the-decision">Sensitivity — what would change the decision</h2>
 <p>Sensitivity check: if exact-intent queries were only 15% of traffic rather than 45%, the vector-only design's conversion penalty shrinks and fusion complexity is harder to justify; conversely, if average order value doubles, even a 1% exact-match regression pays for the hybrid stack many times over. The two numbers to validate in week one are therefore intent mix by revenue, not by query count, and NDCG by segment on judged sets. I would also watch seller behaviour: once ranking rewards attribute completeness, sellers stuff attributes, so attribute-quality scoring must evolve with the ranking it feeds.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>[Shopper query] --&gt; [Intent router: exact SKU vs exploratory]
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="38" text-anchor="middle">[Shopper query]</text>
+<line class="dg-arrow" x1="406" y1="34" x2="454" y2="34" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="14" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="38" text-anchor="middle">[Intent router: exact SKU vs exploratory]</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">[BM25: title/brand/SKU] [Vector index: embeddings]</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">reciprocal rank fusion</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">[Re-ranker: stock, delivery, price, seller]</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">[NDCG per segment + conversion guardrail]</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>[Shopper query] --&gt; [Intent router: exact SKU vs exploratory]
                               |
                     +---------+----------+
                     v                    v
@@ -114,7 +137,7 @@
                               |
                     [Re-ranker: stock, delivery, price, seller]
                               |
-                    [NDCG per segment + conversion guardrail]</code></pre>
+                    [NDCG per segment + conversion guardrail]</code></pre></details></figure>
 <h2 id="two-alternates-when-each-wins">Two alternates — when each wins</h2>
 <p><strong>Vector-only with better embeddings and query rewriting.</strong> Wins on simplicity and exploratory delight; loses wherever users type identifiers, which in commerce is nearly half of revenue-bearing queries. Revisit if exact-intent share falls below ~15%. <strong>BM25 with synonyms and rules, no vectors.</strong> Wins on predictability, cost and debuggability; loses on vocabulary mismatch ('sofa' vs 'couch', misspellings, intent queries). Right for a narrow catalogue with disciplined taxonomy; wrong for a 40m-listing marketplace.</p>
 <h2 id="scaling-and-deployment-aws-google-cloud-azure">Scaling and deployment — AWS / Google Cloud / Azure</h2>
@@ -130,6 +153,24 @@
 <p><strong>How do you tune fusion weights?</strong> Grid-search per intent segment on judged sets, validate online with interleaving, and prefer flat optima — weights that only work at one precise value will not survive catalogue drift.</p>
 <p><strong>Cold-start listings have no clicks. Buried forever?</strong> Give new listings an exploration budget in re-ranking and rely on content signals (attributes, embeddings) rather than click history until they earn behavioural data.</p>
 <p><strong>Latency budget blown by the cross-encoder?</strong> Apply it to top 50 only, distil it, or trigger it conditionally for ambiguous queries; exact-intent queries skip it entirely.</p>
+<h2 id="deep-dive-sensitivity-failure-drills-and-operating-plan">Deep dive — sensitivity, failure drills and operating plan</h2>
+<h3 id="sensitivity-the-prize-is-so-large-that-latency-not-compute-is-the-risk">Sensitivity: the prize is so large that latency, not compute, is the risk</h3>
+<p>Monthly contribution at stake is \(120\text{m} \times 4.0\% \times \text{USD }9 = \text{USD }43.2\text{m}\). Recovering the full 3% relative conversion dip is worth \(43.2\text{m} \times 3\% \approx \text{USD }1.30\text{m}\), against USD 48,000 of extra compute. Break-even recovery is therefore tiny:</p>
+<div class="math-display">\[\frac{48{,}000}{43{,}200{,}000} \approx 0.11\%\]</div>
+<p>Hybrid retrieval pays for itself if it recovers just 0.11% relative conversion — one twenty-seventh of the observed dip. Stress it harder. If contribution per order falls to USD 2, monthly contribution becomes USD 9.6m, full recovery is worth USD 288,000, and break-even recovery rises to \(48{,}000/9{,}600{,}000 = 0.50\%\) relative — still comfortably below the dip. If compute per query rises tenfold to USD 0.004, monthly cost becomes USD 480,000 and break-even recovery at USD 9 contribution is \(480{,}000/43{,}200{,}000 \approx 1.11\%\); now the design only wins if it recovers at least a third of the dip, and a cross-encoder applied to every query could plausibly eat that margin. Intent mix cuts the other way: if exact-intent share is 15% rather than 45% and the conversion penalty scales with share, the dip shrinks to about 1% and recovery value to roughly USD 432,000 — still nine times base compute cost. The real flip risk is latency: dual retrieval adds about 35ms p95, so if baseline p95 is already 285ms against a 300ms budget, hybrid breaches the budget and any conversion loss from slowness lands on all 120m searches, not just exact ones. A 0.2% relative latency-driven conversion loss costs \(43.2\text{m} \times 0.2\% = \text{USD }86{,}400\) monthly, nearly double the compute bill. That is why the cross-encoder stays conditional and exact-intent queries skip it.</p>
+<h3 id="failure-drill-an-embedding-upgrade-buries-exact-matches-during-a-sale">Failure drill: an embedding upgrade buries exact matches during a sale</h3>
+<p>Pre-mortem: a new embedding model is cut over before a peak sale; exploratory NDCG improves, but model-number queries start returning near-miss variants, and the segment floor quietly drops from 0.74 to 0.61 while the average still looks healthy. Detection is segment-first: exact-match success rate (the named SKU ranked first) alerting below 98%, NDCG@10 per intent segment on the judged set with a hard floor of 0.74, zero-result rate up more than 0.5 percentage points, index freshness lag beyond 5 minutes against hourly catalogue churn, and p95 latency above 300ms. Containment does not wait for a root cause: the intent router sends detected SKU and model-number queries to BM25-only results, fusion weights revert to the last known-good configuration, and the cross-encoder is disabled if latency is implicated. Rollback is a dual-index cutover back to the previous embedding version, which is why the old index is kept warm for one full sale cycle rather than deleted at launch. Search Quality and Marketplace Trust then audit whether sponsored placements amplified the regression by filling the vacated top slots, and seller attribute-stuffing checks run before the new embeddings are re-attempted with a segment-level regression suite as the entry ticket.</p>
+<h3 id="30-60-90-day-operating-plan">30-60-90 day operating plan</h3>
+<ul>
+<li><strong>Days 0–30 — measure by segment.</strong> Owner: Search Product Manager, with Data Analytics. Validate intent mix by revenue, build judged sets per segment, baseline exact-match success and zero-result rate. Gate: segment NDCG floors published; no launch decision on averages alone.</li>
+<li><strong>Days 31–60 — hybrid in shadow, then interleaving.</strong> Owner: Retrieval Engineering Lead, with Ranking ML. Run BM25 plus vector retrieval with reciprocal rank fusion, tune weights per intent segment, keep p95 under 300ms. Gate: no segment below NDCG@10 of 0.74, exact-match success at or above 98%.</li>
+<li><strong>Days 61–90 — ramp with guardrails.</strong> Owner: Search Product Manager, with Site Reliability Engineering and Catalogue Data. Ramp traffic in steps, stream listing changes with sub-minute index lag, rehearse embedding rollback. Gate to full traffic: conversion recovery tracking above the 0.11% break-even with latency and freshness inside budget for two consecutive weeks.</li>
+</ul>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://arxiv.org/abs/2005.11401">Retrieval-augmented generation paper</a></li>
+<li><a href="https://cloud.google.com/architecture/framework">Google Cloud Architecture Framework</a></li>
+</ul>
 <h2 id="scoring-rubric">Scoring rubric</h2>
 <div class='table-wrap'><table><thead><tr><th>Criterion</th><th>Strong evidence</th></tr></thead><tbody>
 <tr><td>Intent segmentation</td><td>Exact vs exploratory measured and gated separately</td></tr>
@@ -140,7 +181,7 @@
 <h2 id="60-90-second-closing">60–90 second closing</h2>
 <p>Pure vectors traded the queries that pay for the queries that impress. My design runs BM25 and embeddings in parallel, fuses them with reciprocal rank fusion, routes by detected intent, and re-ranks with stock, delivery and seller quality — gating releases on the worst segment, not the average. On hypothetical numbers, recovering the conversion dip is worth about $1.3m a month against roughly $48k of extra compute. Search quality in commerce is precision where intent is exact and recall where it is vague; hybrid retrieval is how you refuse to choose.</p></article><nav class='pager'><a href='0033-your-llm-judge-is-biased-now-what.html'>&larr; Your LLM judge is biased. Now what?</a><a class='next' href='0035-multi-agent-support-when-agents-hand-off.html'>Multi-agent support: when agents hand off &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt-objective-and-constraints'>Prompt, objective and constraints</a><a class='toc-2' href='#clarifying-questions-and-the-assumption-i-would-state'>Clarifying questions — and the assumption I would state</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution'>Model solution</a><a class='toc-2' href='#sensitivity-what-would-change-the-decision'>Sensitivity — what would change the decision</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#two-alternates-when-each-wins'>Two alternates — when each wins</a><a class='toc-2' href='#scaling-and-deployment-aws-google-cloud-azure'>Scaling and deployment — AWS / Google Cloud / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-ups-with-model-answers'>Follow-ups with model answers</a><a class='toc-2' href='#scoring-rubric'>Scoring rubric</a><a class='toc-2' href='#60-90-second-closing'>60–90 second closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt-objective-and-constraints'>Prompt, objective and constraints</a><a class='toc-2' href='#clarifying-questions-and-the-assumption-i-would-state'>Clarifying questions — and the assumption I would state</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution'>Model solution</a><a class='toc-2' href='#sensitivity-what-would-change-the-decision'>Sensitivity — what would change the decision</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#two-alternates-when-each-wins'>Two alternates — when each wins</a><a class='toc-2' href='#scaling-and-deployment-aws-google-cloud-azure'>Scaling and deployment — AWS / Google Cloud / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-ups-with-model-answers'>Follow-ups with model answers</a><a class='toc-2' href='#deep-dive-sensitivity-failure-drills-and-operating-plan'>Deep dive — sensitivity, failure drills and operating plan</a><a class='toc-3' href='#sensitivity-the-prize-is-so-large-that-latency-not-compute-is-the-risk'>Sensitivity: the prize is so large that latency, not compute, is the risk</a><a class='toc-3' href='#failure-drill-an-embedding-upgrade-buries-exact-matches-during-a-sale'>Failure drill: an embedding upgrade buries exact matches during a sale</a><a class='toc-3' href='#30-60-90-day-operating-plan'>30-60-90 day operating plan</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#scoring-rubric'>Scoring rubric</a><a class='toc-2' href='#60-90-second-closing'>60–90 second closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

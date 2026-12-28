@@ -4,6 +4,9 @@
 <title>FDPM: turning field evidence into roadmap and playbook · AI PM Case Studies</title>
 <meta name="description" content="AI product management case studies with detailed model solutions, alternates, follow-ups, traps and rubrics. Company numbers are hypothetical teaching data.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -82,7 +85,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="fdpm-turning-field-evidence-into-roadmap-and-playbook">FDPM: turning field evidence into roadmap and playbook</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Forward Deployed PM &rsaquo; <span>FDPM: turning field evidence into roadmap and playbook</span></nav><div class='page-meta'>Forward Deployed PM · 1,810 words · ~9 min read</div><article><h1 id="fdpm-turning-field-evidence-into-roadmap-and-playbook">FDPM: turning field evidence into roadmap and playbook</h1>
 <h2 id="prompt-objective-and-constraints">Prompt, objective and constraints</h2>
 <p>After a year of deployments, your pods have deep field knowledge: which features customers actually use, where implementations stall, what every security review asks. It lives in heads and chat threads. Product leadership wants roadmap input; new pods reinvent solutions. You own converting field evidence into roadmap and playbook. Objective: a system that captures, weights and acts on deployment evidence without turning pods into report writers. Constraints: customer confidentiality, anecdote bias toward loud accounts, and roadmap capacity for maybe a third of requests. Figures are hypothetical.</p>
 <h2 id="clarifying-questions-and-the-assumption-i-would-state">Clarifying questions — and the assumption I would state</h2>
@@ -106,7 +109,30 @@
 <p>Finally, retire playbook entries that evidence no longer supports. A playbook that only grows becomes a museum; pruning it quarterly, with reasons recorded, keeps pods trusting what remains and signals that field evidence genuinely governs practice.</p>
 <p>Assign a named owner for the evidence system with time allocated monthly. Unowned aggregation stops within a quarter, and the organisation returns to roadmap by anecdote while believing it has a process.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>[Pod at customer] --&gt; [Capture in workflow: 5 structured fields,
+<figure class="diagram"><svg viewBox="0 0 860 488" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="38" text-anchor="middle">[Pod at customer]</text>
+<line class="dg-arrow" x1="406" y1="34" x2="454" y2="34" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="14" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="38" text-anchor="middle">[Capture in workflow: 5 structured fields,</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">category | segment | severity | revenue]</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">[Monthly aggregation across customers,</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">weighted, anonymised where needed]</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">[Roadmap items] [Playbook updates]</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">[Close loop with pods + customers on decisions]</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>[Pod at customer] --&gt; [Capture in workflow: 5 structured fields,
                         category | segment | severity | revenue]
                                         |
                     [Monthly aggregation across customers,
@@ -118,7 +144,7 @@
               |                                                   |
               +-------------------------+-------------------------+
                                         v
-                    [Close loop with pods + customers on decisions]</code></pre>
+                    [Close loop with pods + customers on decisions]</code></pre></details></figure>
 <h2 id="two-alternates-when-each-wins">Two alternates — when each wins</h2>
 <p><strong>Annual customer advisory board only.</strong> Wins on executive relationships; loses operational detail and speed. Complement, never substitute, for continuous field evidence. <strong>Let each pod optimise locally.</strong> Wins on customer intimacy; loses compounding learning and repeats expensive mistakes. Choose only for a single-customer business.</p>
 <h2 id="scaling-and-deployment-aws-google-cloud-azure">Scaling and deployment — AWS / Google Cloud / Azure</h2>
@@ -134,17 +160,40 @@
 <p><strong>A strategic customer's request scores low but they threaten churn. Override?</strong> Leadership may override with eyes open: record the exception, price it as bespoke if needed, and keep the scoring honest for everything else.</p>
 <p><strong>Pods game tags to push favourite features. Control?</strong> Weight by independent customer count and verified severity; rotating aggregation ownership and spot audits keep the signal clean.</p>
 <p><strong>Playbook entries conflict with a customer's reality. Guidance?</strong> Playbook is default, not doctrine: deviations are allowed and logged, and repeated deviations rewrite the playbook.</p>
-<h2 id="scoring-rubric">Scoring rubric</h2>
-<div class='table-wrap'><table><thead><tr><th>Criterion</th><th>Strong evidence</th></tr></thead><tbody>
-<tr><td>Capture</td><td>Structured tags inside existing workflow, thirty seconds or less</td></tr>
-<tr><td>Weighting</td><td>Customer count, ARR, severity and cost scored transparently</td></tr>
-<tr><td>Conversion</td><td>Patterns become roadmap items or versioned playbook entries with evidence</td></tr>
-<tr><td>Loop closure</td><td>Decisions and rejections reported back; repeat requests tracked</td></tr>
-</tbody></table></div>
-<h2 id="60-90-second-closing">60–90 second closing</h2>
-<p>Field knowledge compounds only if it is captured, weighted and acted on. I would tag bespoke requests, security findings and adoption blockers inside the tools pods already use, aggregate monthly, and score patterns by independent customer count, revenue at stake and severity — so an audit export nine customers need outranks one sponsor's flagship. Patterns become roadmap capabilities or versioned playbook entries carrying their evidence, and pods hear what shipped and what was rejected, with reasons. Success is measurable: fewer repeat requests, faster time-to-value, no security surprises. That is how deployments stop being artisanal and start being an advantage.</p></article><nav class='pager'><a href='0059-fdpm-handoff-to-steady-state-without-the-quality-cliff.html'>&larr; FDPM: handoff to steady state without the quality cliff</a><a class='next' href='index.html'>Home &rarr;</a></nav>
+<h2 id="deep-dive-sensitivity-failure-drills-and-operating-plan">Deep dive — sensitivity, failure drills and operating plan</h2>
+<h3 id="weighting-214-tagged-items-without-worshipping-the-loudest-logo">Weighting 214 tagged items without worshipping the loudest logo</h3>
+<p>The hypothetical quarter yields 214 items: connectors at 38 percent is \(0.38 \times 214 \approx 81\) items, audit and evidence tooling at 22 percent is about 47, eval templates at 17 percent about 36, leaving roughly 50 scattered elsewhere. Tag percentages measure pod pain, not customer value; weighting must convert counts into independent customers. The audit-evidence export illustrates the conversion: requested by 9 of 12 enterprise customers, blocking 3 renewals, costing an estimated 4 engineer-weeks. At an assumed USD 9,000 per engineer-week, build cost is USD 36,000. If it saves each adopting customer one engineer-week of bespoke evidence assembly per review cycle, nine adopters save \(9 \times 9{,}000 = \text{USD }81{,}000\) per cycle, a net USD 45,000 before renewal protection. Break-even adoption is \(36{,}000 / 9{,}000 = 4\) customers; if only three actually adopt, the export loses USD 9,000 per cycle on effort alone and must justify itself purely through the three blocked renewals. That prediction is testable next quarter.</p>
+<p>Scoring sensitivity shows where judgement hides. Define a simple score, where \(C\) is independent customer count, \(A\) is affected ARR in millions of USD, and \(B\) is renewals blocked:</p>
+<div class="math-display">\[S = 10C + A + 20B
+$$ The audit export, assuming USD 6 million affected ARR, scores $90 + 6 + 60 = 156$. A flagship feature from one large customer with USD 3 million ARR and one threatened renewal scores $10 + 3 + 20 = 33$. The flagship flips ahead only if ARR weight grows roughly fortyfold or its blocked-renewal count reaches seven — conditions nobody would defend aloud, which is the point of publishing weights. Capture cost is the final sensitivity: 214 items at 30 seconds each is $214 \times 0.5 = 107$ minutes per quarter, trivial. Let the form creep to 10 minutes per item and capture costs $214 \times 10 = 2{,}140$ minutes, about 35.7 hours, at which point pods rationally stop tagging and the dataset selects for whoever has spare time. The mechanism's budget is therefore a hard design constraint: five fields, thirty seconds, audited quarterly.
+
+### Drill: the evidence system leaks, or learns to lie
+
+Pre-mortem two corruptions. First, confidentiality: an aggregated roadmap deck includes a distinctive deployment detail that identifies a customer's unannounced programme to another account. Detection: pre-publication review checklist with a named privacy reviewer, automated flagging of customer names and rare segment combinations in exported materials, and a rule that no cell describing fewer than three customers leaves the building. Containment: withdraw the deck, notify the affected account team and privacy owner within one business day, and record exactly who received which version. Rollback means reverting to the last reviewed aggregation, re-issuing with coarser segments, and suspending that export path until the review step is enforced by tooling rather than memory. Second, gaming: pods inflate severity to push favourite features. Detection thresholds: any single customer contributing over 30 percent of a pattern's items, severity distributions diverging sharply between pods, or blocker tags that never correspond to a stalled milestone. A rotating aggregator spot-audits 10 percent of tags monthly; patterns failing audit lose their severity bonus for that cycle. Both protect belief that the system is honest.
+
+### Ninety days to an evidence loop that changes numbers
+
+Days 1–30, owner named evidence-system lead with allocated monthly time, product leadership sponsoring: ship the five-field capture inside existing pod tools, define anonymisation and minimum-cell rules with privacy, and backfill one quarter of bespoke-request logs as a baseline. Gate: median capture time measured under 30 seconds in real pod workflows. Days 31–60, owner rotating pod lead aggregating, FDPM reviewing: publish the first weighted pattern list with scoring inputs visible, convert the top patterns into roadmap candidates with build estimates, and version the first playbook entries carrying deployment evidence such as median time-to-value. Gate: every top-ten pattern has a customer count, ARR figure and disposition. Days 61–90, owners product lead and evidence lead jointly: close the loop with pods and customers — shipped, scheduled, rejected with reasons — prune playbook entries evidence no longer supports, and report the system's own metrics. Gate: repeat bespoke requests trending down against baseline, security-review surprises counted explicitly, and capture-cost audit completed. If repeat requests do not fall within two quarters, simplify the taxonomy before adding fields.
+
+### Sources
+
+- NIST Privacy Framework: https://www.nist.gov/privacy-framework
+- EU General Data Protection Regulation: https://eur-lex.europa.eu/eli/reg/2016/679/oj
+
+## Scoring rubric
+
+| Criterion | Strong evidence |
+| --- | --- |
+| Capture | Structured tags inside existing workflow, thirty seconds or less |
+| Weighting | Customer count, ARR, severity and cost scored transparently |
+| Conversion | Patterns become roadmap items or versioned playbook entries with evidence |
+| Loop closure | Decisions and rejections reported back; repeat requests tracked |
+
+## 60–90 second closing
+
+Field knowledge compounds only if it is captured, weighted and acted on. I would tag bespoke requests, security findings and adoption blockers inside the tools pods already use, aggregate monthly, and score patterns by independent customer count, revenue at stake and severity — so an audit export nine customers need outranks one sponsor's flagship. Patterns become roadmap capabilities or versioned playbook entries carrying their evidence, and pods hear what shipped and what was rejected, with reasons. Success is measurable: fewer repeat requests, faster time-to-value, no security surprises. That is how deployments stop being artisanal and start being an advantage.\]</div></article><nav class='pager'><a href='0059-fdpm-handoff-to-steady-state-without-the-quality-cliff.html'>&larr; FDPM: handoff to steady state without the quality cliff</a><a class='next' href='index.html'>Home &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt-objective-and-constraints'>Prompt, objective and constraints</a><a class='toc-2' href='#clarifying-questions-and-the-assumption-i-would-state'>Clarifying questions — and the assumption I would state</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution'>Model solution</a><a class='toc-2' href='#sensitivity-what-would-change-the-decision'>Sensitivity — what would change the decision</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#two-alternates-when-each-wins'>Two alternates — when each wins</a><a class='toc-2' href='#scaling-and-deployment-aws-google-cloud-azure'>Scaling and deployment — AWS / Google Cloud / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-ups-with-model-answers'>Follow-ups with model answers</a><a class='toc-2' href='#scoring-rubric'>Scoring rubric</a><a class='toc-2' href='#60-90-second-closing'>60–90 second closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt-objective-and-constraints'>Prompt, objective and constraints</a><a class='toc-2' href='#clarifying-questions-and-the-assumption-i-would-state'>Clarifying questions — and the assumption I would state</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution'>Model solution</a><a class='toc-2' href='#sensitivity-what-would-change-the-decision'>Sensitivity — what would change the decision</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#two-alternates-when-each-wins'>Two alternates — when each wins</a><a class='toc-2' href='#scaling-and-deployment-aws-google-cloud-azure'>Scaling and deployment — AWS / Google Cloud / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-ups-with-model-answers'>Follow-ups with model answers</a><a class='toc-2' href='#deep-dive-sensitivity-failure-drills-and-operating-plan'>Deep dive — sensitivity, failure drills and operating plan</a><a class='toc-3' href='#weighting-214-tagged-items-without-worshipping-the-loudest-logo'>Weighting 214 tagged items without worshipping the loudest logo</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

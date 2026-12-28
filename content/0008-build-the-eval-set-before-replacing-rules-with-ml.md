@@ -86,6 +86,30 @@ Eval harness in CI: every model/prompt change runs the frozen set. SageMaker/Bed
 ## Rollout and decision timeline
 Week 1: taxonomy guide and labelling pilot on 200 tickets to measure agreement; fix queue definitions where kappa is low before spending the full labelling budget. Weeks 2–3: full 4,000-ticket eval labelled and frozen, rules baseline scored, cost matrix signed off by Support and Fraud owners — the matrix is a business decision, not an ML artefact. Week 4: model scored offline; if gate passes, shadow mode on live traffic for two weeks comparing model, rules, and final agent routing. Launch is staged by queue: model takes queues where it clearly wins, rules retain critical slices until their recall proves out in production sampling. Sensitivity: if label noise is higher than expected, headline accuracy differences under three points are noise and the cost-weighted slice results carry the decision. Quarterly eval refresh with a fixed regression subset prevents the set ageing into irrelevance as ticket mix shifts.
 
+## Deep dive — sensitivity, failure drills and operating plan
+
+### Sensitivity: precision, label cost and the cost matrix
+
+The labelling budget in the case is $4{,}000\times2\times90$ seconds $=200$ hours, and at USD 25 per hour that is USD 5,000. If tickets need 180 seconds because error logs and multi-intent cases dominate, the same design costs $400$ hours and USD 10,000; if adjudication touches 20% of tickets for five extra minutes, add $800\times\frac{5}{60}\approx67$ senior-agent hours. Even the expensive variant is small against 300,000 tickets a month: USD 10,000 is about USD 0.033 per monthly ticket, so cost alone should not shrink the critical slices. Statistical precision is the tighter constraint. For fraud recall near $p=0.98$ with only $n=200$ slice tickets, the standard error is:
+
+$$
+SE=\sqrt{\frac{p(1-p)}{n}}=\sqrt{\frac{0.98\times0.02}{200}}\approx0.0099
+$$
+
+That is roughly $\pm1.9$ percentage points at 95% confidence, so an observed 98% cannot reliably distinguish a true 98% from 96%. Estimating recall to $\pm1$ point needs $n\approx\frac{1.96^{2}\times0.98\times0.02}{0.01^{2}}\approx753$ fraud tickets, which flips the design choice: either oversample fraud and safety well beyond 200 each, or treat the offline gate as provisional and let two weeks of shadow traffic supply the missing precision. The headline comparison is firmer: 87% versus 81% on the 2,000-ticket core has a difference standard error near 1.2 points, so a six-point gap is real, whereas a one-point gap would be noise. Cost weighting can still reverse the verdict. With fraud-to-general cost 50 and general-to-fraud cost 5, one extra fraud miss offsets ten extra false fraud routings, since $1\times50=10\times5$. If the model saves 2,000 low-cost errors scored at 3 each, worth 6,000 units, but adds 150 fraud misses worth $150\times50=7{,}500$ units, accuracy rises while cost-weighted error worsens and the correct decision is hybrid routing, exactly the legal-recall pattern in the case.
+
+### Failure drill: silent fraud leakage after launch
+
+Pre-mortem: the model passes offline, launches for all queues, and a seasonal fraud pattern using refund vocabulary is routed to billing; agents silently re-route, so headline accuracy looks stable while fraud time-to-first-response stretches by a day. Detection uses the weekly 200-ticket live labelling sample, re-route rate by queue, fraud and safety recall in sampled data, confidence distribution drift, and time-to-first-response for critical queues. Thresholds are explicit: sampled fraud recall below 98%, any critical queue re-route rate up more than 3 percentage points week on week, or share of predictions below $0.7$ confidence rising by more than 5 points triggers investigation. Containment routes low-confidence and fraud-pattern tickets back to rules plus human triage, freezes model or prompt changes, and samples 500 recent billing-queue tickets to estimate how many fraud cases leaked. Rollback is queue-level, not all-or-nothing: rules resume for fraud, safety and legal while the model keeps queues where it still wins, preserving most gains. Re-entry requires the leaked pattern in the adversarial slice, a refreshed eval version, and shadow results showing critical recall at or above rules for two consecutive weeks.
+
+### 30-60-90 day operating plan
+
+Days 0-30, owner Product Manager with Support Operations and Fraud: agree the cost matrix, run the 200-ticket labelling pilot, fix queues with Cohen's $\kappa<0.8$, and decide whether fraud and safety slices need roughly 750 tickets each for the precision the gate claims. Days 31-60, owner ML Engineering with senior-agent adjudicators: label and freeze the full set, score rules as the baseline, run the model in shadow for two weeks, and gate on cost-weighted error down at least 20% with no critical recall regression. Days 61-90, owner Support Operations with Product: launch queue by queue, keep rules as guardrails where slices failed, label 200 live tickets weekly, and report re-route and critical response times alongside accuracy. The day-90 review decides full migration, permanent hybrid, or rollback per queue, and schedules the quarterly eval refresh with a fixed regression subset.
+
+### Sources
+- OpenAI Evals cookbook: https://developers.openai.com/cookbook/examples/evaluation/getting_started_with_openai_evals
+- NIST AI 600-1, Generative AI Profile: https://doi.org/10.6028/NIST.AI.600-1
+
 ## Rubric (/100)
 Sampling design (core/slices/adversarial) 25 · labelling protocol and agreement 20 · cost-weighted metrics 25 · gate and shadow plan 20 · drift/fallback 10.
 

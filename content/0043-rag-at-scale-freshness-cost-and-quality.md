@@ -73,6 +73,33 @@ At 10× corpus or traffic, index sharding, embedding refresh pipelines and cache
 
 **Embedding model upgrade: how do you ship it?** Dual-index, shadow queries comparing recall on the golden set, gradual traffic shift, old index kept for rollback until metrics settle.
 
+## Deep dive — sensitivity, failure drills and operating plan
+
+### Sensitivity analysis
+
+The audit split is the first lever: of 600 bad answers, retrieval misses are $0.38 \times 600 = 228$, stale chunks $0.27 \times 600 = 162$, generation beyond context $120$, and permission or formatting faults $90$. If streaming ingestion eliminates 80% of stale-chunk failures, bad answers fall by $0.27 \times 0.80 = 21.6\%$ overall; if it eliminates only 30%, the fall is just $8.1\%$. To buy a 15% overall reduction from freshness alone requires cutting stale failures by $0.15 / 0.27 = 55.6\%$. Below that threshold, the next unit of spend flips from ingestion plumbing to hybrid retrieval and reranking, because the 228 misses are the larger pool.
+
+Cost is equally conditional. At 3 million questions monthly and USD 0.021 each, spend is USD 63,000. Semantic-cache savings at hit rate $h$ are approximately:
+
+$$
+\text{cache saving} = 3{,}000{,}000 \times 0.021 \times h
+$$
+
+At $h = 10\%$ that is USD 6,300 monthly; at the assumed $28\%$, USD 17,640; at $45\%$, USD 28,350. So the headline move toward USD 0.011 per question depends heavily on repeated-question share: a long-tail corpus with a 10% hit rate leaves roughly USD 11,300 monthly of the claimed saving unrealised, and routing plus context trimming must carry the case instead. Volume creates a second flip. Even if unit cost reaches USD 0.011, total spend passes today's USD 63,000 once volume exceeds $63{,}000 / 0.011 \approx 5.73$ million questions, a 91% rise. Past that point the recommendation changes from celebrating unit economics to imposing per-team budgets, stricter cache eligibility and small-model defaults, because finance experiences the total, not the ratio. Conversely, if volume stays near 3 million but cache hits reach 45%, deferring the embedding-model migration is defensible: the cheaper win has already landed.
+
+### Failure drill
+
+Pre-mortem: a refund policy is withdrawn at 09:00 on a Monday, the tombstone event is dropped, and the semantic cache keeps serving the old answer through peak traffic. Detection must be version-based, not complaint-based: alert if policy-tier index lag exceeds 5 minutes at p95, if any served citation carries a superseded document version, if cache entries survive their source version, or if recall@6 on the 800-question golden set drops more than 3 points after a release. Permission leakage is a zero-tolerance tripwire — one restricted chunk in a trace freezes rollout. Containment is to bypass the semantic cache for the policy tier, purge cache keys tied to the withdrawn document family, force retrieval against the last verified index snapshot, and place a dated correction banner in support tooling. Rollback means reverting the ingestion change that dropped tombstones, replaying deletion events from the change log, and re-running the golden set plus a deletion-specific probe set before cache re-enablement. The incident closes only when stale-citation rate is zero for 24 hours, not when the pipeline merely looks green.
+
+### 30-60-90 day operating plan
+
+Days 0–30, owner Search Engineering Lead with the PM: instrument failure taxonomy on live traffic, publish cost per answered question split by retrieval and generation, and measure cacheability and change rate per content tier. Gate: at least 95% of sampled bad answers classified by stage. Days 31–60, owners Data Platform Lead and Security Engineer: ship streaming ingestion for policy content, versioned chunks with tombstones, and permission filtering before ranking. Gates: policy freshness p95 under 5 minutes, zero permission leaks in adversarial tests, p95 latency still under 4 seconds. Days 61–90, owners PM, Support Operations Lead and SRE Lead: enable semantic cache and small-model routing behind groundedness gates, with weekly cost and quality review. Gates: cost per question at or below USD 0.014 without groundedness falling more than 1 point, cache invalidation lag under 5 minutes, and a rehearsed cache-bypass drill completed in under 30 minutes.
+
+### Sources
+
+- [Retrieval-augmented generation for knowledge-intensive NLP tasks](https://arxiv.org/abs/2005.11401)
+- [Getting started with OpenAI evals](https://developers.openai.com/cookbook/examples/evaluation/getting_started_with_openai_evals)
+
 ## Scoring rubric
 
 | Criterion | Strong evidence |

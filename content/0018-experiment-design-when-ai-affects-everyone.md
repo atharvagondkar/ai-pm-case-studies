@@ -83,6 +83,36 @@ Week 0: pre-registration document — randomisation unit, primary metric, MDE, p
 
 One more design consideration: interference can also run through the model itself if treatment data retrains a shared model during the experiment, quietly changing control users' experience. Pin model versions for the duration, or isolate training pipelines by arm. Similarly, support and sales teams talking to both arms can leak the feature's existence and change behaviour; brief them on the experiment and log cross-arm exposure where possible. These contamination channels rarely appear in power calculations, yet they are often what makes a clean-looking design produce an unbelievable result.
 
+## Deep dive — sensitivity, failure drills and operating plan
+
+### Power is a budget, and clustering spends it fast
+
+Start from the case's workspace maths: 200 clusters per arm, workspace-level standard deviation of 18 points, standard error of the difference $18\sqrt{2/200} = 1.8$ points, and a minimum detectable effect near $2.8 \times 1.8 \approx 5.0$ points at 80% power. Now vary the inputs leadership usually argues about. If the standard deviation is 12 points instead of 18, the detectable effect falls to about 3.4 points; if it is 24, it rises to about 6.7 points. Covariate adjustment helps as much as recruitment: explaining half the variance with pre-period data ($R^2 = 0.5$) shrinks effective standard deviation to $18\sqrt{0.5} \approx 12.7$ points and the detectable effect to roughly 3.6 points, while $R^2 = 0.75$ brings it near 2.5 points.
+
+Cluster count is the expensive lever. Detecting a two-point effect at the original variance requires:
+
+$$
+n_{\text{per arm}} = 2\left(\frac{2.8 \times 18}{2}\right)^{2} \approx 1{,}270 \text{ workspaces}
+$$
+
+That is more than six times the available 200 per arm. Detecting three points still needs about 565 per arm. So when leadership asks for a two-point answer in four weeks from 400 workspaces, the honest reply is not a smaller font on the confidence interval; it is that the design cannot deliver that claim, and the choices are a larger effect threshold, covariate adjustment, more clusters, or an explicitly directional read.
+
+Intra-cluster correlation tells the same story from the user side. With 50 users per workspace, the design effect $1 + 49\rho$ is 1.49 at $\rho = 0.01$, 3.45 at $\rho = 0.05$, 5.90 at $\rho = 0.10$, and 10.8 at $\rho = 0.20$. The nominal 20,000 users therefore behave like roughly 13,400, 5,800, 3,400, or 1,850 independent observations respectively. Quoting user counts to executives without this deflation is how underpowered experiments get approved.
+
+Contamination then taxes whatever power remains. If a fraction $c$ of control workspaces effectively receives treatment through shared outputs, the observed effect shrinks toward $(1-c)$ of the true effect. A true five-point lift reads as four points at $c = 0.20$ and as 2.5 points at $c = 0.50$ — below the detectable threshold, producing a null that says more about leakage than about the feature. The recommendation flips at the point where measured cross-workspace sharing makes $c$ large enough that even the hoped-for effect is undetectable; past that point, switch to a saturation design that estimates spillover directly instead of pretending it away.
+
+### Failure drill: leakage through a shared template
+
+In week two, a treatment workspace publishes an AI-generated template to a shared gallery; control workspaces adopt it, and support staff, trying to be helpful, mention the new assistant to control accounts. Detection is mechanical, not impressionistic: exposure logs showing any AI output rendered in control workspaces, with an alert above 1% of control clusters exposed; model-version hash mismatches indicating a mid-test update; and cross-workspace sharing rate tracked daily. Containment is to unpublish the gallery item, pin the model version, and brief support and sales with a written no-mention rule for the experiment window. The analysis response is pre-registered, not improvised: report the primary intention-to-treat estimate, add the contamination-adjusted sensitivity, and if exposure exceeds the pre-set ceiling, restart the measurement clock after the leak is closed rather than salvaging a compromised read. Rollback here means reverting the feature flag assignment only for newly enrolled clusters; re-randomising existing clusters mid-test would destroy the design more thoroughly than the leak did.
+
+### 30-60-90 operating plan
+
+Days 0–30, owned by the Data Science Lead with the Product Manager: write and sign the pre-registration — randomisation unit, primary metric, minimum detectable effect, power maths, guardrails, decision rule — and build exposure logging and the contamination audit. Gate: leadership accepts in writing which effect size the design can and cannot detect. Days 31–60, owned by Experiment Platform Engineering with ML Engineering: run the cluster-randomised test with the model version pinned, novelty weeks reported separately, and weekly guardrail checks only, with no efficacy peeking. Gate: control exposure below 1% of clusters and guardrails inside bounds. Days 61–90, owned by the Data Science Lead with Support and Sales Operations: deliver the cluster-level analysis with robust standard errors, the spillover estimate, and a ship, iterate, or stop recommendation tied to the pre-registered rule. Gate: any leadership override is recorded with rationale, so the next experiment inherits credibility rather than suspicion.
+
+### Sources
+- [Regulation (EU) 2024/1689, the AI Act](https://eur-lex.europa.eu/eli/reg/2024/1689/oj)
+- [NIST AI Risk Management Framework](https://www.nist.gov/itl/ai-risk-management-framework)
+
 ## Rubric (/100)
 Interference diagnosis 25 · randomisation unit choice 25 · power/ICC maths 25 · pre-registration and guardrails 15 · spillover measurement 10.
 

@@ -72,6 +72,31 @@ Extension points and deployment tiers must be cloud-portable: customer-model API
 
 **Renewal still fails. What did we protect?** A platform two other enterprise deals can buy, and a team not maintaining a fork. Document the decision and revisit if the market proves bespoke is the business.
 
+## Deep dive — sensitivity, failure drills and operating plan
+
+### Sensitivity analysis on the three concessions
+
+Price each piece over three years, stating assumptions where the case gives only build costs. The extension point costs $6$ engineer-weeks to build plus $0.2$ of an engineer in maintenance; spread over the customers who want their own model integrated, its effective build cost per customer falls from $6$ weeks (one customer) to $2$ weeks (three customers), which is the quantitative signature of roadmap rather than bespoke. Single-tenant deployment costs $4$ weeks plus USD 60,000 a year to operate: priced as a tier at an assumed USD 75,000 a year it contributes USD 15,000 annually, but if operational cost rises $40\%$ to USD 84,000 the tier loses money unless the fee rises to at least that figure — so the contract needs an indexation or repricing clause, not a fixed fee set at today's cost. The UI fork is where sensitivity bites. It costs $8$ engineer-weeks to build and imposes a $30\%$ tax on future frontend change. If frontend throughput is assumed at $5$ engineers, roughly $260$ engineer-weeks a year, the tax is $0.3 \times 260 = 78$ engineer-weeks annually; at an assumed loaded USD 6,000 per engineer-week that is about USD 468,000 a year, every year, before counting delayed features for other customers. Set against the customer at $30\%$ of revenue — on an illustrative USD 10 million revenue base, USD 3 million, contributing perhaps USD 1.8 million at a $60\%$ gross margin — the fork only pays if it raises renewal probability by at least:
+
+$$
+\Delta p^* = \frac{468{,}000}{1{,}800{,}000} \approx 26\%
+$$
+
+If the fork is a preference, as decomposed, it will not move renewal odds by $26$ points; if discovery shows it genuinely would, the answer flips to pricing it as paid services with a retainer covering the tax, rather than refusing on principle. The same arithmetic disciplines the walk-away: losing $30\%$ of revenue hurts, but a fork that taxes every release can quietly cost more than the account contributes once the revenue share passes the case's $40\%$ centre-of-gravity threshold.
+
+### Failure drill: the extension point becomes an unowned API
+
+Pre-mortem: the customer's risk model updates its scoring contract without notice; the agent calls it with the old schema, receives plausible but wrong scores, and decisions degrade silently inside the customer's private cloud where your telemetry is thinnest. Detection: extension-point error and latency budgets alerting on schema-validation failures, score-distribution drift beyond agreed bands, and version-lag monitoring showing the single-tenant deployment more than one release behind the platform. Containment: the agent falls back to human risk review for affected decisions (the defined fallback in the API contract, exercised in drills, not improvised), the deployment is pinned to the last known-good pairing of platform and customer-model versions, and the customer's risk owner is notified jointly with your account lead. Rollback covers both sides of the contract — platform version and integration configuration — with automated upgrade tests proving the exception surface still passes CI before re-enabling automated calls. The contractual lesson is priced in advance: deprecation policy, version-notice periods and upgrade obligations are what stop an exception fossilising into an unowned public API.
+
+### 30-60-90 day operating plan
+
+Days 1–30 (forward-deployed PM with platform lead and account executive): decompose the bundle with the customer into requirement, preference and posture; put build-plus-lifetime costs for each piece in writing; agree configuration instead of a UI fork or price the fork explicitly. Gate: a signed term sheet per piece, with the $\Delta p^*$ logic shared internally so leadership owns the revenue-versus-platform trade. Days 31–60 (platform engineers with customer risk-model owner and security lead): build the extension point with versioning, fallback and drift monitoring; productise single-tenant deployment templates with standard runbooks and tier pricing including repricing clauses. Gate: extension point used by design in a form a second customer could adopt; upgrade tests green on the single-tenant template. Days 61–90 (forward-deployed PM with finance and the customer's sponsor): contract exceptions with expiry, upgrade cadence and renewal review; rehearse the fallback drill; report exception count and maintenance tax to platform leadership. Gate: renewal path for the five-month horizon agreed without any unpriced fork, and every exception carrying an owner, an expiry and a number.
+
+### Sources
+
+- OWASP, Top 10 for Large Language Model Applications: https://owasp.org/www-project-top-10-for-large-language-model-applications/
+- AWS, Well-Architected Framework: https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html
+
 ## Scoring rubric
 
 | Criterion | Strong evidence |

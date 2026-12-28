@@ -4,6 +4,9 @@
 <title>Latency vs quality: routing models by moment · AI PM Case Studies</title>
 <meta name="description" content="AI product management case studies with detailed model solutions, alternates, follow-ups, traps and rubrics. Company numbers are hypothetical teaching data.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -82,7 +85,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="latency-vs-quality-routing-models-by-moment">Latency vs quality: routing models by moment</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; AI PM Cases &rsaquo; <span>Latency vs quality: routing models by moment</span></nav><div class='page-meta'>AI PM Cases · 1,499 words · ~7 min read</div><article><h1 id="latency-vs-quality-routing-models-by-moment">Latency vs quality: routing models by moment</h1>
 <blockquote>All company numbers below are hypothetical teaching data, invented for this case.</blockquote>
 <h2 id="prompt-objective-and-constraints">Prompt, objective and constraints</h2>
 <p>Your AI product is too slow in interactive moments and not smart enough in complex ones; one model for everything fails both. Objective: design model routing by moment/task that meets latency budgets, quality bars, and cost targets. Constraints: p95 latency matters more than average, routing errors send hard tasks to weak models, streaming UX can mask some latency.</p>
@@ -109,12 +112,35 @@
 <li><strong>Complex analysis/agents:</strong> minutes acceptable async, volume 8% → large model with tools, progress UI, notify on completion.</li>
 <li><strong>Batch/background:</strong> hours, volume 2% → cheapest capable model, off-peak, spot capacity where possible.</li>
 </ul>
-<p>Router: deterministic rules first (surface, task type, input length, customer tier), then lightweight classifier for complexity/intent, then confidence-based escalation: small model answers, verifier/confidence check triggers large-model retry for low-confidence or high-stakes cases. Hypothetical mix after routing: 65% small ($0.001/req), 27% mid ($0.008), 8% large ($0.05) → blended $0.0068/req vs all-large $0.05 — 86% cost reduction; p95 first-token in interactive surfaces improves from 2.8s to 0.7s hypothetical.</p>
+<p>Router: deterministic rules first (surface, task type, input length, customer tier), then lightweight classifier for complexity/intent, then confidence-based escalation: small model answers, verifier/confidence check triggers large-model retry for low-confidence or high-stakes cases. Hypothetical mix after routing: 65% small ($0.001/req), 27% mid ($0.008), 8% large (\(0.05) → blended\)0.0068/req vs all-large $0.05 — 86% cost reduction; p95 first-token in interactive surfaces improves from 2.8s to 0.7s hypothetical.</p>
 <p>Quality protection: eval set per route; router accuracy measured (hard tasks misrouted to small model target &lt;2%); escalation rate monitored (too low = under-escalation, too high = router useless); user-visible quality by surface, not blended. A/B test routing policy vs single-model baseline on task success, latency, cost.</p>
 <p>UX patterns: streaming everywhere interactive; optimistic UI; async with progress and notification for analysis; prefetching likely next actions; cache common answers with freshness rules. Perceived latency is a design variable, not only infrastructure.</p>
 <p>Failure handling: timeouts fall back to smaller/faster model with graceful degradation message; circuit breakers per provider; queueing for batch; never let large-model outage kill autocomplete.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>[User moment] --&gt; [Router: surface + task + tier rules]
+<figure class="diagram"><svg viewBox="0 0 860 488" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="38" text-anchor="middle">[User moment]</text>
+<line class="dg-arrow" x1="406" y1="34" x2="454" y2="34" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="14" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="38" text-anchor="middle">[Router: surface + task + tier rules]</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">[Complexity classifier]</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">autocomplete | interactive | complex / batch</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">[Small model, cache] [Mid model, stream] [Large model, async]</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">confidence low? escalate</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">[Quality / latency / cost measured per route]</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>[User moment] --&gt; [Router: surface + task + tier rules]
                               |
                     [Complexity classifier]
           +-------------------+-------------------+------------------+
@@ -124,7 +150,7 @@
           |                   |                   |
           +---- confidence low? escalate ---------+
                               |
-              [Quality / latency / cost measured per route]</code></pre>
+              [Quality / latency / cost measured per route]</code></pre></details></figure>
 <h2 id="two-alternates-and-when-each-wins">Two alternates, and when each wins</h2>
 <ul>
 <li><strong>Single best model everywhere.</strong> Wins for low volume or uniform high-stakes tasks; loses on cost and interactive latency at scale.</li>
@@ -151,12 +177,26 @@
 <p>Weeks 1–2: moment mapping with latency budgets, per-route eval sets, gateway routing by deterministic rules, logging of route decisions. Weeks 3–4: complexity classifier and confidence escalation in shadow mode, comparing routed quality/latency/cost against single-model baseline without user impact. Week 5: A/B routing policy on interactive surfaces with per-surface quality guardrails; async analysis surfaces follow. Gate: p95 latency targets met, quality within two points per surface, misroute rate under 2%, blended cost saving realised. Sensitivity: if escalation rate is very high, classifier thresholds or small-model capability need work before savings are real; if quality holds with more small-model share, expand cautiously. Quarterly route re-evaluation as model prices and capabilities shift; routing table changes go through eval like any launch.</p>
 <p>Caching deserves explicit policy within routing: exact-match caches for repeated questions, semantic caches only where stale or approximate answers are safe, and per-tenant cache isolation so one customer's answer never serves another. Cache hit rate is a latency and cost lever, but a wrong cached answer delivered instantly is still wrong. Set freshness TTLs by content type and invalidate on source changes, especially for pricing, policy, and account-specific data.</p>
 <p>Routing, done well, is invisible to users and obvious in the cost and latency dashboards.</p>
+<h2 id="deep-dive-sensitivity-failure-drills-and-operating-plan">Deep dive — sensitivity, failure drills and operating plan</h2>
+<h3 id="sensitivity-escalation-creep-eats-the-saving">Sensitivity: escalation creep eats the saving</h3>
+<p>Verify the blend first: \(0.65 \times 0.001 + 0.27 \times 0.008 + 0.08 \times 0.05 = 0.00065 + 0.00216 + 0.004 = \text{USD }0.00681\) per request, an \(86.4\%\) saving against USD \(0.05\) all-large; at \(10\)M requests a month that is about USD \(68{,}100\) versus USD \(500{,}000\). The large-model slice is \(8\%\) of traffic but \(0.004/0.00681 \approx 59\%\) of cost, so sensitivity concentrates there. If escalation creep shifts \(5\) percentage points of traffic from mid to large, cost rises by \(0.05 \times (0.05-0.008) = \text{USD }0.0021\) per request, a \(31\%\) increase in blended cost from a routing-threshold change nobody may notice. Shifting \(10\) points from small to mid adds only \(0.10 \times 0.007 = \text{USD }0.0007\) (\(10\%\)), so guard the large-model gate hardest. Price moves cut both ways: if the large model halves to USD \(0.025\), blended cost falls to \(0.00065+0.00216+0.002 = \text{USD }0.00481\), but the saving versus all-large narrows and simpler routing may suffice. The quality break-even is sharper. Suppose hard tasks succeed \(85\%\) on the large model and \(55\%\) misrouted to the small one, a \(30\)-point penalty, and a successful outcome is worth \(V\). Routing stays worthwhile while misroute rate \(m\) satisfies</p>
+<div class="math-display">\[m \times 0.30 \times V &lt; 0.0432\]</div>
+<p>the per-request saving in USD. At \(V = \text{USD }2\), \(m\) can reach \(7.2\%\); at \(V = \text{USD }10\) (high-stakes moments), \(m\) must stay under \(1.44\%\) — stricter than the \(2\%\) target, so high-stakes surfaces need a higher model floor regardless of averages. At \(10\)M requests, each \(1\%\) misroute rate is \(100{,}000\) hard tasks and about \(30{,}000\) extra failures a month; that, not the cost line, is the number to put in front of leadership. Latency sensitivity: p95 first-token improving \(2.8\)s to \(0.7\)s only holds while escalation stays rare, because escalated requests pay small-model time plus large-model time.</p>
+<h3 id="failure-drill-the-classifier-meets-a-task-type-it-has-never-seen">Failure drill: the classifier meets a task type it has never seen</h3>
+<p>Pre-mortem: a product launch introduces a new complex workflow; the complexity classifier, trained on yesterday's traffic, routes it to the small model, escalation confidence stays oddly high, and quality on the new surface collapses while blended dashboards look healthy. Detection thresholds: per-surface quality dropping more than \(2\) points (the stated guardrail) on sampled evals; misroute rate in weekly human-labelled samples above \(2\%\), or above \(1.44\%\) on high-stakes surfaces; escalation rate moving more than \(30\%\) relative week over week in either direction; p95 first-token breaching surface budget (\(300\) ms autocomplete, \(1\)s chat); cache hit rate spiking alongside complaint rate, suggesting stale answers served fast. Containment: freeze classifier changes, fall back to deterministic rules with a raised model floor for the affected surface, disable semantic cache for that content type, and open circuit breakers per provider if the trigger is an outage rather than drift. Rollback of a routing policy is a config change, so it should take minutes; the drill fails if the team debates while users absorb bad answers. Re-entry requires the new task type in the eval set and shadow-mode comparison against the single-model baseline.</p>
+<h3 id="30-60-90-day-operating-plan">30-60-90 day operating plan</h3>
+<p><strong>Days 1-30 (ML Platform leads; Product owns moment map and budgets):</strong> deterministic rule routing by surface, task and tier; per-route eval sets; route-decision logging for cost attribution. Gate: p95 budgets instrumented per surface, blended cost baseline verified against the USD \(0.00681\) model. <strong>Days 31-60 (ML Lead owns classifier; SRE owns fallbacks and circuit breakers):</strong> complexity classifier and confidence escalation in shadow mode, cache policy with per-tenant isolation and freshness TTLs. Gate: shadow misroute rate under \(2\%\) overall and under the value-derived bound on high-stakes surfaces, escalation rate stable. <strong>Days 61-90 (Product and FinOps jointly; SRE on call for provider degradation):</strong> A/B routing policy on interactive surfaces, then async analysis; enterprise tier floors priced explicitly. Gate: quality within \(2\) points per surface, p95 targets met, realised saving within \(10\%\) of forecast; quarterly route re-evaluation scheduled as prices and small-model quality move.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>Amazon Bedrock documentation: https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html</li>
+<li>Google SRE Book, service best practices: https://sre.google/sre-book/service-best-practices/</li>
+</ul>
 <h2 id="rubric-100">Rubric (/100)</h2>
 <p>Moment/latency/quality mapping 25 · router and escalation design 30 · quantified cost/latency impact 20 · quality measurement per route 15 · fallback/UX patterns 10.</p>
 <h2 id="60-90-second-closing">60–90 second closing</h2>
 <p>"One model cannot be fastest and smartest and cheapest. Map moments: autocomplete needs under 300 milliseconds, chat needs streaming within a second, complex analysis can run async for minutes. Route by rules first, complexity classifier second, confidence escalation third — small model by default, large model when stakes or uncertainty demand. Hypothetically that blends to under a cent per request versus five cents all-large, an 86% saving, while interactive p95 first-token falls from 2.8 to 0.7 seconds. Protect quality with per-route evals and a misroute budget under 2%, stream everything interactive, and fall back gracefully when providers degrade."</p></article><nav class='pager'><a href='0028-fine-tune-vs-rag-vs-prompt-choosing-the-approach.html'>&larr; Fine-tune vs RAG vs prompt: choosing the approach</a><a class='next' href='0030-acceptance-rate-is-lying-to-you.html'>Acceptance rate is lying to you &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt-objective-and-constraints'>Prompt, objective and constraints</a><a class='toc-2' href='#clarifying-questions'>Clarifying questions</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution'>Model solution</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#two-alternates-and-when-each-wins'>Two alternates, and when each wins</a><a class='toc-2' href='#metrics-and-guardrails'>Metrics and guardrails</a><a class='toc-2' href='#scaling-and-deployment-aws-gcp-azure'>Scaling and deployment — AWS / GCP / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-ups-with-answers'>Follow-ups, with answers</a><a class='toc-2' href='#rollout-and-decision-timeline'>Rollout and decision timeline</a><a class='toc-2' href='#rubric-100'>Rubric (/100)</a><a class='toc-2' href='#60-90-second-closing'>60–90 second closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt-objective-and-constraints'>Prompt, objective and constraints</a><a class='toc-2' href='#clarifying-questions'>Clarifying questions</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution'>Model solution</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#two-alternates-and-when-each-wins'>Two alternates, and when each wins</a><a class='toc-2' href='#metrics-and-guardrails'>Metrics and guardrails</a><a class='toc-2' href='#scaling-and-deployment-aws-gcp-azure'>Scaling and deployment — AWS / GCP / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-ups-with-answers'>Follow-ups, with answers</a><a class='toc-2' href='#rollout-and-decision-timeline'>Rollout and decision timeline</a><a class='toc-2' href='#deep-dive-sensitivity-failure-drills-and-operating-plan'>Deep dive — sensitivity, failure drills and operating plan</a><a class='toc-3' href='#sensitivity-escalation-creep-eats-the-saving'>Sensitivity: escalation creep eats the saving</a><a class='toc-3' href='#failure-drill-the-classifier-meets-a-task-type-it-has-never-seen'>Failure drill: the classifier meets a task type it has never seen</a><a class='toc-3' href='#30-60-90-day-operating-plan'>30-60-90 day operating plan</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#rubric-100'>Rubric (/100)</a><a class='toc-2' href='#60-90-second-closing'>60–90 second closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

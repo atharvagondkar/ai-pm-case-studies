@@ -4,6 +4,9 @@
 <title>Design an AI writing assistant people keep using · AI PM Case Studies</title>
 <meta name="description" content="AI product management case studies with detailed model solutions, alternates, follow-ups, traps and rubrics. Company numbers are hypothetical teaching data.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -82,7 +85,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="design-an-ai-writing-assistant-people-keep-using">Design an AI writing assistant people keep using</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; AI PM Cases &rsaquo; <span>Design an AI writing assistant people keep using</span></nav><div class='page-meta'>AI PM Cases · 1,869 words · ~9 min read</div><article><h1 id="design-an-ai-writing-assistant-people-keep-using">Design an AI writing assistant people keep using</h1>
 <blockquote>All company numbers below are hypothetical teaching data, invented for this case.</blockquote>
 <h2 id="prompt-objective-and-constraints">Prompt, objective and constraints</h2>
 <p>Design an AI writing assistant for professionals that people still use in week 8, not just week 1. The market is crowded with generate-from-scratch tools whose novelty fades. Objective: a product with a repeatable weekly habit and defensible retention. Constraints: works inside existing tools (email, docs), latency under ~2 seconds for inline help, no training on user text without consent, small team.</p>
@@ -110,10 +113,34 @@
 <li><strong>Guardrails:</strong> factual claims pulled only from thread/CRM fields and highlighted; numbers and dates flagged for confirmation; tone check warns "this reads colder than your usual style".</li>
 <li><strong>Learning loop:</strong> every edit is a preference signal (with consent): shortened drafts teach brevity; deleted hedging teaches directness. Weekly "your assistant learned 3 things" summary makes progress visible.</li>
 </ul>
-<p>Hypothetical sizing: 100,000 target professionals in reachable channels; if 8% activate and week-8 retention of activated is 45%, that is 3,600 habitual users; at $16/month, $57.6k MRR — small, so expansion is team plans: if each retained user pulls in 2 teammates within a quarter, seats triple. Retention maths drives roadmap: lifting week-8 retention 45% → 55% is worth more than doubling top-of-funnel activation, because retained users expand and churn less. Hence roadmap order: voice quality and reply-intent coverage before new surfaces.</p>
+<p>Hypothetical sizing: 100,000 target professionals in reachable channels; if 8% activate and week-8 retention of activated is 45%, that is 3,600 habitual users; at \(16/month,\)57.6k MRR — small, so expansion is team plans: if each retained user pulls in 2 teammates within a quarter, seats triple. Retention maths drives roadmap: lifting week-8 retention 45% → 55% is worth more than doubling top-of-funnel activation, because retained users expand and churn less. Hence roadmap order: voice quality and reply-intent coverage before new surfaces.</p>
 <p>Quality targets: acceptance with minor edits ≥60% of drafts, median edit distance under 25% of characters, factual-flag precision high enough that flags are trusted (false alarms under 10%). Latency: first tokens under 800ms, full draft under 2.5s; longer drafts stream.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>[Inbox thread] --&gt; [Reply-intent button: nudge / hold price / apologise]
+<figure class="diagram"><svg viewBox="0 0 860 414" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="19" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="44" text-anchor="middle">[Inbox thread]</text>
+<line class="dg-arrow" x1="406" y1="39" x2="454" y2="39" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="14" width="388" height="50" rx="10"/>
+<text class="dg-text" x="652" y="35" text-anchor="middle">[Reply-intent button: nudge / hold price /</text>
+<text class="dg-text" x="652" y="52" text-anchor="middle">apologise]</text>
+<line class="dg-arrow" x1="430" y1="68" x2="430" y2="102" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="108" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="132" text-anchor="middle">[Voice profile]</text>
+<line class="dg-arrow" x1="406" y1="128" x2="454" y2="128" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="108" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="132" text-anchor="middle">&gt; [Draft in user voice + fact flags]</text>
+<line class="dg-arrow" x1="430" y1="152" x2="430" y2="186" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="192" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="216" text-anchor="middle">[User edits, never auto-send]</text>
+<line class="dg-arrow" x1="430" y1="236" x2="430" y2="270" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="276" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="300" text-anchor="middle">&lt;-- [Edit = preference signal, with consent]</text>
+<line class="dg-arrow" x1="430" y1="320" x2="430" y2="354" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="360" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="384" text-anchor="middle">[Faster, better next draft]</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>[Inbox thread] --&gt; [Reply-intent button: nudge / hold price / apologise]
                          |
         [Voice profile]--+--&gt; [Draft in user voice + fact flags]
                          |              |
@@ -121,7 +148,7 @@
                          |              |
                          +&lt;-- [Edit = preference signal, with consent]
                                         |
-                              [Faster, better next draft]</code></pre>
+                              [Faster, better next draft]</code></pre></details></figure>
 <h2 id="two-alternates-and-when-each-wins">Two alternates, and when each wins</h2>
 <ul>
 <li><strong>Standalone AI document editor.</strong> Wins for long-form creators and marketing teams; loses for email-heavy professionals because it adds a destination instead of removing friction.</li>
@@ -146,12 +173,26 @@
 <p><strong>Enterprise wants admin controls.</strong> Add retention policies, DLP redaction, audit logs — but only after the individual habit is proven.</p>
 <h2 id="rollout-and-decision-timeline">Rollout and decision timeline</h2>
 <p>Start with 200 design partners recruited from customer-facing roles, not a public launch: their sent-mail voice profiles and reply-intent usage tell us which five intents cover most weekly pain. Weeks 1–4 focus only on follow-up nudges and price-pushback replies, because narrow excellence creates the first habit; measure assisted sends per week, not signups. Weeks 5–8 add escalation apologies and internal updates, plus the weekly "what your assistant learned" summary, and test whether visible learning lifts week-8 retention. Pricing experiment runs after habit is proven: $12 vs $16 individual, team plan seeded by inviting the user's manager only after the user has three assisted sends. Sensitivity: if voice match does not beat a generic draft in blind user preference tests by week 4, the moat story is false and we pivot to intent coverage and workflow placement as differentiators. Kill criterion: week-8 retention of activated users under 30% despite intent and placement fixes means the job is monthly, not weekly, and the product needs a different beachhead.</p>
+<h2 id="deep-dive-sensitivity-failure-drills-and-operating-plan">Deep dive — sensitivity, failure drills and operating plan</h2>
+<h3 id="sensitivity-retention-price-and-inference-cost">Sensitivity: retention, price and inference cost</h3>
+<p>Base case: \(100{,}000 \times 8\% \times 45\% = 3{,}600\) habitual users, and \(3{,}600 \times 16 = \text{USD }57{,}600\) MRR. Lifting week-8 retention to 55% gives 4,400 users and USD 70,400 MRR, a gain of USD 12,800 monthly. Doubling activation to 16% at 45% retention gives 7,200 users and USD 115,200 MRR, which looks better in month two — the retention argument only wins once expansion and survival compound. If each retained user pulls in two teammates, base seats become \(3{,}600 \times 3 = 10{,}800\) (USD 172,800 MRR) and the 55% retention case reaches 13,200 seats (USD 211,200); if the pull factor is zero, acquisition spend is honestly the better lever and the roadmap should flip. Lifetime value sharpens this:</p>
+<div class="math-display">\[\text{LTV} \approx \frac{16}{1-m}\]</div>
+<p>for monthly retention \(m\): at \(m = 0.85\), LTV is about USD 107; at \(m = 0.90\), USD 160; at \(m = 0.95\), USD 320. Five points of monthly retention roughly doubles value, which no plausible activation campaign matches. Price sensitivity: cutting USD 16 to USD 12 needs a \(16/12 - 1 = 33\%\) combined lift in activation and retention just to stand still. If USD 12 lifts activation 8% to 10% and retention 45% to 50%, users become \(100{,}000 \times 10\% \times 50\% = 5{,}000\) and MRR is USD 60,000, a narrow win; if activation only reaches 9.5% with retention flat, MRR falls to USD 51,300 and the cut was charity. Inference cost: at 20 assisted emails weekly, about 87 drafts monthly, a USD 0.03 draft costs USD 2.61 per user, leaving 84% gross margin before support. At USD 0.10 per draft the cost is USD 8.70 and margin drops to 46%; the flip threshold for a 70% margin floor is \(16 \times 0.30/87 \approx \text{USD }0.055\) per draft, above which routing to a smaller model or capping drafts becomes mandatory.</p>
+<h3 id="failure-drill-the-voice-profile-writes-a-resignation-grade-apology">Failure drill: the voice profile writes a resignation-grade apology</h3>
+<p>Pre-mortem: a support lead clicks "apologise + fix" on a thread where the customer is actually at fault, and the draft — fluent, in her voice, factually wrong about a refund already issued — gets sent after a skim because the last fifty drafts were fine. Over-trust, not generation quality, is the failure. Detection: percentage of drafts sent unedited above 35%, median time from draft render to send under 4 seconds, factual-flag override rate above 20%, or any confirmed factual error reaching a customer. Two signals together trigger review; a confirmed sent error triggers same-day incident handling. Containment: force an explicit confirmation step on drafts containing numbers, dates or commitments, restore prominent fact highlighting, and temporarily disable the apology intent for accounts with a sent-error report. Rollback: revert to the previous voice-profile model and intent prompts behind a flag within one hour, then re-enable only after blind preference tests show voice match intact and unedited-send rate back under 25% for a week.</p>
+<h3 id="30-60-90-day-operating-plan">30-60-90 day operating plan</h3>
+<p>Days 0-30, owner Product Designer with AI PM: 200 design partners, two intents only (follow-up nudge, price pushback), voice profile visible and editable from day one. Gate: acceptance with minor edits at least 60%, median edit distance under 25%, assisted sends at least 3 weekly per active user. Days 31-60, owner ML Engineer: add escalation apology and internal update intents, ship the weekly "what your assistant learned" summary, and run the blind voice-match test. Gate: voice drafts beat generic drafts in at least 60% of blind comparisons, factual-flag false alarms under 10%, first tokens under 800ms at p95. Days 61-90, owner Growth PM with Pricing support from Finance: run the USD 12 versus USD 16 test, seed team plans after three assisted sends, and measure teammate pull factor directly. Gate: week-8 retention at least 45% and pull factor at least 1.0; below 30% retention, stop adding intents and re-examine whether the job is weekly at all.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>NIST Privacy Framework: https://www.nist.gov/privacy-framework</li>
+<li>W3C Web Content Accessibility Guidelines: https://www.w3.org/WAI/standards-guidelines/wcag/</li>
+</ul>
 <h2 id="rubric-100">Rubric (/100)</h2>
 <p>Persona/job specificity 20 · retention loop and moat 25 · quality/voice/factual design 20 · quantified retention economics 15 · metrics, guardrails, privacy 20.</p>
 <h2 id="60-90-second-closing">60–90 second closing</h2>
 <p>"I would not build a general writing tool; novelty churns. I would build for customer-facing professionals facing the same awkward emails weekly, inside the inbox, with one-click reply intents that draft in their own voice from thread context — never auto-sent, facts highlighted for checking. The retention engine is the voice profile: it improves with every edit, is visible and correctable, and is painful to rebuild elsewhere. Hypothetically, lifting week-8 retention from 45 to 55% beats doubling acquisition, so roadmap money goes to voice quality and intent coverage first. Success is weekly writers completing three or more assisted sends, with acceptance above 60% and factual errors near zero."</p></article><nav class='pager'><a href='0002-build-vs-buy-ai-summaries-for-a-crm.html'>&larr; Build vs buy: AI summaries for a CRM</a><a class='next' href='0004-the-help-centre-bot-invents-a-refund-policy.html'>The help-centre bot invents a refund policy &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt-objective-and-constraints'>Prompt, objective and constraints</a><a class='toc-2' href='#clarifying-questions'>Clarifying questions</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution'>Model solution</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#two-alternates-and-when-each-wins'>Two alternates, and when each wins</a><a class='toc-2' href='#metrics-and-guardrails'>Metrics and guardrails</a><a class='toc-2' href='#scaling-and-deployment-aws-gcp-azure'>Scaling and deployment — AWS / GCP / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-ups-with-answers'>Follow-ups, with answers</a><a class='toc-2' href='#rollout-and-decision-timeline'>Rollout and decision timeline</a><a class='toc-2' href='#rubric-100'>Rubric (/100)</a><a class='toc-2' href='#60-90-second-closing'>60–90 second closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt-objective-and-constraints'>Prompt, objective and constraints</a><a class='toc-2' href='#clarifying-questions'>Clarifying questions</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution'>Model solution</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#two-alternates-and-when-each-wins'>Two alternates, and when each wins</a><a class='toc-2' href='#metrics-and-guardrails'>Metrics and guardrails</a><a class='toc-2' href='#scaling-and-deployment-aws-gcp-azure'>Scaling and deployment — AWS / GCP / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-ups-with-answers'>Follow-ups, with answers</a><a class='toc-2' href='#rollout-and-decision-timeline'>Rollout and decision timeline</a><a class='toc-2' href='#deep-dive-sensitivity-failure-drills-and-operating-plan'>Deep dive — sensitivity, failure drills and operating plan</a><a class='toc-3' href='#sensitivity-retention-price-and-inference-cost'>Sensitivity: retention, price and inference cost</a><a class='toc-3' href='#failure-drill-the-voice-profile-writes-a-resignation-grade-apology'>Failure drill: the voice profile writes a resignation-grade apology</a><a class='toc-3' href='#30-60-90-day-operating-plan'>30-60-90 day operating plan</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#rubric-100'>Rubric (/100)</a><a class='toc-2' href='#60-90-second-closing'>60–90 second closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

@@ -71,6 +71,33 @@ At 10× teams, the gateway becomes critical infrastructure: multi-region routing
 
 **When does a point solution graduate into the platform?** When a second team needs it and the first team's implementation generalises without heroics — the rule of two, not anticipation.
 
+## Deep dive — sensitivity, failure drills and operating plan
+
+### Sensitivity: five committed teams is the break-even, delay is the killer
+
+Let $N$ be the number of teams that actually ship AI features this year. Point solutions cost $1.5N$ engineer-quarters to build; the shared slice costs 6 engineer-quarters plus $0.3N$ of integration. Break-even is
+
+$$
+1.5N = 6 + 0.3N \quad\Rightarrow\quad N^{*} = \frac{6}{1.2} = 5
+$$
+
+At the planned six teams the platform saves $9.0 - 7.8 = 1.2$ engineer-quarters in year one, as stated. At four committed teams it costs $7.2$ versus $6.0$ engineer-quarters — 1.2 quarters worse — and at three teams, $6.9$ versus $4.5$, a 2.4-quarter penalty before maintenance. Maintenance does not rescue a small $N$ quickly: six point solutions need 1.2 engineers ongoing against the platform's 1.0, saving only 0.2 engineers a year, while at three teams point maintenance is 0.6 engineers and the platform is the more expensive option every year it runs. Delay dwarfs all of this. Valuing an engineer-quarter at a hypothetical USD 75,000 loaded, the six-team saving is worth $1.2 \times \text{USD }75{,}000 = \text{USD }90{,}000$. One team delayed by one quarter forfeits USD 400,000 of launch margin, so break-even delay is $90{,}000/400{,}000 \approx 0.23$ team-quarters — roughly three weeks of one team's launch. Even doubling engineer cost to USD 150,000 per quarter only raises tolerable delay to about six team-weeks. The one scenario that flips the platform to clearly right is model-spend governance: if combined model spend reached a hypothetical USD 1m per quarter and gateway routing, caching and budget caps saved 10%, that is USD 100,000 per quarter, USD 400,000 a year, exceeding the engineering saving several times over. Until spend is that large, the platform must earn adoption through speed, never through mandate.
+
+### Failure drill: the gateway becomes the outage everyone shares
+
+Pre-mortem: a gateway routing change sends three teams' traffic to a cheaper model with silently worse quality, latency overhead breaches the 30ms SLA during a launch week, and two teams quietly wire direct provider keys to escape — recreating the shadow stacks the platform existed to prevent. Detection: gateway p95 overhead above 30ms, error-budget burn alerting on gateway availability, share of production AI calls through the gateway falling below 70%, exception requests doubling quarter on quarter, eval turnaround above 20 minutes, and per-team model spend or quality scores shifting more than 10% week on week without a team-side release. Containment privileges unblocking over purity: roll back the routing change, grant time-boxed direct-access exceptions with logging parity, and downgrade eval gates from blocking to advisory until turnaround recovers. Platform Engineering publishes an incident note naming which teams were affected and what quality regression, if any, reached users; FinOps reconciles spend during the bypass window so chargeback stays trusted. The drill closes only when overhead and turnaround are back inside SLA for two consecutive weeks and the bypassing teams have returned voluntarily — forced return would prove the platform is a tax, not a paved road.
+
+### 30-60-90 day operating plan
+
+- **Days 0–30 — gateway first.** Owner: Platform Product Manager, with Platform Engineering Lead. Ship model routing, fallbacks, per-team budgets and prompt logging; confirm committed launch dates from all six teams. Gate: at least five teams committed in writing, gateway overhead under 30ms p95, first team live by week two.
+- **Days 31–60 — eval toolkit.** Owner: Platform Engineering Lead, with Security and Legal. Release gold-set templates, judge plumbing and regression gates; publish data-retention and model-allowlist defaults. Gate: eval run under 20 minutes, four teams passing gates before launch, exception process live with expiry dates.
+- **Days 61–90 — retrieval, then judgement.** Owner: Platform Product Manager, with FinOps and the three document teams. Ship retrieval for the teams that need it and publish the platform scorecard: adoption share, latency, eval turnaround, spend saved. Gate: retrieval adopted by at least two teams by end of quarter two or it folds into its largest consumer, per the kill criteria.
+
+### Sources
+
+- [Amazon Bedrock documentation](https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html)
+- [Azure Well-Architected Framework](https://learn.microsoft.com/en-us/azure/well-architected/)
+
 ## Scoring rubric
 
 | Criterion | Strong evidence |

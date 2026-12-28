@@ -4,6 +4,9 @@
 <title>Automating accounts payable with an agent · AI PM Case Studies</title>
 <meta name="description" content="AI product management case studies with detailed model solutions, alternates, follow-ups, traps and rubrics. Company numbers are hypothetical teaching data.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -82,7 +85,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="automating-accounts-payable-with-an-agent">Automating accounts payable with an agent</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; AI PM Cases &rsaquo; <span>Automating accounts payable with an agent</span></nav><div class='page-meta'>AI PM Cases · 1,771 words · ~9 min read</div><article><h1 id="automating-accounts-payable-with-an-agent">Automating accounts payable with an agent</h1>
 <blockquote>All company numbers below are hypothetical teaching data, invented for this case.</blockquote>
 <h2 id="prompt-objective-and-constraints">Prompt, objective and constraints</h2>
 <p>Automate accounts payable with an AI agent: invoice intake, matching to purchase orders, approval routing, payment scheduling. Objective: cut cost per invoice and cycle time without increasing erroneous or fraudulent payments. Constraints: financial controls and audit requirements, supplier diversity (PDFs, portals, email), segregation of duties, month-end peaks.</p>
@@ -114,7 +117,33 @@
 <p>Autonomy tiers: auto-approve only matched, low-risk invoices under threshold (hypothetical $5,000, known supplier, clean history); human approval above threshold or any exception; never auto-approve bank changes. Every decision logs extracted fields, confidences, rules fired, approver — auditors get a trail, not a shrug.</p>
 <p>Economics (hypothetical): STP 70% saves (7.50−2.20) × 80,000 ≈ $424k/month at full run; early-payment discounts captured on 10% of spend at 1% ≈ meaningful extra; duplicate prevention protects ~$500k/month exposure. Pilot: top 50 suppliers (60% volume, cleanest formats) for 6 weeks; gates: extraction field accuracy ≥99% on amounts, STP ≥60% in pilot, zero erroneous payments, auditor sign-off on trail.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>[Invoice: email/portal/PDF] --&gt; [OCR + LLM extraction, field confidence]
+<figure class="diagram"><svg viewBox="0 0 860 572" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="38" text-anchor="middle">[Invoice: email/portal/PDF]</text>
+<line class="dg-arrow" x1="406" y1="34" x2="454" y2="34" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="14" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="38" text-anchor="middle">[OCR + LLM extraction, field confidence]</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">[Validation: arithmetic, tax,</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">3-way PO match, duplicates]</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">clean, low-risk | exception / bank change</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">[Auto-approve STP] [Human approval; out-of-band</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">callback for bank details]</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="542" text-anchor="middle">[Payment scheduling + audit trail]</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>[Invoice: email/portal/PDF] --&gt; [OCR + LLM extraction, field confidence]
                                         |
                               [Validation: arithmetic, tax,
                                3-way PO match, duplicates]
@@ -127,7 +156,7 @@
                     |                   |
                     +---------+---------+
                               v
-                    [Payment scheduling + audit trail]</code></pre>
+                    [Payment scheduling + audit trail]</code></pre></details></figure>
 <h2 id="two-alternates-and-when-each-wins">Two alternates, and when each wins</h2>
 <ul>
 <li><strong>Rules + OCR only, no agent.</strong> Wins if invoices are highly standardised and exceptions rare; loses on format diversity and exception reasoning.</li>
@@ -153,12 +182,28 @@
 <h2 id="rollout-and-decision-timeline">Rollout and decision timeline</h2>
 <p>Month 1: exception taxonomy from current AP data, supplier master cleanup, and control design reviewed by Finance and auditors before build. Months 2–3: pilot top 50 suppliers with extraction, matching, and approval routing; human approval on everything while accuracy is measured, then autonomy tiers enabled category by category. Gate: amount-field accuracy at or above 99%, STP at or above 60% in pilot, zero erroneous payments, audit trail signed off. Months 4–6: expand supplier waves, push structured e-invoicing for top suppliers, and capture early-payment discounts where treasury policy allows. Sensitivity: if exception rate is driven by missing purchase orders rather than invoice formats, the fix is procurement discipline upstream, and agent scope must include PO-compliance nudges. Supplier communication is part of rollout; confused suppliers sending duplicates can erase automation gains.</p>
 <p>A final sensitivity worth stating: if straight-through processing reaches only 50% instead of 70%, savings fall to roughly $300k a month at hypothetical volumes — still compelling, but approver capacity and exception-team staffing must be planned for that case, not the optimistic one. Conversely, if extraction accuracy on amounts cannot reach 99% for a supplier segment, that segment stays human-reviewed however attractive its volume looks; one erroneous payment erases months of per-invoice savings and, worse, finance trust in the programme. The pilot therefore reports STP and accuracy jointly by supplier, never as blended averages.</p>
+<h2 id="deep-dive-sensitivity-failure-drills-and-operating-plan">Deep dive — sensitivity, failure drills and operating plan</h2>
+<h3 id="savings-scale-with-straight-through-rate-losses-scale-with-error-rate">Savings scale with straight-through rate; losses scale with error rate</h3>
+<p>The case's USD 424,000 monthly saving assumes 70% straight-through processing, and its own sensitivity note scales saving roughly linearly with that rate. Following that model, saving at straight-through rate \(s\) is:</p>
+<div class="math-display">\[\text{saving}(s) \approx 424{,}000 \times \frac{s}{0.70}\]</div>
+<p>At \(s = 0.50\) saving is about USD 303,000 a month; at \(s = 0.35\), about USD 212,000; at \(s = 0.20\), about USD 121,000. Whether that clears the bar depends on all-in run cost — platform, exception team, control testing — which the case does not state. If run cost is an assumed USD 150,000 monthly, break-even arrives at \(s = 0.70 \times 150{,}000/424{,}000 \approx 24.8\%\). If run cost is USD 250,000, break-even rises to about 41.3%, uncomfortably close to pilot performance for messy supplier segments. The recommendation flips segment by segment: a supplier cohort stuck below its break-even straight-through rate after format remediation should stay human-processed or move to structured e-invoicing, rather than dragging blended averages.</p>
+<p>Duplicate prevention needs the same honesty about recovery. Exposure is \(320 \times 1{,}800 =\) USD 576,000 monthly, but if 80% is eventually recovered, net loss is about USD 115,200, and prevention at 90% efficacy saves roughly USD 103,700 of true loss — still material, yet a fifth of the gross figure usually quoted in business cases. Early-payment discounts are similarly elastic: using the USD 1,800 average as a proxy, monthly spend is near \(80{,}000 \times 1{,}800 =\) USD 144 million, so capturing 1% on 10% of spend yields about USD 144,000 monthly, while 1% on only 2% of spend yields about USD 28,800. Treasury policy and supplier terms, not agent cleverness, decide which number is real.</p>
+<p>The dangerous sensitivity runs the other way. At 70% straight-through, 56,000 invoices are auto-processed monthly. An erroneous-payment rate of 0.1% on those means 56 wrong payments; at USD 1,800 each, about USD 100,800 monthly, erasing roughly a quarter of the saving before recovery effort. The rate that wipes out USD 424,000 entirely is \(424{,}000/(56{,}000 \times 1{,}800) \approx 0.42\%\). Finance trust will flip far earlier — a handful of visible erroneous payments in the pilot month ends autonomy expansion regardless of spreadsheet headroom — which is why amount-field accuracy gates precede volume gates.</p>
+<h3 id="failure-drill-bank-detail-change-during-month-end-peak">Failure drill: bank-detail change during month-end peak</h3>
+<p>At month-end, volume triples and a supplier-lookalike email submits an invoice with new bank details, urgent language, and an amount just under the USD 5,000 auto-approve threshold. Detection layers: bank-change flags requiring out-of-band callback to a previously known number, velocity alerts on first-time payee accounts, duplicate-variant matching across vendor, amount, date, and account, and a monitor on straight-through rate spiking during peak, which signals tolerances being gamed or misconfigured. Containment is to freeze payments to that supplier record, disable auto-approval for the affected segment, and attempt payment recall through Treasury immediately if anything was released. Rollback means restoring prior tolerance and matching-rule versions and re-running the lookback query over every invoice approved since the change. Internal Audit owns the lookback scope; the agent team does not grade its own incident. The drill is rehearsed with a synthetic bank-change invoice before go-live, because month-end is precisely when a tired approver wants the queue to disappear.</p>
+<h3 id="30-60-90-operating-plan">30-60-90 operating plan</h3>
+<p>Days 0–30, owned by the Finance Controller with Internal Audit: build the exception taxonomy from current AP data, clean the supplier master, and agree autonomy tiers, thresholds, and audit-trail requirements before build. Gate: auditor-approved control design and a frozen definition of erroneous payment. Days 31–60, owned by the AP Manager with ERP Engineering: pilot the top 50 suppliers with human approval on everything while measuring extraction accuracy, then enable auto-approval category by category. Gate: amount-field accuracy at or above 99%, pilot straight-through at or above 60%, zero erroneous payments. Days 61–90, owned by Procurement and Treasury with Supplier Operations: expand supplier waves, push structured e-invoicing for the highest-volume suppliers, and enable early-payment discount capture where treasury policy allows. Gate: blended cost per invoice trending toward USD 2.20 with duplicate payments near zero, reported by supplier segment rather than as a single average.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://owasp.org/www-project-top-10-for-large-language-model-applications/">OWASP Top 10 for Large Language Model Applications</a></li>
+<li><a href="https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html">AWS Well-Architected Framework</a></li>
+</ul>
 <h2 id="rubric-100">Rubric (/100)</h2>
 <p>Lifecycle/exception mapping 20 · autonomy tiers and controls 30 · fraud prevention 20 · quantified economics 15 · pilot gates with Finance/audit 15.</p>
 <h2 id="60-90-second-closing">60–90 second closing</h2>
 <p>"Automate the straight-through path, humanise the exceptions, and never automate trust changes. Hypothetically, 80,000 invoices a month at $7.50 each: extraction with per-field confidence, three-way matching within tolerance, duplicate detection, and policy-based approval routing gets straight-through processing to 70% and cost near $2.20 — about $424k a month saved. Auto-approval only for matched, known-supplier invoices under threshold; bank-detail changes always verified out-of-band, because that is where invoice fraud lives. Pilot on the top fifty suppliers with Finance-owned gates: 99% amount accuracy, zero erroneous payments, auditor-approved trail. Then scale supplier by supplier."</p></article><nav class='pager'><a href='0016-a-copilot-sales-reps-actually-open.html'>&larr; A copilot sales reps actually open</a><a class='next' href='0018-experiment-design-when-ai-affects-everyone.html'>Experiment design when AI affects everyone &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt-objective-and-constraints'>Prompt, objective and constraints</a><a class='toc-2' href='#clarifying-questions'>Clarifying questions</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution'>Model solution</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#two-alternates-and-when-each-wins'>Two alternates, and when each wins</a><a class='toc-2' href='#metrics-and-guardrails'>Metrics and guardrails</a><a class='toc-2' href='#scaling-and-deployment-aws-gcp-azure'>Scaling and deployment — AWS / GCP / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-ups-with-answers'>Follow-ups, with answers</a><a class='toc-2' href='#rollout-and-decision-timeline'>Rollout and decision timeline</a><a class='toc-2' href='#rubric-100'>Rubric (/100)</a><a class='toc-2' href='#60-90-second-closing'>60–90 second closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt-objective-and-constraints'>Prompt, objective and constraints</a><a class='toc-2' href='#clarifying-questions'>Clarifying questions</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution'>Model solution</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#two-alternates-and-when-each-wins'>Two alternates, and when each wins</a><a class='toc-2' href='#metrics-and-guardrails'>Metrics and guardrails</a><a class='toc-2' href='#scaling-and-deployment-aws-gcp-azure'>Scaling and deployment — AWS / GCP / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-ups-with-answers'>Follow-ups, with answers</a><a class='toc-2' href='#rollout-and-decision-timeline'>Rollout and decision timeline</a><a class='toc-2' href='#deep-dive-sensitivity-failure-drills-and-operating-plan'>Deep dive — sensitivity, failure drills and operating plan</a><a class='toc-3' href='#savings-scale-with-straight-through-rate-losses-scale-with-error-rate'>Savings scale with straight-through rate; losses scale with error rate</a><a class='toc-3' href='#failure-drill-bank-detail-change-during-month-end-peak'>Failure drill: bank-detail change during month-end peak</a><a class='toc-3' href='#30-60-90-operating-plan'>30-60-90 operating plan</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#rubric-100'>Rubric (/100)</a><a class='toc-2' href='#60-90-second-closing'>60–90 second closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

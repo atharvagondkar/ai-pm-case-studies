@@ -84,6 +84,34 @@ Month 1: exception taxonomy from current AP data, supplier master cleanup, and c
 
 A final sensitivity worth stating: if straight-through processing reaches only 50% instead of 70%, savings fall to roughly $300k a month at hypothetical volumes — still compelling, but approver capacity and exception-team staffing must be planned for that case, not the optimistic one. Conversely, if extraction accuracy on amounts cannot reach 99% for a supplier segment, that segment stays human-reviewed however attractive its volume looks; one erroneous payment erases months of per-invoice savings and, worse, finance trust in the programme. The pilot therefore reports STP and accuracy jointly by supplier, never as blended averages.
 
+## Deep dive — sensitivity, failure drills and operating plan
+
+### Savings scale with straight-through rate; losses scale with error rate
+
+The case's USD 424,000 monthly saving assumes 70% straight-through processing, and its own sensitivity note scales saving roughly linearly with that rate. Following that model, saving at straight-through rate $s$ is:
+
+$$
+\text{saving}(s) \approx 424{,}000 \times \frac{s}{0.70}
+$$
+
+At $s = 0.50$ saving is about USD 303,000 a month; at $s = 0.35$, about USD 212,000; at $s = 0.20$, about USD 121,000. Whether that clears the bar depends on all-in run cost — platform, exception team, control testing — which the case does not state. If run cost is an assumed USD 150,000 monthly, break-even arrives at $s = 0.70 \times 150{,}000/424{,}000 \approx 24.8\%$. If run cost is USD 250,000, break-even rises to about 41.3%, uncomfortably close to pilot performance for messy supplier segments. The recommendation flips segment by segment: a supplier cohort stuck below its break-even straight-through rate after format remediation should stay human-processed or move to structured e-invoicing, rather than dragging blended averages.
+
+Duplicate prevention needs the same honesty about recovery. Exposure is $320 \times 1{,}800 = $ USD 576,000 monthly, but if 80% is eventually recovered, net loss is about USD 115,200, and prevention at 90% efficacy saves roughly USD 103,700 of true loss — still material, yet a fifth of the gross figure usually quoted in business cases. Early-payment discounts are similarly elastic: using the USD 1,800 average as a proxy, monthly spend is near $80{,}000 \times 1{,}800 = $ USD 144 million, so capturing 1% on 10% of spend yields about USD 144,000 monthly, while 1% on only 2% of spend yields about USD 28,800. Treasury policy and supplier terms, not agent cleverness, decide which number is real.
+
+The dangerous sensitivity runs the other way. At 70% straight-through, 56,000 invoices are auto-processed monthly. An erroneous-payment rate of 0.1% on those means 56 wrong payments; at USD 1,800 each, about USD 100,800 monthly, erasing roughly a quarter of the saving before recovery effort. The rate that wipes out USD 424,000 entirely is $424{,}000/(56{,}000 \times 1{,}800) \approx 0.42\%$. Finance trust will flip far earlier — a handful of visible erroneous payments in the pilot month ends autonomy expansion regardless of spreadsheet headroom — which is why amount-field accuracy gates precede volume gates.
+
+### Failure drill: bank-detail change during month-end peak
+
+At month-end, volume triples and a supplier-lookalike email submits an invoice with new bank details, urgent language, and an amount just under the USD 5,000 auto-approve threshold. Detection layers: bank-change flags requiring out-of-band callback to a previously known number, velocity alerts on first-time payee accounts, duplicate-variant matching across vendor, amount, date, and account, and a monitor on straight-through rate spiking during peak, which signals tolerances being gamed or misconfigured. Containment is to freeze payments to that supplier record, disable auto-approval for the affected segment, and attempt payment recall through Treasury immediately if anything was released. Rollback means restoring prior tolerance and matching-rule versions and re-running the lookback query over every invoice approved since the change. Internal Audit owns the lookback scope; the agent team does not grade its own incident. The drill is rehearsed with a synthetic bank-change invoice before go-live, because month-end is precisely when a tired approver wants the queue to disappear.
+
+### 30-60-90 operating plan
+
+Days 0–30, owned by the Finance Controller with Internal Audit: build the exception taxonomy from current AP data, clean the supplier master, and agree autonomy tiers, thresholds, and audit-trail requirements before build. Gate: auditor-approved control design and a frozen definition of erroneous payment. Days 31–60, owned by the AP Manager with ERP Engineering: pilot the top 50 suppliers with human approval on everything while measuring extraction accuracy, then enable auto-approval category by category. Gate: amount-field accuracy at or above 99%, pilot straight-through at or above 60%, zero erroneous payments. Days 61–90, owned by Procurement and Treasury with Supplier Operations: expand supplier waves, push structured e-invoicing for the highest-volume suppliers, and enable early-payment discount capture where treasury policy allows. Gate: blended cost per invoice trending toward USD 2.20 with duplicate payments near zero, reported by supplier segment rather than as a single average.
+
+### Sources
+- [OWASP Top 10 for Large Language Model Applications](https://owasp.org/www-project-top-10-for-large-language-model-applications/)
+- [AWS Well-Architected Framework](https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html)
+
 ## Rubric (/100)
 Lifecycle/exception mapping 20 · autonomy tiers and controls 30 · fraud prevention 20 · quantified economics 15 · pilot gates with Finance/audit 15.
 

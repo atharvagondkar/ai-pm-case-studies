@@ -77,6 +77,30 @@ Cost control is architecture: small models for categorisation, larger only for d
 ## Rollout and decision timeline
 Month 1: ship usage metering, in-app allowance display, and alerts before charging anyone — customers must see the meter before they see a bill. Free taste launches to base-plan users with the paywall at the chase-email moment; measure trial-to-paid by firm size, because a solo operator and a 30-person agency are different pricing problems wearing one label. Price test on new signups runs six weeks across $8/$10/$12, powered on revenue per signup, with billing-ticket rate as guardrail; existing customers keep launch pricing for twelve months regardless of result. Sensitivity: if p90 usage is double the hypothetical, included allowance drops to 200 actions or overage rises, but only for new cohorts; if attach exceeds 35%, capacity and support staffing become the constraint and price can rise. Finance reviews AI gross margin by cohort monthly, and any cohort margin-negative for two months triggers packaging review rather than silent subsidy.
 
+## Deep dive — sensitivity, failure drills and operating plan
+
+### Sensitivity: attach, usage skew and action cost
+
+Attach sensitivity is linear and unforgiving: on 50,000 users at USD 10, attach of 15%, 25% and 35% gives 7,500, 12,500 and 17,500 seats, hence MRR of USD 75,000, USD 125,000 and USD 175,000. Usage skew is where margin lives. At the buyer mean of 180 actions and USD 0.02 per action, cost is USD 3.60 against USD 10 revenue, a 64% gross margin. If the mean drifts to 300 actions, cost is USD 6.00 and margin falls to 40%; at 500 actions cost reaches USD 10.00 and margin is zero before overage. Overage rescues the tail only if customers accept the meter: a p90 user at 420 actions pays $10 + 120 \times 0.05 = \text{USD }16$ against USD 8.40 cost, a 47.5% margin, while a top-1% user at 2,000 actions pays $10 + 1{,}700 \times 0.05 = \text{USD }95$ against USD 40 cost — profitable on paper, but only if the default cap and alerts let that bill happen without a churn-inducing surprise. Cap that user at USD 20 and the same account loses USD 20 monthly. Action-cost sensitivity:
+
+$$
+\text{margin} = 1 - \frac{180c}{10}
+$$
+
+At $c = \text{USD }0.02$, margin is 64%; at $c = \text{USD }0.04$ it halves to 28%. The cost ceiling for a 50% margin floor is $5/180 \approx \text{USD }0.028$ per action, only 39% above today's blended cost, so one model upgrade or prompt-length creep can breach it. Price-test break-evens: if USD 10 attaches at 25%, revenue per signup is USD 2.50; USD 12 must attach above $2.50/12 = 20.8\%$ and USD 8 above $2.50/8 = 31.3\%$ to win. Plausible results of 30%, 25% and 20% attach give USD 2.40, USD 2.50 and USD 2.40 per signup — the middle price wins, and small attach errors flip the ranking, which is why the test needs six weeks and a churn guardrail rather than a quick read.
+
+### Failure drill: a runaway automation loop eats the margin
+
+Pre-mortem: an agency connects a workflow tool that retries failed invoice drafts, generating 40,000 actions in a weekend across five seats. Overage alerts fire at 80% of allowance, but the default cap was raised during onboarding, so the first human signal is a USD 1,900 invoice and a furious cancellation. Detection: per-account actions above 5 times the account's trailing weekly average within 24 hours, p90 cost per seat above USD 8.40 sustained for a week, overage complaint rate above 1% of add-on accounts, or any single bill above twice the account's expected amount without a prior alert acknowledgement. Containment: hard per-account rate limits and an absolute default cap that sales cannot raise without Finance approval, automatic pause with in-app explanation when velocity triggers fire, and proactive credit for loop-generated actions before the invoice lands. Rollback: revert to the previous metering and cap configuration, grandfather affected accounts at the lower bill, and keep the velocity limiter permanently — it is a margin control, not a launch feature. The drill passes if a simulated loop is paused within one hour and no customer-facing bill exceeds the alerted amount.
+
+### 30-60-90 day operating plan
+
+Days 0-30, owner Billing Platform lead with AI PM: ship idempotent action metering, allowance display, 80% alerts and default caps before charging anyone; free taste live at the chase-email moment. Gate: meter accuracy reconciled against model-provider usage within 1%, zero surprise-bill tickets in the free cohort. Days 31-60, owner Growth PM: six-week USD 8/10/12 test on new signups, outcome framing versus feature framing, attach segmented by firm size. Gate: revenue per signup read with confidence intervals, 90-day churn and billing-ticket guardrails clean, buyer mean usage tracked against the 300-action margin warning line. Days 61-90, owner Finance partner with AI PM: cohort margin review, annual-plan push, fair-use outreach for top-1% accounts toward a higher tier. Gate: no cohort margin-negative for two consecutive months, blended action cost at or below USD 0.028, attach at or above 20% before any price rise is considered. If attach lands near 8%, fix the paywall moment before touching price.
+
+### Sources
+- AWS Well-Architected Framework: https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html
+- Google Cloud Architecture Framework: https://cloud.google.com/architecture/framework
+
 ## Rubric (/100)
 Value metric reasoning 20 · usage-distribution economics 25 · packaging and bill-shock protection 20 · test design 20 · churn/margin guardrails 15.
 

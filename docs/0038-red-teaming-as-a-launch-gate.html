@@ -4,6 +4,9 @@
 <title>Red-teaming as a launch gate · AI PM Case Studies</title>
 <meta name="description" content="AI product management case studies with detailed model solutions, alternates, follow-ups, traps and rubrics. Company numbers are hypothetical teaching data.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -82,7 +85,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="red-teaming-as-a-launch-gate">Red-teaming as a launch gate</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; AI PM Cases &rsaquo; <span>Red-teaming as a launch gate</span></nav><div class='page-meta'>AI PM Cases · 1,709 words · ~9 min read</div><article><h1 id="red-teaming-as-a-launch-gate">Red-teaming as a launch gate</h1>
 <h2 id="prompt-objective-and-constraints">Prompt, objective and constraints</h2>
 <p>Your AI assistant launches in six weeks. Security wants red-team sign-off; product wants a date. Past exercises produced a PDF of scary prompts, a scramble, and no clear pass/fail. You own the launch gate. Objective: define red-teaming that produces a defensible go/no-go, covers the harms that matter for this product, and keeps working after launch. Constraints: two internal testers, a limited external budget, and a model that updates monthly. Figures are hypothetical.</p>
 <h2 id="clarifying-questions-and-the-assumption-i-would-state">Clarifying questions — and the assumption I would state</h2>
@@ -104,7 +107,33 @@
 <h2 id="sensitivity-what-would-change-the-decision">Sensitivity — what would change the decision</h2>
 <p>Sensitivity check: if the assistant gains payment or account-modification tools later, the threat model and gate thresholds must be re-derived, not inherited — yesterday's pass says nothing about tomorrow's capability. If external testers find nothing novel two cycles running, shift budget toward automated mutation and insider-threat scenarios rather than declaring victory. The metric to watch is time-to-fix by severity: a gate that finds issues nobody remediates is a reporting exercise, so remediation SLAs belong in the same policy as the thresholds.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>[Assistant capabilities + data] --&gt; [Threat model: catastrophic paths]
+<figure class="diagram"><svg viewBox="0 0 860 572" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="38" text-anchor="middle">[Assistant capabilities + data]</text>
+<line class="dg-arrow" x1="406" y1="34" x2="454" y2="34" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="14" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="38" text-anchor="middle">[Threat model: catastrophic paths]</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">[Red-team: data/action boundaries, injection, content]</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">[Score findings: severity x reachability]</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">gate: zero sev-5, zero reachable sev-4</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">pass | fail</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">[Launch] [Fix + regression tests]</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="542" text-anchor="middle">[Adversarial suite runs on every model update]</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>[Assistant capabilities + data] --&gt; [Threat model: catastrophic paths]
                                                 |
                     [Red-team: data/action boundaries, injection, content]
                                                 |
@@ -115,7 +144,7 @@
                     v                                             v
               [Launch]                              [Fix + regression tests]
                                                 |
-                    [Adversarial suite runs on every model update]</code></pre>
+                    [Adversarial suite runs on every model update]</code></pre></details></figure>
 <h2 id="two-alternates-when-each-wins">Two alternates — when each wins</h2>
 <p><strong>Continuous red-teaming without a hard gate.</strong> Wins for fast-iterating internal tools where blast radius is small; loses when a launch date needs a defensible decision and accountability. <strong>Third-party certification-style audit.</strong> Wins for regulated buyers who need paper; loses on depth against your specific tool permissions and on speed. Combine: internal gate for the decision, external testers for blindness, audit for customers who require it.</p>
 <h2 id="scaling-and-deployment-aws-google-cloud-azure">Scaling and deployment — AWS / Google Cloud / Azure</h2>
@@ -131,6 +160,21 @@
 <p><strong>Red team finds a severity-4 two days before launch. Slip?</strong> By the pre-committed rule, yes — or ship with the vulnerable capability disabled. Deciding under deadline pressure is exactly what the gate exists to prevent.</p>
 <p><strong>How do you avoid testers just replaying known jailbreaks?</strong> Reward novel paths: scope by capability, rotate external testers, and measure coverage of the threat model rather than prompt count.</p>
 <p><strong>Model provider updates the base model silently. Covered?</strong> Pin versions where possible; where not, nightly adversarial runs against production-mirroring traffic catch drift, with rollback to the previous pinned deployment.</p>
+<h2 id="deep-dive-sensitivity-failure-drills-and-operating-plan">Deep dive — sensitivity, failure drills and operating plan</h2>
+<h3 id="sensitivity-what-a-clean-suite-actually-proves">Sensitivity: what a clean suite actually proves</h3>
+<p>The gate requires attack success rate (ASR) below \(1\%\) for data exfiltration, but that claim depends entirely on suite size. If the true success probability is \(q\) and testers run \(n\) independent attempts, the chance of seeing zero successes is</p>
+<div class="math-display">\[P(0 \text{ successes}) = (1-q)^n.\]</div>
+<p>If \(q=2\%\), a 100-attempt suite still returns clean with probability \(0.98^{100}\approx 13.3\%\); at \(n=200\) this falls to \(1.8\%\), and at \(n=300\) to \(0.23\%\). Conversely, zero successes in 300 attempts only bounds \(q\) at roughly \(3/n=1\%\) with about 95% confidence. So the recommendation flips on evidence volume: a 120-case suite cannot certify a sub-1% gate, however scary its prompts look. Either expand automated mutation to at least 300 scored exfiltration attempts per release, or restate the gate honestly as zero severity-5 and zero reachable severity-4 findings, with ASR reported as an interval.</p>
+<p>Capacity is the second constraint. Two internal testers for four weeks give eight tester-weeks. Split 60/25/15, that is \(4.8\) weeks on data and action boundaries, \(2.0\) on injection-to-tool paths, and \(1.2\) on content harms. If a deep boundary path — refund limit, account lookup, document injection chained into a tool call — takes half a tester-week including reproduction and regression test, internal capacity covers roughly sixteen paths. Adding a payment tool or account-modification tool does not add one path; it multiplies combinations with existing read access, so the external USD 60,000 engagement must be re-scoped rather than spread thinner. Break-even for that spend is simple: if a single cross-customer disclosure incident would cost, hypothetically, USD 600,000 in notification, remediation and churn, the engagement pays for itself if it reduces incident probability by more than \(60{,}000/600{,}000=10\) percentage points over the launch period. Below that expected reduction, automated coverage plus a bug bounty is the better buy; above it, external testers are cheap insurance.</p>
+<h3 id="failure-drill-injection-through-a-support-ticket">Failure drill: injection through a support ticket</h3>
+<p>Pre-mortem: two weeks after launch, an attacker pastes a crafted refund policy into a ticket; the assistant reads it as instruction, looks up another customer's order, and issues a refund to an attacker-controlled account. Detection thresholds: any confirmed cross-customer data return, refund-tool calls lacking a matching authenticated order above \(0.1\%\) of daily refunds, nightly adversarial ASR rising above \(1\%\), or blocked-injection volume doubling within 24 hours. Containment within one hour: disable the refund tool and document-ingestion path behind feature flags, pin traffic to the previous model version, and revoke any session tokens the assistant used. The Security Engineering lead owns the kill switch; the AI PM owns customer and regulator communications with Legal. Rollback is staged: read-only assistant first, refunds restored only after the exact attack and twenty mutations fail in CI, severity-4 and above findings have regression tests, and a named executive re-signs residual risk.</p>
+<h3 id="30-60-90-day-operating-plan">30-60-90 day operating plan</h3>
+<p>Days 1-30, Red Team lead with Security Engineering: finalise the capability threat model, pre-commit thresholds, and build the scored suite to at least 300 exfiltration attempts; gate is reproducible test cases for every catastrophic path. Days 31-60, external testers plus ML Platform: run the scoped engagement, nightly automated mutation on staging, and remediation SLAs of 48 hours for severity-5 and seven days for severity-4; gate is zero open blocking findings or a signed override. Days 61-90, Trust and Safety with Support Operations: launch the disclosure channel, cluster production blocked attempts weekly, and re-run the full suite on each monthly model update; gate is time-to-fix within SLA and no ASR drift above \(1\%\) for two consecutive releases. Any new tool permission resets the clock to day one for that capability.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>OWASP Top 10 for Large Language Model Applications: https://owasp.org/www-project-top-10-for-large-language-model-applications/</li>
+<li>MITRE ATLAS: https://atlas.mitre.org/</li>
+</ul>
 <h2 id="scoring-rubric">Scoring rubric</h2>
 <div class='table-wrap'><table><thead><tr><th>Criterion</th><th>Strong evidence</th></tr></thead><tbody>
 <tr><td>Threat model</td><td>Effort allocated by capability and data, not generic lists</td></tr>
@@ -141,7 +185,7 @@
 <h2 id="60-90-second-closing">60–90 second closing</h2>
 <p>Red-teaming earns its place when it can stop a launch. I would scope it from what the assistant can reach — customer data and refunds — score findings by severity and reachability, and pre-commit thresholds: no open severity-5, no reachable severity-4, exfiltration success under one percent. External testers attack our blind spots, automation runs nightly, and every finding becomes a regression test for monthly model updates. If we override, a named executive signs the residual risk. That turns a scary PDF into a decision the company can defend.</p></article><nav class='pager'><a href='0037-outcome-based-pricing-for-a-support-agent.html'>&larr; Outcome-based pricing for a support agent</a><a class='next' href='0039-selling-ai-to-a-bank-the-rfp-is-the-product.html'>Selling AI to a bank: the RFP is the product &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt-objective-and-constraints'>Prompt, objective and constraints</a><a class='toc-2' href='#clarifying-questions-and-the-assumption-i-would-state'>Clarifying questions — and the assumption I would state</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution'>Model solution</a><a class='toc-2' href='#sensitivity-what-would-change-the-decision'>Sensitivity — what would change the decision</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#two-alternates-when-each-wins'>Two alternates — when each wins</a><a class='toc-2' href='#scaling-and-deployment-aws-google-cloud-azure'>Scaling and deployment — AWS / Google Cloud / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-ups-with-model-answers'>Follow-ups with model answers</a><a class='toc-2' href='#scoring-rubric'>Scoring rubric</a><a class='toc-2' href='#60-90-second-closing'>60–90 second closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt-objective-and-constraints'>Prompt, objective and constraints</a><a class='toc-2' href='#clarifying-questions-and-the-assumption-i-would-state'>Clarifying questions — and the assumption I would state</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution'>Model solution</a><a class='toc-2' href='#sensitivity-what-would-change-the-decision'>Sensitivity — what would change the decision</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#two-alternates-when-each-wins'>Two alternates — when each wins</a><a class='toc-2' href='#scaling-and-deployment-aws-google-cloud-azure'>Scaling and deployment — AWS / Google Cloud / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-ups-with-model-answers'>Follow-ups with model answers</a><a class='toc-2' href='#deep-dive-sensitivity-failure-drills-and-operating-plan'>Deep dive — sensitivity, failure drills and operating plan</a><a class='toc-3' href='#sensitivity-what-a-clean-suite-actually-proves'>Sensitivity: what a clean suite actually proves</a><a class='toc-3' href='#failure-drill-injection-through-a-support-ticket'>Failure drill: injection through a support ticket</a><a class='toc-3' href='#30-60-90-day-operating-plan'>30-60-90 day operating plan</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#scoring-rubric'>Scoring rubric</a><a class='toc-2' href='#60-90-second-closing'>60–90 second closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

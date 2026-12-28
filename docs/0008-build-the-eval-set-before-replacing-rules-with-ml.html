@@ -4,6 +4,9 @@
 <title>Build the eval set before replacing rules with ML · AI PM Case Studies</title>
 <meta name="description" content="AI product management case studies with detailed model solutions, alternates, follow-ups, traps and rubrics. Company numbers are hypothetical teaching data.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -82,7 +85,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="build-the-eval-set-before-replacing-rules-with-ml">Build the eval set before replacing rules with ML</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; AI PM Cases &rsaquo; <span>Build the eval set before replacing rules with ML</span></nav><div class='page-meta'>AI PM Cases · 1,725 words · ~9 min read</div><article><h1 id="build-the-eval-set-before-replacing-rules-with-ml">Build the eval set before replacing rules with ML</h1>
 <blockquote>All company numbers below are hypothetical teaching data, invented for this case.</blockquote>
 <h2 id="prompt-objective-and-constraints">Prompt, objective and constraints</h2>
 <p>A rules engine classifies support tickets into 24 queues; accuracy is plateauing and rules are a maintenance swamp. ML team wants to replace it with a model next sprint. Objective: design the evaluation set and launch gate so you can prove the model is better — and catch where it is worse — before customers do. Constraints: historical labels are noisy (agents re-route silently), some queues are rare but critical (fraud, safety), traffic mix shifts seasonally.</p>
@@ -111,7 +114,7 @@
 <li><strong>Adversarial/edge 800:</strong> multi-intent tickets, sarcasm, non-native English, pasted error logs, very short ("still broken"), tickets mentioning two products.</li>
 </ul>
 <p>Freeze the set with version control; never train on it. Refresh quarterly with new samples, keeping a fixed regression subset.</p>
-<p>Labelling: two trained labellers per ticket using a written taxonomy guide with examples; disagreements adjudicated by a senior agent. Measure inter-rater agreement (Cohen's kappa target ≥0.8); queues below that have a taxonomy problem, not a model problem — fix definitions first. Budget hypothetically: 4,000 × 2 labels × 90 seconds ≈ 200 hours; at $25/hour ≈ $5,000. Cheap insurance against a bad launch.</p>
+<p>Labelling: two trained labellers per ticket using a written taxonomy guide with examples; disagreements adjudicated by a senior agent. Measure inter-rater agreement (Cohen's kappa target ≥0.8); queues below that have a taxonomy problem, not a model problem — fix definitions first. Budget hypothetically: 4,000 × 2 labels × 90 seconds ≈ 200 hours; at \(25/hour ≈\)5,000. Cheap insurance against a bad launch.</p>
 <p>Metrics and gate:</p>
 <ul>
 <li>Cost-weighted error: assign each confusion pair a cost (fraud→general = 50, general→fraud = 5, billing→technical = 3...). Model must beat rules by ≥20% on cost-weighted error, not just accuracy.</li>
@@ -122,7 +125,33 @@
 </ul>
 <p>Hypothetical result pattern to expect: model 87% accuracy, cost-weighted error down 35%, but legal recall 91% vs rules 96% — gate fails, hybrid ships: model for 22 queues, rules retained as guardrail for legal/fraud patterns. That is a success of the eval, not a failure of the model.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>[Production tickets] --&gt; [Sampling: representative core]
+<figure class="diagram"><svg viewBox="0 0 860 488" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="38" text-anchor="middle">[Production tickets]</text>
+<line class="dg-arrow" x1="406" y1="34" x2="454" y2="34" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="14" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="38" text-anchor="middle">[Sampling: representative core]</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">[critical slices oversampled]</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">[adversarial set]</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">[2 labellers + adjudication, kappa check]</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="374" text-anchor="middle">[Frozen eval set]</text>
+<line class="dg-arrow" x1="406" y1="370" x2="454" y2="370" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="350" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="374" text-anchor="middle">[Rules vs ML: cost-weighted error]</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">[Ship / shadow / stop gate]</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>[Production tickets] --&gt; [Sampling: representative core]
                               + [critical slices oversampled]
                               + [adversarial set]
                                       |
@@ -132,7 +161,7 @@
                                       v
               [Frozen eval set] --&gt; [Rules vs ML: cost-weighted error]
                                       |
-                          [Ship / shadow / stop gate]</code></pre>
+                          [Ship / shadow / stop gate]</code></pre></details></figure>
 <h2 id="two-alternates-and-when-each-wins">Two alternates, and when each wins</h2>
 <ul>
 <li><strong>Ship model, monitor production metrics.</strong> Wins if misrouting cost is low and reversible; loses here because silent re-routing hides errors and critical queues are rare.</li>
@@ -157,12 +186,26 @@
 <p><strong>Traffic mix shifts at launch.</strong> Representative core re-weighted by current mix; critical slices unchanged; monitor confidence drift weekly.</p>
 <h2 id="rollout-and-decision-timeline">Rollout and decision timeline</h2>
 <p>Week 1: taxonomy guide and labelling pilot on 200 tickets to measure agreement; fix queue definitions where kappa is low before spending the full labelling budget. Weeks 2–3: full 4,000-ticket eval labelled and frozen, rules baseline scored, cost matrix signed off by Support and Fraud owners — the matrix is a business decision, not an ML artefact. Week 4: model scored offline; if gate passes, shadow mode on live traffic for two weeks comparing model, rules, and final agent routing. Launch is staged by queue: model takes queues where it clearly wins, rules retain critical slices until their recall proves out in production sampling. Sensitivity: if label noise is higher than expected, headline accuracy differences under three points are noise and the cost-weighted slice results carry the decision. Quarterly eval refresh with a fixed regression subset prevents the set ageing into irrelevance as ticket mix shifts.</p>
+<h2 id="deep-dive-sensitivity-failure-drills-and-operating-plan">Deep dive — sensitivity, failure drills and operating plan</h2>
+<h3 id="sensitivity-precision-label-cost-and-the-cost-matrix">Sensitivity: precision, label cost and the cost matrix</h3>
+<p>The labelling budget in the case is \(4{,}000\times2\times90\) seconds \(=200\) hours, and at USD 25 per hour that is USD 5,000. If tickets need 180 seconds because error logs and multi-intent cases dominate, the same design costs \(400\) hours and USD 10,000; if adjudication touches 20% of tickets for five extra minutes, add \(800\times\frac{5}{60}\approx67\) senior-agent hours. Even the expensive variant is small against 300,000 tickets a month: USD 10,000 is about USD 0.033 per monthly ticket, so cost alone should not shrink the critical slices. Statistical precision is the tighter constraint. For fraud recall near \(p=0.98\) with only \(n=200\) slice tickets, the standard error is:</p>
+<div class="math-display">\[SE=\sqrt{\frac{p(1-p)}{n}}=\sqrt{\frac{0.98\times0.02}{200}}\approx0.0099\]</div>
+<p>That is roughly \(\pm1.9\) percentage points at 95% confidence, so an observed 98% cannot reliably distinguish a true 98% from 96%. Estimating recall to \(\pm1\) point needs \(n\approx\frac{1.96^{2}\times0.98\times0.02}{0.01^{2}}\approx753\) fraud tickets, which flips the design choice: either oversample fraud and safety well beyond 200 each, or treat the offline gate as provisional and let two weeks of shadow traffic supply the missing precision. The headline comparison is firmer: 87% versus 81% on the 2,000-ticket core has a difference standard error near 1.2 points, so a six-point gap is real, whereas a one-point gap would be noise. Cost weighting can still reverse the verdict. With fraud-to-general cost 50 and general-to-fraud cost 5, one extra fraud miss offsets ten extra false fraud routings, since \(1\times50=10\times5\). If the model saves 2,000 low-cost errors scored at 3 each, worth 6,000 units, but adds 150 fraud misses worth \(150\times50=7{,}500\) units, accuracy rises while cost-weighted error worsens and the correct decision is hybrid routing, exactly the legal-recall pattern in the case.</p>
+<h3 id="failure-drill-silent-fraud-leakage-after-launch">Failure drill: silent fraud leakage after launch</h3>
+<p>Pre-mortem: the model passes offline, launches for all queues, and a seasonal fraud pattern using refund vocabulary is routed to billing; agents silently re-route, so headline accuracy looks stable while fraud time-to-first-response stretches by a day. Detection uses the weekly 200-ticket live labelling sample, re-route rate by queue, fraud and safety recall in sampled data, confidence distribution drift, and time-to-first-response for critical queues. Thresholds are explicit: sampled fraud recall below 98%, any critical queue re-route rate up more than 3 percentage points week on week, or share of predictions below \(0.7\) confidence rising by more than 5 points triggers investigation. Containment routes low-confidence and fraud-pattern tickets back to rules plus human triage, freezes model or prompt changes, and samples 500 recent billing-queue tickets to estimate how many fraud cases leaked. Rollback is queue-level, not all-or-nothing: rules resume for fraud, safety and legal while the model keeps queues where it still wins, preserving most gains. Re-entry requires the leaked pattern in the adversarial slice, a refreshed eval version, and shadow results showing critical recall at or above rules for two consecutive weeks.</p>
+<h3 id="30-60-90-day-operating-plan">30-60-90 day operating plan</h3>
+<p>Days 0-30, owner Product Manager with Support Operations and Fraud: agree the cost matrix, run the 200-ticket labelling pilot, fix queues with Cohen's \(\kappa&lt;0.8\), and decide whether fraud and safety slices need roughly 750 tickets each for the precision the gate claims. Days 31-60, owner ML Engineering with senior-agent adjudicators: label and freeze the full set, score rules as the baseline, run the model in shadow for two weeks, and gate on cost-weighted error down at least 20% with no critical recall regression. Days 61-90, owner Support Operations with Product: launch queue by queue, keep rules as guardrails where slices failed, label 200 live tickets weekly, and report re-route and critical response times alongside accuracy. The day-90 review decides full migration, permanent hybrid, or rollback per queue, and schedules the quarterly eval refresh with a fixed regression subset.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>OpenAI Evals cookbook: https://developers.openai.com/cookbook/examples/evaluation/getting_started_with_openai_evals</li>
+<li>NIST AI 600-1, Generative AI Profile: https://doi.org/10.6028/NIST.AI.600-1</li>
+</ul>
 <h2 id="rubric-100">Rubric (/100)</h2>
 <p>Sampling design (core/slices/adversarial) 25 · labelling protocol and agreement 20 · cost-weighted metrics 25 · gate and shadow plan 20 · drift/fallback 10.</p>
 <h2 id="60-90-second-closing">60–90 second closing</h2>
 <p>"Before replacing rules, we buy the ability to know. Hypothetically that is a 4,000-ticket eval: 2,000 representative, 1,200 oversampled from critical queues like fraud and safety, 800 adversarial — dual-labelled with adjudication for about five thousand dollars, frozen and never trained on. The gate is not accuracy; it is cost-weighted error down at least 20%, fraud recall at least 98%, no critical queue worse than rules, plus two weeks of shadow mode. If the model wins overall but fails legal, we ship a hybrid and keep rules as guardrail there. The eval turns an argument about models into a measured decision."</p></article><nav class='pager'><a href='0007-should-ai-email-drafts-auto-send.html'>&larr; Should AI email drafts auto-send?</a><a class='next' href='0009-a-travel-booking-agent-with-human-checkpoints.html'>A travel-booking agent with human checkpoints &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt-objective-and-constraints'>Prompt, objective and constraints</a><a class='toc-2' href='#clarifying-questions'>Clarifying questions</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution'>Model solution</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#two-alternates-and-when-each-wins'>Two alternates, and when each wins</a><a class='toc-2' href='#metrics-and-guardrails'>Metrics and guardrails</a><a class='toc-2' href='#scaling-and-deployment-aws-gcp-azure'>Scaling and deployment — AWS / GCP / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-ups-with-answers'>Follow-ups, with answers</a><a class='toc-2' href='#rollout-and-decision-timeline'>Rollout and decision timeline</a><a class='toc-2' href='#rubric-100'>Rubric (/100)</a><a class='toc-2' href='#60-90-second-closing'>60–90 second closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt-objective-and-constraints'>Prompt, objective and constraints</a><a class='toc-2' href='#clarifying-questions'>Clarifying questions</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution'>Model solution</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#two-alternates-and-when-each-wins'>Two alternates, and when each wins</a><a class='toc-2' href='#metrics-and-guardrails'>Metrics and guardrails</a><a class='toc-2' href='#scaling-and-deployment-aws-gcp-azure'>Scaling and deployment — AWS / GCP / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-ups-with-answers'>Follow-ups, with answers</a><a class='toc-2' href='#rollout-and-decision-timeline'>Rollout and decision timeline</a><a class='toc-2' href='#deep-dive-sensitivity-failure-drills-and-operating-plan'>Deep dive — sensitivity, failure drills and operating plan</a><a class='toc-3' href='#sensitivity-precision-label-cost-and-the-cost-matrix'>Sensitivity: precision, label cost and the cost matrix</a><a class='toc-3' href='#failure-drill-silent-fraud-leakage-after-launch'>Failure drill: silent fraud leakage after launch</a><a class='toc-3' href='#30-60-90-day-operating-plan'>30-60-90 day operating plan</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#rubric-100'>Rubric (/100)</a><a class='toc-2' href='#60-90-second-closing'>60–90 second closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

@@ -84,6 +84,30 @@ Incentive repair is part of measurement repair: if bonuses or performance review
 
 Honest measurement is slower to build and far cheaper than confident decisions built on a flattering click.
 
+## Deep dive — sensitivity, failure drills and operating plan
+
+### Sensitivity: mix shift, edit depth and sample size
+
+Check the headline's construction: routine cases are $70\%$ of volume at $92\%$ acceptance and complex cases $30\%$ at $45\%$, so $0.70 \times 0.92 + 0.30 \times 0.45 = 0.644 + 0.135 = 77.9\%$, the reported $78\%$. That identity means mix alone moves the metric without any quality change: if complex share rises to $50\%$, acceptance falls to $0.5 \times 0.92 + 0.5 \times 0.45 = 68.5\%$; if a campaign floods routine cases to $85\%$ of volume, acceptance rises to about $85.0\%$ while complex-case quality is untouched. Any target on raw acceptance therefore rewards attracting easy work. Edit depth cuts deeper: $31\%$ of accepted outputs were heavily edited, so accepted-with-light-edits is $0.78 \times 0.69 \approx 53.8\%$ of all outputs, and the quality-adjusted figure of $49\%$ implies a further $(53.8-49)/53.8 \approx 8.9\%$ of lightly edited acceptances still produced a downstream error or complaint. For complex cases the fall is $45\%$ raw to $22\%$ quality-adjusted, so an autonomy gate set at, say, $85\%$ quality-adjusted acceptance is not close in either slice — the honest answer to "can we auto-send?" is no, by a wide margin. Rubber-stamping is measurable: a $180$-word output needs roughly $54$ seconds to read at $200$ words a minute, against a $1.8$-second median time-to-accept, a $30\times$ gap that no reading-speed story explains. Sampled review precision also needs honesty: with $400$ reviews a week at $p \approx 0.49$, the standard error is
+
+$$
+\sqrt{\frac{p(1-p)}{n}} = \sqrt{\frac{0.49 \times 0.51}{400}} \approx 2.5 \text{ points}
+$$
+
+so weekly quality-adjusted acceptance carries a $95\%$ interval near $\pm 4.9$ points, and the complex slice ($n \approx 120$) nearer $\pm 8.9$ points. Detecting a $3$-point improvement needs roughly $1{,}067$ reviews per period; at the hypothetical USD $2{,}000$ a month for about $1{,}732$ reviews (roughly USD $1.15$ each), even tripling reviewer cost to make ratings careful stays trivial against autonomy and pricing decisions.
+
+### Failure drill: the new metric gets gamed instead
+
+Pre-mortem: quality-adjusted acceptance becomes the target, so teams optimise its inputs — outputs get shorter and vaguer (fewer heavy edits, fewer complaints), reviewers drift lenient under workload, and complex cases get reclassified as routine. Detection thresholds: divergence between raw acceptance and sampled quality exceeding $10$ points (the stated audit trigger); inter-rater agreement falling below the programme's floor for two consecutive weeks; segment mix shifting more than $5$ points without a product explanation; median time-to-accept falling while output length rises; complaint-window gaming, such as errors surfacing just after the measurement window closes. Containment: freeze autonomy expansion and any pricing claim resting on the metric, re-blind and re-calibrate reviewers with seeded gold cases, audit segment reclassifications, and extend the downstream-error window to check for displaced complaints. Rollback here means returning to the last trusted measurement configuration — previous rubric, previous segment definitions — and restating the trend, publicly inside the company, so nobody is rewarded for the artefact. The drill's real lesson: every replacement metric needs its own integrity checks from day one, because Goodhart pressure moves, it does not retire.
+
+### 30-60-90 day operating plan
+
+**Days 1-30 (Analytics Lead owns decomposition; Product owns the leadership narrative):** segment, edit-distance, time-to-accept and downstream-outcome cuts published, including the default-button experiment that inflated acceptance. Gate: leadership agrees raw acceptance is diagnostic only, in writing, before targets are touched. **Days 31-60 (QA Operations runs sampled review; Analytics defines quality-adjusted acceptance):** blind weekly review of $400$ stratified outputs with rubrics, agreement tracking and adjudication; headline backfilled for trend; sample size reviewed against the $\pm 4.9$-point precision limit. Gate: agreement at or above the set floor, complex slice reported separately with its wider interval shown. **Days 61-90 (Product and Support Operations jointly; Finance informed on pricing claims):** dashboard and team targets switch to quality-adjusted acceptance plus outcomes, autonomy and pricing decisions re-gated on sampled quality by segment, incentive linkages to raw acceptance explicitly retired and baselines restated. Gate: monthly metric-integrity audit scheduled, divergence trigger at $10$ points wired to an owner, and the team that surfaced the problem credited by name.
+
+### Sources
+- NIST AI 600-1, Generative AI Profile: https://doi.org/10.6028/NIST.AI.600-1
+- OpenAI Evals cookbook, getting started: https://developers.openai.com/cookbook/examples/evaluation/getting_started_with_openai_evals
+
 ## Rubric (/100)
 Acceptance decomposition 30 · bias/default/rubber-stamp diagnosis 20 · triangulated measurement system 30 · incentive/target reset 10 · decision gating 10.
 

@@ -84,6 +84,32 @@ Weeks 1–3: build confidence signal and calibration dataset from labelled answe
 
 Accessibility and language matter in uncertainty design: tiers must not rely on colour alone, wording should survive translation without becoming either alarmist or dismissive, and screen-reader order should present provenance before or alongside the claim, not after it. Test with non-native speakers and domain novices specifically, because calibrated signalling that only experts interpret correctly widens the gap between confident and cautious users. Uncertainty UX is part of the product's safety case, and should be reviewed like one.
 
+## Deep dive — sensitivity, failure drills and operating plan
+
+### Sensitivity analysis on the case numbers
+
+Calibrated tiers let us price errors instead of arguing about wording. High means $96\%$ accurate, medium $84\%$, low $61\%$. Suppose a hypothetical mix of 1,000 answers splits 700 high, 200 medium, and 100 low. Expected wrong answers are $700 \times 0.04 = 28$, $200 \times 0.16 = 32$, and $100 \times 0.39 = 39$, totalling 99. The smallest tier contributes the most errors, which is why abstention there buys disproportionate safety. If high-tier accuracy slips to $92\%$, breaching the $95\%$ guardrail, high-tier errors double to 56 and total errors rise to 127; tightening thresholds to move borderline answers into medium is then worth real friction.
+
+Verification behaviour converts accuracy into acted-on harm. If users check $55\%$ of medium and low answers and checking catches the error, unverified wrong answers from those tiers fall from $71 \times 0.85 \approx 60$ at the old $15\%$ verification rate to $71 \times 0.45 \approx 32$, roughly the targeted $40\%$ reduction once high-tier errors are included. The abstention break-even depends on stakes:
+
+$$
+\text{abstain if } P(\text{wrong}) \times C_{\text{error}} > C_{\text{delay}}
+$$
+
+For a low-tier answer, $P(\text{wrong}) = 0.39$, so abstention wins whenever error cost exceeds about $1 / 0.39 \approx 2.6$ times the delay cost; for high tier, error cost must exceed $25$ times delay cost before friction pays. Scenarios: if low-tier share grows from $10\%$ to $30\%$ because source quality decays, expected errors jump even with unchanged tier accuracy, signalling a retrieval problem rather than a UX problem. If verification rises only to $30\%$ instead of $55\%$, unverified medium/low errors stay near 50 per 1,000 and the design, not the model, needs another iteration. Recommendation flips to provenance-only display, with no tiers, if measured tier accuracy diverges from stated tiers by more than five points on fresh labelled data.
+
+### Failure drill: confident, cited, and wrong
+
+Pre-mortem: a pricing answer carries a high-confidence label and a citation, but the cited March policy was superseded in June; a sales user quotes the stale discount to a customer, and screenshots circulate internally. Detection thresholds: high-tier accuracy below $95\%$ on weekly labelled samples, citation-support failures above $2\%$ in verifier checks, freshness lag beyond policy age limits, or verification rate on medium tier falling back under $30\%$. The Assistant PM immediately tightens high-tier thresholds and forces source-excerpt display for numbers and dates; the Retrieval Lead audits stale-document ranking. Containment includes banner-correcting affected answer patterns, notifying users who received the stale figure where logs allow, and demoting superseded documents. Rollback restores previous thresholds only after recalibration on fresh labels shows high tier back at or above $95\%$ for two consecutive evaluations, with the incident cases added permanently to the calibration set. Product analytics separately reports how often users override or ignore the corrected tier, since a technically recalibrated signal that nobody acts on has not actually restored trust in practice.
+
+### 30-60-90 day operating plan
+
+Days 0-30, AI PM with Data Science: build the confidence signal and labelled calibration set, publish the calibration curve internally; gate is tier accuracy within three points of stated values. Days 31-60, Design Lead with User Research: prototype tier UX, test verification behaviour and completion time by stakes; gates are medium/low verification materially above the $15\%$ baseline and high-tier task time unchanged. Days 61-90, Assistant PM with Support: launch to $10\%$, instrument wrong-action rate and abstention correctness, and begin monthly recalibration; gates are high-tier accuracy at or above $95\%$, verification approaching $55\%$ on risky tiers, and accessibility checks passing with text-plus-colour signalling.
+
+### Sources
+- [WCAG standards and guidelines](https://www.w3.org/WAI/standards-guidelines/wcag/)
+- [NIST AI 600-1, Generative AI Profile](https://doi.org/10.6028/NIST.AI.600-1)
+
 ## Rubric (/100)
 Stakes tiering 20 · calibrated confidence signal 30 · UX patterns per tier 25 · trust-calibration measurement 15 · cost/latency handling 10.
 

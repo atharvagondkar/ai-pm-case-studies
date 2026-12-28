@@ -83,6 +83,32 @@ Week 1 forensics: release timeline joined to slice metrics, enterprise usage, co
 
 Also examine parameter and filter changes shipped alongside the model: temperature, max tokens, safety thresholds, and system-prompt edits are frequently bundled into an "upgrade" and later misattributed to the model itself. The forensic timeline should list every change in the window, and the golden-set comparison should toggle them independently where possible. Otherwise the team may roll back a better model to fix a prompt error, or keep a worse model because a parameter change masked its regression.
 
+## Deep dive — sensitivity, failure drills and operating plan
+
+### Sensitivity analysis on the case numbers
+
+Aggregate acceptance stuck at $71\%$ while extraction fell from $96\%$ to $89\%$ is arithmetically easy to hide: a seven-point loss on a slice that is, say, one fifth of traffic subtracts only $0.2 \times 7 = 1.4$ points overall, which summarisation gaining four points on another slice can fully offset. The revenue exposure is equally concrete. An $18\%$ usage decline across three weeks on a USD 400k monthly recurring revenue segment puts $0.18 \times 400{,}000 = \text{USD } 72{,}000$ per month at risk; if that decline merely persists for a quarter, exposure reaches roughly USD 216k, dwarfing engineer-days spent canarying.
+
+Eval size determines whether the gate could have caught this. If extraction contributes 300 of the 1,500 golden cases, the standard error near $p = 0.93$ is approximately:
+
+$$
+SE = \sqrt{\frac{p(1-p)}{n}} = \sqrt{\frac{0.93 \times 0.07}{300}} \approx 0.015
+$$
+
+So a seven-point drop is over four standard errors, unmistakable, while the three-point halt threshold is about two standard errors, a sensible tripwire rather than noise. Shrink that slice to 75 cases and $SE$ doubles to roughly $0.03$, making a real three-point regression statistically murky; slice minimums therefore matter more than total set size. Scenarios: if enterprise usage decline is only $6\%$ rather than $18\%$, monthly exposure falls to USD 24k and a prompt-fix path without routing back becomes defensible; if decline reaches $30\%$, exposure hits USD 120k monthly and immediate rollback plus executive outreach outrank saving the summarisation gain. If extraction accuracy recovers to $94\%$ with structured outputs, residual failures are 60 per 1,000 calls versus 40 originally, a $50\%$ relative increase in parse retries that may still breach latency budgets for format-sensitive customers. The recommendation flips from selective routing to full rollback when two or more critical slices breach the three-point gate, or when vendor deprecation leaves under 30 days to validate fixes.
+
+### Failure drill: the polite regression returns
+
+Pre-mortem: a minor vendor patch reintroduces explanatory prose around JSON, parse failures climb, retries inflate latency, and enterprise drafting tone drifts again, yet headline acceptance barely moves. Detection thresholds: any critical slice down more than three points on the golden set, schema-validity below $98\%$ for extraction over a rolling hour, output-length median shifting $15\%$ week on week, or top-account usage down $5\%$ within seven days of a release marker. The Model Platform Lead freezes promotion automatically; the Workflow PM decides routing. Containment is pinning extraction to the previous version or constrained decoding within one hour, halting canary expansion, and flagging affected enterprise tenants proactively. Rollback means restoring the prior model, prompt, and parameters as one versioned bundle, then replaying the golden set plus the last 500 production failures before any re-promotion. Communication goes out before customers rediscover the issue themselves. A named enterprise liaison tracks the ten largest affected accounts individually until their usage recovers to the pre-upgrade baseline for two consecutive weeks, because aggregate recovery can again conceal one strategic account still quietly disengaging.
+
+### 30-60-90 day operating plan
+
+Days 0-30, AI Platform PM with ML Engineering: complete forensics, route regressed workflows, and ship per-slice dashboards; gate is extraction back within one point of $96\%$ or explicitly waived by affected customers. Days 31-60, Eval Lead with Support: expand golden cases for tone and format, automate canary comparison at $5\%$ traffic, and join complaint tags to release markers; gate is detection of an injected three-point regression in a game-day. Days 61-90, Vendor Manager with Legal: secure deprecation notice terms, publish the upgrade calendar with a 90-day internal deadline, and rehearse rollback; gate is a timed rollback under two hours and zero auto-upgraded production endpoints.
+
+### Sources
+- [Getting started with OpenAI evals](https://developers.openai.com/cookbook/examples/evaluation/getting_started_with_openai_evals)
+- [Amazon Bedrock user guide](https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html)
+
 ## Rubric (/100)
 Forensic slice analysis 25 · eval/canary/monitoring system 30 · fix routing decision 20 · upgrade discipline and contracts 15 · customer communication 10.
 

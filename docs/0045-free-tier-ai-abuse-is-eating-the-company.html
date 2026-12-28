@@ -4,6 +4,9 @@
 <title>Free-tier AI abuse is eating the company · AI PM Case Studies</title>
 <meta name="description" content="AI product management case studies with detailed model solutions, alternates, follow-ups, traps and rubrics. Company numbers are hypothetical teaching data.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -82,7 +85,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="free-tier-ai-abuse-is-eating-the-company">Free-tier AI abuse is eating the company</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; AI PM Cases &rsaquo; <span>Free-tier AI abuse is eating the company</span></nav><div class='page-meta'>AI PM Cases · 1,738 words · ~9 min read</div><article><h1 id="free-tier-ai-abuse-is-eating-the-company">Free-tier AI abuse is eating the company</h1>
 <h2 id="prompt-objective-and-constraints">Prompt, objective and constraints</h2>
 <p>Your free tier offers generous AI generation to drive adoption. Inference bills doubled in a quarter; analysis shows 4% of accounts consume 61% of free compute, many created minutes before heavy use, some reselling API access. Legitimate free users convert at 3%. You own growth and unit economics. Objective: stop subsidising abuse without strangling genuine adoption. Constraints: competitors advertise free tiers, students and hobbyists are a real future segment, and payment friction kills conversion in some markets. Figures are hypothetical.</p>
 <h2 id="clarifying-questions-and-the-assumption-i-would-state">Clarifying questions — and the assumption I would state</h2>
@@ -104,7 +107,27 @@
 <h2 id="sensitivity-what-would-change-the-decision">Sensitivity — what would change the decision</h2>
 <p>Sensitivity check: if conversion rises to 6% with better onboarding, free generosity becomes affordable and quotas should loosen deliberately to feed the funnel. If inference costs fall by half, abuse hurts less financially but still distorts capacity and data. Recompute the quota from cohort economics quarterly, and separate the abuse budget from the acquisition budget in finance reporting — mixing them lets abuse hide inside growth spending and makes honest free-tier decisions impossible.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>[Free signups] --&gt; [Usage segmentation]
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="38" text-anchor="middle">[Free signups]</text>
+<line class="dg-arrow" x1="406" y1="34" x2="454" y2="34" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="14" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="38" text-anchor="middle">[Usage segmentation]</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">scripted abuse| power users | mis-tiered SMBs</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">[Velocity checks, [Convert: tier [Fit paid tier</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">quota, friction] worth buying] to their job]</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">[Free quota set from conversion maths, not generosity]</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>[Free signups] --&gt; [Usage segmentation]
                         |
         +---------------+---------------+------------------+
         | scripted abuse| power users   | mis-tiered SMBs
@@ -114,7 +137,7 @@
         |               |               |
         +---------------+---------------+
                         v
-        [Free quota set from conversion maths, not generosity]</code></pre>
+        [Free quota set from conversion maths, not generosity]</code></pre></details></figure>
 <h2 id="two-alternates-when-each-wins">Two alternates — when each wins</h2>
 <p><strong>Kill the free tier; 14-day trial instead.</strong> Wins on cost control and serious users; loses top-of-funnel, student goodwill and learning data. Choose if conversion maths stays negative after abuse controls. <strong>Ads or sponsored limits on free tier.</strong> Wins on keeping access open; loses brand and may not cover inference cost at current CPMs. Choose only with evidence advertisers value this audience.</p>
 <h2 id="scaling-and-deployment-aws-google-cloud-azure">Scaling and deployment — AWS / Google Cloud / Azure</h2>
@@ -130,6 +153,20 @@
 <p><strong>A viral moment brings 200,000 genuine signups in a day. Controls cope?</strong> Risk-based friction scales: tenure-based quotas still allow meaningful first use, capacity routing protects paid users, and abuse signals stay behavioural rather than volume-based.</p>
 <p><strong>Power users organise against the hobby tier price. Response?</strong> Show the maths respectfully, grandfather early users for a period, and ensure the tier genuinely fits their usage rather than being a toll booth.</p>
 <p><strong>How do you know a 'business' is not a hobbyist?</strong> Team signals — seats, shared workspaces, SSO requests — drive the upsell conversation; quota alone does not, and misclassification just creates resentment.</p>
+<h2 id="deep-dive-sensitivity-failure-drills-and-operating-plan">Deep dive — sensitivity, failure drills and operating plan</h2>
+<h3 id="sensitivity-analysis">Sensitivity analysis</h3>
+<p>Start from the stated cohort maths. A converted user is worth \(14 \times 14 = 196\) in lifetime gross margin (USD), so at 3% conversion expected value per free signup is \(0.03 \times 196 = 5.88\) (USD). Against USD 4.10 of free-period cost, the cushion before abuse is USD 1.78. Abuse at 1.2% of signups costing USD 38 monthly each adds \(0.012 \times 38 = 0.456\) (USD) per signup, leaving about USD 1.32. The break-even conversion rate including that drag is:</p>
+<div class="math-display">\[c^{*} = \frac{4.10 + 0.46}{196} \approx 2.33\%\]</div>
+<p>At 2% conversion, expected value is USD 3.92 and each signup loses about USD 0.64; at 6%, expected value is USD 11.76 and the tier earns about USD 7.20 per signup, at which point loosening quotas to feed the funnel beats squeezing. Abuse share has its own flip point: drag erases the whole USD 1.78 cushion when abusive accounts reach \(1.78 / 38 \approx 4.7\%\) of signups. At 5% abuse, drag is USD 1.90, total cost USD 6.00 exceeds USD 5.88, and the recommendation flips from risk-based friction to a trial or verified-only free tier. Inference deflation moves every threshold: if unit costs halve, free cost falls to about USD 2.05, abuse cost to USD 19, drag to USD 0.23, and break-even conversion to roughly \(2.28 / 196 \approx 1.16\%\) — generosity becomes affordable again, though capacity distortion from scripts remains a product problem even when finance stops complaining. The hobby tier should not be oversold as the offset: per 100,000 signups, power users are \(0.30 \times 4{,}000 = 1{,}200\) accounts, and if 25% take the USD 8 tier that is USD 2,400 monthly, while 1,200 abusive accounts at USD 38 burn USD 45,600. Conversion retains good users; only abuse control fixes the bill.</p>
+<h3 id="failure-drill">Failure drill</h3>
+<p>Pre-mortem: resellers rotate residential proxies and aged accounts, abuse compute share climbs back above 25%, and simultaneously a verification rule starts challenging genuine students on shared university networks. Detection thresholds: abuse share of free compute above 10% for three consecutive days, cost per activated free user rising 20% week on week, verification appeals upheld above 2% of challenged accounts, or paid-tier latency degrading because free scripts crowd capacity. Containment targets the risky cohort only: tighten starter quotas and concurrency caps for accounts showing velocity and resale patterns, require step-up verification for that cohort, and route free traffic to cheaper models while protecting paid capacity. Rollback applies to the faulty verification rule — revert it, unblock affected university ranges, restore quotas for accounts with clean tenure, and credit hobby-tier users caught by the sweep. The drill succeeds if abuse share returns under 10% without conversion by cohort falling more than 0.3 points; a cost win bought by excluding students is recorded as a failure, not a saving.</p>
+<h3 id="30-60-90-day-operating-plan">30-60-90 day operating plan</h3>
+<p>Days 0–30, owners Growth PM and Data Lead: segment the top 4% into abuse, power users and mis-tiered businesses, publish cost per signup and abuse drag separately from acquisition spend, and baseline conversion and false-positive rates. Gate: finance agrees the abuse budget line exists. Days 31–60, owners Trust and Safety Lead and Infrastructure Lead: ship tenure-growing quotas, velocity and concurrency limits, and risk-triggered verification at the gateway. Gates: abuse compute share under 15% and falling, appeals-upheld rate under 2%, no conversion drop beyond 0.3 points in student cohorts. Days 61–90, owners PM and Finance Partner: launch the hobby tier for power users, team-feature upsell for businesses, and quarterly quota recomputation from cohort economics. Gates: abuse share under 10%, cost per signup inside the USD 5.88 expected-value envelope at current conversion, and hobby-tier uptake measured among the power-user segment rather than vanity signups.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html">AWS Well-Architected Framework</a></li>
+<li><a href="https://sre.google/workbook/error-budget-policy/">Google SRE error budget policy</a></li>
+</ul>
 <h2 id="scoring-rubric">Scoring rubric</h2>
 <div class='table-wrap'><table><thead><tr><th>Criterion</th><th>Strong evidence</th></tr></thead><tbody>
 <tr><td>Segmentation</td><td>Abuse, power users and mis-tiered businesses treated differently</td></tr>
@@ -140,7 +177,7 @@
 <h2 id="60-90-second-closing">60–90 second closing</h2>
 <p>The free tier is not too generous; it is too indiscriminate. Four percent of accounts burn sixty-one percent of free compute, and over half of that is scripted abuse, while genuine power users and small businesses sit in the same bucket. I would segment them: velocity limits and risk-based verification make resale unprofitable, quotas grow with tenure, and power users get a hobby tier worth buying. The quota itself comes from conversion maths, not panic. Success is abuse compute under ten percent with conversion intact — adoption funded, abuse defunded.</p></article><nav class='pager'><a href='0044-prompt-injection-exfiltrates-customer-data.html'>&larr; Prompt injection exfiltrates customer data</a><a class='next' href='0046-the-ai-companion-users-cannot-quit.html'>The AI companion users cannot quit &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt-objective-and-constraints'>Prompt, objective and constraints</a><a class='toc-2' href='#clarifying-questions-and-the-assumption-i-would-state'>Clarifying questions — and the assumption I would state</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution'>Model solution</a><a class='toc-2' href='#sensitivity-what-would-change-the-decision'>Sensitivity — what would change the decision</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#two-alternates-when-each-wins'>Two alternates — when each wins</a><a class='toc-2' href='#scaling-and-deployment-aws-google-cloud-azure'>Scaling and deployment — AWS / Google Cloud / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-ups-with-model-answers'>Follow-ups with model answers</a><a class='toc-2' href='#scoring-rubric'>Scoring rubric</a><a class='toc-2' href='#60-90-second-closing'>60–90 second closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt-objective-and-constraints'>Prompt, objective and constraints</a><a class='toc-2' href='#clarifying-questions-and-the-assumption-i-would-state'>Clarifying questions — and the assumption I would state</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution'>Model solution</a><a class='toc-2' href='#sensitivity-what-would-change-the-decision'>Sensitivity — what would change the decision</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#two-alternates-when-each-wins'>Two alternates — when each wins</a><a class='toc-2' href='#scaling-and-deployment-aws-google-cloud-azure'>Scaling and deployment — AWS / Google Cloud / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-ups-with-model-answers'>Follow-ups with model answers</a><a class='toc-2' href='#deep-dive-sensitivity-failure-drills-and-operating-plan'>Deep dive — sensitivity, failure drills and operating plan</a><a class='toc-3' href='#sensitivity-analysis'>Sensitivity analysis</a><a class='toc-3' href='#failure-drill'>Failure drill</a><a class='toc-3' href='#30-60-90-day-operating-plan'>30-60-90 day operating plan</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#scoring-rubric'>Scoring rubric</a><a class='toc-2' href='#60-90-second-closing'>60–90 second closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

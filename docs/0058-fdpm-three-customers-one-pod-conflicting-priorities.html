@@ -4,6 +4,9 @@
 <title>FDPM: three customers, one pod, conflicting priorities · AI PM Case Studies</title>
 <meta name="description" content="AI product management case studies with detailed model solutions, alternates, follow-ups, traps and rubrics. Company numbers are hypothetical teaching data.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -82,7 +85,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="fdpm-three-customers-one-pod-conflicting-priorities">FDPM: three customers, one pod, conflicting priorities</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Forward Deployed PM &rsaquo; <span>FDPM: three customers, one pod, conflicting priorities</span></nav><div class='page-meta'>Forward Deployed PM · 1,810 words · ~9 min read</div><article><h1 id="fdpm-three-customers-one-pod-conflicting-priorities">FDPM: three customers, one pod, conflicting priorities</h1>
 <h2 id="prompt-objective-and-constraints">Prompt, objective and constraints</h2>
 <p>One pod — you and two engineers — serves three enterprise customers. All three have escalations this week: a go-live blocker, a board demo, and a data issue threatening renewal. Each sponsor believes they bought dedicated attention. You own allocation. Objective: serve all three honestly, protect the most value at risk, and fix the staffing model that created the collision. Constraints: no hiring this quarter, contracts promise 'named pod' support, and context-switching is already taxing quality. Figures are hypothetical.</p>
 <h2 id="clarifying-questions-and-the-assumption-i-would-state">Clarifying questions — and the assumption I would state</h2>
@@ -105,7 +108,36 @@
 <p>Document allocation decisions in a brief internal log — stakes, choice, rationale — so leadership reviews patterns rather than relitigating weeks. Over a quarter, that log becomes the evidence base for hiring, ratio caps and pricing changes that anecdotes cannot support.</p>
 <p>Protect the pod itself in the plan: no sustained overtime as the balancing mechanism. Burned-out engineers make the errors that create next month's escalations, so capacity honesty is also quality control.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>[Customer A: go-live blocker] --+
+<figure class="diagram"><svg viewBox="0 0 860 572" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">[Customer A: go-live blocker]</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="122" text-anchor="middle">[Customer B: board demo]</text>
+<line class="dg-arrow" x1="406" y1="118" x2="454" y2="118" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="98" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="122" text-anchor="middle">&gt; [Triage: value at risk</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="206" text-anchor="middle">[Customer C: renewal risk]</text>
+<line class="dg-arrow" x1="406" y1="202" x2="454" y2="202" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="182" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="206" text-anchor="middle">x deadline hardness]</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">[Allocate pod explicitly, protect focus blocks]</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">[Tell each sponsor the trade-off early]</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">[New escalation displaces named work, visibly]</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="542" text-anchor="middle">[Renegotiate: capacity tiers + productise repeats]</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>[Customer A: go-live blocker] --+
 [Customer B: board demo] --------+--&gt; [Triage: value at risk
 [Customer C: renewal risk] ------+     x deadline hardness]
                                         |
@@ -115,7 +147,7 @@
                                         |
                     [New escalation displaces named work, visibly]
                                         |
-                    [Renegotiate: capacity tiers + productise repeats]</code></pre>
+                    [Renegotiate: capacity tiers + productise repeats]</code></pre></details></figure>
 <h2 id="two-alternates-when-each-wins">Two alternates — when each wins</h2>
 <p><strong>Hire/contract surge capacity immediately.</strong> Wins on relief; loses on ramp time and quality if strangers touch regulated deployments. Choose for well-scoped work packages, not customer relationships. <strong>Drop or pause the smallest customer.</strong> Wins focus; loses revenue and reference, possibly contractually. Choose only if the account is structurally unprofitable and exit is negotiated honestly.</p>
 <h2 id="scaling-and-deployment-aws-google-cloud-azure">Scaling and deployment — AWS / Google Cloud / Azure</h2>
@@ -131,6 +163,21 @@
 <p><strong>Sponsor B threatens escalation over the demo. Response?</strong> Acknowledge stakes, show the allocation logic without naming other customers' details, offer the stable-build demo plus executive rehearsal support, and commit the polish date in writing.</p>
 <p><strong>All three truly block in the same week again next month. Then?</strong> That is the model failing, not the week: enforce capacity tiers, pause new deployment starts, and take the ratio cap to leadership with throughput data.</p>
 <p><strong>How do you keep customer knowledge from living in one head?</strong> Per-customer runbooks, decision logs and paired coverage on critical paths; the pod's bus factor is part of the service design.</p>
+<h2 id="deep-dive-sensitivity-failure-drills-and-operating-plan">Deep dive — sensitivity, failure drills and operating plan</h2>
+<h3 id="expected-value-not-volume-of-complaint-sets-the-queue">Expected value, not volume of complaint, sets the queue</h3>
+<p>The three stakes total \(900{,}000 + 400{,}000 + 1{,}400{,}000 = \text{USD }2.7\) million of ARR, but ARR alone does not allocate a week; expected loss avoided does. Put explicit, challengeable probabilities on the hypothetical. Customer A's integration blocker: if unattended, assume a 50 percent chance of missing Friday's contractual milestone, triggering credits and escalation conservatively valued at USD 180,000, so expected loss is \(0.50 \times 180{,}000 = \text{USD }90{,}000\). Customer C's intermittent data issue: assume diagnosis this week cuts renewal-loss probability from 25 percent to 10 percent on USD 1.4 million, an expected saving of \(0.15 \times 1{,}400{,}000 = \text{USD }210{,}000\). Customer B's demo polish: assume it lifts expansion probability by 15 percentage points on USD 400,000, worth \(0.15 \times 400{,}000 = \text{USD }60{,}000\). The ranking C, then A, then B follows from arithmetic a sponsor can argue with productively, because each input is visible.</p>
+<p>Now find where it flips. B outranks C only if C's diagnosis reduces churn probability by less than:</p>
+<div class="math-display">\[\Delta p_C^{*} = \frac{60{,}000}{1{,}400{,}000} \approx 4.3 \text{ percentage points}\]</div>
+<p>That is implausible if the data issue truly threatens renewal, but it is the right question for C's sponsor. A outranks C if the milestone consequence exceeds \(210{,}000 / 0.50 = \text{USD }420{,}000\), for example if Friday's date carries termination rights rather than credits. Capacity is the second constraint: three people at an assumed 30 productive hours each give 90 hours, and the stated 30 percent context-switching tax cuts effective throughput to \(90 \times 0.70 = 63\) hours. If honest demand is A 40 hours, C 35 hours and B 20 hours, total demand of 95 hours exceeds even untaxed capacity. Descoping B to a 6-hour stable-build rehearsal brings demand to 81 hours, still above 63, which forces sequencing across the week rather than parallel heroics. Vary the switching tax: at 15 percent, capacity is 76.5 hours and the descoped plan nearly fits; at 45 percent, capacity collapses to 49.5 hours and even A plus C cannot both finish, so leadership must choose which contract to disappoint. That threshold — switching cost, not effort — is the hiring and ratio-cap argument.</p>
+<h3 id="drill-fixing-a-breaks-c-on-renewal-eve">Drill: fixing A breaks C on renewal eve</h3>
+<p>Pre-mortem a plausible cascade: the integration fix for A touches a shared connector library, ships Friday, and C's intermittent data issue becomes constant over the weekend, sixty days before renewal. Detection thresholds: per-customer error rate above 2 percent of transactions for 30 minutes, data-freshness lag beyond twice its seven-day median, queue age for blocker-class tickets exceeding four working hours, or any shared-component change deployed without a per-customer canary. Containment: halt further shared-library releases, pin C to the previous connector version — version pinning per customer is what makes this possible — and staff C's diagnosis from the FDPM plus one engineer while A moves to monitored stability. Rollback: revert the connector release for all customers not yet dependent on it, replay C's failed transactions from the dead-letter queue, and send C's sponsor a factual timeline before their own monitoring team escalates. The allocation log then records the correlated risk, strengthening the case for canary discipline.</p>
+<h3 id="ninety-days-from-triage-week-to-a-defensible-staffing-model">Ninety days from triage week to a defensible staffing model</h3>
+<p>Days 1–30, owner FDPM: survive the collision week with the published allocations, then instrument escalation load, switching cost and queue age per customer; every allocation decision enters the internal log with stakes and rationale. Gate: four consecutive weeks of load data, no sustained overtime used as the balancing mechanism. Days 31–60, owners delivery leadership and sales operations: introduce capacity tiers — dedicated, shared-priority with response-time commitments, advisory — and price dedicated pods at true cost; productise the shared connector, eval template and status-reporting work the three customers have in common. Gate: new contracts carry a tier and an escalation definition distinguishing blocker from urgency theatre. Days 61–90, owner FDPM with finance: enforce the cap of two enterprise deployments per pod in active build, present throughput evidence for the next hire, and renegotiate any legacy named-pod promise that implies exclusivity. Gate: no pod carries three active builds. A customer still generating most escalations gets its own remediation plan, not a larger share of others' capacity.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>Google SRE Book, service best practices: https://sre.google/sre-book/service-best-practices/</li>
+<li>Google SRE Workbook, error budget policy: https://sre.google/workbook/error-budget-policy/</li>
+</ul>
 <h2 id="scoring-rubric">Scoring rubric</h2>
 <div class='table-wrap'><table><thead><tr><th>Criterion</th><th>Strong evidence</th></tr></thead><tbody>
 <tr><td>Triage</td><td>Allocation by value at risk and deadline hardness, communicated early</td></tr>
@@ -141,7 +188,7 @@
 <h2 id="60-90-second-closing">60–90 second closing</h2>
 <p>Three sponsors cannot each have a dedicated pod when there is one pod; pretending otherwise is how all three get failed. I would triage by value at risk — renewal and contractual go-live ahead of demo polish — tell each sponsor their allocation and reasoning before they hear it elsewhere, and protect focus blocks so the work actually lands. Then fix the model: capacity tiers in contracts, a cap on concurrent deployments per pod, and dedicated pricing at true cost. Heroics solve a week; honest capacity solves the quarter.</p></article><nav class='pager'><a href='0057-fdpm-pricing-the-forward-deployed-pod-and-outcome-based-fees.html'>&larr; FDPM: pricing the forward-deployed pod and outcome-based fees</a><a class='next' href='0059-fdpm-handoff-to-steady-state-without-the-quality-cliff.html'>FDPM: handoff to steady state without the quality cliff &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt-objective-and-constraints'>Prompt, objective and constraints</a><a class='toc-2' href='#clarifying-questions-and-the-assumption-i-would-state'>Clarifying questions — and the assumption I would state</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution'>Model solution</a><a class='toc-2' href='#sensitivity-what-would-change-the-decision'>Sensitivity — what would change the decision</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#two-alternates-when-each-wins'>Two alternates — when each wins</a><a class='toc-2' href='#scaling-and-deployment-aws-google-cloud-azure'>Scaling and deployment — AWS / Google Cloud / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-ups-with-model-answers'>Follow-ups with model answers</a><a class='toc-2' href='#scoring-rubric'>Scoring rubric</a><a class='toc-2' href='#60-90-second-closing'>60–90 second closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt-objective-and-constraints'>Prompt, objective and constraints</a><a class='toc-2' href='#clarifying-questions-and-the-assumption-i-would-state'>Clarifying questions — and the assumption I would state</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution'>Model solution</a><a class='toc-2' href='#sensitivity-what-would-change-the-decision'>Sensitivity — what would change the decision</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#two-alternates-when-each-wins'>Two alternates — when each wins</a><a class='toc-2' href='#scaling-and-deployment-aws-google-cloud-azure'>Scaling and deployment — AWS / Google Cloud / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-ups-with-model-answers'>Follow-ups with model answers</a><a class='toc-2' href='#deep-dive-sensitivity-failure-drills-and-operating-plan'>Deep dive — sensitivity, failure drills and operating plan</a><a class='toc-3' href='#expected-value-not-volume-of-complaint-sets-the-queue'>Expected value, not volume of complaint, sets the queue</a><a class='toc-3' href='#drill-fixing-a-breaks-c-on-renewal-eve'>Drill: fixing A breaks C on renewal eve</a><a class='toc-3' href='#ninety-days-from-triage-week-to-a-defensible-staffing-model'>Ninety days from triage week to a defensible staffing model</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#scoring-rubric'>Scoring rubric</a><a class='toc-2' href='#60-90-second-closing'>60–90 second closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

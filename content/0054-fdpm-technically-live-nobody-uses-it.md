@@ -75,6 +75,31 @@ Adoption telemetry must be privacy-respecting and customer-visible: funnel event
 
 **Adoption rises but output quality drops. Trade-off?** Quality guardrails in the dashboard; if speed is bought with errors, slow the sunset of the old process and fix the quality cause.
 
+## Deep dive — sensitivity, failure drills and operating plan
+
+### Sensitivity analysis on the adoption funnel
+
+Convert the percentages to people: of $2{,}400$ eligible managers, $78\%$ with accounts is $1{,}872$, $46\%$ who logged in once is $1{,}104$, $19\%$ completing a first task is $456$, $11\%$ weekly active is $264$, and $4\%$ habitual is $96$. The conditional conversion rates locate the leverage: login-to-first-task is $456/1{,}104 \approx 41.3\%$, first-task-to-weekly-active is $264/456 \approx 57.9\%$, and weekly-active-to-habitual is $96/264 \approx 36.4\%$. Weekly actives are the product of the upstream stages:
+
+$$
+\mathrm{WAU} = 2{,}400 \times 0.78 \times \frac{1{,}104}{1{,}872} \times 0.413 \times 0.579 \approx 264
+$$
+
+Now test single-stage fixes. If workflow repair lifts login-to-first-task conversion from $41.3\%$ to $65\%$ with downstream rates unchanged, weekly actives become $1{,}104 \times 0.65 \times 0.579 \approx 415$, or $17.3\%$ of eligible — better, not transformed. Even perfect first-task completion caps weekly actives at $1{,}104 \times 0.579 \approx 639$, about $26.6\%$, because the login stage upstream still leaks. Suppose renewal credibility needs $25\%$ weekly active ($600$ managers) and $10\%$ habitual ($240$). Habitual users must then be $240/600 = 40\%$ of weekly actives, up from $36.4\%$, and reaching $600$ weekly actives requires a combined multiplier of $600/264 \approx 2.27$ across stages — for example accounts $78\% \to 95\%$ ($\times 1.22$), first-task conversion $41.3\% \to 65\%$ ($\times 1.57$) and task-to-weekly $57.9\% \to 68\%$ ($\times 1.17$), whose product is $\approx 2.24$, still marginally short. The sensitivity verdict: no single fix — not training, not champions, not the meeting-pack export alone — reaches a credible renewal number; the plan must move at least three stages at once, and if shadowing shows the first-task cliff is really data double-entry, that fix is the highest-multiplier one to sequence first. Value sensitivity cuts the other way too: if each habitual manager saves an assumed $30$ minutes a week, today's $96$ habitual users return $48$ hours weekly, while $240$ would return $120$ — the sponsor conversation should be held in those hours, not in uptime.
+
+### Failure drill: sunsetting the spreadsheet too early
+
+Pre-mortem: encouraged by a champion-region bump, the team sunsets the spreadsheet template before output parity is proven everywhere; managers in lagging regions keep shadow copies, submit gamed or duplicated numbers through the tool, and district managers stop trusting either source. Detection: weekly active users falling more than $2$ percentage points in a week, duplicate or spreadsheet-sourced submissions above $20\%$ of expected volume, output-quality sampling showing error or rework rates rising as usage climbs, and clinic feedback reporting parity gaps by region. Containment: pause the sunset immediately and restore the template with a clear exception path, freeze further default changes, and have district managers review tool output in meetings only where parity is verified. Rollback is deliberately boring — previous export format, previous defaults, spreadsheet reinstated — because the asset at risk is managerial trust, which a second forced migration would spend entirely. The re-launch gate is evidence-based: parity on the reviewed format, first-task conversion above $60\%$, and habitual use rising for three consecutive weeks before any new sunset date is announced.
+
+### 30-60-90 day operating plan
+
+Days 1–30 (forward-deployed PM with retail operations sponsor): instrument the eligible-to-habitual funnel, shadow twelve non-users, segment the $264$ weekly actives by district-manager behaviour, and publish the funnel in behaviour terms. Gate: the cliff stage is identified with conditional rates, and double-entry and format-mismatch findings are confirmed in the field, not assumed. Days 31–60 (integration engineers with eight champion managers and district managers): pre-fill from existing feeds, ship the meeting-pack export in the exact reviewed format, run $30$-minute in-store clinics, and publish adoption by region. Gate: login-to-first-task conversion above $60\%$, weekly actives on the multi-stage trajectory toward $25\%$, output quality held in sampling. Days 61–90 (forward-deployed PM with sponsor and enablement lead): expand champion coverage, embed the summary in the morning routine surfaces managers already open, and set a spreadsheet sunset date only where parity gates pass. Gate: habitual users trending toward $10\%$ of eligible with quality guardrails green; if behaviour still does not move after workflow and incentive fixes, deliver the honest use-case finding to the sponsor with funnel evidence rather than manufacturing usage ahead of renewal.
+
+### Sources
+
+- W3C, Web Content Accessibility Guidelines (WCAG): https://www.w3.org/WAI/standards-guidelines/wcag/
+- Google, Site Reliability Engineering — service best practices: https://sre.google/sre-book/service-best-practices/
+
 ## Scoring rubric
 
 | Criterion | Strong evidence |

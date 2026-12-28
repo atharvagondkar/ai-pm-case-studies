@@ -76,6 +76,31 @@ Deployment inside the customer's boundary from day one: their AWS account with B
 
 **Week eight: time saved 18%, under the 30% threshold. Verdict?** Report honestly, diagnose whether drafting or data quality limits gains, and agree one improvement cycle with a revised threshold — trust survives honesty, not spin.
 
+## Deep dive — sensitivity, failure drills and operating plan
+
+### Sensitivity analysis on the triage maths
+
+Candidate B's promise is $40$ planners spending $9$ hours a week each on delay updates: $40 \times 9 = 360$ hours weekly. Returned time is the product of two fractions the pilot must prove separately — adoption $a$ (share of planners actually using drafts) and per-user saving $s$ (share of assembly time removed):
+
+$$
+H(a,s) = 360 \times a \times s \text{ hours per week}
+$$
+
+The case's illustration, $a = 100\%$ and $s = 40\%$, returns $144$ hours. More realistic early scenarios: $a = 60\%$, $s = 40\%$ returns $86.4$ hours; $a = 25\%$, $s = 20\%$ returns only $18$ hours — visible to nobody and fatal to the renewal story. The pilot contract's $30\%$ time-reduction threshold applies to the $12$ named planners, whose baseline is $12 \times 9 = 108$ hours, so success means $32.4$ hours a week returned within that cohort. Suppose the sponsor needs at least $60$ hours a week returned across all $40$ planners to call the quarter a win; then $a \times s \geq 60/360 \approx 16.7\%$. If drafting only achieves $s = 15\%$ because planners heavily rewrite, adoption would need to exceed $100\%$ — impossible — and the honest move flips from pushing adoption to fixing draft quality or data. Conversely if $s = 50\%$, adoption of just $34\%$ clears the bar, and effort should go to rollout rather than model tuning. The flagship comparison is equally stark: candidate A needs $14$ data sources with $3$ unapproved, so even if each approval independently lands within eight weeks with probability $70\%$, all three land with probability $0.7^3 \approx 34\%$ — before any accuracy proof. That arithmetic, shown to the sponsor, is what makes sequencing rather than rejecting the flagship defensible.
+
+### Failure drill: the stale-tracking draft that gets sent
+
+Pre-mortem: the tracking feed silently lags by six hours; drafts confidently tell customers a shipment is on time when it is not, two planners send without checking, and the planner lead concludes the tool lies. Detection: feed-freshness monitoring alerting when the newest tracking event is over $15$ minutes old, draft-acceptance rate (sent with minor edits) falling below $50\%$ over a rolling week, and customer complaint tags mentioning wrong ETAs. Containment: drafts for affected lanes pause automatically and are replaced with a visible stale-data banner, planners revert to manual updates for those lanes, and the pod notifies the planner lead before customers escalate — the order of who hears first matters for trust. Rollback means reverting to the previous template and prompt version and, if the feed is the culprit, keeping drafting disabled until freshness holds for a full day. Recovery is a same-week post-mortem with the $12$ pilot planners, showing the freshness check now in place; a trust-earning pilot survives a disclosed failure far better than a concealed one.
+
+### 30-60-90 day operating plan
+
+Days 1–30 (forward-deployed PM with planner lead): shadow planners, score candidates openly with the sponsor, audit tracking-data quality on real exceptions, and sign the one-page pilot contract with baseline and $30\%$ threshold. Gate: baseline time-per-update measured, not estimated; flagship data-approval workstream formally started so sequencing is credible. Days 31–60 (pod engineers with pilot planners): ship exception-triage drafting on approved data, daily $20$-minute user sessions, twice-weekly fixes, visible changelog. Gate: draft acceptance at or above $50\%$ and rising, time reduction tracking toward $30\%$ in the cohort, zero stale-data drafts sent. Days 61–90 (forward-deployed PM with sponsor and IT/security lead): week-eight review against the signed threshold, expand from $12$ planners toward the full $40$ if gates hold, and convert the bespoke-request log into a classified roadmap input. Gate: $a \times s$ across the wider population on trajectory to the $16.7\%$ product the sponsor's win requires; if time saved lands near $18\%$ instead of $30\%$, report it plainly with a diagnosed cause and one agreed improvement cycle rather than redefining success.
+
+### Sources
+
+- AWS, Well-Architected Framework: https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html
+- European Union, Regulation (EU) 2016/679 (GDPR): https://eur-lex.europa.eu/eli/reg/2016/679/oj
+
 ## Scoring rubric
 
 | Criterion | Strong evidence |

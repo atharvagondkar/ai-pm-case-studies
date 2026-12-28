@@ -4,6 +4,9 @@
 <title>Per-seat vs usage pricing for an AI platform · AI PM Case Studies</title>
 <meta name="description" content="AI product management case studies with detailed model solutions, alternates, follow-ups, traps and rubrics. Company numbers are hypothetical teaching data.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -82,7 +85,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="per-seat-vs-usage-pricing-for-an-ai-platform">Per-seat vs usage pricing for an AI platform</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; AI PM Cases &rsaquo; <span>Per-seat vs usage pricing for an AI platform</span></nav><div class='page-meta'>AI PM Cases · 1,718 words · ~9 min read</div><article><h1 id="per-seat-vs-usage-pricing-for-an-ai-platform">Per-seat vs usage pricing for an AI platform</h1>
 <blockquote>All company numbers below are hypothetical teaching data, invented for this case.</blockquote>
 <h2 id="prompt-objective-and-constraints">Prompt, objective and constraints</h2>
 <p>Your AI platform (APIs + workspace for building internal AI apps) must choose pricing: per-seat, usage-based, or hybrid. Objective: pricing that grows with customer value, protects margin against inference cost, and does not throttle adoption. Constraints: usage per seat varies 100×, enterprise procurement loves predictability, developers hate surprise bills, model costs fall over time.</p>
@@ -102,7 +105,7 @@
 <li>Migration and grandfathering plan.</li>
 </ol>
 <h2 id="model-solution">Model solution</h2>
-<p>Hypothetical usage distribution across 1,000 accounts: median account 20 seats, 50k requests/month; p90 account 80 seats, 2M requests/month (automation-heavy); inference cost $0.004/request average. Median inference cost $200/month; p90 $8,000/month. Pure per-seat at $30: median account pays $600 (healthy margin), p90 pays $2,400 against $8,000 cost — the best customers bankrupt you. Pure usage at $0.01/request: median pays $500, p90 pays $20,000 — margin safe, but procurement cannot budget and developers ration experiments, killing platform adoption.</p>
+<p>Hypothetical usage distribution across 1,000 accounts: median account 20 seats, 50k requests/month; p90 account 80 seats, 2M requests/month (automation-heavy); inference cost $0.004/request average. Median inference cost $200/month; p90 $8,000/month. Pure per-seat at $30: median account pays $600 (healthy margin), p90 pays $2,400 against $8,000 cost — the best customers bankrupt you. Pure usage at $0.01/request: median pays \(500, p90 pays\)20,000 — margin safe, but procurement cannot budget and developers ration experiments, killing platform adoption.</p>
 <p>Hybrid design:</p>
 <ul>
 <li><strong>Platform/seat base:</strong> $25/seat/month for workspace, governance, support — predictable, aligns with human value.</li>
@@ -110,11 +113,34 @@
 <li><strong>Overage:</strong> $0.008/request, volume-tiered down to $0.005 at scale, with budget alerts, hard caps optional, and committed-use discounts (prepay pool at 20% off) for enterprise predictability.</li>
 <li><strong>Outcome tier later:</strong> per resolved task for agent products once attribution is trusted.</li>
 </ul>
-<p>Hypothetical revenue: median account 20×$25 + overage (50k − 40k included)×$0.008 = $500+$80=$580, cost $200 inference + support allocation — margin healthy. P90: 80×$25=$2,000 + (2M−160k)×~$0.006 tiered ≈ $11,040 → $13,040 revenue vs $8,000 inference — margin protected, customer still pays less than pure usage list. Adoption protected because included pool makes experimentation feel free at the margin for typical teams.</p>
+<p>Hypothetical revenue: median account 20×\(25 + overage (50k − 40k included)×\)0.008 = \(500+\)80=\(580, cost\)200 inference + support allocation — margin healthy. P90: 80×\(25=\)2,000 + (2M−160k)×~\(0.006 tiered ≈\)11,040 → $13,040 revenue vs $8,000 inference — margin protected, customer still pays less than pure usage list. Adoption protected because included pool makes experimentation feel free at the margin for typical teams.</p>
 <p>Governance features are pricing features: real-time usage dashboard, per-app/per-team budgets, alerts at 80%, sandbox credits. Enterprise: annual commit with true-up, price protection 12 months, model-cost pass-through clause capped.</p>
 <p>Test: new self-serve cohorts randomised seat-heavy vs hybrid framing; enterprise via deal-desk pilots. Metrics: revenue per account, gross margin by decile, adoption (apps deployed), bill-shock tickets, expansion rate.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>[Account] --&gt; [Seat base: workspace + governance]
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="38" text-anchor="middle">[Account]</text>
+<line class="dg-arrow" x1="406" y1="34" x2="454" y2="34" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="14" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="38" text-anchor="middle">[Seat base: workspace + governance]</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">[Included usage pool, pooled per account]</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">within pool | over pool</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">[Experiment freely] [Tiered overage + budget alerts + caps]</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="374" text-anchor="middle">[Margin by account decile]</text>
+<line class="dg-arrow" x1="406" y1="370" x2="454" y2="370" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="350" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="374" text-anchor="middle">[Committed-use discounts]</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>[Account] --&gt; [Seat base: workspace + governance]
                     |
                     v
         [Included usage pool, pooled per account]
@@ -124,7 +150,7 @@
           v                    v
    [Experiment freely]  [Tiered overage + budget alerts + caps]
                     |
-        [Margin by account decile] --&gt; [Committed-use discounts]</code></pre>
+        [Margin by account decile] --&gt; [Committed-use discounts]</code></pre></details></figure>
 <h2 id="two-alternates-and-when-each-wins">Two alternates, and when each wins</h2>
 <ul>
 <li><strong>Pure per-seat, unlimited.</strong> Wins if inference cost per seat is tiny and uniform (lightweight copilot); loses catastrophically with automation-heavy accounts.</li>
@@ -150,12 +176,27 @@
 <h2 id="rollout-and-decision-timeline">Rollout and decision timeline</h2>
 <p>Month 1: metering and usage dashboards for existing accounts in shadow billing mode — show customers what hybrid pricing would have charged, gather reaction before money moves. Month 2: new self-serve signups on hybrid with framing test; enterprise pilots with committed pools and caps negotiated deal by deal. Month 3: migration offer for existing accounts with grandfathering window and margin analysis by decile; nobody's bill jumps without notice and a usage explanation. Gate metrics: gross margin by decile, adoption of apps per account, bill-shock tickets, expansion revenue. Sensitivity: if inference costs fall faster than expected, included pools grow at renewal rather than prices dropping mid-contract; if a few accounts dominate cost, committed-use tiers convert them from risk to anchor revenue. Pricing council reviews decile margins quarterly.</p>
 <p>Pricing communication deserves the same rigour as pricing maths: customers should be able to predict next month's bill from this month's usage dashboard within a narrow band. Publish worked examples for small, median, and heavy accounts; show included-pool consumption in real time; and make overage opt-in with caps the default for self-serve. Every surprise bill creates a support ticket and a churn conversation, while predictable overage from genuine growth is usually accepted — the difference is whether the customer felt in control before the invoice arrived.</p>
+<h2 id="deep-dive-sensitivity-failure-drills-and-operating-plan">Deep dive — sensitivity, failure drills and operating plan</h2>
+<h3 id="sensitivity-analysis-on-the-case-numbers">Sensitivity analysis on the case numbers</h3>
+<p>The hybrid recommendation survives plausible swings, but the p90 account, not the median, sets the safety limit. At the stated inference cost of USD 0.004 per request, pure per-seat pricing at USD 30 breaks even at \(30 / 0.004 = 7{,}500\) requests per seat monthly. The median account uses \(50{,}000 / 20 = 2{,}500\) requests per seat, comfortably inside that line, whereas the p90 account uses \(2{,}000{,}000 / 80 = 25{,}000\), more than triple it. That ratio, rather than seat count alone, is the early-warning variable to plot by decile.</p>
+<p>Under the proposed hybrid, median revenue is USD 580 against USD 200 inference cost, so break-even inference cost is \(580 / 50{,}000 = \text{USD } 0.0116\) per request, almost triple today's cost. The p90 account yields roughly USD 13,040 against USD 8,000, giving a much thinner ceiling:</p>
+<div class="math-display">\[c^{*} = \frac{\text{revenue}}{\text{requests}} = \frac{13{,}040}{2{,}000{,}000} \approx \text{USD } 0.0065 \text{ per request}\]</div>
+<p>Three scenarios show where advice flips. First, if inference cost halves to USD 0.002, p90 cost falls to USD 4,000 and gross margin before support rises to about \(69\%\); keeping overage unchanged would invite a competitor to undercut, so the right move is enlarging included pools at renewal. Second, if inference cost doubles to USD 0.008, median cost becomes USD 400 and margin shrinks to USD 180, while p90 cost becomes USD 16,000, exceeding USD 13,040 revenue by USD 2,960; tiered overage near USD 0.006 then sits below unit cost and must be repriced or capped by committed-use terms. Third, if median usage doubles to 100k requests with seats unchanged, revenue becomes \(500 + 60{,}000 \times 0.008 = \text{USD } 980\) against USD 400 cost, so growth remains profitable; if p90 usage instead halves to 1M requests, revenue is about \(2{,}000 + 840{,}000 \times 0.006 = \text{USD } 7{,}040\) against USD 4,000 cost. Recommendation flips only when sustained unit cost approaches USD 0.0065 for heavy accounts, or when requests per seat stay below roughly 7,500 across nearly all deciles, making simpler seat pricing viable.</p>
+<h3 id="failure-drill-the-automation-whale">Failure drill: the automation whale</h3>
+<p>Pre-mortem: one enterprise customer wires a nightly batch job into the workspace, requests jump tenfold within a week, the pooled allowance evaporates by day three, and an uncapped overage invoice triggers a procurement dispute plus emergency churn threat. Detection thresholds: requests per seat above 15,000 monthly run-rate, pool consumption above \(80\%\) before mid-cycle, any account forecast margin-negative, and bill-shock tickets above two per 100 accounts. The Pricing PM owns the alert review; Platform Engineering verifies metering idempotency so retries are not double-counted. Containment within four hours means pausing overage accrual at the agreed cap, switching the account to committed-pool pricing, and issuing a shadow invoice explaining the batch job's share by app. Rollback is contractual as well as technical: credit the disputed overage above cap, restore prior tier for one cycle, and require budget owners per app before uncapping. If metering is at fault, freeze invoices for affected accounts until recount variance falls below \(0.1\%\).</p>
+<h3 id="30-60-90-day-operating-plan">30-60-90 day operating plan</h3>
+<p>Days 0-30, Pricing PM with Finance: shadow-bill all 1,000 hypothetical accounts, publish decile margin and requests-per-seat distributions, gate on metering accuracy above \(99.9\%\) and dashboard forecast error within \(10\%\). Days 31-60, Growth PM with Sales Engineering: launch hybrid to new self-serve cohorts and five enterprise pilots; gates are apps deployed per account not falling, overage share of revenue tracked weekly, and zero uncapped surprise bills. Days 61-90, Pricing PM with Customer Success: migrate existing accounts with grandfathering, review every margin-negative account, and decide pool size for renewal; gate is no decile margin-negative for two consecutive months and expansion revenue at least matching the seat-only control.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html">AWS Well-Architected Framework</a></li>
+<li><a href="https://cloud.google.com/architecture/framework">Google Cloud Architecture Framework</a></li>
+</ul>
 <h2 id="rubric-100">Rubric (/100)</h2>
 <p>Value/cost/predictability mapping 25 · distribution-based modelling 30 · hybrid design with pooling/caps 25 · testing and migration 10 · margin guardrails 10.</p>
 <h2 id="60-90-second-closing">60–90 second closing</h2>
 <p>"Seats predict revenue, usage predicts cost, and they vary independently — hypothetically a p90 account costs $8,000 a month in inference while paying $2,400 in seat fees, so pure seat pricing loses money on your best customers, while pure usage scares procurement and throttles experimentation. Hybrid wins: $25 per seat for the platform, a pooled included-usage allowance so typical teams experiment freely, tiered overage with budgets, alerts and optional caps, and committed-use discounts for enterprise predictability. Median and p90 accounts both stay margin-positive, adoption is protected, and metering plus dashboards make the bill feel controlled rather than surprising."</p></article><nav class='pager'><a href='0018-experiment-design-when-ai-affects-everyone.html'>&larr; Experiment design when AI affects everyone</a><a class='next' href='0020-the-model-upgrade-that-broke-your-product-quietly.html'>The model upgrade that broke your product quietly &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt-objective-and-constraints'>Prompt, objective and constraints</a><a class='toc-2' href='#clarifying-questions'>Clarifying questions</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution'>Model solution</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#two-alternates-and-when-each-wins'>Two alternates, and when each wins</a><a class='toc-2' href='#metrics-and-guardrails'>Metrics and guardrails</a><a class='toc-2' href='#scaling-and-deployment-aws-gcp-azure'>Scaling and deployment — AWS / GCP / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-ups-with-answers'>Follow-ups, with answers</a><a class='toc-2' href='#rollout-and-decision-timeline'>Rollout and decision timeline</a><a class='toc-2' href='#rubric-100'>Rubric (/100)</a><a class='toc-2' href='#60-90-second-closing'>60–90 second closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt-objective-and-constraints'>Prompt, objective and constraints</a><a class='toc-2' href='#clarifying-questions'>Clarifying questions</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution'>Model solution</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#two-alternates-and-when-each-wins'>Two alternates, and when each wins</a><a class='toc-2' href='#metrics-and-guardrails'>Metrics and guardrails</a><a class='toc-2' href='#scaling-and-deployment-aws-gcp-azure'>Scaling and deployment — AWS / GCP / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-ups-with-answers'>Follow-ups, with answers</a><a class='toc-2' href='#rollout-and-decision-timeline'>Rollout and decision timeline</a><a class='toc-2' href='#deep-dive-sensitivity-failure-drills-and-operating-plan'>Deep dive — sensitivity, failure drills and operating plan</a><a class='toc-3' href='#sensitivity-analysis-on-the-case-numbers'>Sensitivity analysis on the case numbers</a><a class='toc-3' href='#failure-drill-the-automation-whale'>Failure drill: the automation whale</a><a class='toc-3' href='#30-60-90-day-operating-plan'>30-60-90 day operating plan</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#rubric-100'>Rubric (/100)</a><a class='toc-2' href='#60-90-second-closing'>60–90 second closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

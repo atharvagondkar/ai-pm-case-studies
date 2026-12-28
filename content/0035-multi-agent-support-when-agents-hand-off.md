@@ -74,6 +74,33 @@ At 10× volume, orchestrator latency and context-packet size dominate; summarise
 
 **How do you test handoffs before launch?** Simulated multi-issue conversations with scripted customers, scored on repetition, loop count and packet completeness, plus shadow mode on live traffic comparing proposed vs actual routing.
 
+## Deep dive — sensitivity, failure drills and operating plan
+
+### Sensitivity: resolution, not transfers, carries the economics
+
+Cutting multi-transfer conversations from 12% to 5% of 900,000 monthly conversations avoids $900{,}000 \times 7\% = 63{,}000$ bad journeys. At 8 saved minutes each that is $63{,}000 \times 8/60 = 8{,}400$ customer-hours, and avoided human escalation is $63{,}000 \times 20\% \times \text{USD }7 = \text{USD }88{,}200$ against USD 27,000 of orchestrator inference. Net cash benefit is
+
+$$
+63{,}000 \times p \times \text{USD }7 - 900{,}000 \times \text{USD }0.03
+$$
+
+where $p$ is the share that would otherwise escalate. Break-even is $p^{*} = 27{,}000/(63{,}000 \times 7) \approx 6.1\%$: if fewer than about one in sixteen multi-transfer customers would have reached a human, the orchestrator loses cash and must be justified on customer effort and CSAT alone. Partial success still works — reaching 9% instead of 5% avoids 27,000 journeys, saves 3,600 customer-hours and $27{,}000 \times 20\% \times \text{USD }7 = \text{USD }37{,}800$, a USD 10,800 net gain. Cost inflation is survivable until it is not: tripling orchestrator cost to USD 0.09 per conversation makes inference USD 81,000 and leaves only USD 7,200 of headroom; break-even unit cost is $88{,}200/900{,}000 \approx \text{USD }0.098$ per conversation. The sharpest sensitivity is resolution. Net benefit at target is USD 61,200, which equals $61{,}200/7 \approx 8{,}743$ human contacts — so if trapping customers with the orchestrator drops resolution enough to create 8,743 extra human contacts, about 0.97 percentage points of all conversations, the entire cash case evaporates. Transfer rate is the visible metric; resolution is the one that can flip the decision.
+
+### Failure drill: the orchestrator loops a billing dispute and leaks context
+
+Pre-mortem: a product launch changes billing vocabulary, router confidence collapses on dispute intents, and the orchestrator alternates between billing and technical specialists while the context packet carries a verified-identity flag into a conversation that was re-authenticated as a different account. Detection thresholds are set before launch: loop-coded transfers above 3% of conversations in any week, three-or-more-transfer rate climbing back above 7%, context-packet completeness below 98% in QA sampling, repetition complaints in post-chat surveys up 2 points, and any policy-layer violation on refund amounts treated as a severity-one signal regardless of volume. Containment: cap specialist invocations at one per issue and force human escalation with the packet, disable the billing specialist's action tools while keeping its diagnostic replies, and freeze router taxonomy changes. Risk and Compliance audit every action taken under a mismatched identity flag and reverse unauthorised refunds proactively; CX Operations contacts affected customers with a named human owner rather than another bot apology. Rollback restores the previous router and packet schema, then replays the launch-week dispute transcripts in simulation to prove loop rate and packet integrity recover before the new taxonomy is re-attempted.
+
+### 30-60-90 day operating plan
+
+- **Days 0–30 — reason-code everything.** Owner: Support Product Manager, with Data Analytics. Instrument handoff reason codes, rerun the transfer audit on live data, baseline resolution and CSAT by transfer count. Gate: at least 95% of transfers carry a valid reason code; misroute share confirmed or the plan reprioritises.
+- **Days 31–60 — orchestrator pilot.** Owner: Orchestration Engineering Lead, with Billing and Technical domain leads. Pilot single-owner conversations with specialists as tools and structured context packets on one queue. Gate: packet completeness at or above 98%, loop-coded transfers under 3%, resolution no worse than baseline.
+- **Days 61–90 — scale and prove value.** Owner: CX Operations Lead, with Risk and Compliance. Extend to all queues, enforce the two-invocation cap and one-tap human escalation, publish the weekly transfer audit. Gate to declare success: multi-transfer rate at or below 5% with resolution held, and avoided-escalation value tracking above the 6.1% break-even propensity.
+
+### Sources
+
+- [OWASP LLM Top 10](https://owasp.org/www-project-top-10-for-large-language-model-applications/)
+- [Google SRE error-budget policy](https://sre.google/workbook/error-budget-policy/)
+
 ## Scoring rubric
 
 | Criterion | Strong evidence |

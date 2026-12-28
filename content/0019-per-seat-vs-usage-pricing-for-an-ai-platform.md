@@ -82,6 +82,32 @@ Month 1: metering and usage dashboards for existing accounts in shadow billing m
 
 Pricing communication deserves the same rigour as pricing maths: customers should be able to predict next month's bill from this month's usage dashboard within a narrow band. Publish worked examples for small, median, and heavy accounts; show included-pool consumption in real time; and make overage opt-in with caps the default for self-serve. Every surprise bill creates a support ticket and a churn conversation, while predictable overage from genuine growth is usually accepted — the difference is whether the customer felt in control before the invoice arrived.
 
+## Deep dive — sensitivity, failure drills and operating plan
+
+### Sensitivity analysis on the case numbers
+
+The hybrid recommendation survives plausible swings, but the p90 account, not the median, sets the safety limit. At the stated inference cost of USD 0.004 per request, pure per-seat pricing at USD 30 breaks even at $30 / 0.004 = 7{,}500$ requests per seat monthly. The median account uses $50{,}000 / 20 = 2{,}500$ requests per seat, comfortably inside that line, whereas the p90 account uses $2{,}000{,}000 / 80 = 25{,}000$, more than triple it. That ratio, rather than seat count alone, is the early-warning variable to plot by decile.
+
+Under the proposed hybrid, median revenue is USD 580 against USD 200 inference cost, so break-even inference cost is $580 / 50{,}000 = \text{USD } 0.0116$ per request, almost triple today's cost. The p90 account yields roughly USD 13,040 against USD 8,000, giving a much thinner ceiling:
+
+$$
+c^{*} = \frac{\text{revenue}}{\text{requests}} = \frac{13{,}040}{2{,}000{,}000} \approx \text{USD } 0.0065 \text{ per request}
+$$
+
+Three scenarios show where advice flips. First, if inference cost halves to USD 0.002, p90 cost falls to USD 4,000 and gross margin before support rises to about $69\%$; keeping overage unchanged would invite a competitor to undercut, so the right move is enlarging included pools at renewal. Second, if inference cost doubles to USD 0.008, median cost becomes USD 400 and margin shrinks to USD 180, while p90 cost becomes USD 16,000, exceeding USD 13,040 revenue by USD 2,960; tiered overage near USD 0.006 then sits below unit cost and must be repriced or capped by committed-use terms. Third, if median usage doubles to 100k requests with seats unchanged, revenue becomes $500 + 60{,}000 \times 0.008 = \text{USD } 980$ against USD 400 cost, so growth remains profitable; if p90 usage instead halves to 1M requests, revenue is about $2{,}000 + 840{,}000 \times 0.006 = \text{USD } 7{,}040$ against USD 4,000 cost. Recommendation flips only when sustained unit cost approaches USD 0.0065 for heavy accounts, or when requests per seat stay below roughly 7,500 across nearly all deciles, making simpler seat pricing viable.
+
+### Failure drill: the automation whale
+
+Pre-mortem: one enterprise customer wires a nightly batch job into the workspace, requests jump tenfold within a week, the pooled allowance evaporates by day three, and an uncapped overage invoice triggers a procurement dispute plus emergency churn threat. Detection thresholds: requests per seat above 15,000 monthly run-rate, pool consumption above $80\%$ before mid-cycle, any account forecast margin-negative, and bill-shock tickets above two per 100 accounts. The Pricing PM owns the alert review; Platform Engineering verifies metering idempotency so retries are not double-counted. Containment within four hours means pausing overage accrual at the agreed cap, switching the account to committed-pool pricing, and issuing a shadow invoice explaining the batch job's share by app. Rollback is contractual as well as technical: credit the disputed overage above cap, restore prior tier for one cycle, and require budget owners per app before uncapping. If metering is at fault, freeze invoices for affected accounts until recount variance falls below $0.1\%$.
+
+### 30-60-90 day operating plan
+
+Days 0-30, Pricing PM with Finance: shadow-bill all 1,000 hypothetical accounts, publish decile margin and requests-per-seat distributions, gate on metering accuracy above $99.9\%$ and dashboard forecast error within $10\%$. Days 31-60, Growth PM with Sales Engineering: launch hybrid to new self-serve cohorts and five enterprise pilots; gates are apps deployed per account not falling, overage share of revenue tracked weekly, and zero uncapped surprise bills. Days 61-90, Pricing PM with Customer Success: migrate existing accounts with grandfathering, review every margin-negative account, and decide pool size for renewal; gate is no decile margin-negative for two consecutive months and expansion revenue at least matching the seat-only control.
+
+### Sources
+- [AWS Well-Architected Framework](https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html)
+- [Google Cloud Architecture Framework](https://cloud.google.com/architecture/framework)
+
 ## Rubric (/100)
 Value/cost/predictability mapping 25 · distribution-based modelling 30 · hybrid design with pooling/caps 25 · testing and migration 10 · margin guardrails 10.
 

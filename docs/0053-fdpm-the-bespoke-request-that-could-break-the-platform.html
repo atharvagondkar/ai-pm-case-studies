@@ -4,6 +4,9 @@
 <title>FDPM: the bespoke request that could break the platform · AI PM Case Studies</title>
 <meta name="description" content="AI product management case studies with detailed model solutions, alternates, follow-ups, traps and rubrics. Company numbers are hypothetical teaching data.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -82,7 +85,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="fdpm-the-bespoke-request-that-could-break-the-platform">FDPM: the bespoke request that could break the platform</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Forward Deployed PM &rsaquo; <span>FDPM: the bespoke request that could break the platform</span></nav><div class='page-meta'>Forward Deployed PM · 1,805 words · ~9 min read</div><article><h1 id="fdpm-the-bespoke-request-that-could-break-the-platform">FDPM: the bespoke request that could break the platform</h1>
 <h2 id="prompt-objective-and-constraints">Prompt, objective and constraints</h2>
 <p>Your largest customer demands a bespoke workflow: their proprietary risk model embedded in your agent, custom data residency in their private cloud, and a UI fork. It is 30% of revenue and renewal is in five months. Your platform team warns each concession forks the codebase. You own the decision. Objective: keep the customer without mortgaging the platform or the other customers. Constraints: pod capacity is finite, two other enterprise deals cite your roadmap, and the customer's request mixes genuine needs with preferences. Figures are hypothetical.</p>
 <h2 id="clarifying-questions-and-the-assumption-i-would-state">Clarifying questions — and the assumption I would state</h2>
@@ -103,7 +106,30 @@
 <h2 id="sensitivity-what-would-change-the-decision">Sensitivity — what would change the decision</h2>
 <p>Sensitivity check: if two more customers demand the same 'bespoke' item within a quarter, it was roadmap all along and should be funded as such. If the large customer's revenue share grows past 40%, the company's centre of gravity has shifted and leadership must decide explicitly whether it is a platform or a services business. Either answer can be right; drifting into services while pricing and hiring for platform is the failure mode.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>[Bespoke demand] --&gt; [Decompose: requirement | preference | posture]
+<figure class="diagram"><svg viewBox="0 0 860 488" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="38" text-anchor="middle">[Bespoke demand]</text>
+<line class="dg-arrow" x1="406" y1="34" x2="454" y2="34" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="14" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="38" text-anchor="middle">[Decompose: requirement | preference | posture]</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">[Price each piece: build + lifetime maintenance]</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">[Extension point] [Configuration / [Single-tenant</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">(platform-shaped)] deployment tier] deployment option]</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">[UI fork: refuse or price the tax]</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">[Exceptions contracted with expiry]</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>[Bespoke demand] --&gt; [Decompose: requirement | preference | posture]
                               |
                     [Price each piece: build + lifetime maintenance]
                               |
@@ -114,7 +140,7 @@
         |                     |                      |
         +---------- [UI fork: refuse or price the tax] -+
                               |
-                    [Exceptions contracted with expiry]</code></pre>
+                    [Exceptions contracted with expiry]</code></pre></details></figure>
 <h2 id="two-alternates-when-each-wins">Two alternates — when each wins</h2>
 <p><strong>Accept everything to save the renewal.</strong> Wins this quarter; loses platform velocity and sets a precedent every large customer will cite. Choose only if the company consciously becomes a services firm for this account. <strong>Refuse all bespoke on principle.</strong> Wins platform purity; loses 30% of revenue and the reference. Choose if the requests truly cannot be platform-shaped and the business can absorb the loss.</p>
 <h2 id="scaling-and-deployment-aws-google-cloud-azure">Scaling and deployment — AWS / Google Cloud / Azure</h2>
@@ -130,6 +156,20 @@
 <p><strong>Customer says the competitor offered the fork. Response?</strong> Ask what the fork costs them in upgrade lag and fees over three years, and sell the extension-point path; if they truly need a fork, price ours honestly rather than matching a loss-leader.</p>
 <p><strong>Extension point becomes a de facto public API. Governance?</strong> Version it, document it, and staff it as product — accidental APIs without owners become the next platform problem.</p>
 <p><strong>Renewal still fails. What did we protect?</strong> A platform two other enterprise deals can buy, and a team not maintaining a fork. Document the decision and revisit if the market proves bespoke is the business.</p>
+<h2 id="deep-dive-sensitivity-failure-drills-and-operating-plan">Deep dive — sensitivity, failure drills and operating plan</h2>
+<h3 id="sensitivity-analysis-on-the-three-concessions">Sensitivity analysis on the three concessions</h3>
+<p>Price each piece over three years, stating assumptions where the case gives only build costs. The extension point costs \(6\) engineer-weeks to build plus \(0.2\) of an engineer in maintenance; spread over the customers who want their own model integrated, its effective build cost per customer falls from \(6\) weeks (one customer) to \(2\) weeks (three customers), which is the quantitative signature of roadmap rather than bespoke. Single-tenant deployment costs \(4\) weeks plus USD 60,000 a year to operate: priced as a tier at an assumed USD 75,000 a year it contributes USD 15,000 annually, but if operational cost rises \(40\%\) to USD 84,000 the tier loses money unless the fee rises to at least that figure — so the contract needs an indexation or repricing clause, not a fixed fee set at today's cost. The UI fork is where sensitivity bites. It costs \(8\) engineer-weeks to build and imposes a \(30\%\) tax on future frontend change. If frontend throughput is assumed at \(5\) engineers, roughly \(260\) engineer-weeks a year, the tax is \(0.3 \times 260 = 78\) engineer-weeks annually; at an assumed loaded USD 6,000 per engineer-week that is about USD 468,000 a year, every year, before counting delayed features for other customers. Set against the customer at \(30\%\) of revenue — on an illustrative USD 10 million revenue base, USD 3 million, contributing perhaps USD 1.8 million at a \(60\%\) gross margin — the fork only pays if it raises renewal probability by at least:</p>
+<div class="math-display">\[\Delta p^* = \frac{468{,}000}{1{,}800{,}000} \approx 26\%\]</div>
+<p>If the fork is a preference, as decomposed, it will not move renewal odds by \(26\) points; if discovery shows it genuinely would, the answer flips to pricing it as paid services with a retainer covering the tax, rather than refusing on principle. The same arithmetic disciplines the walk-away: losing \(30\%\) of revenue hurts, but a fork that taxes every release can quietly cost more than the account contributes once the revenue share passes the case's \(40\%\) centre-of-gravity threshold.</p>
+<h3 id="failure-drill-the-extension-point-becomes-an-unowned-api">Failure drill: the extension point becomes an unowned API</h3>
+<p>Pre-mortem: the customer's risk model updates its scoring contract without notice; the agent calls it with the old schema, receives plausible but wrong scores, and decisions degrade silently inside the customer's private cloud where your telemetry is thinnest. Detection: extension-point error and latency budgets alerting on schema-validation failures, score-distribution drift beyond agreed bands, and version-lag monitoring showing the single-tenant deployment more than one release behind the platform. Containment: the agent falls back to human risk review for affected decisions (the defined fallback in the API contract, exercised in drills, not improvised), the deployment is pinned to the last known-good pairing of platform and customer-model versions, and the customer's risk owner is notified jointly with your account lead. Rollback covers both sides of the contract — platform version and integration configuration — with automated upgrade tests proving the exception surface still passes CI before re-enabling automated calls. The contractual lesson is priced in advance: deprecation policy, version-notice periods and upgrade obligations are what stop an exception fossilising into an unowned public API.</p>
+<h3 id="30-60-90-day-operating-plan">30-60-90 day operating plan</h3>
+<p>Days 1–30 (forward-deployed PM with platform lead and account executive): decompose the bundle with the customer into requirement, preference and posture; put build-plus-lifetime costs for each piece in writing; agree configuration instead of a UI fork or price the fork explicitly. Gate: a signed term sheet per piece, with the \(\Delta p^*\) logic shared internally so leadership owns the revenue-versus-platform trade. Days 31–60 (platform engineers with customer risk-model owner and security lead): build the extension point with versioning, fallback and drift monitoring; productise single-tenant deployment templates with standard runbooks and tier pricing including repricing clauses. Gate: extension point used by design in a form a second customer could adopt; upgrade tests green on the single-tenant template. Days 61–90 (forward-deployed PM with finance and the customer's sponsor): contract exceptions with expiry, upgrade cadence and renewal review; rehearse the fallback drill; report exception count and maintenance tax to platform leadership. Gate: renewal path for the five-month horizon agreed without any unpriced fork, and every exception carrying an owner, an expiry and a number.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>OWASP, Top 10 for Large Language Model Applications: https://owasp.org/www-project-top-10-for-large-language-model-applications/</li>
+<li>AWS, Well-Architected Framework: https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html</li>
+</ul>
 <h2 id="scoring-rubric">Scoring rubric</h2>
 <div class='table-wrap'><table><thead><tr><th>Criterion</th><th>Strong evidence</th></tr></thead><tbody>
 <tr><td>Decomposition</td><td>Requirement vs preference vs posture separated</td></tr>
@@ -140,7 +180,7 @@
 <h2 id="60-90-second-closing">60–90 second closing</h2>
 <p>The answer is neither yes nor no to the bundle; it is a different answer per piece. Their risk model becomes a supported extension point other customers want. Residency becomes a priced deployment tier. The UI fork becomes configuration, because a fork taxes every future release for everyone, including them. Each exception is contracted with upgrade obligations and a review date, and anything truly one-off is priced as services with its lifetime cost explicit. That keeps thirty percent of revenue without selling the platform to keep it.</p></article><nav class='pager'><a href='0052-fdpm-pilot-success-metrics-and-eval-gates-the-customer-signs.html'>&larr; FDPM: pilot success metrics and eval gates the customer signs</a><a class='next' href='0054-fdpm-technically-live-nobody-uses-it.html'>FDPM: technically live, nobody uses it &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt-objective-and-constraints'>Prompt, objective and constraints</a><a class='toc-2' href='#clarifying-questions-and-the-assumption-i-would-state'>Clarifying questions — and the assumption I would state</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution'>Model solution</a><a class='toc-2' href='#sensitivity-what-would-change-the-decision'>Sensitivity — what would change the decision</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#two-alternates-when-each-wins'>Two alternates — when each wins</a><a class='toc-2' href='#scaling-and-deployment-aws-google-cloud-azure'>Scaling and deployment — AWS / Google Cloud / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-ups-with-model-answers'>Follow-ups with model answers</a><a class='toc-2' href='#scoring-rubric'>Scoring rubric</a><a class='toc-2' href='#60-90-second-closing'>60–90 second closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt-objective-and-constraints'>Prompt, objective and constraints</a><a class='toc-2' href='#clarifying-questions-and-the-assumption-i-would-state'>Clarifying questions — and the assumption I would state</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution'>Model solution</a><a class='toc-2' href='#sensitivity-what-would-change-the-decision'>Sensitivity — what would change the decision</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#two-alternates-when-each-wins'>Two alternates — when each wins</a><a class='toc-2' href='#scaling-and-deployment-aws-google-cloud-azure'>Scaling and deployment — AWS / Google Cloud / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-ups-with-model-answers'>Follow-ups with model answers</a><a class='toc-2' href='#deep-dive-sensitivity-failure-drills-and-operating-plan'>Deep dive — sensitivity, failure drills and operating plan</a><a class='toc-3' href='#sensitivity-analysis-on-the-three-concessions'>Sensitivity analysis on the three concessions</a><a class='toc-3' href='#failure-drill-the-extension-point-becomes-an-unowned-api'>Failure drill: the extension point becomes an unowned API</a><a class='toc-3' href='#30-60-90-day-operating-plan'>30-60-90 day operating plan</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#scoring-rubric'>Scoring rubric</a><a class='toc-2' href='#60-90-second-closing'>60–90 second closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

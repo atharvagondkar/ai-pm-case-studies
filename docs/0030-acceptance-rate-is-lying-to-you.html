@@ -4,6 +4,9 @@
 <title>Acceptance rate is lying to you · AI PM Case Studies</title>
 <meta name="description" content="AI product management case studies with detailed model solutions, alternates, follow-ups, traps and rubrics. Company numbers are hypothetical teaching data.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -82,7 +85,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="acceptance-rate-is-lying-to-you">Acceptance rate is lying to you</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; AI PM Cases &rsaquo; <span>Acceptance rate is lying to you</span></nav><div class='page-meta'>AI PM Cases · 1,754 words · ~9 min read</div><article><h1 id="acceptance-rate-is-lying-to-you">Acceptance rate is lying to you</h1>
 <blockquote>All company numbers below are hypothetical teaching data, invented for this case.</blockquote>
 <h2 id="prompt-objective-and-constraints">Prompt, objective and constraints</h2>
 <p>Your AI feature reports 78% acceptance rate and leadership is delighted, yet downstream outcomes (CSAT, conversion, error reports) are flat or worse. Objective: expose why acceptance misleads and build a truthful quality measurement system. Constraints: acceptance is easy to instrument, outcome data is delayed and confounded, teams have targets tied to acceptance.</p>
@@ -115,7 +118,30 @@
 <p>Redefine headline: "quality-adjusted acceptance" = accepted with light/no edits AND no downstream error/complaint within window. Hypothetical recalculation: 78% → 49% quality-adjusted; complex slice 22%. That number, trended, can carry targets. Remove acceptance-only targets from team goals; replace with outcome + sampled quality; keep raw acceptance as diagnostic.</p>
 <p>Decision implications: autonomy expansion (auto-send/auto-apply) gated on sampled quality and outcomes by segment, never raw acceptance; pricing claims based on outcome evidence.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>[AI output] --&gt; [Accepted?] ---- raw acceptance (diagnostic only)
+<figure class="diagram"><svg viewBox="0 0 860 320" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="240" height="40" rx="10"/>
+<text class="dg-text" x="134" y="38" text-anchor="middle">[AI output]</text>
+<line class="dg-arrow" x1="258" y1="34" x2="306" y2="34" marker-end="url(#ah)"/>
+<rect class="dg-node" x="310" y="14" width="240" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">[Accepted?]</text>
+<line class="dg-arrow" x1="554" y1="34" x2="602" y2="34" marker-end="url(#ah)"/>
+<rect class="dg-node" x="606" y="14" width="240" height="40" rx="10"/>
+<text class="dg-text" x="726" y="38" text-anchor="middle">raw acceptance (diagnostic only)</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">[Edit distance] [Downstream [Sampled human [Segment:</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">analysis] error/complaint] review, blind] routine vs complex]</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="290" text-anchor="middle">[Quality-adjusted acceptance]</text>
+<line class="dg-arrow" x1="406" y1="286" x2="454" y2="286" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="266" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="290" text-anchor="middle">[Targets + incentives reset]</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>[AI output] --&gt; [Accepted?] ---- raw acceptance (diagnostic only)
                       |
         +-------------+--------------+----------------+
         v             v              v                v
@@ -124,7 +150,7 @@
         |             |              |                |
         +-------------+--------------+----------------+
                       v
-        [Quality-adjusted acceptance] --&gt; [Targets + incentives reset]</code></pre>
+        [Quality-adjusted acceptance] --&gt; [Targets + incentives reset]</code></pre></details></figure>
 <h2 id="two-alternates-and-when-each-wins">Two alternates, and when each wins</h2>
 <ul>
 <li><strong>Keep acceptance, add caveats.</strong> Wins for internal diagnostics; loses when targets/money ride on it — caveats lose to incentives.</li>
@@ -151,12 +177,26 @@
 <p>Week 1: acceptance decomposition — segment, edit distance, time-to-accept, downstream outcomes — presented with the UI-default experiment that inflated the metric. Weeks 2–4: sampled human review programme stood up with rubrics, blind rating, agreement measurement; quality-adjusted acceptance defined and backfilled for trend. Week 5: dashboard and team targets switch to the new headline, with raw acceptance retained as diagnostic; autonomy and pricing decisions re-gated on sampled quality. Ongoing: monthly metric-integrity audit checking divergence between acceptance, sampled quality, and outcomes. Sensitivity: if sampled quality and outcomes actually track acceptance in some segments, acceptance can remain a local proxy there — with evidence, segment by segment. Communication frames the change as measurement maturity, not team failure, or the next metric will be gamed in self-defence.</p>
 <p>Incentive repair is part of measurement repair: if bonuses or performance reviews referenced raw acceptance, explicitly retire that linkage and restate baselines so teams are not punished for honest numbers. Otherwise the rational response is to defend the old metric or game the new one. Leadership should publicly credit the team that surfaced the divergence; the next misleading metric will only be reported early if reporting it is safe.</p>
 <p>Honest measurement is slower to build and far cheaper than confident decisions built on a flattering click.</p>
+<h2 id="deep-dive-sensitivity-failure-drills-and-operating-plan">Deep dive — sensitivity, failure drills and operating plan</h2>
+<h3 id="sensitivity-mix-shift-edit-depth-and-sample-size">Sensitivity: mix shift, edit depth and sample size</h3>
+<p>Check the headline's construction: routine cases are \(70\%\) of volume at \(92\%\) acceptance and complex cases \(30\%\) at \(45\%\), so \(0.70 \times 0.92 + 0.30 \times 0.45 = 0.644 + 0.135 = 77.9\%\), the reported \(78\%\). That identity means mix alone moves the metric without any quality change: if complex share rises to \(50\%\), acceptance falls to \(0.5 \times 0.92 + 0.5 \times 0.45 = 68.5\%\); if a campaign floods routine cases to \(85\%\) of volume, acceptance rises to about \(85.0\%\) while complex-case quality is untouched. Any target on raw acceptance therefore rewards attracting easy work. Edit depth cuts deeper: \(31\%\) of accepted outputs were heavily edited, so accepted-with-light-edits is \(0.78 \times 0.69 \approx 53.8\%\) of all outputs, and the quality-adjusted figure of \(49\%\) implies a further \((53.8-49)/53.8 \approx 8.9\%\) of lightly edited acceptances still produced a downstream error or complaint. For complex cases the fall is \(45\%\) raw to \(22\%\) quality-adjusted, so an autonomy gate set at, say, \(85\%\) quality-adjusted acceptance is not close in either slice — the honest answer to "can we auto-send?" is no, by a wide margin. Rubber-stamping is measurable: a \(180\)-word output needs roughly \(54\) seconds to read at \(200\) words a minute, against a \(1.8\)-second median time-to-accept, a \(30\times\) gap that no reading-speed story explains. Sampled review precision also needs honesty: with \(400\) reviews a week at \(p \approx 0.49\), the standard error is</p>
+<div class="math-display">\[\sqrt{\frac{p(1-p)}{n}} = \sqrt{\frac{0.49 \times 0.51}{400}} \approx 2.5 \text{ points}\]</div>
+<p>so weekly quality-adjusted acceptance carries a \(95\%\) interval near \(\pm 4.9\) points, and the complex slice (\(n \approx 120\)) nearer \(\pm 8.9\) points. Detecting a \(3\)-point improvement needs roughly \(1{,}067\) reviews per period; at the hypothetical USD \(2{,}000\) a month for about \(1{,}732\) reviews (roughly USD \(1.15\) each), even tripling reviewer cost to make ratings careful stays trivial against autonomy and pricing decisions.</p>
+<h3 id="failure-drill-the-new-metric-gets-gamed-instead">Failure drill: the new metric gets gamed instead</h3>
+<p>Pre-mortem: quality-adjusted acceptance becomes the target, so teams optimise its inputs — outputs get shorter and vaguer (fewer heavy edits, fewer complaints), reviewers drift lenient under workload, and complex cases get reclassified as routine. Detection thresholds: divergence between raw acceptance and sampled quality exceeding \(10\) points (the stated audit trigger); inter-rater agreement falling below the programme's floor for two consecutive weeks; segment mix shifting more than \(5\) points without a product explanation; median time-to-accept falling while output length rises; complaint-window gaming, such as errors surfacing just after the measurement window closes. Containment: freeze autonomy expansion and any pricing claim resting on the metric, re-blind and re-calibrate reviewers with seeded gold cases, audit segment reclassifications, and extend the downstream-error window to check for displaced complaints. Rollback here means returning to the last trusted measurement configuration — previous rubric, previous segment definitions — and restating the trend, publicly inside the company, so nobody is rewarded for the artefact. The drill's real lesson: every replacement metric needs its own integrity checks from day one, because Goodhart pressure moves, it does not retire.</p>
+<h3 id="30-60-90-day-operating-plan">30-60-90 day operating plan</h3>
+<p><strong>Days 1-30 (Analytics Lead owns decomposition; Product owns the leadership narrative):</strong> segment, edit-distance, time-to-accept and downstream-outcome cuts published, including the default-button experiment that inflated acceptance. Gate: leadership agrees raw acceptance is diagnostic only, in writing, before targets are touched. <strong>Days 31-60 (QA Operations runs sampled review; Analytics defines quality-adjusted acceptance):</strong> blind weekly review of \(400\) stratified outputs with rubrics, agreement tracking and adjudication; headline backfilled for trend; sample size reviewed against the \(\pm 4.9\)-point precision limit. Gate: agreement at or above the set floor, complex slice reported separately with its wider interval shown. <strong>Days 61-90 (Product and Support Operations jointly; Finance informed on pricing claims):</strong> dashboard and team targets switch to quality-adjusted acceptance plus outcomes, autonomy and pricing decisions re-gated on sampled quality by segment, incentive linkages to raw acceptance explicitly retired and baselines restated. Gate: monthly metric-integrity audit scheduled, divergence trigger at \(10\) points wired to an owner, and the team that surfaced the problem credited by name.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>NIST AI 600-1, Generative AI Profile: https://doi.org/10.6028/NIST.AI.600-1</li>
+<li>OpenAI Evals cookbook, getting started: https://developers.openai.com/cookbook/examples/evaluation/getting_started_with_openai_evals</li>
+</ul>
 <h2 id="rubric-100">Rubric (/100)</h2>
 <p>Acceptance decomposition 30 · bias/default/rubber-stamp diagnosis 20 · triangulated measurement system 30 · incentive/target reset 10 · decision gating 10.</p>
 <h2 id="60-90-second-closing">60–90 second closing</h2>
 <p>"Acceptance measures behaviour under defaults and time pressure, not quality. Hypothetically, 78% acceptance hides 92% on routine cases and 45% on complex ones, a third of accepted outputs heavily edited, median accept time under two seconds for long text, and CSAT actually below human-only. I would triangulate: downstream outcomes versus control, weekly blind sampled human review as ground truth, and edit-distance distribution instead of a binary click. Headline becomes quality-adjusted acceptance — lightly edited and no downstream error — which recalculates to about 49%. Targets and autonomy decisions ride on that, never on raw acceptance again."</p></article><nav class='pager'><a href='0029-latency-vs-quality-routing-models-by-moment.html'>&larr; Latency vs quality: routing models by moment</a><a class='next' href='0031-explainable-ai-credit-decisions.html'>Explainable AI credit decisions &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt-objective-and-constraints'>Prompt, objective and constraints</a><a class='toc-2' href='#clarifying-questions'>Clarifying questions</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution'>Model solution</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#two-alternates-and-when-each-wins'>Two alternates, and when each wins</a><a class='toc-2' href='#metrics-and-guardrails'>Metrics and guardrails</a><a class='toc-2' href='#scaling-and-deployment-aws-gcp-azure'>Scaling and deployment — AWS / GCP / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-ups-with-answers'>Follow-ups, with answers</a><a class='toc-2' href='#rollout-and-decision-timeline'>Rollout and decision timeline</a><a class='toc-2' href='#rubric-100'>Rubric (/100)</a><a class='toc-2' href='#60-90-second-closing'>60–90 second closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt-objective-and-constraints'>Prompt, objective and constraints</a><a class='toc-2' href='#clarifying-questions'>Clarifying questions</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution'>Model solution</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#two-alternates-and-when-each-wins'>Two alternates, and when each wins</a><a class='toc-2' href='#metrics-and-guardrails'>Metrics and guardrails</a><a class='toc-2' href='#scaling-and-deployment-aws-gcp-azure'>Scaling and deployment — AWS / GCP / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-ups-with-answers'>Follow-ups, with answers</a><a class='toc-2' href='#rollout-and-decision-timeline'>Rollout and decision timeline</a><a class='toc-2' href='#deep-dive-sensitivity-failure-drills-and-operating-plan'>Deep dive — sensitivity, failure drills and operating plan</a><a class='toc-3' href='#sensitivity-mix-shift-edit-depth-and-sample-size'>Sensitivity: mix shift, edit depth and sample size</a><a class='toc-3' href='#failure-drill-the-new-metric-gets-gamed-instead'>Failure drill: the new metric gets gamed instead</a><a class='toc-3' href='#30-60-90-day-operating-plan'>30-60-90 day operating plan</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#rubric-100'>Rubric (/100)</a><a class='toc-2' href='#60-90-second-closing'>60–90 second closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

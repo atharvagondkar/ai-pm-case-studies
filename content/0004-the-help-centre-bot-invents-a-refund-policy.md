@@ -84,6 +84,30 @@ Versioned policy store with approval workflow: AWS (S3 + Bedrock Knowledge Bases
 ## Rollout and decision timeline
 Day 1: extractive mode for policy intents, support script, and a log search bounding the affected cohort; Legal and Support agree the honour-verified-transcripts rule before any public wording. Days 2–5: publish correction, proactively email identifiable affected users, and freeze help-centre publishing until policy ownership and metadata tagging are in place. Weeks 2–4: rebuild retrieval with policy-only index, structured numeric slots, and the 400-question adversarial eval; shadow-test generative answers against extractive ones without showing them to users. Relaunch gate: 100% numeric accuracy on eval, citation coverage at 100% in shadow, and two weeks of sampled production accuracy at or above 99.5% in extractive mode. Sensitivity: if log search shows the false policy reached ten times the sampled estimate, proactive notification and honouring costs rise but the principle holds; if retrieval logs cannot bound the cohort at all, broader goodwill is cheaper than arguing with screenshots. Content governance gets a named owner and quarterly review, because the next stale blog post is already being written.
 
+## Deep dive — sensitivity, failure drills and operating plan
+
+### Sensitivity: honouring the invented policy is cheap at almost any scale
+
+The sampled wrong-answer rate is 11% of 300 transcripts, so the standard error is $\sqrt{0.11 \times 0.89/300} \approx 1.8\%$ and the 95% interval is roughly 7.5% to 14.5%. Applied to 4,200 refund sessions, the affected cohort is plausibly 315 to 609 users, centred on 462. Honouring cost follows
+
+$$
+C = N_{\text{affected}} \times p_{\text{claim}} \times 85
+$$
+
+At the central estimate, $462 \times 12\% \times 85 \approx \text{USD }4{,}700$. Scenario sweep: a 5% wrong rate gives $210 \times 0.12 \times 85 \approx \text{USD }2{,}100$; a 25% wrong rate gives $1{,}050 \times 0.12 \times 85 \approx \text{USD }10{,}700$; even a 30% claim rate at the central cohort costs only $462 \times 0.30 \times 85 \approx \text{USD }11{,}800$, and a 100% claim rate caps at USD 39,300. Against a hypothetical USD 50,000 legal-and-reputation budget for refusing, the flip claim rate is $50{,}000/(462 \times 85) = 127\%$ — impossible, so honouring wins unconditionally at this cohort size. Scale changes the answer only at ten times the cohort: 4,620 affected users flip at a claim rate of $50{,}000/(4{,}620 \times 85) \approx 12.7\%$, near the assumed 12%, which is exactly why bounding the cohort from logs on day one matters more than debating the principle. Queue sensitivity cuts the other way: policy intents are 9% of volume, and if extractive mode escalates 20% of the 4,200 refund sessions, that is 840 extra human contacts over three weeks, about 40 per day; at a 50% escalation rate it is 100 per day, which support cannot absorb without deflecting elsewhere. The design target is therefore an escalation rate under roughly 25% while numeric accuracy stays at 100%.
+
+### Failure drill: a second invented policy, this time on warranties
+
+Pre-mortem: six weeks after relaunch, a content editor publishes a warranty FAQ with marketing copy, metadata tagging is skipped, and the bot blends it into a two-year warranty promise against a real one-year term. Detection thresholds: any policy answer without a citation ID pages on-call immediately; sampled production accuracy below 99.5% on the daily transcript review; eval numeric accuracy below 100% on the 400-question set after any content publish; complaint mentions of warranty terms above 3 per day. Containment within one hour: freeze help-centre publishing, switch warranty intents to extractive quote-or-escalate, quarantine the untagged document from the retrieval index, and search logs to bound the exposed cohort before any public statement. Rollback: restore the previous versioned policy index snapshot — retrieval rollback, not model rollback — and verify with the adversarial eval set, including the exact phrasing from the incident. Generative warranty answers resume only after two clean content releases and a month of sampled accuracy at or above 99.5%, the same gate as refunds, applied without exception because the second incident is the one that proves the system, not the editor, is broken.
+
+### 30-60-90 day operating plan
+
+Days 0-30, owner Support Ops lead with Legal: extractive mode live, cohort bounded from logs, correction published, affected users emailed proactively, content publishing frozen until metadata tagging exists. Gate: citation coverage 100% on policy intents, escalation rate under 25%, honouring claims processed without users having to argue. Days 31-60, owner AI PM with Content Governance owner: policy-only retrieval index, structured numeric slots, 400-question adversarial eval in CI on every content or model change. Gate: 100% numeric accuracy, at least 98% overall, shadow generative answers matching extractive ones on terms. Days 61-90, owner Trust and Safety lead: gradual generative relaunch by intent, daily sampled review, quarterly content-freshness audit scheduled with a named owner per policy area. Gate: sampled production accuracy at or above 99.5% for four consecutive weeks and zero uncited policy answers; any miss returns that intent to extractive mode automatically, no meeting required.
+
+### Sources
+- NIST Generative AI Profile (AI 600-1): https://doi.org/10.6028/NIST.AI.600-1
+- OWASP Top 10 for LLM Applications: https://owasp.org/www-project-top-10-for-large-language-model-applications/
+
 ## Rubric (/100)
 Containment speed 15 · root-cause diagnosis 20 · fair remediation with maths 20 · grounded redesign (source, citations, slots) 25 · eval/monitoring gates 20.
 

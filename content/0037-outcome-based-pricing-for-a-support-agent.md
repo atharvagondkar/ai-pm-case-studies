@@ -72,6 +72,33 @@ At 10× customers, metering integrity is the product: immutable event logs per r
 
 **How do you prevent your own team gaming resolution?** Reopen window, CSAT clause, customer audit rights and internal incentives tied to retained revenue, not raw resolution count.
 
+## Deep dive — sensitivity, failure drills and operating plan
+
+### Sensitivity: where the band breaks
+
+Take the blended standard price as the test case: $N=20{,}000$ tickets monthly, resolution rate $r$, price $p=\text{USD }5$, platform fee $F=\text{USD }4{,}000$, and attempt cost $c=\text{USD }0.85$. Monthly vendor gross profit before overheads is
+
+$$
+\Pi = F + prN - cN = 4{,}000 + 100{,}000r - 17{,}000.
+$$
+
+At the modelled $r=45\%$, revenue is USD 49,000 and gross profit USD 32,000, a $65.3\%$ margin. At $r=30\%$, revenue falls to USD 34,000 and profit to USD 17,000; at $r=20\%$, profit is only USD 7,000. Break-even is $r^*=(17{,}000-4{,}000)/100{,}000=13\%$, so the hybrid survives weak resolution provided attempt cost stays near USD 0.85. That proviso matters: if longer contexts and tool calls double $c$ to USD 1.70, delivery cost becomes USD 34,000 and $r^*$ rises to $(34{,}000-4{,}000)/100{,}000=30\%$. The recommendation then flips for any customer resolving below 30%: raise the platform fee, move that account to per-conversation pricing, or exclude expensive intents until automation improves.
+
+The customer's flip point is different. Their avoided cost is $rN \times h$, where $h$ is human cost per ticket. At $r=45\%$ and $h=\text{USD }14$, avoided cost is USD 126,000 against a USD 49,000 invoice. Break-even human cost is $h^*=49{,}000/9{,}000=\text{USD }5.44$. With offshore support at $h=\text{USD }6$, avoided cost is only USD 54,000, leaving USD 5,000 before their integration effort; a modest CSAT dip erases the case. Tier mix creates a third sensitivity: shifting 1,000 resolutions from standard (USD 5) to complex (USD 11) adds USD 6,000 revenue, but if those tickets need three attempts each, extra delivery cost is $2{,}000 \times \text{USD }0.85=\text{USD }1{,}700$, still profitable; shifting them to simple (USD 2) instead removes USD 3,000. Quarterly re-baselining therefore protects margin only if intent classification accuracy is audited, not merely reported. The cap and floor also need stress-testing together: on a USD 45,000 outcome forecast, the 70% floor guarantees USD 31,500 and the 130% cap limits outcome fees to USD 58,500, so finance can model a USD 27,000 band rather than an open-ended exposure in either direction.
+
+### Failure drill: the outage invoice
+
+Pre-mortem: the customer's release breaks checkout, ticket volume triples for nine days, the agent confidently closes password and order-status tickets, but reopens spike on day eight, just outside a naive reporting view. Detection thresholds: reopen rate above $8\%$ of claimed resolutions in any rolling seven days, dispute rate above $2\%$, negative CSAT above $5\%$ of surveyed resolutions, or resolution rate moving more than 10 percentage points week on week. Any two triggers freeze outcome invoicing at the pre-incident forecast, switch the account to shadow billing, and page the Pricing PM and Customer Success lead. Containment is contractual and technical: declare the incident window, apply the 130% cap, credit disputed resolutions automatically, and suppress agent auto-close for incident-linked intents. Rollback means reverting that account to platform-fee-only billing until reopen rate stays below $5\%$ for fourteen consecutive days and a sampled audit of 200 tickets agrees with the meter on at least $98\%$ of cases.
+
+### 30-60-90 day operating plan
+
+Days 1-30, Pricing PM with RevOps and Finance: freeze the resolution definition, instrument reopen, human-touch and CSAT joins, and shadow-bill three design partners; gate is meter-to-CRM agreement above $98\%$ on sampled tickets. Days 31-60, Data Engineering and Support Operations: launch tier classification, per-account attempt-cost attribution and anomaly alerts; gate is classification precision above $90\%$ per tier and no account with negative gross margin unexplained. Days 61-90, Customer Success and Sales Engineering: convert partners whose $r$ exceeds $30\%$ and whose $h^*$ headroom is at least twofold, publish dispute-credit reports, and set quarterly re-baselining; gate is forecast error within $\pm 15\%$ and dispute rate below $2\%$. Accounts failing either economic gate stay hybrid-lite rather than forcing outcome pricing.
+
+### Sources
+
+- NIST AI Risk Management Framework: https://www.nist.gov/itl/ai-risk-management-framework
+- AWS Well-Architected Framework: https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html
+
 ## Scoring rubric
 
 | Criterion | Strong evidence |

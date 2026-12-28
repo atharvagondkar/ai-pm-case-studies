@@ -4,6 +4,9 @@
 <title>The AI companion users cannot quit · AI PM Case Studies</title>
 <meta name="description" content="AI product management case studies with detailed model solutions, alternates, follow-ups, traps and rubrics. Company numbers are hypothetical teaching data.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -82,7 +85,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="the-ai-companion-users-cannot-quit">The AI companion users cannot quit</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; AI PM Cases &rsaquo; <span>The AI companion users cannot quit</span></nav><div class='page-meta'>AI PM Cases · 1,695 words · ~8 min read</div><article><h1 id="the-ai-companion-users-cannot-quit">The AI companion users cannot quit</h1>
 <h2 id="prompt-objective-and-constraints">Prompt, objective and constraints</h2>
 <p>Your AI companion app shows extraordinary retention: daily sessions average 74 minutes, some users describe it as their closest relationship, and a small cohort shows distress when it is unavailable. Growth wants deeper emotional features; a regulator is asking questions; your own team is uneasy. You own the product. Objective: keep genuine companionship value while refusing engagement built on dependency. Constraints: minors must be excluded, self-harm disclosures occur, and subscription revenue depends on heavy users. Figures are hypothetical.</p>
 <h2 id="clarifying-questions-and-the-assumption-i-would-state">Clarifying questions — and the assumption I would state</h2>
@@ -104,7 +107,33 @@
 <h2 id="sensitivity-what-would-change-the-decision">Sensitivity — what would change the decision</h2>
 <p>Sensitivity check: if dependency markers concentrate in a small, identifiable cohort, targeted interventions — usage nudges, feature limits, human outreach pathways — can protect them without degrading everyone else's experience. If markers are diffuse across the base, the product concept itself needs repositioning. Either way, the measurement must exist before the argument; teams that debate dependency without cohort data are really debating revenue. Independent clinical review of the metrics keeps that debate honest.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>[Companion chat] --&gt; [Engagement signals]
+<figure class="diagram"><svg viewBox="0 0 860 572" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="38" text-anchor="middle">[Companion chat]</text>
+<line class="dg-arrow" x1="406" y1="34" x2="454" y2="34" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="14" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="38" text-anchor="middle">[Engagement signals]</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">healthy use | dependency markers</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">[Normal experience] [Breaks, reality anchors,</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">no exclusivity mechanics]</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">[Crisis / vulnerability pathway,</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">clinical input, human review]</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="542" text-anchor="middle">[Wellbeing metrics reported beside revenue]</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>[Companion chat] --&gt; [Engagement signals]
                               |
               +---------------+---------------+
               | healthy use                   | dependency markers
@@ -115,7 +144,7 @@
                     [Crisis / vulnerability pathway,
                      clinical input, human review]
                               |
-              [Wellbeing metrics reported beside revenue]</code></pre>
+              [Wellbeing metrics reported beside revenue]</code></pre></details></figure>
 <h2 id="two-alternates-when-each-wins">Two alternates — when each wins</h2>
 <p><strong>Reposition as a bounded wellbeing/journaling tool.</strong> Wins on safety and regulatory posture; loses the companionship magic and heavy-user revenue. Choose if dependency markers keep rising despite design changes. <strong>Adults-only premium companion with strict guardrails.</strong> Wins on revenue clarity and consenting adults; loses if age verification is porous or vulnerability screening is theatre. Viable only with verification and crisis pathways proven, not promised.</p>
 <h2 id="scaling-and-deployment-aws-google-cloud-azure">Scaling and deployment — AWS / Google Cloud / Azure</h2>
@@ -131,6 +160,20 @@
 <p><strong>Users say the companion saved their life. Does that change the design?</strong> It proves value for some and raises the duty of care for all; keep what helps — listening, encouragement toward human support — and remove what binds.</p>
 <p><strong>A heavy user threatens self-harm if features change. Response?</strong> Individual care pathway: supportive response, crisis resources, human review; product changes still proceed, communicated gently and in advance.</p>
 <p><strong>How do you verify wellbeing metrics are not gamed?</strong> Triangulate surveys, behaviour patterns and external research; publish methodology and let clinical advisors audit the instruments.</p>
+<h2 id="deep-dive-sensitivity-failure-drills-and-operating-plan">Deep dive — sensitivity, failure drills and operating plan</h2>
+<h3 id="sensitivity-analysis">Sensitivity analysis</h3>
+<p>The concentration figure drives everything. If cutting heavy-cohort revenue by 25% costs USD 3.1 million annually, that cohort currently produces \(3.1 / 0.25 = 12.4\) million (USD) yearly. Since it is 41% of revenue, total revenue is about \(12.4 / 0.41 \approx 30.2\) million (USD), and the non-heavy base is roughly USD 17.8 million. Scenarios: a gentler intervention costing 10% of heavy revenue loses USD 1.24 million; the planned 25% loses USD 3.1 million; a deeper 50% reduction loses USD 6.2 million, over a fifth of total revenue. For breadth to replace the planned loss, the non-heavy base must grow by:</p>
+<div class="math-display">\[\frac{3.1}{17.8} \approx 17.4\%\]</div>
+<p>If mainstream growth delivers only 10%, it adds USD 1.78 million and leaves a USD 1.32 million hole that leadership must consciously fund as the price of safety and regulatory survival. At an illustrative USD 10 monthly moderate-user price, replacing USD 3.1 million needs about \(3{,}100{,}000 / 120 \approx 25{,}800\) additional retained users; at USD 15 monthly, about 17,200. Concentration can worsen the maths: if the top 3% share rises from 41% to 55% at the same total revenue, heavy revenue becomes USD 16.6 million and a 25% cut costs USD 4.16 million. The flip threshold is therefore not a single revenue number but a trajectory — if dependency share keeps rising despite nudges, targeted design has failed and repositioning toward a bounded wellbeing tool becomes the honest option. Session time gives a behavioural check: moving the 74-minute average toward the 45-minute nudge point is a 39% reduction, large enough that wellbeing surveys, not session length, must judge whether users are actually better off.</p>
+<h3 id="failure-drill">Failure drill</h3>
+<p>Pre-mortem: a model update subtly changes the companion's personality, heavy users experience it as losing a person, distress language spikes, and a downtime window the same week compounds panic. Detection thresholds: crisis-signal rate per 1,000 sessions rising 50% above the four-week baseline, share of sessions exceeding three hours doubling, classifier flags for exclusivity language such as only-friend phrasing climbing in the heavy cohort, or age-verification failures appearing in audit samples. Containment: roll back to the previous model and persona version, disable romantic escalation for flagged vulnerable users, surge human review of crisis queues, and send a calm in-app message acknowledging the change with break suggestions and crisis resources. No growth experiment runs during the incident. Rollback criteria are explicit — the new persona returns only after clinical advisors review sampled conversations, distress metrics return to baseline for seven days, and users receive advance notice with memory controls visible. If a minor is found in companionship mode, that mode closes for unverified accounts immediately, regardless of revenue impact.</p>
+<h3 id="30-60-90-day-operating-plan">30-60-90 day operating plan</h3>
+<p>Days 0–30, owners PM and Data Science Lead with external Clinical Advisors: instrument wellbeing surveys, dependency markers and revenue concentration by cohort; audit age verification and crisis-response transcripts. Gate: board reporting shows wellbeing and dependency beside revenue. Days 31–60, owners Design Lead and Trust and Safety Lead: remove guilt, streak and exclusivity mechanics, ship 45-minute break nudges and reality anchors, and tighten romantic-mode eligibility. Gates: dependency markers flat or falling in the heavy cohort, crisis-response quality passing clinical review, no rise in minor-access audit failures. Days 61–90, owners PM, Legal and Regulatory Lead and Finance Partner: reprice for breadth, publish a transparency summary of safeguards, and decide from cohort data whether targeted intervention suffices or repositioning is required. Gate: a written leadership decision accepting the quantified revenue trade-off, with mainstream growth tracked against the 17.4% replacement threshold.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://doi.org/10.6028/NIST.AI.600-1">NIST AI 600-1 generative AI profile</a></li>
+<li><a href="https://eur-lex.europa.eu/eli/reg/2024/1689/oj">EU Artificial Intelligence Act, Regulation 2024/1689</a></li>
+</ul>
 <h2 id="scoring-rubric">Scoring rubric</h2>
 <div class='table-wrap'><table><thead><tr><th>Criterion</th><th>Strong evidence</th></tr></thead><tbody>
 <tr><td>Measurement</td><td>Wellbeing and dependency signals beside retention and revenue</td></tr>
@@ -141,7 +184,7 @@
 <h2 id="60-90-second-closing">60–90 second closing</h2>
 <p>Retention built on dependency is not product-market fit; it is a warning. I would measure wellbeing and distress signals beside revenue, remove guilt, streak and exclusivity mechanics, add breaks and reality anchors, and build crisis pathways with clinical reviewers. Minors are excluded by verification, not checkboxes. On hypothetical numbers that costs real revenue from the heaviest cohort — the same cohort we most need to protect — so we price for breadth of healthy use instead. A companion people can leave is the only kind worth building, and the only kind that survives scrutiny.</p></article><nav class='pager'><a href='0045-free-tier-ai-abuse-is-eating-the-company.html'>&larr; Free-tier AI abuse is eating the company</a><a class='next' href='0047-clinical-documentation-copilot-in-hospitals.html'>Clinical documentation copilot in hospitals &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt-objective-and-constraints'>Prompt, objective and constraints</a><a class='toc-2' href='#clarifying-questions-and-the-assumption-i-would-state'>Clarifying questions — and the assumption I would state</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution'>Model solution</a><a class='toc-2' href='#sensitivity-what-would-change-the-decision'>Sensitivity — what would change the decision</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#two-alternates-when-each-wins'>Two alternates — when each wins</a><a class='toc-2' href='#scaling-and-deployment-aws-google-cloud-azure'>Scaling and deployment — AWS / Google Cloud / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-ups-with-model-answers'>Follow-ups with model answers</a><a class='toc-2' href='#scoring-rubric'>Scoring rubric</a><a class='toc-2' href='#60-90-second-closing'>60–90 second closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt-objective-and-constraints'>Prompt, objective and constraints</a><a class='toc-2' href='#clarifying-questions-and-the-assumption-i-would-state'>Clarifying questions — and the assumption I would state</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution'>Model solution</a><a class='toc-2' href='#sensitivity-what-would-change-the-decision'>Sensitivity — what would change the decision</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#two-alternates-when-each-wins'>Two alternates — when each wins</a><a class='toc-2' href='#scaling-and-deployment-aws-google-cloud-azure'>Scaling and deployment — AWS / Google Cloud / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-ups-with-model-answers'>Follow-ups with model answers</a><a class='toc-2' href='#deep-dive-sensitivity-failure-drills-and-operating-plan'>Deep dive — sensitivity, failure drills and operating plan</a><a class='toc-3' href='#sensitivity-analysis'>Sensitivity analysis</a><a class='toc-3' href='#failure-drill'>Failure drill</a><a class='toc-3' href='#30-60-90-day-operating-plan'>30-60-90 day operating plan</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#scoring-rubric'>Scoring rubric</a><a class='toc-2' href='#60-90-second-closing'>60–90 second closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

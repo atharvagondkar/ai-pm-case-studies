@@ -75,6 +75,35 @@ Enterprise scale means identity, audit and data-residency consistency across dep
 
 **Second department's results are half the pilot's. Failure?** Compare against its own baseline and prerequisites; half of claims' gain may still clear its business case, and the gap teaches where the playbook needs strengthening.
 
+## Deep dive — sensitivity, failure drills and operating plan
+
+### Stress-testing the claims arithmetic before billing inherits it
+
+The pilot saving is a product, not a constant: daily saving $S = V \times (c_0 - c_1)$, where $V = 1{,}800$ claims per day, $c_0 = \text{USD }11.00$ and $c_1 = \text{USD }4.60$. Hence $S = 1{,}800 \times 6.40 = \text{USD }11{,}520$ per day, or USD 2.88 million over an assumed 250 operating days. That annualisation is itself an assumption to state in the steering pack, because a seven-day claims operation and a weekday billing operation do not share a denominator.
+
+Vary volume first. If only 70 percent of claims actually route through the new path, $V$ falls to 1,260 and $S = 1{,}260 \times 6.40 = \text{USD }8{,}064$ per day, USD 2.016 million annually. Vary unit economics next: if messier documents push handling cost to USD 7.50 rather than USD 4.60, the unit saving shrinks to USD 3.50 and full volume yields only $1{,}800 \times 3.50 = \text{USD }6{,}300$ per day. Combine both disappointments and $S = 1{,}260 \times 3.50 = \text{USD }4{,}410$ per day, USD 1.1025 million a year — still positive, but no longer obviously funding two pods plus a centre of excellence.
+
+Put an explicit programme cost against it. Suppose, purely for this sensitivity, that two pods, platform run costs and the centre of excellence cost USD 1.2 million a year. Break-even then requires:
+
+$$
+S^{*} = \frac{1{,}200{,}000}{250} = \text{USD }4{,}800 \text{ per day}
+$$
+
+At 1,800 claims daily that means a unit saving of at least $4{,}800 / 1{,}800 = \text{USD }2.67$, i.e. handling cost no worse than USD 8.33. At the pilot unit saving of USD 6.40, volume could fall to $4{,}800 / 6.40 = 750$ claims per day before the programme stops covering itself. The combined downside above, USD 4,410 per day, sits below USD 4,800, so that is the flip point: pause the third department, run one pod instead of two, and spend the freed capacity on document-quality remediation in billing rather than opening customer service. Cycle time deserves the same treatment: 26 to 10 hours is a $16/26 = 61.5$ percent reduction, but if billing starts at 14 hours, promising 62 percent implies 5.3 hours, a claim nobody has measured.
+
+### Pre-mortem: billing quietly poisons the reference story
+
+Imagine week six in billing: a new invoice template from a major supplier shifts field positions, extraction confidence stays high, yet amounts land in the wrong fields. Adjusters in claims hear about it first and trust in the whole programme wobbles. Detection must therefore be department-local and fast: straight-through rate falling more than 5 percentage points week on week, field-level accuracy on a daily 200-document labelled sample below 97 percent for amounts or below 95 percent overall, rework queue age exceeding 24 hours, or claims cycle time regressing above 12 hours for three consecutive days. Any two triggers freeze new billing document types. Containment is to route the offending template family back to manual handling via schema version pinning, keep other templates flowing, and notify the billing champion and sponsor with counts of affected documents, not adjectives. Rollback means reverting to the previous extraction schema and prompt version, reprocessing the affected cohort, and requiring a fresh 500-document eval pass before that template re-enters automation. Claims keeps its own pinned versions throughout, so a billing incident cannot mutate the reference deployment.
+
+### Ninety days, sequenced by similarity
+
+Days 1–30, owner FDPM with the claims centre-of-excellence lead: publish the playbook with prerequisites, instrument billing baselines (volume, unit cost, template mix, error tolerance), and agree mini-pilot gates with the billing champion. Gate: baseline signed and document-quality sample scored; no build beyond connectors until then. Days 31–60, owner billing pod lead, security reviewer named per department: ship the billing mini-pilot on two template families, reuse eval harness and audit logging unchanged, log every requested variant with its activation-price consequence. Gate: field accuracy and rework inside guardrails for two consecutive weeks, claims metrics unregressed. Days 61–90, owner enterprise sponsor with FDPM: decide customer-service entry using billing evidence, open its security review, and price the enterprise agreement with per-department activation tiers. Gate: billing unit saving measured against its own baseline clears the USD 4,800-per-day programme logic in aggregate, or expansion slows to one pod. Underwriting discovery may start, but no date is promised.
+
+### Sources
+
+- NIST AI Risk Management Framework: https://www.nist.gov/itl/ai-risk-management-framework
+- AWS Well-Architected Framework: https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html
+
 ## Scoring rubric
 
 | Criterion | Strong evidence |

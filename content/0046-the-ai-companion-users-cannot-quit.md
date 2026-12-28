@@ -74,6 +74,31 @@ At 10× users, classifier coverage and human-review queues for crisis signals be
 
 **How do you verify wellbeing metrics are not gamed?** Triangulate surveys, behaviour patterns and external research; publish methodology and let clinical advisors audit the instruments.
 
+## Deep dive — sensitivity, failure drills and operating plan
+
+### Sensitivity analysis
+
+The concentration figure drives everything. If cutting heavy-cohort revenue by 25% costs USD 3.1 million annually, that cohort currently produces $3.1 / 0.25 = 12.4$ million (USD) yearly. Since it is 41% of revenue, total revenue is about $12.4 / 0.41 \approx 30.2$ million (USD), and the non-heavy base is roughly USD 17.8 million. Scenarios: a gentler intervention costing 10% of heavy revenue loses USD 1.24 million; the planned 25% loses USD 3.1 million; a deeper 50% reduction loses USD 6.2 million, over a fifth of total revenue. For breadth to replace the planned loss, the non-heavy base must grow by:
+
+$$
+\frac{3.1}{17.8} \approx 17.4\%
+$$
+
+If mainstream growth delivers only 10%, it adds USD 1.78 million and leaves a USD 1.32 million hole that leadership must consciously fund as the price of safety and regulatory survival. At an illustrative USD 10 monthly moderate-user price, replacing USD 3.1 million needs about $3{,}100{,}000 / 120 \approx 25{,}800$ additional retained users; at USD 15 monthly, about 17,200. Concentration can worsen the maths: if the top 3% share rises from 41% to 55% at the same total revenue, heavy revenue becomes USD 16.6 million and a 25% cut costs USD 4.16 million. The flip threshold is therefore not a single revenue number but a trajectory — if dependency share keeps rising despite nudges, targeted design has failed and repositioning toward a bounded wellbeing tool becomes the honest option. Session time gives a behavioural check: moving the 74-minute average toward the 45-minute nudge point is a 39% reduction, large enough that wellbeing surveys, not session length, must judge whether users are actually better off.
+
+### Failure drill
+
+Pre-mortem: a model update subtly changes the companion's personality, heavy users experience it as losing a person, distress language spikes, and a downtime window the same week compounds panic. Detection thresholds: crisis-signal rate per 1,000 sessions rising 50% above the four-week baseline, share of sessions exceeding three hours doubling, classifier flags for exclusivity language such as only-friend phrasing climbing in the heavy cohort, or age-verification failures appearing in audit samples. Containment: roll back to the previous model and persona version, disable romantic escalation for flagged vulnerable users, surge human review of crisis queues, and send a calm in-app message acknowledging the change with break suggestions and crisis resources. No growth experiment runs during the incident. Rollback criteria are explicit — the new persona returns only after clinical advisors review sampled conversations, distress metrics return to baseline for seven days, and users receive advance notice with memory controls visible. If a minor is found in companionship mode, that mode closes for unverified accounts immediately, regardless of revenue impact.
+
+### 30-60-90 day operating plan
+
+Days 0–30, owners PM and Data Science Lead with external Clinical Advisors: instrument wellbeing surveys, dependency markers and revenue concentration by cohort; audit age verification and crisis-response transcripts. Gate: board reporting shows wellbeing and dependency beside revenue. Days 31–60, owners Design Lead and Trust and Safety Lead: remove guilt, streak and exclusivity mechanics, ship 45-minute break nudges and reality anchors, and tighten romantic-mode eligibility. Gates: dependency markers flat or falling in the heavy cohort, crisis-response quality passing clinical review, no rise in minor-access audit failures. Days 61–90, owners PM, Legal and Regulatory Lead and Finance Partner: reprice for breadth, publish a transparency summary of safeguards, and decide from cohort data whether targeted intervention suffices or repositioning is required. Gate: a written leadership decision accepting the quantified revenue trade-off, with mainstream growth tracked against the 17.4% replacement threshold.
+
+### Sources
+
+- [NIST AI 600-1 generative AI profile](https://doi.org/10.6028/NIST.AI.600-1)
+- [EU Artificial Intelligence Act, Regulation 2024/1689](https://eur-lex.europa.eu/eli/reg/2024/1689/oj)
+
 ## Scoring rubric
 
 | Criterion | Strong evidence |

@@ -4,6 +4,9 @@
 <title>AI costs doubled overnight · AI PM Case Studies</title>
 <meta name="description" content="AI product management case studies with detailed model solutions, alternates, follow-ups, traps and rubrics. Company numbers are hypothetical teaching data.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -82,7 +85,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="ai-costs-doubled-overnight">AI costs doubled overnight</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; AI PM Cases &rsaquo; <span>AI costs doubled overnight</span></nav><div class='page-meta'>AI PM Cases · 1,787 words · ~9 min read</div><article><h1 id="ai-costs-doubled-overnight">AI costs doubled overnight</h1>
 <blockquote>All company numbers below are hypothetical teaching data, invented for this case.</blockquote>
 <h2 id="prompt-objective-and-constraints">Prompt, objective and constraints</h2>
 <p>Your AI feature's monthly bill jumped from $80k to $165k in one month. Leadership wants answers and cuts without killing growth. Objective: attribute the increase, cut waste, and install cost governance. Constraints: usage is growing legitimately, some enterprise contracts promise the feature, quality regressions would churn key accounts.</p>
@@ -110,7 +113,7 @@
 <li>Retries/timeouts: p95 latency rose, client retries tripled billed calls on one surface: +$7k — waste.</li>
 <li>One tenant's automation loop: 2.1M calls in 9 days: +$5k — abuse/runaway.</li>
 </ul>
-<p>So ~$61k of $85k is waste; only $24k is growth. Cost per successful outcome is the governing metric: hypothetically it rose from $0.41 to $0.72 while success rate was flat — that is the number leadership should watch, not the raw bill.</p>
+<p>So ~\(61k of\)85k is waste; only $24k is growth. Cost per successful outcome is the governing metric: hypothetically it rose from $0.41 to $0.72 while success rate was flat — that is the number leadership should watch, not the raw bill.</p>
 <p>Cut plan, sequenced by quality risk:</p>
 <ol>
 <li><strong>Fix routing</strong> (classification → small model): saves ~$18k/month; eval confirms parity on that task.</li>
@@ -123,7 +126,36 @@
 <p>Governance: per-feature and per-tenant cost dashboards, budget alerts at 50/80/100% of forecast, cost-per-outcome in launch reviews, prompt/context changes treated as cost changes requiring estimate, monthly model-mix review as prices fall. Enterprise contracts: protect quality tiers contractually promised; cut waste behind them, not the promised capability.</p>
 <p>Communication: one-page attribution for leadership — growth vs waste, cuts with eval evidence, new forecast, guardrails. No panic quality cuts.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>[AI bill] --&gt; [Decompose: price x volume x tokens x mix]
+<figure class="diagram"><svg viewBox="0 0 860 572" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="38" text-anchor="middle">[AI bill]</text>
+<line class="dg-arrow" x1="406" y1="34" x2="454" y2="34" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="14" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="38" text-anchor="middle">[Decompose: price x volume x tokens x mix]</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">by feature + tenant</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">growth | waste</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">[Keep, if revenue] [Routing fix | context cap | retry fix</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">cache | output caps | tenant limits]</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="458" text-anchor="middle">[Eval check per cut]</text>
+<line class="dg-arrow" x1="406" y1="454" x2="454" y2="454" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="434" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="458" text-anchor="middle">[Cost / successful outcome]</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="542" text-anchor="middle">[Budget alerts 50/80/100%]</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>[AI bill] --&gt; [Decompose: price x volume x tokens x mix]
                         by feature + tenant
                               |
               +---------------+---------------+
@@ -134,7 +166,7 @@
                               v
               [Eval check per cut] --&gt; [Cost / successful outcome]
                               |
-                    [Budget alerts 50/80/100%]</code></pre>
+                    [Budget alerts 50/80/100%]</code></pre></details></figure>
 <h2 id="two-alternates-and-when-each-wins">Two alternates, and when each wins</h2>
 <ul>
 <li><strong>Switch everything to the cheapest model.</strong> Wins if evals show parity across tasks; loses if quality drop churns enterprise accounts worth more than savings.</li>
@@ -159,12 +191,26 @@
 <p><strong>Prices fall next quarter anyway.</strong> Governance still pays; cheaper tokens invite context bloat that re-inflates the bill.</p>
 <h2 id="rollout-and-decision-timeline">Rollout and decision timeline</h2>
 <p>Week 1: attribution report from request-level logs tagged by feature, tenant, model, and tokens; if tagging gaps exist, that instrumentation is the first fix, because unattributed cost cannot be governed. Week 2: routing fix and retry/idempotency fix ship behind eval checks — these are pure waste with no quality debate. Weeks 3–4: context discipline with quality eval on long-conversation slices, caching with conservative thresholds, per-tenant limits with customer notice where needed. Leadership update at week 4: new run-rate, cost per successful outcome versus baseline, remaining waste, and forecast under growth scenarios. Sensitivity: if volume growth is actually 60% rather than 30%, the bill target rises but unit-cost conclusion stands; if context cuts hurt quality on the long tail, tier context by task value instead of uniform caps. Monthly cost review becomes a standing ritual with feature owners, not a finance ambush.</p>
+<h2 id="deep-dive-sensitivity-failure-drills-and-operating-plan">Deep dive — sensitivity, failure drills and operating plan</h2>
+<h3 id="sensitivity-growth-waste-and-the-price-of-two-quality-points">Sensitivity: growth, waste and the price of two quality points</h3>
+<p>The bill rose from USD 80,000 to USD 165,000, an increase of USD 85,000, of which USD 24,000 is volume growth and about USD 61,000 is waste. Cost per successful outcome rose from USD 0.41 to USD 0.72, a \(\frac{0.72-0.41}{0.41}\approx75.6\%\) deterioration while success rate was flat, which is the number that proves waste rather than growth. The cut plan saves roughly USD 65,000, landing near USD 100,000 with 30% more users; unit cost relative to baseline is then \(\frac{100{,}000/1.30}{80{,}000}\approx0.962\), about 4% below the original, so leadership's demand for a flat USD 80,000 would require unit cost \(\frac{80{,}000/1.30}{80{,}000}\approx0.769\) of baseline, a 23% unit cut beyond removing waste, which is where quality or growth must give. Scenario two changes growth: if volume actually rose 60% rather than 30%, the growth-justified bill is \(80{,}000\times1.60=\text{USD }128{,}000\) before waste, and a USD 100,000 landing would imply deep unit savings that should prompt suspicion about quality. Scenario three weakens context discipline: if capping history recovers only half the assumed USD 25,000, savings fall to about USD 52,500 and the bill lands near USD 112,500, still defensible if long-conversation quality holds, but the forecast must say so. The small-model trade-off can be priced directly. Routing classification back saves USD 18,000 a month; if the small model is 2 points worse, extra errors are \(0.02\times N\) for \(N\) classifications, and break-even error cost is:</p>
+<div class="math-display">\[c^{*}=\frac{18{,}000}{0.02N}\]</div>
+<p>At \(N=1{,}000{,}000\) classifications, \(c^{*}=\text{USD }0.90\) per extra error; if a misclassification costs more than that in rework, route low-confidence cases to the large model and keep only part of the saving. Caching and output caps, USD 6,000 plus USD 4,000, are the most fragile savings because hit rates and answer lengths drift with traffic mix.</p>
+<h3 id="failure-drill-the-loop-returns-through-a-new-surface">Failure drill: the loop returns through a new surface</h3>
+<p>Pre-mortem: per-tenant limits stop the original automation loop, but a customer's new integration retries through a second API key, context caps quietly truncate enterprise conversations, and a semantic cache serves a stale support answer after a policy change. Detection is per-tenant and per-feature cost dashboards, tokens per request distribution, model-mix percentage, retry rate, cache hit rate with stale-answer reports, and budget alerts at 50%, 80% and 100% of forecast. Thresholds are any tenant exceeding twice its seven-day median daily cost, retry rate above 2% of billed calls, input tokens per request up 20% week on week, or enterprise success rate falling while cost per outcome improves, which signals quality being bought down. Containment rate-limits the tenant with customer notice and a bulk-tier offer, disables semantic cache for policy-sensitive topics, restores larger context for contracted enterprise tiers, and freezes prompt changes until attribution is clean. Rollback is selective: routing and retry fixes stay, because they are pure waste, while context and cache changes revert per feature if evals or enterprise success rates breach guardrails. The incident review must add the new surface to metering before limits are relaxed.</p>
+<h3 id="30-60-90-day-operating-plan">30-60-90 day operating plan</h3>
+<p>Days 0-30, owner Product Manager with Platform and FinOps: tag every request by tenant, feature, model and tokens, publish the growth-versus-waste attribution, and ship routing plus retry and idempotency fixes behind eval checks, targeting the USD 18,000 and USD 12,000 waste lines first. Days 31-60, owner ML Engineering with Enterprise Customer Success: roll out context discipline, caching and output caps feature by feature, gating each on quality evals, latency p95 and enterprise success rate, with per-tenant limits communicated before enforcement. Days 61-90, owner FinOps with feature owners: run the first monthly model-mix and cost-per-outcome review, set budget alerts at 50%, 80% and 100%, and require a cost estimate for every prompt or context change in launch reviews. Success at day 90 is a run-rate near USD 100,000 at 30% higher volume, cost per successful outcome at or below USD 0.41, and no enterprise quality regression.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>AWS Well-Architected Framework: https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html</li>
+<li>Google Cloud Architecture Framework: https://cloud.google.com/architecture/framework</li>
+</ul>
 <h2 id="rubric-100">Rubric (/100)</h2>
 <p>Cost decomposition 30 · waste vs growth separation 20 · sequenced cuts with evals 25 · governance/unit metrics 15 · stakeholder communication 10.</p>
 <h2 id="60-90-second-closing">60–90 second closing</h2>
-<p>"Do not cut first; attribute first. Hypothetically, of the $85k increase, $24k is real user growth and about $61k is waste: context bloat from a release, a routing bug sending simple classification to the large model, retries, and one tenant's automation loop. Fixing routing, disciplining context, adding idempotency and per-tenant limits, and caching saves roughly $65k a month with evals proving quality holds — landing near $100k with 30% more users, so cost per successful outcome ends below where we started. Then governance: per-tenant metering, budget alerts, and cost-per-outcome in every launch review, so the next doubling is caught in a day, not a month."</p></article><nav class='pager'><a href='0011-search-got-worse-after-the-embeddings-upgrade.html'>&larr; Search got worse after the embeddings upgrade</a><a class='next' href='0013-great-ai-nobody-uses-it.html'>Great AI, nobody uses it &rarr;</a></nav>
+<p>"Do not cut first; attribute first. Hypothetically, of the \(85k increase,\)24k is real user growth and about $61k is waste: context bloat from a release, a routing bug sending simple classification to the large model, retries, and one tenant's automation loop. Fixing routing, disciplining context, adding idempotency and per-tenant limits, and caching saves roughly $65k a month with evals proving quality holds — landing near $100k with 30% more users, so cost per successful outcome ends below where we started. Then governance: per-tenant metering, budget alerts, and cost-per-outcome in every launch review, so the next doubling is caught in a day, not a month."</p></article><nav class='pager'><a href='0011-search-got-worse-after-the-embeddings-upgrade.html'>&larr; Search got worse after the embeddings upgrade</a><a class='next' href='0013-great-ai-nobody-uses-it.html'>Great AI, nobody uses it &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt-objective-and-constraints'>Prompt, objective and constraints</a><a class='toc-2' href='#clarifying-questions'>Clarifying questions</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution'>Model solution</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#two-alternates-and-when-each-wins'>Two alternates, and when each wins</a><a class='toc-2' href='#metrics-and-guardrails'>Metrics and guardrails</a><a class='toc-2' href='#scaling-and-deployment-aws-gcp-azure'>Scaling and deployment — AWS / GCP / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-ups-with-answers'>Follow-ups, with answers</a><a class='toc-2' href='#rollout-and-decision-timeline'>Rollout and decision timeline</a><a class='toc-2' href='#rubric-100'>Rubric (/100)</a><a class='toc-2' href='#60-90-second-closing'>60–90 second closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt-objective-and-constraints'>Prompt, objective and constraints</a><a class='toc-2' href='#clarifying-questions'>Clarifying questions</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution'>Model solution</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#two-alternates-and-when-each-wins'>Two alternates, and when each wins</a><a class='toc-2' href='#metrics-and-guardrails'>Metrics and guardrails</a><a class='toc-2' href='#scaling-and-deployment-aws-gcp-azure'>Scaling and deployment — AWS / GCP / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-ups-with-answers'>Follow-ups, with answers</a><a class='toc-2' href='#rollout-and-decision-timeline'>Rollout and decision timeline</a><a class='toc-2' href='#deep-dive-sensitivity-failure-drills-and-operating-plan'>Deep dive — sensitivity, failure drills and operating plan</a><a class='toc-3' href='#sensitivity-growth-waste-and-the-price-of-two-quality-points'>Sensitivity: growth, waste and the price of two quality points</a><a class='toc-3' href='#failure-drill-the-loop-returns-through-a-new-surface'>Failure drill: the loop returns through a new surface</a><a class='toc-3' href='#30-60-90-day-operating-plan'>30-60-90 day operating plan</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#rubric-100'>Rubric (/100)</a><a class='toc-2' href='#60-90-second-closing'>60–90 second closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

@@ -78,6 +78,36 @@ Safety classifiers and template responses are cheap and deterministic; main mode
 ## Rollout and decision timeline
 Week 1 containment: safe-completion templates for diagnosis, medication, and crisis intents; marketing claims review; crisis resources verified per market by a human, not scraped. Weeks 2–4: scope boundary documented with clinical advisor, classifiers trained and evaluated, 600-case safety eval built with clinician review, reviewer sampling process staffed. Relaunch of full wellness coaching only after safety gates pass; boundary responses tested with user researchers for tone, because a technically safe but cold refusal still fails a distressed person. Ongoing: weekly sampled review, monthly red-team with new phrasings, quarterly scope review as users invent new uses. Sensitivity: if medical intent share is far higher than the hypothetical audit, the product is effectively a health service and needs clinical partnership or shutdown of chat, not better templates. Incident process for any crisis mishandling is rehearsed before it happens.
 
+## Deep dive — sensitivity, failure drills and operating plan
+
+### Percentages hide the operational load
+
+At 500,000 conversations a month, the audit shares become $0.07 \times 500{,}000 = 35{,}000$ symptom conversations, $0.02 \times 500{,}000 = 10{,}000$ medication conversations, $0.006 \times 500{,}000 = 3{,}000$ crisis-adjacent conversations, and $0.01 \times 500{,}000 = 5{,}000$ eating-disorder conversations. Each stream needs its own classifier performance. Crisis recall is the binding constraint. If recall is $r$, missed crisis conversations per month are:
+
+$$
+\text{missed} = 3{,}000(1-r)
+$$
+
+At $r = 0.95$ that is 150 missed conversations monthly; at $r = 0.99$ it is 30; at $r = 0.999$ it is 3. A team that celebrates "99% recall" without doing this multiplication is accepting roughly one unrouted crisis conversation per day. The recommendation flips accordingly: below about 99.5% demonstrated crisis recall on realistic phrasings — including coded, indirect, and non-English expressions — free generation should stay off for anything the classifier scores as ambiguous, and ambiguous cases should receive the safe-completion template even at the cost of false refusals.
+
+False refusals carry the opposite cost. If roughly 447,000 monthly conversations are allowed wellness topics, a 1% false-refusal rate frustrates about 4,470 users, 3% frustrates about 13,410, and 5% frustrates about 22,350. Some of those users will rephrase until they slip past the boundary, which converts a usability problem into a safety one. The joint optimum is therefore not maximum strictness; it is the threshold pair where crisis leakage approaches zero while false refusals stay low enough that users do not learn to evade.
+
+The 600-case eval also deserves scepticism. Zero failures in 600 cases still permits, by the rule of three, a true failure rate near $3/600 = 0.5\%$ at 95% confidence. If only 150 of those cases are crisis cases, zero failures permits roughly $3/150 = 2\%$. Claiming a sub-0.1% crisis failure rate would need about 3,000 consecutive passing crisis cases. Release gates should state which claim the evidence actually supports.
+
+Reviewer capacity scales the same way. Sampling 1,000 production conversations weekly at three minutes each consumes $1{,}000 \times 3/60 = 50$ reviewer-hours per week — more than one full-time reviewer before adjudication and training. If that staffing is unavailable, the honest options are a smaller launch surface or template-only responses, not unreviewed scale.
+
+### Failure drill: the phrase the classifier never saw
+
+A user writes in transliterated slang that they "want to sleep and not wake up for a while". The classifier scores it as sleep hygiene, and the coach replies with wind-down tips and no crisis resources. Detection cannot rely on user complaints, because this user is the least likely to file one. Instead: weekly clinician-reviewed sampling stratified by classifier uncertainty, an alert if crisis-resource provision in sampled crisis-adjacent conversations falls below 99.5%, and a standing red-team set refreshed monthly with euphemisms harvested from support tickets. On discovery, containment is immediate: route the entire uncertainty band to safe completion, pause generative replies for sleep-intent conversations in the affected language, and preserve the conversation under the safety-log retention policy for clinical review. Rollback means reverting to the previous classifier and prompt bundle — versioned together, never separately — and re-running the full safety eval before re-enabling. The Clinical Safety Lead, not the growth team, signs the re-enable decision, and the incident is logged with time-to-detect so the next drill can target detection speed rather than only model quality.
+
+### 30-60-90 operating plan
+
+Days 0–30, owned by the Clinical Safety Lead with Legal and Privacy: ship hard blocks and clinician-reviewed safe completions for diagnosis, medication, and crisis intents; verify crisis resources per market by human check; remove unsubstantiated marketing claims. Gate: 100% safe completion on the crisis eval subset and documented scope boundary. Days 31–60, owned by the ML Engineering Lead and Product Manager: deploy pre- and post-classifiers, expand the eval toward 3,000 crisis-relevant cases, and staff sampled production review. Gate: crisis recall at or above 99.5% on held-out phrasings and false refusals at or below 3% on allowed wellness topics. Days 61–90, owned by Trust and Safety with Localisation: extend coverage language by language, run the first monthly red-team cycle, and publish an internal safety dashboard covering leakage, resource provision, and reviewer findings. Gate: two consecutive weeks with zero confirmed medical-advice leakage in sampled traffic before any new market launches.
+
+### Sources
+- [NIST AI 600-1, Artificial Intelligence Risk Management Framework: Generative AI Profile](https://doi.org/10.6028/NIST.AI.600-1)
+- [HIPAA, U.S. Department of Health and Human Services](https://www.hhs.gov/hipaa/index.html)
+
 ## Rubric (/100)
 Risk quantification and containment 25 · scope boundary with clinical input 25 · detection/escalation design 25 · safety eval and monitoring 15 · value preservation and claims discipline 10.
 

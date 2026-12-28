@@ -4,6 +4,9 @@
 <title>FDPM: embedded discovery — pick the first use case that earns trust · AI PM Case Studies</title>
 <meta name="description" content="AI product management case studies with detailed model solutions, alternates, follow-ups, traps and rubrics. Company numbers are hypothetical teaching data.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -82,7 +85,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="fdpm-embedded-discovery-pick-the-first-use-case-that-earns-trust">FDPM: embedded discovery — pick the first use case that earns trust</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Forward Deployed PM &rsaquo; <span>FDPM: embedded discovery — pick the first use case that earns trust</span></nav><div class='page-meta'>Forward Deployed PM · 1,746 words · ~9 min read</div><article><h1 id="fdpm-embedded-discovery-pick-the-first-use-case-that-earns-trust">FDPM: embedded discovery — pick the first use case that earns trust</h1>
 <h2 id="prompt-objective-and-constraints">Prompt, objective and constraints</h2>
 <p>You are the forward-deployed PM embedded at a logistics enterprise that bought your AI platform. The sponsor wants a flagship forecasting agent; frontline planners want relief from spreadsheet drudgery; IT wants no new data flows. You have eight weeks to first value. Objective: pick a first use case that earns trust with users, sponsor and IT simultaneously. Constraints: data access approvals take weeks, the pod is you plus two engineers, and renewal depends on visible impact this quarter. Figures are hypothetical.</p>
 <h2 id="clarifying-questions-and-the-assumption-i-would-state">Clarifying questions — and the assumption I would state</h2>
@@ -104,7 +107,42 @@
 <h2 id="sensitivity-what-would-change-the-decision">Sensitivity — what would change the decision</h2>
 <p>Sensitivity check: if tracking data quality is worse than assumed, the triage assistant's drafts disappoint and trust burns instead of building — so week two includes a data-quality audit on real exceptions before committing the threshold. If planners' pain is actually staffing shortage rather than update assembly, no drafting tool fixes it and the honest recommendation changes. Discovery earns its keep by surfacing these flips while they are still cheap to act on.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>[Embedded pod] --&gt; [Shadow the work before pitching]
+<figure class="diagram"><svg viewBox="0 0 860 740" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="38" text-anchor="middle">[Embedded pod]</text>
+<line class="dg-arrow" x1="406" y1="34" x2="454" y2="34" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="14" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="38" text-anchor="middle">[Shadow the work before pitching]</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">[Candidate use cases scored openly:</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">pain | data readiness | risk | visibility]</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">flagship, | small, trusted,</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">data blocked | measurable</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">[Sequence later, [FIRST pilot: named users,</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="542" text-anchor="middle">approval work- baseline, review date]</text>
+<line class="dg-arrow" x1="430" y1="562" x2="430" y2="596" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="602" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="626" text-anchor="middle">stream starts]</text>
+<line class="dg-arrow" x1="430" y1="646" x2="430" y2="680" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="686" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="710" text-anchor="middle">[Trust earned</text>
+<line class="dg-arrow" x1="406" y1="706" x2="454" y2="706" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="686" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="710" text-anchor="middle">next use case]</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>[Embedded pod] --&gt; [Shadow the work before pitching]
                               |
                     [Candidate use cases scored openly:
                      pain | data readiness | risk | visibility]
@@ -117,7 +155,7 @@
          approval work-    baseline, review date]
          stream starts]          |
                               v
-                    [Trust earned --&gt; next use case]</code></pre>
+                    [Trust earned --&gt; next use case]</code></pre></details></figure>
 <h2 id="two-alternates-when-each-wins">Two alternates — when each wins</h2>
 <p><strong>Flagship first, as the sponsor asked.</strong> Wins on executive excitement; loses if data approvals or accuracy stall, burning the quarter and the renewal. Choose only if data is ready and a fallback win is bundled. <strong>IT-led infrastructure first (identity, connectors, governance).</strong> Wins on security trust; loses user trust through invisibility. Choose when security is the true blocker, paired with one tiny user-visible win.</p>
 <h2 id="scaling-and-deployment-aws-google-cloud-azure">Scaling and deployment — AWS / Google Cloud / Azure</h2>
@@ -133,6 +171,20 @@
 <p><strong>Sponsor insists on the flagship. Negotiation?</strong> Show the scoring, commit to flagship discovery and data approvals in parallel, and tie the quick win's credibility to flagship resourcing. If forced, shrink flagship scope to one lane/region with provable accuracy.</p>
 <p><strong>Planners distrust AI drafts. Adoption plan?</strong> Co-design templates with two respected planners, keep humans sending every message, publish quality sampling, and let sceptics join the pilot review.</p>
 <p><strong>Week eight: time saved 18%, under the 30% threshold. Verdict?</strong> Report honestly, diagnose whether drafting or data quality limits gains, and agree one improvement cycle with a revised threshold — trust survives honesty, not spin.</p>
+<h2 id="deep-dive-sensitivity-failure-drills-and-operating-plan">Deep dive — sensitivity, failure drills and operating plan</h2>
+<h3 id="sensitivity-analysis-on-the-triage-maths">Sensitivity analysis on the triage maths</h3>
+<p>Candidate B's promise is \(40\) planners spending \(9\) hours a week each on delay updates: \(40 \times 9 = 360\) hours weekly. Returned time is the product of two fractions the pilot must prove separately — adoption \(a\) (share of planners actually using drafts) and per-user saving \(s\) (share of assembly time removed):</p>
+<div class="math-display">\[H(a,s) = 360 \times a \times s \text{ hours per week}\]</div>
+<p>The case's illustration, \(a = 100\%\) and \(s = 40\%\), returns \(144\) hours. More realistic early scenarios: \(a = 60\%\), \(s = 40\%\) returns \(86.4\) hours; \(a = 25\%\), \(s = 20\%\) returns only \(18\) hours — visible to nobody and fatal to the renewal story. The pilot contract's \(30\%\) time-reduction threshold applies to the \(12\) named planners, whose baseline is \(12 \times 9 = 108\) hours, so success means \(32.4\) hours a week returned within that cohort. Suppose the sponsor needs at least \(60\) hours a week returned across all \(40\) planners to call the quarter a win; then \(a \times s \geq 60/360 \approx 16.7\%\). If drafting only achieves \(s = 15\%\) because planners heavily rewrite, adoption would need to exceed \(100\%\) — impossible — and the honest move flips from pushing adoption to fixing draft quality or data. Conversely if \(s = 50\%\), adoption of just \(34\%\) clears the bar, and effort should go to rollout rather than model tuning. The flagship comparison is equally stark: candidate A needs \(14\) data sources with \(3\) unapproved, so even if each approval independently lands within eight weeks with probability \(70\%\), all three land with probability \(0.7^3 \approx 34\%\) — before any accuracy proof. That arithmetic, shown to the sponsor, is what makes sequencing rather than rejecting the flagship defensible.</p>
+<h3 id="failure-drill-the-stale-tracking-draft-that-gets-sent">Failure drill: the stale-tracking draft that gets sent</h3>
+<p>Pre-mortem: the tracking feed silently lags by six hours; drafts confidently tell customers a shipment is on time when it is not, two planners send without checking, and the planner lead concludes the tool lies. Detection: feed-freshness monitoring alerting when the newest tracking event is over \(15\) minutes old, draft-acceptance rate (sent with minor edits) falling below \(50\%\) over a rolling week, and customer complaint tags mentioning wrong ETAs. Containment: drafts for affected lanes pause automatically and are replaced with a visible stale-data banner, planners revert to manual updates for those lanes, and the pod notifies the planner lead before customers escalate — the order of who hears first matters for trust. Rollback means reverting to the previous template and prompt version and, if the feed is the culprit, keeping drafting disabled until freshness holds for a full day. Recovery is a same-week post-mortem with the \(12\) pilot planners, showing the freshness check now in place; a trust-earning pilot survives a disclosed failure far better than a concealed one.</p>
+<h3 id="30-60-90-day-operating-plan">30-60-90 day operating plan</h3>
+<p>Days 1–30 (forward-deployed PM with planner lead): shadow planners, score candidates openly with the sponsor, audit tracking-data quality on real exceptions, and sign the one-page pilot contract with baseline and \(30\%\) threshold. Gate: baseline time-per-update measured, not estimated; flagship data-approval workstream formally started so sequencing is credible. Days 31–60 (pod engineers with pilot planners): ship exception-triage drafting on approved data, daily \(20\)-minute user sessions, twice-weekly fixes, visible changelog. Gate: draft acceptance at or above \(50\%\) and rising, time reduction tracking toward \(30\%\) in the cohort, zero stale-data drafts sent. Days 61–90 (forward-deployed PM with sponsor and IT/security lead): week-eight review against the signed threshold, expand from \(12\) planners toward the full \(40\) if gates hold, and convert the bespoke-request log into a classified roadmap input. Gate: \(a \times s\) across the wider population on trajectory to the \(16.7\%\) product the sponsor's win requires; if time saved lands near \(18\%\) instead of \(30\%\), report it plainly with a diagnosed cause and one agreed improvement cycle rather than redefining success.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>AWS, Well-Architected Framework: https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html</li>
+<li>European Union, Regulation (EU) 2016/679 (GDPR): https://eur-lex.europa.eu/eli/reg/2016/679/oj</li>
+</ul>
 <h2 id="scoring-rubric">Scoring rubric</h2>
 <div class='table-wrap'><table><thead><tr><th>Criterion</th><th>Strong evidence</th></tr></thead><tbody>
 <tr><td>Discovery</td><td>Shadowing and task logging before use-case pitches</td></tr>
@@ -143,7 +195,7 @@
 <h2 id="60-90-second-closing">60–90 second closing</h2>
 <p>The first use case is a trust instrument, not a technology showcase. I would shadow planners, score candidates openly with the sponsor, and pick exception-triage drafting: approved data, human-sent outputs, and a hypothetical 144 planner-hours returned weekly at forty percent adoption of the time saving. The flagship is sequenced with its data approvals starting now, not rejected. A one-page pilot contract — named users, baseline, threshold, review date — makes week eight a measurement, not an argument. Earn trust small and visibly, then spend it on the ambitious build.</p></article><nav class='pager'><a href='0050-capstone-your-first-year-as-ai-pm-payments.html'>&larr; Capstone: your first year as AI PM, payments</a><a class='next' href='0052-fdpm-pilot-success-metrics-and-eval-gates-the-customer-signs.html'>FDPM: pilot success metrics and eval gates the customer signs &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt-objective-and-constraints'>Prompt, objective and constraints</a><a class='toc-2' href='#clarifying-questions-and-the-assumption-i-would-state'>Clarifying questions — and the assumption I would state</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution'>Model solution</a><a class='toc-2' href='#sensitivity-what-would-change-the-decision'>Sensitivity — what would change the decision</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#two-alternates-when-each-wins'>Two alternates — when each wins</a><a class='toc-2' href='#scaling-and-deployment-aws-google-cloud-azure'>Scaling and deployment — AWS / Google Cloud / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-ups-with-model-answers'>Follow-ups with model answers</a><a class='toc-2' href='#scoring-rubric'>Scoring rubric</a><a class='toc-2' href='#60-90-second-closing'>60–90 second closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt-objective-and-constraints'>Prompt, objective and constraints</a><a class='toc-2' href='#clarifying-questions-and-the-assumption-i-would-state'>Clarifying questions — and the assumption I would state</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution'>Model solution</a><a class='toc-2' href='#sensitivity-what-would-change-the-decision'>Sensitivity — what would change the decision</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#two-alternates-when-each-wins'>Two alternates — when each wins</a><a class='toc-2' href='#scaling-and-deployment-aws-google-cloud-azure'>Scaling and deployment — AWS / Google Cloud / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-ups-with-model-answers'>Follow-ups with model answers</a><a class='toc-2' href='#deep-dive-sensitivity-failure-drills-and-operating-plan'>Deep dive — sensitivity, failure drills and operating plan</a><a class='toc-3' href='#sensitivity-analysis-on-the-triage-maths'>Sensitivity analysis on the triage maths</a><a class='toc-3' href='#failure-drill-the-stale-tracking-draft-that-gets-sent'>Failure drill: the stale-tracking draft that gets sent</a><a class='toc-3' href='#30-60-90-day-operating-plan'>30-60-90 day operating plan</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#scoring-rubric'>Scoring rubric</a><a class='toc-2' href='#60-90-second-closing'>60–90 second closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

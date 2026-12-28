@@ -80,6 +80,30 @@ Audio storage and transcription dominate cost and compliance: region-pinned stor
 ## Rollout and decision timeline
 Weeks 1–2 are instrumentation before invitations: consent flows per region, used-summary event definitions, labelling rubric for action-item precision, and cohort staggering so late teams serve as controls. Beta opens to 200 teams in week 3, expanding to 2,000 by week 5 only if consent complaints stay near zero and summary latency p95 stays under five minutes. Weekly ritual: quality review of 200 labelled summaries, novelty check on meetings per team, and cost-per-used-summary by cohort — one meeting, three numbers, decisions recorded. Week 6 gate uses pre-committed thresholds: expand, iterate on distribution, or pause on trust grounds. Sensitivity: if used-summary rate is high but action-item precision is low, position as notes and search, not task management, until extraction improves; if precision is high but usage low, defaults and sharing flows are the bottleneck, not quality. Pricing research starts only after week-4 retention is known, because willingness to pay for a novelty is fiction.
 
+## Deep dive — sensitivity, failure drills and operating plan
+
+### Sensitivity: used rate, meeting length and sample size
+
+Cost per used summary is $\frac{0.90}{u}$ for used rate $u$ on a one-hour meeting: at $u = 25\%$ it is USD 3.60, at the assumed 40% it is USD 2.25, and at 60% it falls to USD 1.50. Meeting length multiplies straight through — a 90-minute meeting costs USD 1.35 to process, so at 40% used the effective cost is USD 3.38, and exec reviews with low sharing rates are the worst economics in the portfolio. Value side: 15 minutes saved at a loaded USD 60 per hour is USD 15 of value per used summary, so break-even against USD 2.25 cost needs only $2.25/60 \times 60 = 2.25$ minutes genuinely saved. The metric flips, however, if saved minutes are self-reported fiction: at 5 real minutes, value is USD 5 and margin is thin once support and storage load; the honest test is action-item completion versus the staggered control cohorts, not surveys. Adoption arithmetic: 35% of 2,000 beta teams recording at least 3 meetings weekly means 700 teams and at least 2,100 recorded meetings weekly; if week-4 retention is 50%, roughly 350 of the week-1 active teams remain habitual, and expansion pricing must be built on that denominator, not on 2,000 signups. Quality sampling is the quiet constraint:
+
+$$
+\text{SE} = \sqrt{\frac{0.85 \times 0.15}{200}} \approx 2.5\%
+$$
+
+so 200 labelled summaries put action-item precision at 85% plus or minus about 5 points — indistinguishable from 80%. Quadrupling the sample to 800 halves the error to about 1.3 points. Likewise, zero hallucinated commitments in 200 samples only bounds the true rate under roughly $3/200 = 1.5\%$, above the 1% target; proving the guardrail needs about 300 clean samples minimum. If precision rises to 90% but recall falls to 60%, $F_1 = \frac{2 \times 0.90 \times 0.60}{1.50} = 72\%$, worse than the 80% implied by 85/75 — a reminder to gate on both, never precision alone.
+
+### Failure drill: a summary invents a commitment to a customer
+
+Pre-mortem: on a sales call, the copilot records "we will ship the integration by March" when the rep said "we could explore March". The summary is shared to the customer thread automatically, and the date becomes a contractual argument. Detection: hallucinated-commitment rate at or above 1% in weekly labelling, any customer-facing share containing commitment language flagged by users, consent complaints above 0.1% of recorded meetings, or summary latency p95 above 5 minutes masking rushed review. A single confirmed external commitment is severity-one. Containment: disable auto-sharing to external participants immediately, require organiser review before any external send, and search the last 30 days of shared summaries for commitment verbs with dates so account owners can correct the record. Rollback: revert the extraction model and prompt to the previous version, raise the confidence threshold for action items with external owners, and re-label 300 summaries before external sharing returns. Recording itself stays on only if consent metrics are clean; a consent failure pauses capture entirely, because trust loss there is not recoverable with a better model.
+
+### 30-60-90 day operating plan
+
+Days 0-30, owner AI PM with Privacy Counsel: consent flows per region, used-summary event definitions, labelling rubric, cohort staggering. Gate: instrumentation verified on internal meetings, deletion SLA tested end to end, zero recording-without-notice incidents. Days 31-60, owner Data Science lead: beta from 200 to 2,000 teams, weekly labelling expanded toward 800 summaries for decision-grade precision, cost per used summary reported by meeting type. Gate: week-4 retention at least 50%, action-item precision at least 85% with recall at least 75%, latency p95 under 5 minutes. Days 61-90, owner Growth PM with Finance: pricing research anchored on retained teams, auto-record defaults tuned per meeting type, expansion decision executed against the pre-committed thresholds. Gate: expand only if retention and precision both pass; if precision passes but retention sits at 35-50%, fund distribution and sharing flows, not model work; any consent or hallucinated-commitment breach pauses expansion regardless of growth.
+
+### Sources
+- EU General Data Protection Regulation: https://eur-lex.europa.eu/eli/reg/2016/679/oj
+- NIST Privacy Framework: https://www.nist.gov/privacy-framework
+
 ## Rubric (/100)
 North star tied to used value 25 · quality measurement with sampling 25 · habit/novelty handling 15 · economics per used summary 15 · guardrails and pre-committed decisions 20.
 

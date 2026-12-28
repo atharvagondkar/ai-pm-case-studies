@@ -80,6 +80,30 @@ At 10× volume, transcript summarisation for handoffs and sentiment detection be
 ## Rollout and decision timeline
 Week 1 is measurement, not model work: relabel the 600-session audit sample, rebuild dashboards around verified resolution, and freeze any deflection target in team goals so nobody optimises the old number during the pilot. Week 2 ships the loop breaker and intent-tiered escalation behind a flag to 10% of traffic, with support leads reviewing 50 handoff transcripts daily for context quality — a handoff that forces repetition will erase the CSAT gain even if routing is correct. Decision gate at end of week 3: expand to 50% only if repeat contacts fall at least 15% in pilot, bot-touched CSAT reaches 4.1, and human queue wait does not rise more than 10%; otherwise diagnose by intent before expanding. Sensitivity to state in the room: if true resolution in the audit is actually 70% of deflections rather than 55%, the case for throttling weakens and the fix narrows to billing disputes only; if it is under 40%, Finance's savings claim collapses and FAQ-only mode becomes the honest option. Owner split: Support Ops owns intent tiers and handoff quality, AI PM owns metric definitions, Finance signs the cost-per-resolution model so the new number cannot be relitigated monthly.
 
+## Deep dive — sensitivity, failure drills and operating plan
+
+### Sensitivity: when does the bot stop paying?
+
+Use a cleaner ledger than the headline claim. Baseline cost is $200{,}000 \times 9 = \text{USD }1{,}800{,}000$ monthly. Actual cost is initial human contacts plus bot sessions plus returners at USD 11 each (USD 9 handle cost plus the USD 2 anger premium), so net saving is
+
+$$
+S = 80{,}000(9-0.35) - R \times 11 = 692{,}000 - 11R
+$$
+
+where $R$ is returning contacts. At the audited $R = 16{,}000$ (20% of deflections), $S = 692{,}000 - 176{,}000 = \text{USD }516{,}000$ per month. If better escalation halves returns to $R = 8{,}000$, saving rises to USD 604,000; if returns reach 35% of deflections ($R = 28{,}000$), saving falls to USD 384,000. Pure cost break-even needs $R = 692{,}000/11 \approx 62{,}900$, a 79% return rate, so the bot survives almost any plausible audit on cost alone. Vary handle cost instead: at USD 6 per human contact and USD 8 per returner, $S = 80{,}000(5.65) - 16{,}000(8) = \text{USD }324{,}000$; at USD 12, $S = 80{,}000(11.65) - 16{,}000(14) = \text{USD }708{,}000$. The recommendation therefore flips on churn, not handle cost. Pushing deflection from 40% to 55% adds 30,000 deflections; at a 50% marginal return rate the extra saving is $30{,}000 \times 8.65 - 15{,}000 \times 11 = \text{USD }94{,}500$ before churn. If an angered returner carries USD 400 of lifetime margin, break-even incremental churn is $94{,}500/(15{,}000 \times 400) = 1.6\%$. Above roughly 1.6% extra churn among those returners, Finance's 55% target destroys value even while the deflection dashboard improves — that is the number to put in front of Finance.
+
+### Failure drill: outage day meets the loop breaker
+
+Pre-mortem: a payment outage triples contact volume to 600,000 in a month-equivalent week, the classifier labels outage reports as safe how-to intents, and the bot confidently repeats stale status text. Users rephrase, hit the two-failure loop breaker en masse, and 30,000 transcript-carrying handoffs land on an unstaffed queue; wait times explode and screenshots of the loop trend publicly. Detection thresholds: loop-breaker rate above 12% of bot sessions for 30 minutes, repeat-contact rate above 25% of deflections on a rolling day, complaint rate above 8 per 1,000 sessions, or bot-touched CSAT below 3.9 on at least 200 responses. Any two firing together pages Support Ops and the AI PM. Containment, in order: switch outage and billing intents to human-first with a status banner sourced from the incident system, not retrieval; freeze prompt and classifier releases; proactively message users who abandoned during the window with a direct human link. Rollback is a flag flip to the previous intent-tier configuration, rehearsed monthly, with a target of under 15 minutes; the drill passes only if handoff summaries survive rollback intact, because forcing repetition after an outage is the second insult.
+
+### 30-60-90 day operating plan
+
+Days 0-30, owner Support Ops lead with AI PM: relabel the 600-session audit monthly, ship intent tiers and the loop breaker to 10%, then 50% if repeat contacts fall at least 15% and bot-touched CSAT reaches 4.1. Gate: cost per verified resolution reported weekly, signed off by Finance. Days 31-60, owner Conversation Design lead: tune frustration detection per intent, add source-linked answers for the top 20 safe intents, and review 50 handoffs daily. Gate: loop-breaker rate under 8%, escalation wait no more than 10% above baseline, complaint rate at or below pre-pilot level. Days 61-90, owner AI PM with Workforce Planning: expand to all safe intents, keep high-stakes intents human-first permanently, and renegotiate team targets from deflection to verified resolution. Gate: true resolution at or above 48,000 monthly equivalent, CSAT at least 4.2, and a written churn check showing incremental churn among returners below the 1.6% flip threshold. If that last gate fails, deflection targets stay frozen regardless of savings.
+
+### Sources
+- NIST AI Risk Management Framework: https://www.nist.gov/itl/ai-risk-management-framework
+- Google SRE Book, service best practices: https://sre.google/sre-book/service-best-practices/
+
 ## Rubric (/100)
 Metric audit and redefinition 25 · segmentation by intent/risk 20 · quantified economics 20 · escalation/UX design 15 · pilot, guardrails, kill criterion 10 · stakeholder handling 10.
 

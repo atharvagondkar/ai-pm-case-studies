@@ -78,6 +78,30 @@ Hybrid search is native in OpenSearch (AWS), Vertex AI Search / Elasticsearch on
 ## Rollout and decision timeline
 Days 1–3: segment logs by query class, build the 1,500-query labelled set from production including failures, and give support a known-issue note with the quote-the-SKU workaround. Week 1–2: hybrid retrieval in shadow mode against live queries, comparing nDCG and exact-match ranking with no user impact; tune fusion weights and exact-match boosts on the labelled set, not on anecdotes. Week 3: A/B at 10% with per-class guardrails; expand only if exact-match CTR recovers to within two points of the old system and semantic gains hold. Rollback trigger and owner are named before the A/B starts, while everyone is calm. Sensitivity: if exact-match degradation is actually caused by a chunking change shipped with the model, hybrid search masks rather than fixes it — the forensic timeline must separate those changes. Vendor deprecation deadline goes on the roadmap as a migration budget line: re-embedding and dual-indexing are recurring costs of search, planned annually.
 
+## Deep dive — sensitivity, failure drills and operating plan
+
+### Sensitivity: where the 12% CTR fall actually lives
+
+Exact-match queries are 28% of volume and their CTR fell 31%, so their contribution to the overall relative decline is approximately $0.28\times31\%\approx8.7$ percentage points of the 12% fall, before any other class moves. Semantic long-tail queries gaining 6% cannot offset that unless they are a large share: even if they were 40% of volume, their contribution is only $0.40\times6\%=2.4$ points in the other direction. That arithmetic is why averaging CTR hides the wound and why the fix targets lexical precision rather than rolling back semantic gains. Reformulation rose from 18% to 27%, a 9-point absolute rise and a $9/18=50\%$ relative increase, consistent with users retrying after exact items vanish. The support-cost line is $180{,}000$ extra reformulations a month; at a 4% ticket rate and USD 9 per ticket, cost is:
+
+$$
+180{,}000\times0.04\times9=\text{USD }64{,}800\text{ per month}
+$$
+
+Scenario two halves the ticket rate to 1%: cost falls to USD 16,200 a month, still enough to justify two engineer-weeks of hybrid work quickly, but no longer enough to justify a risky rushed rollback during peak. Scenario three raises the ticket rate to 8%: cost doubles to USD 129,600 a month, and each week of delay costs roughly USD 30,000 in support alone, flipping the decision toward immediate rollback if hybrid cannot ship inside a week. Conversion loss, unquantified in the case, only strengthens fix-forward speed. Latency sensitivity is bounded: hybrid fusion adding 30 to 60 milliseconds against a p95 budget of 300 milliseconds consumes 10% to 20% of budget, acceptable if parallel retrieval holds, but a serial implementation adding 150 milliseconds would breach the budget at peak and flip the design toward caching and precomputation. The A/B gate is equally concrete: exact-match CTR must recover to within 2 points of the old system, otherwise the pre-agreed rollback triggers regardless of semantic gains.
+
+### Failure drill: hybrid overfits SKUs before peak
+
+Pre-mortem: fusion weights tuned on the 1,500-query labelled set restore SKU searches in shadow mode, but three weeks later peak traffic brings new product codes, stale index replicas, and exact-match boosting that buries the correct help article under a similarly named product. Detection is per-class CTR, reformulation rate by query class, zero-result rate, nDCG at 10 and MRR on the refreshed labelled set, index freshness lag, and p95 latency. Thresholds are any query class CTR down more than 5 points in A/B, reformulation back above 22%, p95 latency above 300 milliseconds, or index lag beyond the freshness objective. Containment freezes rollout at the current traffic share, pins exact-match boosting to verified SKU and error-code patterns, and serves the old index for navigational queries while hybrid continues for semantic ones. Rollback is a traffic shift to the retained old index, which is why dual-index capability is a requirement rather than a luxury; the 9-hour re-index must never be the emergency path. Re-entry needs a refreshed production-derived eval including peak-season codes, per-slice non-regression, and shadow results for three days before A/B resumes.
+
+### 30-60-90 day operating plan
+
+Days 0-30, owner Search Product Manager with Information Retrieval Engineering: segment logs by query class, build the 1,500-query production-labelled set, ship hybrid retrieval through shadow mode and a 10% A/B, and gate expansion on exact-match CTR within 2 points of old, reformulation falling toward 18%, and p95 under 300 milliseconds. Days 31-60, owner Support Operations with Search Engineering: retire the quote-the-SKU workaround only after ticket tags for search failure normalise, refresh the eval set from live failures, and separate chunking, index and model versioning so future regressions are attributable. Days 61-90, owner Platform Engineering with Product: complete migration ahead of the vendor deprecation deadline at day 60 from the original decision point, keep dual indexes as standard practice, and budget re-embedding as a recurring annual cost. Any per-class regression above 5 points halts expansion and invokes the named rollback owner without a fresh debate.
+
+### Sources
+- Retrieval-Augmented Generation paper: https://arxiv.org/abs/2005.11401
+- Google SRE Book, service best practices: https://sre.google/sre-book/service-best-practices/
+
 ## Rubric (/100)
 Segmented diagnosis 30 · eval-set critique and rebuild 25 · hybrid solution with targets 20 · rollback/fix-forward decision maths 15 · prevention process 10.
 

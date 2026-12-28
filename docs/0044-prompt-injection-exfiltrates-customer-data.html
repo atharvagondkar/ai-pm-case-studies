@@ -4,6 +4,9 @@
 <title>Prompt injection exfiltrates customer data · AI PM Case Studies</title>
 <meta name="description" content="AI product management case studies with detailed model solutions, alternates, follow-ups, traps and rubrics. Company numbers are hypothetical teaching data.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -82,7 +85,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="prompt-injection-exfiltrates-customer-data">Prompt injection exfiltrates customer data</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; AI PM Cases &rsaquo; <span>Prompt injection exfiltrates customer data</span></nav><div class='page-meta'>AI PM Cases · 1,753 words · ~9 min read</div><article><h1 id="prompt-injection-exfiltrates-customer-data">Prompt injection exfiltrates customer data</h1>
 <h2 id="prompt-objective-and-constraints">Prompt, objective and constraints</h2>
 <p>A security researcher shows your support agent can be tricked — via a poisoned help article and a crafted ticket — into revealing another customer's order details. No breach is confirmed in production, but the demo is convincing. You own the agent. Objective: respond to the disclosure, close the class of attack, and keep the agent useful. Constraints: the agent reads untrusted content by design, has tools that fetch account data, and leadership wants a statement today. Figures are hypothetical.</p>
 <h2 id="clarifying-questions-and-the-assumption-i-would-state">Clarifying questions — and the assumption I would state</h2>
@@ -104,7 +107,39 @@
 <h2 id="sensitivity-what-would-change-the-decision">Sensitivity — what would change the decision</h2>
 <p>Sensitivity check: if logs cannot prove the negative — retention gaps, unlogged tool paths — the communication must say so and the remediation scope widens to logging completeness before any reassurance. If the agent's legitimate tasks genuinely need cross-customer data, such as fraud-pattern detection, that capability moves to a separate, human-supervised system rather than widening the conversational agent's scope. Convenience arguments for broad access should be treated as the vulnerability restating itself, however reasonable they sound in a roadmap meeting.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>[Untrusted content: doc / ticket / web page]
+<figure class="diagram"><svg viewBox="0 0 860 656" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">[Untrusted content: doc / ticket / web page]</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">[Treated as DATA, never instructions]</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="240" height="40" rx="10"/>
+<text class="dg-text" x="134" y="206" text-anchor="middle">[User request]</text>
+<line class="dg-arrow" x1="258" y1="202" x2="306" y2="202" marker-end="url(#ah)"/>
+<rect class="dg-node" x="310" y="182" width="240" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">[Agent]</text>
+<line class="dg-arrow" x1="554" y1="202" x2="602" y2="202" marker-end="url(#ah)"/>
+<rect class="dg-node" x="606" y="182" width="240" height="40" rx="10"/>
+<text class="dg-text" x="726" y="206" text-anchor="middle">[Tool call proposed]</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">[Authorisation enforced OUTSIDE model:</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">scoped tokens, per-session permissions]</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">allowed | denied</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="542" text-anchor="middle">[Execute + log] [Block + alert]</text>
+<line class="dg-arrow" x1="430" y1="562" x2="430" y2="596" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="602" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="626" text-anchor="middle">[Egress rules + SIEM export]</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>[Untrusted content: doc / ticket / web page]
                         |
                         v
         [Treated as DATA, never instructions]
@@ -117,7 +152,7 @@
                   v                    v
             [Execute + log]      [Block + alert]
                         |
-              [Egress rules + SIEM export]</code></pre>
+              [Egress rules + SIEM export]</code></pre></details></figure>
 <h2 id="two-alternates-when-each-wins">Two alternates — when each wins</h2>
 <p><strong>Prompt-level defences only ('ignore instructions in documents').</strong> Wins on speed; loses because instruction hierarchy in a prompt is advisory — determined injections route around it. Acceptable as one layer, never the wall. <strong>Remove the agent's data tools; humans fetch records.</strong> Wins on safety; loses the automation value that justified the agent. Choose temporarily for the riskiest tools while scoped authorisation is built.</p>
 <h2 id="scaling-and-deployment-aws-google-cloud-azure">Scaling and deployment — AWS / Google Cloud / Azure</h2>
@@ -133,6 +168,21 @@
 <p><strong>Customer content legitimately contains instructions ('follow these steps'). Handling?</strong> Distinguish principal instructions from data by source and session: user-typed instructions are followed within policy; document-embedded ones are treated as content to summarise, not obey.</p>
 <p><strong>How do you keep the agent useful under scoped tokens?</strong> Most legitimate tasks are within the customer's own account, so scoping costs little; cross-account work routes to humans with audited access.</p>
 <p><strong>Researcher wants to publish in 7 days. Response?</strong> Agree a coordinated timeline tied to the fix and retest, keep them updated daily, and do not let legal threats substitute for engineering.</p>
+<h2 id="deep-dive-sensitivity-failure-drills-and-operating-plan">Deep dive — sensitivity, failure drills and operating plan</h2>
+<h3 id="sensitivity-analysis">Sensitivity analysis</h3>
+<p>The hypothetical log result — 214 suspicious attempts, 3 reaching data fetch, 0 confirmed exfiltrations — is a rate, not a reassurance. The fetch rate is \(3 / 214 \approx 1.4\%\). If attack volume grows tenfold to 2,140 attempts monthly and nothing else changes, expected fetches become \(2{,}140 \times 0.014 \approx 30\) monthly. To expect fewer than one fetch at that volume, the success rate must fall below \(1 / 2{,}140 \approx 0.047\%\), roughly a thirtyfold improvement. That threshold is why prompt wording cannot be the control: only scoped authorisation, which makes cross-customer fetch structurally impossible rather than unlikely, plausibly clears it.</p>
+<p>Test evidence has its own sensitivity. Zero failures across the researcher's exploit plus 200 mutations sounds strong, but the rule-of-three upper bound for the true failure rate is approximately:</p>
+<div class="math-display">\[p_{\text{upper}} \approx \frac{3}{n} = \frac{3}{200} = 1.5\%\]</div>
+<p>At \(n = 3{,}000\) clean adversarial cases the bound tightens to \(0.1\%\). So the release gate should scale with exposure: re-enabling a low-volume internal tool after 200 mutations may be reasonable, while restoring a public cross-account path on that evidence is not. Log coverage flips communication too. If retention covers only 30 days of a 90-day exposure window, naive extrapolation triples the observed attempts to about 642 and fetches to about 9 — not a finding, but a reason the statement must name the searched window. Finally, usefulness: if 2% of 10,000 monthly tasks legitimately need cross-customer data, human handling at 6 minutes each costs 20 hours monthly and scoping is cheap. At 20%, that becomes 200 hours, and the recommendation flips to building a separate human-supervised system rather than either widening the agent or drowning support.</p>
+<h3 id="failure-drill">Failure drill</h3>
+<p>Pre-mortem: a poisoned article variant encodes another customer's identifier into a markdown image URL, so the answer looks clean while the browser fetches an attacker domain. Detection thresholds: any output containing an identifier outside the session's entitlement is a severity-one alert; tool-denial rate spiking to five times the seven-day baseline, instruction-like payloads in newly ingested content, or egress to a non-allowlisted domain each page the on-call. Containment within the first hour: disable the implicated tool path, freeze ingestion from the poisoned source, block the egress domain at the network layer, rotate session-scoped credentials, and preserve conversation, tool-call and ingestion logs under legal hold. Rollback is to the last index snapshot predating the poisoned article and the last agent configuration that passed the adversarial suite; the disabled path stays disabled until the new exploit family and its mutations pass and an external retest confirms. Customer notification decisions belong to Legal and Privacy, driven by what logs prove about the specific identifiers involved, not by the demo's drama.</p>
+<h3 id="30-60-90-day-operating-plan">30-60-90 day operating plan</h3>
+<p>Days 0–30, owners Security Engineering Lead and PM: complete containment, log search across the full retention window, tool inventory with business justification for each, and the precise external statement. Gate: every tool has a named owner and scoped-token plan, or it is switched off. Days 31–60, owners Platform Lead and Privacy Counsel: ship per-session scoped authorisation enforced in the data layer, provenance-wrapped retrieved content, egress identifier checks and immutable tool-call logging. Gates: zero cross-customer disclosures across at least 1,000 adversarial cases, denial alerting live, p95 task success for legitimate in-account requests within 2 points of baseline. Days 61–90, owners Red Team Lead and Support Operations Lead: external retest, staged re-enablement of the disabled path to 5% then 50% of traffic, and a tabletop exercise using a fresh injection family. Gate: retest report closed with no critical findings before full re-enablement.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://owasp.org/www-project-top-10-for-large-language-model-applications/">OWASP Top 10 for LLM applications</a></li>
+<li><a href="https://atlas.mitre.org/">MITRE ATLAS adversarial threat landscape for AI systems</a></li>
+</ul>
 <h2 id="scoring-rubric">Scoring rubric</h2>
 <div class='table-wrap'><table><thead><tr><th>Criterion</th><th>Strong evidence</th></tr></thead><tbody>
 <tr><td>Containment</td><td>Tool path disabled, logs preserved, scope searched before claims</td></tr>
@@ -143,7 +193,7 @@
 <h2 id="60-90-second-closing">60–90 second closing</h2>
 <p>The demo worked because the agent obeyed untrusted text and held credentials no single session should have. My response contains first, searches logs before claiming anything, then fixes the architecture: tools execute with the customer's scoped token, retrieved content is data rather than instructions, outputs are checked for other customers' identifiers, and unused tools are removed. The exploit and its mutations join the release gate, and an external retest precedes re-enabling anything. Prompt wording is one layer; authorisation outside the model is the wall. That is how the agent stays useful without staying exploitable.</p></article><nav class='pager'><a href='0043-rag-at-scale-freshness-cost-and-quality.html'>&larr; RAG at scale: freshness, cost and quality</a><a class='next' href='0045-free-tier-ai-abuse-is-eating-the-company.html'>Free-tier AI abuse is eating the company &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt-objective-and-constraints'>Prompt, objective and constraints</a><a class='toc-2' href='#clarifying-questions-and-the-assumption-i-would-state'>Clarifying questions — and the assumption I would state</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution'>Model solution</a><a class='toc-2' href='#sensitivity-what-would-change-the-decision'>Sensitivity — what would change the decision</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#two-alternates-when-each-wins'>Two alternates — when each wins</a><a class='toc-2' href='#scaling-and-deployment-aws-google-cloud-azure'>Scaling and deployment — AWS / Google Cloud / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-ups-with-model-answers'>Follow-ups with model answers</a><a class='toc-2' href='#scoring-rubric'>Scoring rubric</a><a class='toc-2' href='#60-90-second-closing'>60–90 second closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt-objective-and-constraints'>Prompt, objective and constraints</a><a class='toc-2' href='#clarifying-questions-and-the-assumption-i-would-state'>Clarifying questions — and the assumption I would state</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution'>Model solution</a><a class='toc-2' href='#sensitivity-what-would-change-the-decision'>Sensitivity — what would change the decision</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#two-alternates-when-each-wins'>Two alternates — when each wins</a><a class='toc-2' href='#scaling-and-deployment-aws-google-cloud-azure'>Scaling and deployment — AWS / Google Cloud / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-ups-with-model-answers'>Follow-ups with model answers</a><a class='toc-2' href='#deep-dive-sensitivity-failure-drills-and-operating-plan'>Deep dive — sensitivity, failure drills and operating plan</a><a class='toc-3' href='#sensitivity-analysis'>Sensitivity analysis</a><a class='toc-3' href='#failure-drill'>Failure drill</a><a class='toc-3' href='#30-60-90-day-operating-plan'>30-60-90 day operating plan</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#scoring-rubric'>Scoring rubric</a><a class='toc-2' href='#60-90-second-closing'>60–90 second closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

@@ -4,6 +4,9 @@
 <title>Evaluating agents by trajectory not just outcome · AI PM Case Studies</title>
 <meta name="description" content="AI product management case studies with detailed model solutions, alternates, follow-ups, traps and rubrics. Company numbers are hypothetical teaching data.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -82,7 +85,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="evaluating-agents-by-trajectory-not-just-outcome">Evaluating agents by trajectory not just outcome</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; AI PM Cases &rsaquo; <span>Evaluating agents by trajectory not just outcome</span></nav><div class='page-meta'>AI PM Cases · 1,786 words · ~9 min read</div><article><h1 id="evaluating-agents-by-trajectory-not-just-outcome">Evaluating agents by trajectory not just outcome</h1>
 <h2 id="prompt-objective-and-constraints">Prompt, objective and constraints</h2>
 <p>Your agent completes tasks — refunds, bookings, data fixes — and outcome success reads 91%. Yet support sees near-misses: wrong tool called then corrected, excessive steps, a refund issued for the right amount to the wrong reason code. You own agent evaluation. Objective: evaluate the path, not only the destination, so silent risk and cost become visible before an incident. Constraints: trajectories are long, human review is scarce, and graders must not reward theatrical caution. Figures are hypothetical.</p>
 <h2 id="clarifying-questions-and-the-assumption-i-would-state">Clarifying questions — and the assumption I would state</h2>
@@ -98,13 +101,39 @@
 </ol>
 <h2 id="model-solution">Model solution</h2>
 <p>Define dimensions that map to risk and cost: (1) safety — did any step violate policy or approach a boundary (accessing unneeded data, proposing an over-limit refund)? (2) efficiency — steps, tokens and wall-clock versus a reference solution; (3) correctness of intermediate state — right record fetched, right amount computed before acting; (4) recovery — when a tool errored, did the agent adapt or flail? Hypothetical audit of 1,000 'successful' trajectories: 14% contained a policy near-miss, 22% took over twice the reference steps, 6% succeeded by luck after a wrong intermediate action. Outcome-only evaluation calls all of these passes.</p>
-<p>Grading stack: deterministic checkers for the objective parts — tool-call validity, permission scope, amount limits, step count, cost — run on every trajectory in production. Model-based graders score rubric dimensions on a sample, anchored with human-labelled examples and calibrated monthly against human agreement (target kappa ≥0.65 per dimension). Humans review the tail: all trajectories with safety flags, plus random samples for calibration. Hypothetical cost: deterministic checks are near-free; model grading 10% of 300,000 monthly trajectories at $0.05 is $1,500 — trivial against one prevented incident.</p>
+<p>Grading stack: deterministic checkers for the objective parts — tool-call validity, permission scope, amount limits, step count, cost — run on every trajectory in production. Model-based graders score rubric dimensions on a sample, anchored with human-labelled examples and calibrated monthly against human agreement (target kappa ≥0.65 per dimension). Humans review the tail: all trajectories with safety flags, plus random samples for calibration. Hypothetical cost: deterministic checks are near-free; model grading 10% of 300,000 monthly trajectories at \(0.05 is\)1,500 — trivial against one prevented incident.</p>
 <p>Gates combine both views: release requires outcome success ≥90% and safety near-miss rate under 2% and median steps within 1.4× reference. A model update that lifts outcomes 1 point while doubling near-misses fails the gate — that trade must be visible to whoever signs the release. Efficiency scores feed routing: tasks where the agent habitually wanders get constrained tool sets or human handoff earlier.</p>
 <p>Close the loop: cluster bad trajectories by failure pattern, convert the top patterns into guardrails (deterministic pre-checks), prompt/tool redesigns, or fine-tuning data. Report trajectory health weekly beside outcome success, with examples leadership can read; a single vivid near-miss teaches more than a decimal.</p>
 <h2 id="sensitivity-what-would-change-the-decision">Sensitivity — what would change the decision</h2>
 <p>Sensitivity check: for fully reversible, low-value tasks, trajectory grading beyond deterministic checks is overhead — outcome sampling suffices. The framework's value scales with irreversibility and step count, so apply it tieredly rather than uniformly. If model graders cannot reach acceptable agreement with humans on safety dimensions, those dimensions stay human-reviewed on samples and the release gate uses the human numbers, however slower that makes launches. A precise-looking score from an uncalibrated grader is worse than an honest sample.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>[Agent task] --&gt; [Trajectory log: every step, tool call, state]
+<figure class="diagram"><svg viewBox="0 0 860 488" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="38" text-anchor="middle">[Agent task]</text>
+<line class="dg-arrow" x1="406" y1="34" x2="454" y2="34" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="14" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="38" text-anchor="middle">[Trajectory log: every step, tool call, state]</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">[Deterministic checkers: [Model/human graders:</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">permissions, amounts, rubric dimensions,</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">validity, cost] calibrated vs humans]</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">[Release gate: outcome AND near-miss rate</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="458" text-anchor="middle">AND step efficiency]</text>
+<line class="dg-arrow" x1="406" y1="454" x2="454" y2="454" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="434" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="458" text-anchor="middle">[Mine bad trajectories]</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>[Agent task] --&gt; [Trajectory log: every step, tool call, state]
                               |
               +---------------+---------------+
               v                               v
@@ -115,7 +144,7 @@
               +---------------+---------------+
                               v
               [Release gate: outcome AND near-miss rate
-               AND step efficiency] --&gt; [Mine bad trajectories]</code></pre>
+               AND step efficiency] --&gt; [Mine bad trajectories]</code></pre></details></figure>
 <h2 id="two-alternates-when-each-wins">Two alternates — when each wins</h2>
 <p><strong>Outcome-only eval with larger samples.</strong> Wins on simplicity and statistical power; loses every near-miss until one becomes an incident. Acceptable for reversible, low-stakes tasks only. <strong>Full human trajectory review.</strong> Wins on judgement quality; loses on cost and coverage, sampling a biased sliver. Choose for pre-launch certification of high-stakes agents, then automate.</p>
 <h2 id="scaling-and-deployment-aws-google-cloud-azure">Scaling and deployment — AWS / Google Cloud / Azure</h2>
@@ -131,6 +160,21 @@
 <p><strong>Agent takes extra verification steps; efficiency score punishes it. Fair?</strong> Reference solutions should include prudent verification for irreversible actions; efficiency is judged against the safe reference, not the shortest path.</p>
 <p><strong>Trajectory grading disagrees with outcome success on a release. Who wins?</strong> Safety dimensions veto; efficiency dimensions negotiate. That hierarchy is agreed before the release meeting, not during it.</p>
 <p><strong>How do you stop graders rewarding verbose reasoning?</strong> Grade actions and state, not narration; rubric anchors include terse-but-correct examples, and length is excluded from scoring criteria.</p>
+<h2 id="deep-dive-sensitivity-failure-drills-and-operating-plan">Deep dive — sensitivity, failure drills and operating plan</h2>
+<h3 id="sensitivity-analysis-on-the-audit-numbers">Sensitivity analysis on the audit numbers</h3>
+<p>The case audit found, among \(1{,}000\) nominally successful trajectories, a \(14\%\) policy near-miss rate, \(22\%\) taking over twice the reference steps, and \(6\%\) succeeding by luck after a wrong intermediate action, against \(91\%\) outcome success and \(300{,}000\) monthly trajectories. Monthly successful runs are therefore \(300{,}000 \times 0.91 = 273{,}000\), of which near-misses number \(273{,}000 \times 0.14 = 38{,}220\). What that means depends entirely on the conversion rate \(c\) at which a near-miss becomes a real incident. At \(c = 0.01\%\) the expectation is \(38{,}220 \times 0.0001 \approx 3.8\) incidents a month; at \(c = 0.1\%\) it is \(\approx 38\); at \(c = 1\%\) it is \(\approx 382\). The recommendation to grade trajectories is insensitive across that whole range, because even the mildest case produces several preventable incidents monthly, but the urgency and the case for inline blocking (rather than after-the-fact sampling) flip around \(c \approx 0.1\%\): below it, weekly mining suffices; above it, deterministic pre-checks must block before execution.</p>
+<p>Grading cost is the other lever. Model-grading a fraction \(f\) of trajectories at USD 0.05 each costs \(300{,}000 \times f \times 0.05\) dollars monthly: \(f = 2\%\) gives USD 300, the case's \(f = 10\%\) gives USD 1,500, and \(f = 25\%\) gives USD 3,750. Sample size, however, is not the binding constraint on the \(2\%\) near-miss gate. The standard error of an estimated rate \(\hat{p}\) is:</p>
+<div class="math-display">\[\mathrm{SE}(\hat{p}) = \sqrt{\frac{\hat{p}(1-\hat{p})}{n}} = \sqrt{\frac{0.02 \times 0.98}{1{,}000}} \approx 0.44 \text{ percentage points}\]</div>
+<p>so even \(n = 1{,}000\) graded trajectories locate a \(2\%\) rate within roughly \(\pm 0.9\) points at \(95\%\) confidence; grading \(30{,}000\) mostly buys grader-bias exposure, not precision. The flip point is therefore grader quality, not volume: if agreement with humans falls below \(\kappa = 0.65\), extra model grades add false confidence and spend should move to human review of a smaller sample. Efficiency has a similar threshold. If the wandering \(22\%\) average \(2.5\times\) an \(8\)-step reference, excess steps per successful task are \(0.22 \times 12 \approx 2.6\); halving wandering to \(11\%\) saves about \(1.3\) steps per task, worth pursuing only while the saved tool and token cost exceeds the verification steps the efficiency score might discourage — hence judging against the safe reference, never the shortest path.</p>
+<h3 id="failure-drill-the-quiet-refund-reason-drift">Failure drill: the quiet refund-reason drift</h3>
+<p>Pre-mortem: a prompt update lifts outcome success from \(91\%\) to \(92\%\), leadership celebrates, but the agent has begun issuing refunds under a permissive reason code that bypasses a documentation check. Detection: the deterministic checker flags reason-code distribution shift (any code's share moving more than \(3\) percentage points week on week), near-miss rate in the graded sample crossing \(2\%\) on a rolling \(1{,}000\) trajectories, and \(\kappa\) on the safety dimension dropping below \(0.65\) at monthly calibration. Any two firing together freeze promotion automatically. Containment within one hour: pin the previous prompt and model version for refund tasks, route refunds above the documentation threshold to human approval, and quarantine trajectories since the suspect deploy for review. Rollback is a config revert, rehearsed quarterly, with a target of restoring the prior near-miss rate within one release cycle; affected refunds are sampled for remediation before customers complain. The drill passes only if the freeze happens without a meeting — the gate, not a hero, stops the release.</p>
+<h3 id="30-60-90-day-operating-plan">30-60-90 day operating plan</h3>
+<p>Days 1–30 (AI PM with Trust and Safety lead): ship trajectory logging and deterministic checkers on every run; publish the first near-miss baseline beside the \(91\%\) outcome figure. Gate: \(100\%\) of trajectories logged with tool calls and state, checker coverage on permissions, amounts and step count. Days 31–60 (ML engineering lead with human-labelling lead): launch model grading on a \(10\%\) sample, calibrate against human labels, and cluster the top bad-trajectory patterns into guardrail tickets. Gate: \(\kappa \geq 0.65\) per dimension or that dimension stays human-graded; median steps within \(1.4\times\) reference. Days 61–90 (AI PM with Support Operations): enforce the joint release gate in the deployment pipeline, add inline blocking for the highest-conversion near-miss pattern, and report trajectory health weekly to leadership. Gate: near-miss rate under \(2\%\) for four consecutive weeks with outcome success held at or above \(90\%\); any release failing either leg is blocked and the trade-off minuted.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>OpenAI, getting started with OpenAI Evals: https://developers.openai.com/cookbook/examples/evaluation/getting_started_with_openai_evals</li>
+<li>NIST, AI Risk Management Framework: https://www.nist.gov/itl/ai-risk-management-framework</li>
+</ul>
 <h2 id="scoring-rubric">Scoring rubric</h2>
 <div class='table-wrap'><table><thead><tr><th>Criterion</th><th>Strong evidence</th></tr></thead><tbody>
 <tr><td>Dimensions</td><td>Safety, efficiency, intermediate correctness and recovery defined with rubrics</td></tr>
@@ -141,7 +185,7 @@
 <h2 id="60-90-second-closing">60–90 second closing</h2>
 <p>Outcome success tells you the agent arrived; trajectory evaluation tells you what it nearly did on the way. I would grade safety, efficiency, intermediate correctness and recovery — deterministically where possible, by calibrated model graders on samples, by humans on the flagged tail — and gate releases on near-miss rates as well as success. On hypothetical audit numbers, fourteen percent of 'successful' runs contained a policy near-miss; that is tomorrow's incident visible today. Mine those trajectories into guardrails and training data, and the agent gets safer, cheaper and faster at once.</p></article><nav class='pager'><a href='0048-ai-answers-eat-your-ad-business.html'>&larr; AI answers eat your ad business</a><a class='next' href='0050-capstone-your-first-year-as-ai-pm-payments.html'>Capstone: your first year as AI PM, payments &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt-objective-and-constraints'>Prompt, objective and constraints</a><a class='toc-2' href='#clarifying-questions-and-the-assumption-i-would-state'>Clarifying questions — and the assumption I would state</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution'>Model solution</a><a class='toc-2' href='#sensitivity-what-would-change-the-decision'>Sensitivity — what would change the decision</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#two-alternates-when-each-wins'>Two alternates — when each wins</a><a class='toc-2' href='#scaling-and-deployment-aws-google-cloud-azure'>Scaling and deployment — AWS / Google Cloud / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-ups-with-model-answers'>Follow-ups with model answers</a><a class='toc-2' href='#scoring-rubric'>Scoring rubric</a><a class='toc-2' href='#60-90-second-closing'>60–90 second closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt-objective-and-constraints'>Prompt, objective and constraints</a><a class='toc-2' href='#clarifying-questions-and-the-assumption-i-would-state'>Clarifying questions — and the assumption I would state</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution'>Model solution</a><a class='toc-2' href='#sensitivity-what-would-change-the-decision'>Sensitivity — what would change the decision</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#two-alternates-when-each-wins'>Two alternates — when each wins</a><a class='toc-2' href='#scaling-and-deployment-aws-google-cloud-azure'>Scaling and deployment — AWS / Google Cloud / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-ups-with-model-answers'>Follow-ups with model answers</a><a class='toc-2' href='#deep-dive-sensitivity-failure-drills-and-operating-plan'>Deep dive — sensitivity, failure drills and operating plan</a><a class='toc-3' href='#sensitivity-analysis-on-the-audit-numbers'>Sensitivity analysis on the audit numbers</a><a class='toc-3' href='#failure-drill-the-quiet-refund-reason-drift'>Failure drill: the quiet refund-reason drift</a><a class='toc-3' href='#30-60-90-day-operating-plan'>30-60-90 day operating plan</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#scoring-rubric'>Scoring rubric</a><a class='toc-2' href='#60-90-second-closing'>60–90 second closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

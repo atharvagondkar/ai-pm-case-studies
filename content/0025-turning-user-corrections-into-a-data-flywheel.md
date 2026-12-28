@@ -87,6 +87,30 @@ Measure flywheel health itself, not only product quality: correction rate per th
 
 That discipline turns corrections from exhaust into an asset with an owner, a budget, and a measurable return each quarter.
 
+## Deep dive — sensitivity, failure drills and operating plan
+
+### Sensitivity: when does the flywheel stop being a flywheel?
+
+The base arithmetic is $200{,}000 \times (0.18+0.04)=44{,}000$ signals a day, of which $12{,}000$ survive filtering, a usable yield of $y=12/44 \approx 27.3\%$. Write training-eligible volume as
+
+$$
+U = 200{,}000\,(e+r)\,y\,c
+$$
+
+where $e$ is edit rate, $r$ rejection rate and $c$ the share with training consent. Three stresses matter. First, engagement: if edits fall to $10\%$ and rejections to $2\%$, signals drop to $24{,}000$ and usable volume to $24{,}000 \times 0.273 \approx 6{,}545$ a day — still workable, so capture volume is not the fragile variable. Second, consent: at $c=0.4$, only $12{,}000 \times 0.4=4{,}800$ corrections a day may train global models; at $c=0.8$ that doubles to $9{,}600$. If a training refresh needs $5{,}000$ fresh examples a day to avoid recycling stale failures, the consent break-even is $c^{*}=5{,}000/12{,}000 \approx 41.7\%$; below it, corrections should feed eval sets and personalisation only, and the training claim must be dropped. Third, correctness: wrong usable labels per day equal $12{,}000(1-a)$ for correction accuracy $a$, giving $960$ at the hypothetical $92\%$, $1{,}800$ at $85\%$ and $3{,}000$ at $75\%$. If governance caps wrong labels at $10\%$ of a training batch, the recommendation flips at $a<90\%$ — uncomfortably close to the $92\%$ base, so factual corrections need sampled verification continuously, not once at launch. Bias caps are cheaper than they look: capping power users can discard up to $1-5/12 \approx 58.3\%$ of usable volume before hitting the $5{,}000$ floor, so fairness weighting should be aggressive. Finally, the prize: cutting factual errors from $3.2\%$ to $2.1\%$ on $200{,}000$ outputs avoids $0.011 \times 200{,}000=2{,}200$ errors a day; delivering only a third of that gain still avoids about $600$ a day, which sets the bar the review operation must beat.
+
+### Failure drill: poisoned payee names
+
+Pre-mortem: a coordinated group (or one enterprise tenant with a broken template) systematically "corrects" invoice extractions so a fraudulent payee name replaces the real one; the pipeline learns it, and extraction starts proposing the wrong payee to everyone. Detection thresholds: correction rate for a single entity or tenant exceeding twice its 7-day median; sampled correction accuracy in any category falling below $88\%$ (inside the $90\%$ training gate, allowing sampling noise); one segment supplying over $40\%$ of a training batch; any PII-scanner hit in a batch cleared for training; repeat-error rate for previously corrected failure types rising for two consecutive weeks. Containment within hours: freeze the current dataset version and stop scheduled training, quarantine the suspect cohort and entity from all datasets, revert prompts or model to the last version trained on the prior dataset, and purge affected per-user profiles. Privacy lead confirms whether consent and deletion records cover the quarantined data and whether notification duties arise. Rollback is complete only when a holdout eval containing the poisoned pattern passes and a deletion-propagation test proves a removed user's corrections no longer appear in any dataset version.
+
+### 30-60-90 day operating plan
+
+**Days 1-30 (Product Manager and Data Engineering lead; Privacy/Legal approves):** ship diff capture with model version and context, consent flows, PII scrubbing and per-user caps. Gate: at least $90\%$ of edits captured with full context, consent coverage measured (not assumed), zero PII hits in sampled batches. **Days 31-60 (ML Lead owns; Support Operations supplies reviewers):** corrections refresh the eval set and drive prompt/retrieval fixes; sampled human review estimates accuracy by correction type weekly. Gate: factual accuracy estimate at or above $90\%$ with a confidence interval excluding $85\%$, first holdout read showing error-rate movement, segment-level quality reported. **Days 61-90 (ML Lead and PM jointly; Privacy audits):** launch personalisation for consenting users, visible "your corrections helped" summaries, and the first training run only if consent clears $41.7\%$ and accuracy clears $90\%$. Gate: holdout factual error trending toward $2.1\%$ with no segment regressing more than $0.3$ percentage points; otherwise training stays off and eval-only use continues.
+
+### Sources
+- NIST Privacy Framework: https://www.nist.gov/privacy-framework
+- Regulation (EU) 2016/679 (GDPR): https://eur-lex.europa.eu/eli/reg/2016/679/oj
+
 ## Rubric (/100)
 Capture design 20 · quality/bias/poisoning pipeline 30 · eval-first usage 20 · consent/privacy governance 15 · proof and loop-closing 15.
 

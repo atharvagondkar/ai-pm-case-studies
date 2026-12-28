@@ -4,6 +4,9 @@
 <title>Your LLM judge is biased. Now what? · AI PM Case Studies</title>
 <meta name="description" content="AI product management case studies with detailed model solutions, alternates, follow-ups, traps and rubrics. Company numbers are hypothetical teaching data.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -82,7 +85,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="your-llm-judge-is-biased-now-what">Your LLM judge is biased. Now what?</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; AI PM Cases &rsaquo; <span>Your LLM judge is biased. Now what?</span></nav><div class='page-meta'>AI PM Cases · 1,740 words · ~9 min read</div><article><h1 id="your-llm-judge-is-biased-now-what">Your LLM judge is biased. Now what?</h1>
 <h2 id="prompt-objective-and-constraints">Prompt, objective and constraints</h2>
 <p>Your team grades model answers with an LLM judge because human review is slow. A spot-check shows the judge prefers longer answers, picks the first option 58% of the time in pairwise tests, and rates its own model family's outputs higher. Releases have shipped on these scores for two quarters. You own eval quality. Objective: restore trustworthy measurement without returning to all-human grading. Constraints: 40,000 judged items a week, decisions needed within a day, and past launch calls may need revisiting. Figures are hypothetical.</p>
 <h2 id="clarifying-questions-and-the-assumption-i-would-state">Clarifying questions — and the assumption I would state</h2>
@@ -102,7 +105,30 @@
 <p>Protocol fixes are cheap and effective: judge every pair twice with swapped order and average; strip model identity and formatting tells; score against a rubric with anchored examples rather than free-form preference; penalise unsupported claims explicitly so verbosity without substance stops paying; and use a judge ensemble from two model families for launch-gate decisions, escalating disagreements to humans. Route by uncertainty: items where judges disagree or scores sit near the launch threshold go to human review — hypothetical 8% of 40,000 weekly items is 3,200 reviews, feasible for a small trained pool, while the clear 92% stay automated.</p>
 <p>Finally, audit backwards. Identify launches approved on margins smaller than the measured bias (for example a +3-point win when self-preference alone was +6), re-grade those comparisons under the new protocol, and be willing to roll back or re-test. Publish an eval changelog so teams know which historical scores are comparable and which are not; silent metric changes destroy trust faster than biased ones.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>[Answer pair] --&gt; [Bias probes: order swap | verbosity | self-family]
+<figure class="diagram"><svg viewBox="0 0 860 488" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="38" text-anchor="middle">[Answer pair]</text>
+<line class="dg-arrow" x1="406" y1="34" x2="454" y2="34" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="14" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="38" text-anchor="middle">[Bias probes: order swap | verbosity | self-family]</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">[Human gold set: stratified, double-labelled]</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">[Debiased protocol: judge twice, swapped order,</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">anonymised, rubric-anchored, ensemble]</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">[Agreement vs gold: kappa, bias deltas]</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">[Re-audit past decisions the biased judge touched]</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>[Answer pair] --&gt; [Bias probes: order swap | verbosity | self-family]
                                         |
                     [Human gold set: stratified, double-labelled]
                                         |
@@ -111,7 +137,7 @@
                                         |
                     [Agreement vs gold: kappa, bias deltas]
                                         |
-                    [Re-audit past decisions the biased judge touched]</code></pre>
+                    [Re-audit past decisions the biased judge touched]</code></pre></details></figure>
 <h2 id="two-alternates-when-each-wins">Two alternates — when each wins</h2>
 <p><strong>All-human grading for launch gates, judge for triage.</strong> Wins when release cadence is low and stakes are high; loses on speed and consistency, since humans drift too. Choose it if gold-set agreement cannot reach kappa 0.6 after protocol fixes. <strong>Train a small specialised grader on human labels.</strong> Wins on cost, determinism and no self-preference; loses when task distribution shifts and retraining lags. Choose it once the rubric stabilises and volume justifies the ML investment.</p>
 <h2 id="scaling-and-deployment-aws-google-cloud-azure">Scaling and deployment — AWS / Google Cloud / Azure</h2>
@@ -127,6 +153,24 @@
 <p><strong>Humans disagree with each other too. Why trust them?</strong> Because disagreement is measurable and adjudicable: double-labelling plus adjudication gives an error rate we can state, and rubric ambiguity found in rater disputes improves the rubric itself.</p>
 <p><strong>The judge disagrees with gold mainly on hard items. Problem?</strong> Yes — hard items are where launches are decided. Stratify agreement by difficulty and weight gate decisions toward human review exactly there.</p>
 <p><strong>How often do you re-validate?</strong> Monthly gold refresh, probe suite on every judge model or prompt change, and immediate re-validation when candidate distribution shifts, such as a new task category.</p>
+<h2 id="deep-dive-sensitivity-failure-drills-and-operating-plan">Deep dive — sensitivity, failure drills and operating plan</h2>
+<h3 id="sensitivity-margins-smaller-than-the-bias-are-coin-flips">Sensitivity: margins smaller than the bias are coin flips</h3>
+<p>The measured self-preference of \(+6\) points sets the decision rule: any past launch approved on a margin below 6 points may have been approved by the bias, not the model. A candidate that "won" by \(+3\) points from the judge's own family has a bias-corrected margin of \(3-6=-3\) points — the decision flips. Even after protocol fixes, I would require the surviving margin to exceed residual bias plus measurement noise. The gold set bounds that noise: at 85% judge–human agreement on 1,200 items, the standard error is</p>
+<div class="math-display">\[\sqrt{\frac{0.85 \times 0.15}{1200}} \approx 1.03\%\]</div>
+<p>so the 95% interval is roughly \(\pm2.0\) percentage points. Halve the gold set to 300 items and the interval widens to about \(\pm4.0\) points, too coarse to certify a 2-point improvement; the 1,200-item design is a statistical requirement, not gold-plating. Routing volume is the second sensitivity. Human review of 8% of 40,000 weekly items is 3,200 reviews; at 4 minutes each that is about 213 rater-hours, or \(213 \times \text{USD }35 \approx \text{USD }7{,}467\) per week. If judge disagreement rises to 20% after a task-distribution shift, routing becomes 8,000 reviews, 533 hours and roughly USD 18,667 weekly — still cheaper than one bad launch, but a staffing plan built for 8% collapses. Conversely, if disagreement falls to 3%, cost drops to about USD 2,800 weekly and I would spend the saving on harder gold items rather than bank it. The flip threshold for abandoning the judge at launch gates remains agreement below \(\kappa = 0.6\) after fixes, or order-flip rate still above 5%; past either line, all-human gating wins despite its cost.</p>
+<h3 id="failure-drill-the-judge-silently-changes-underneath-the-gates">Failure drill: the judge silently changes underneath the gates</h3>
+<p>Pre-mortem: the judge provider updates the model behind a floating alias, average scores inflate by 4 points overnight, length correlation rises, and two teams ship regressions that "passed" eval. Detection runs on canaries, not vibes: a frozen 300-item probe set scored daily, alerting if mean score moves more than 1.5 points, order-flip rate exceeds 5%, verbose-padding win rate exceeds 55%, or agreement with gold drops below \(\kappa = 0.7\). A score-distribution shift with no candidate change is treated as a judge incident until proven otherwise. Containment: freeze all launch gates that depend on judge scores, pin the previous judge version and prompt, and mark every score produced since the shift as non-comparable in the eval changelog. Release Managers identify launches approved inside the contaminated window and re-grade their comparisons under the pinned judge; any launch whose corrected margin turns negative goes back for a rollback decision with the owning team. The drill ends only when the probe suite passes on the pinned configuration and the provider alias is replaced with an immutable version identifier in configuration, reviewed like code.</p>
+<h3 id="30-60-90-day-operating-plan">30-60-90 day operating plan</h3>
+<ul>
+<li><strong>Days 0–30 — measure and anchor.</strong> Owner: Eval Product Manager, with Human Labelling Operations. Run position, length and self-preference probes; build the 1,200-item stratified gold set with double labelling and adjudication. Gate: bias deltas published with confidence intervals, rater agreement reported.</li>
+<li><strong>Days 31–60 — fix the protocol.</strong> Owner: ML Platform Lead, with Model Teams. Ship swapped-order double judging, anonymisation, anchored rubrics and disagreement routing to humans. Gate: flip rate under 5%, length effect under 2 points, \(\kappa \geq 0.7\) against gold.</li>
+<li><strong>Days 61–90 — re-audit and harden.</strong> Owner: Release Management Lead, with the Eval Product Manager. Re-grade past launches approved on margins under 6 points, publish the eval changelog, pin judge versions and start daily canary probes. Gate: every contaminated decision re-decided or explicitly accepted with its corrected margin recorded.</li>
+</ul>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://developers.openai.com/cookbook/examples/evaluation/getting_started_with_openai_evals">OpenAI evals cookbook guide</a></li>
+<li><a href="https://arxiv.org/abs/2203.02155">InstructGPT paper</a></li>
+</ul>
 <h2 id="scoring-rubric">Scoring rubric</h2>
 <div class='table-wrap'><table><thead><tr><th>Criterion</th><th>Strong evidence</th></tr></thead><tbody>
 <tr><td>Bias measurement</td><td>Controlled probes for position, length and self-preference with numeric targets</td></tr>
@@ -137,7 +181,7 @@
 <h2 id="60-90-second-closing">60–90 second closing</h2>
 <p>A biased judge is worse than no judge, because it manufactures confidence. My fix is to measure each bias on controlled probes, anchor everything to a stratified human gold set that costs a few thousand dollars a cycle, and change the protocol — swapped orders, anonymised outputs, anchored rubrics, human review where judges disagree. Then I would re-grade the launches that shipped on margins smaller than the bias we found. The goal is not a perfect judge; it is a measurement system whose error bars we know and respect when we decide.</p></article><nav class='pager'><a href='0032-ai-photo-editing-delight-vs-abuse.html'>&larr; AI photo editing: delight vs abuse</a><a class='next' href='0034-hybrid-search-for-e-commerce-discovery.html'>Hybrid search for e-commerce discovery &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt-objective-and-constraints'>Prompt, objective and constraints</a><a class='toc-2' href='#clarifying-questions-and-the-assumption-i-would-state'>Clarifying questions — and the assumption I would state</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution'>Model solution</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#two-alternates-when-each-wins'>Two alternates — when each wins</a><a class='toc-2' href='#scaling-and-deployment-aws-google-cloud-azure'>Scaling and deployment — AWS / Google Cloud / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-ups-with-model-answers'>Follow-ups with model answers</a><a class='toc-2' href='#scoring-rubric'>Scoring rubric</a><a class='toc-2' href='#60-90-second-closing'>60–90 second closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt-objective-and-constraints'>Prompt, objective and constraints</a><a class='toc-2' href='#clarifying-questions-and-the-assumption-i-would-state'>Clarifying questions — and the assumption I would state</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution'>Model solution</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#two-alternates-when-each-wins'>Two alternates — when each wins</a><a class='toc-2' href='#scaling-and-deployment-aws-google-cloud-azure'>Scaling and deployment — AWS / Google Cloud / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-ups-with-model-answers'>Follow-ups with model answers</a><a class='toc-2' href='#deep-dive-sensitivity-failure-drills-and-operating-plan'>Deep dive — sensitivity, failure drills and operating plan</a><a class='toc-3' href='#sensitivity-margins-smaller-than-the-bias-are-coin-flips'>Sensitivity: margins smaller than the bias are coin flips</a><a class='toc-3' href='#failure-drill-the-judge-silently-changes-underneath-the-gates'>Failure drill: the judge silently changes underneath the gates</a><a class='toc-3' href='#30-60-90-day-operating-plan'>30-60-90 day operating plan</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#scoring-rubric'>Scoring rubric</a><a class='toc-2' href='#60-90-second-closing'>60–90 second closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

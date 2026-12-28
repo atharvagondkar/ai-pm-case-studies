@@ -82,6 +82,32 @@ Quarterly roadmap reviews re-score initiatives on measured value, not launch ann
 
 Roadmap credibility also needs capacity honesty: name the teams, their current commitments, and what stops to make room. A twelve-month roadmap that assumes the same engineers deliver fraud, merchant, support, and platform work in parallel is a wish list. Present leadership with the trade-off explicitly — for example, accelerating consumer features by a quarter delays false-decline recovery worth a stated amount — and let them choose with numbers attached. Recorded trade-offs protect the roadmap when priorities are relitigated mid-year.
 
+## Deep dive — sensitivity, failure drills and operating plan
+
+### Sensitivity analysis on the case numbers
+
+Basis-point arithmetic decides this roadmap's order. On USD 40B annual volume, one basis point equals $40{,}000{,}000{,}000 \times 0.0001 = \text{USD } 4{,}000{,}000$, so fraud at eight basis points is USD 32M, and the Q2 target of 6.5 basis points saves $1.5 \times 4\text{M} = \text{USD } 6\text{M}$. False-decline recovery of $20\%$ against an USD 18M pool adds USD 3.6M, making combined Q2 value USD 9.6M if both land. Support maths is smaller but surer: 3M contacts at USD 6 cost USD 18M, and a $15\%$ handle-time saving annualises to USD 2.7M.
+
+The trade-off threshold is where sequencing flips. Suppose tighter thresholds cut fraud by one basis point, saving USD 4M, but raise false declines by a relative $25\%$, costing $0.25 \times 18\text{M} = \text{USD } 4.5\text{M}$; net value is negative USD 0.5M despite a prettier fraud chart. Break-even is:
+
+$$
+\Delta \text{false-decline cost} = \Delta \text{fraud bps} \times \text{USD } 4\text{M}
+$$
+
+So each basis point of fraud reduction can afford at most USD 4M of extra decline cost, about a $22\%$ relative rise in the USD 18M pool. Scenarios: if volume grows $25\%$ to USD 50B, one basis point becomes USD 5M and fraud work outranks everything by more; if fraud improvement reaches only 0.5 basis points, saving USD 2M, while copilot handle-time gains hit $25\%$ worth USD 4.5M, operations deserve the larger team share next quarter. If dispute operations at USD 14M yield even a $10\%$ automation saving, that USD 1.4M rivals a third of a basis point of fraud, justifying Q1 document summarisation. Credit features flip from Q4 candidate to non-goal whenever reason-code coverage or fairness testing cannot pass validation, regardless of projected revenue.
+
+### Failure drill: attack pattern plus decline spiral
+
+Pre-mortem: a credential-stuffing wave pushes fraud from eight toward twelve basis points in a fortnight; the fraud team tightens thresholds globally, false declines jump, merchants complain, and growth leadership demands loosening mid-incident. Detection thresholds: fraud above ten basis points on a seven-day view, false-decline rate up $15\%$ relative, step-up authentication success falling, or complaint volume doubling for a merchant segment. The Fraud Risk Lead owns threshold changes, with the Payments PM arbitrating total cost rather than either metric alone. Containment means segment-specific tightening for attacked BIN ranges and device cohorts instead of global rules, step-up challenges for borderline transactions, and hourly total-cost reporting using the break-even equation above. Rollback restores prior thresholds per segment once attack signals normalise for 48 hours, while challenger models keep scoring in shadow so the incident becomes training and validation data. Regulator-facing reason codes must remain accurate throughout; no emergency rule ships without an explanation path. Merchant-facing teams receive segment-level talking points the same day, so relationship managers explain step-up challenges as protection for legitimate buyers rather than improvising contradictory promises about approval rates.
+
+### 30-60-90 day operating plan
+
+Days 0-30, AI PM with Model Risk: lock value-pool baselines, decision logging, and feature-store hygiene, and pilot the agent copilot; gates are reason-code coverage at $100\%$ for adverse decisions and copilot handle-time trending toward $15\%$. Days 31-60, Fraud ML Lead with Growth PM: ship scoring upgrade and segment thresholds behind shadow evaluation; gates are fraud moving toward 6.5 basis points without false-decline cost breaching the USD 4M-per-basis-point budget. Days 61-90, Merchant PM with Operations: launch onboarding risk assessment and dispute evidence drafting for a merchant cohort; gates are same-day decisions for $70\%$ of applicants, dispute win rate held or improved, and fairness metrics within agreed bounds before any Q4 credit discussion.
+
+### Sources
+- [NIST AI Risk Management Framework](https://www.nist.gov/itl/ai-risk-management-framework)
+- [EU AI Act, Regulation 2024/1689](https://eur-lex.europa.eu/eli/reg/2024/1689/oj)
+
 ## Rubric (/100)
 Value-pool sizing 30 · sequencing and foundations 25 · fraud/decline trade-off 20 · governance/regulatory readiness 15 · non-goals and team allocation 10.
 

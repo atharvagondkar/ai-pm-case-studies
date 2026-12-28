@@ -75,6 +75,33 @@ At 10× volume, exception-queue staffing and supplier-master data quality break 
 
 **When can the medium segment go straight-through?** When measured error cost per invoice, over a full quarter including month-end messiness, sits comfortably below review cost with margin for drift.
 
+## Deep dive — sensitivity, failure drills and operating plan
+
+### Sensitivity: compounding and the crossover rate
+
+End-to-end success across five steps at per-step accuracy $a$ is $a^5$, and small per-step changes move monthly failures at 200,000 invoices sharply:
+
+$$
+\text{failures} = 200{,}000 \times (1-a^5).
+$$
+
+At $a=99\%$, success is $95.1\%$ and failures are about 9,800 monthly. At $a=98\%$, success falls to $0.98^5\approx 90.4\%$, or roughly 19,200 failures — one point of step accuracy doubles the exception queue. At $a=99.5\%$, failures drop to about 4,950; at $a=99.9\%$, to roughly 1,000. Correlation makes this worse on messy invoices, because one bad scan degrades reading, matching and coding together, so planning staffing on the independence figure understates month-end peaks.
+
+Segment decisions flip at the crossover error rate $p^*$, where expected error cost equals review cost: $p^*=\text{review cost}/\text{error cost}$. For the low-risk slice, $p^*=4.50/180=2.5\%$, and the measured $0.4\%$ error rate sits far below it; straight-through processing of 140,000 invoices saves $(4.50-0.72)\times 140{,}000=\text{USD }529{,}200$ monthly versus reviewing each one. If error cost rises to USD 600 through fragile supplier relationships, $p^*$ falls to $4.50/600=0.75\%$; the low-risk slice at $0.4\%$ still automates, but a medium segment erring at $1\%$ flips back to human review. For high-value invoices, $p^*=9/2{,}600\approx 0.35\%$, far below the $2.5\%$ error rate, so human leadership is not close. Reviewer quality is the hidden variable: if reviewers catch only half of errors, effective error cost after review is $0.5 \times p \times \text{error cost}$, and review must be compared on that basis; a rubber-stamp queue costing USD 4.50 while halving a USD 0.72 expected loss destroys value. Seeded-error tests therefore belong in the economics, not just in quality assurance. Sampling the straight-through slice has similar arithmetic: auditing $2\%$ of 140,000 invoices means 2,800 checks monthly, and at the $0.4\%$ error rate that sample should surface about eleven errors, enough to estimate drift before suppliers report it, provided the sample is stratified by supplier and value rather than drawn from the cleanest traffic.
+
+### Failure drill: duplicate payment and bank-detail fraud
+
+Pre-mortem: a supplier resubmits an invoice with a new invoice number, and separately a spoofed email changes bank details; the agent pays twice, once to the wrong account, inside the straight-through slice. Detection thresholds: duplicate-detection catch rate rising above $0.5\%$ of invoices, any bank-detail change without out-of-band confirmation, payment-run reconciliation variance above USD 10,000, or exception queue ageing beyond 48 hours. Containment: freeze the payment run, place holds on all payments to affected suppliers, and require dual approval for every bank-detail change until cleared; the Finance Operations lead owns the freeze, Treasury owns bank recall attempts. Rollback means moving the affected supplier cohort — and any segment sharing the failure pattern — back to human review, adding fuzzy duplicate keys on supplier, amount and date as a regression test, and restoring straight-through status only after a full month, including month-end, with error cost per 1,000 invoices back below the segment threshold.
+
+### 30-60-90 day operating plan
+
+Days 1-30, AI PM with AP Manager: instrument per-step and end-to-end accuracy on production invoices, measure reviewer catch rate with seeded errors, and cost errors by type; gate is a trusted baseline for the 70/20/10 mix. Days 31-60, Finance Operations and Controls: launch straight-through processing for the low-risk slice behind duplicate, tolerance and bank-change checks, with post-hoc sampling; gate is measured error rate below $1\%$ and expected error cost below half the review cost. Days 61-90, Treasury and Internal Audit: review exception ageing, near-miss catch rates and audit-log completeness, then decide whether any medium-segment cohort crosses to straight-through; gate is a full quarter, including month-end messiness, below the crossover rate with margin for drift. Segments move only on measured incident economics, recomputed quarterly.
+
+### Sources
+
+- Google SRE Workbook, Error Budget Policy: https://sre.google/workbook/error-budget-policy/
+- Google SRE Book, Service Best Practices: https://sre.google/sre-book/service-best-practices/
+
 ## Scoring rubric
 
 | Criterion | Strong evidence |

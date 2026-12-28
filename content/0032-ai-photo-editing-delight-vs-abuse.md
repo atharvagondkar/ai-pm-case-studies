@@ -70,6 +70,33 @@ At 10×, generation queues and screening classifiers become the latency budget; 
 
 **What would make you pull the feature?** Confirmed CSAM generation, a bypass that produces non-consensual imagery at scale, or takedown times breaching our published commitment. Pre-commit these so the decision is execution, not debate.
 
+## Deep dive — sensitivity, failure drills and operating plan
+
+### Sensitivity: retention must nearly triple, or someone must pay
+
+The base case loses money: $48\text{m edits} \times \text{USD }0.016 = \text{USD }768{,}000$ per month, against retention value of $8\text{m} \times 1.2\% \times \text{USD }3.50 = \text{USD }336{,}000$. The break-even retention lift is therefore
+
+$$
+\frac{768{,}000}{8{,}000{,}000 \times 3.50} \approx 2.74\%
+$$
+
+That is 2.74 percentage points, not 2.74% relative — more than double the forecast 1.2 points. Three scenarios show what could rescue it. First, if a smaller model halves unit cost to USD 0.008, monthly cost falls to USD 384,000 and break-even lift falls to $384{,}000/28{,}000{,}000 \approx 1.37$ points, close enough that the forecast 1.2 points leaves only a USD 48,000 monthly gap that sharing-driven acquisition could plausibly close. Second, if a retained user is worth USD 8.00 rather than USD 3.50, retention value becomes $8\text{m} \times 1.2\% \times \text{USD }8 = \text{USD }768{,}000$, exactly break-even at today's cost; the recommendation flips on monetisation quality, not on editing quality. Third, virality hurts before it helps: if edits per trier rise from 6 to 10, volume becomes 80m edits and cost USD 1.28m, pushing break-even lift to 4.57 points. A subscription changes the shape instead: at USD 5 per month, covering the USD 432,000 shortfall needs $432{,}000/5 = 86{,}400$ subscribers, just $86{,}400/8{,}000{,}000 \approx 1.08\%$ of triers. So I would cap free edits, sell headroom, and treat any proposal for unlimited free generation as a request to subsidise the heaviest users — who include abuse farms — at USD 0.016 per attempt.
+
+### Failure drill: a bypass becomes a viral template
+
+Pre-mortem: a prompt phrasing slips past instruction screening and produces sexualised edits of identifiable private individuals; screenshots circulate before reports arrive, and the watermark is cropped out. Leading detection matters more than report volume: blocked-attempt rate for portrait edits spiking to three times its seven-day baseline, a single prompt cluster exceeding 0.1% of daily generations, confirmed non-consensual imagery above a near-zero threshold of 5 cases in a day, reports above 2 per 10,000 edited shares, or median takedown time above 4 hours. Any two triggers page the Trust and Safety on-call. Containment is surgical before it is total: block the prompt cluster and its near-duplicates, disable Tier 2 portrait editing while leaving Tier 1 object removal running, hash confirmed abusive outputs so re-uploads are caught, and move depicted-person reports to an expedited queue with a 1-hour first-action target. Legal and Privacy decide evidence preservation and regulator notification; Support Operations gets a script that never asks victims to prove a negative. Rollback means reverting to the previous screening-model and policy-list version, then replaying the abusive prompts against the restored stack in a test environment to prove the bypass is closed before Tier 2 reopens. If replay still succeeds, Tier 2 stays off — delight metrics do not outvote that gate.
+
+### 30-60-90 day operating plan
+
+- **Days 0–30 — Tier 1 only, instrumented.** Owner: Trust and Safety Product Manager, with ML Safety Engineering. Ship object removal, background extension and styles behind quotas; baseline reports per 10,000 shares and blocked-attempt rates. Gate: median takedown under 4 hours in drills, watermark detection verified on re-uploads.
+- **Days 31–60 — price the quota.** Owner: Growth Product Manager, with Infrastructure Engineering. Test free-edit caps and a subscription tier; trial the smaller model for Tier 1. Gate: unit cost at or below USD 0.010 per edit, or subscriber conversion at or above 1.08% of triers.
+- **Days 61–90 — gated Tier 2.** Owner: Trust and Safety Lead, with Legal and Support Operations. Enable verified-self portrait edits for established accounts only. Gate to expand: confirmed-violation rate near zero, retention lift measured against the 2.74-point break-even, abuse-drill replay passed.
+
+### Sources
+
+- [NIST generative AI profile](https://doi.org/10.6028/NIST.AI.600-1)
+- [GDPR regulation text](https://eur-lex.europa.eu/eli/reg/2016/679/oj)
+
 ## Scoring rubric
 
 | Criterion | Strong evidence |

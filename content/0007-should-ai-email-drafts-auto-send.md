@@ -80,6 +80,30 @@ Commitment detection and category classification run as small fast models; draft
 ## Rollout and decision timeline
 Phase 1 (weeks 1–3): category classification and commitment detection run in shadow on drafts, measuring detector precision/recall against human labels; no behaviour change yet. Phase 2: one-click approve becomes the polished default everywhere, with edit tracking by category to identify Tier-2 candidates from real data rather than opinions. Phase 3: invite opt-in users whose categories show fifty clean approvals; auto-send with undo and digest for meeting confirmations and acknowledgements only, capped at 5% of volume. Gate to expand categories: incident rate zero in pilot, undo rate under 2%, digest open rate above 40% proving users actually monitor. Sensitivity: if commitment detector recall is under 99% on labelled data, Tier 2 does not launch at all — the expected-value maths depends on that detector. Any incident pauses the category automatically and triggers user notification with the sent text; trust recovery is designed before it is needed.
 
+## Deep dive — sensitivity, failure drills and operating plan
+
+### Sensitivity: when does auto-send flip?
+
+The case values review at 20 seconds and USD 40 per loaded hour, so the gross saving from removing review is $v=\frac{20}{3600}\times 40=\text{USD }0.222$ per email, or $\text{USD }6.67$ across 30 drafts a day. Auto-send only wins when $p \times c < v$, where $p$ is the flawed-send probability and $c$ is the average incident cost. The break-even error rate is therefore:
+
+$$
+p^{*}=\frac{v}{c}=\frac{0.222}{c}
+$$
+
+For commitment-bearing mail at $c=\text{USD }300$, $p^{*}=0.074\%$. The audited wrong-commitment rate is $1.5\%$, roughly twenty times too high, giving expected incident cost $0.015\times300=\text{USD }4.50$ per email and a net of about $-\text{USD }4.28$ per email, or $-\text{USD }128$ per user-day before counting the smaller factual slips. Scenario two is a genuinely low-stakes acknowledgement: if $p=0.2\%$ and $c=\text{USD }5$ for a corrected confirmation, expected cost is $\text{USD }0.01$ and the net is $+\text{USD }0.212$ per email, so Tier 2 wins comfortably. Scenario three sits near the flip point: an internal status reply with $p=0.5\%$ and $c=\text{USD }50$ in rework costs $\text{USD }0.25$ in expectation, slightly more than the $\text{USD }0.222$ saved, so one-click approval should stay. Sensitivity to labour cost does not rescue commitments: even at USD 100 per hour, $v=\text{USD }0.556$ and $p^{*}$ at $c=\text{USD }300$ is only $0.185\%$, still far below $1.5\%$. If review actually takes 60 seconds for executives, $v$ triples to $\text{USD }0.667$, yet the commitment stream still loses about $\text{USD }3.83$ per email. Conversely, the Tier 2 slice in the case, 25% of 30 drafts, saves $7.5\times20=150$ seconds, matching the stated 2.5 minutes a day, and only needs its incident cost kept below $\text{USD }1.67$ per user-day to stay positive. The recommendation flips by category, never by a global confidence score.
+
+### Failure drill: the waived-fee email
+
+Pre-mortem: a support user has earned Tier 2 for acknowledgements, but a draft saying "we will waive the fee and confirm by Friday" is misclassified as a document acknowledgement, the commitment detector misses the implied promise, and the 60-second undo expires while the user is in a meeting. Detection must not wait for the recipient's reply. Signals are detector-score distribution drift, any Tier 2 send containing numerals, currency words, dates or promise verbs in post-send scanning, undo rate above 2%, digest open rate below 40%, opt-outs above 1% of enrolled users in a week, and complaints tagged to auto-sent mail. The hard threshold is one confirmed commitment incident: the category pauses automatically, the kill switch revokes Tier 2 for that category for all users, and affected senders receive the exact sent text plus a correction draft within one business hour. Containment then freezes new Tier 2 enrolments, replays the last 30 days of auto-sends through the improved detector to find siblings, and requires the incident example, plus near-miss paraphrases, to pass the category eval before re-enabling. Rollback is to Tier 1 one-click approval, which preserves drafting value while review is restored; re-launch needs detector recall at least 99% on labelled commitments and a fresh 50-clean-approval streak per user-category.
+
+### 30-60-90 day operating plan
+
+Days 0-30, owner Product Manager with ML Engineering: run classification and commitment detection in shadow, label at least 1,000 drafts per candidate category, and gate on detector recall $\geq 99\%$ and category error below $0.2\%$; no user sees auto-send. Days 31-60, owner Trust and Safety with Support Operations: pilot Tier 2 with opted-in users only, capped at 5% of volume, measuring incident rate, undo rate under 2%, digest opens above 40%, and substantive-edit rate in Tier 1 as the counterfactual. Days 61-90, owner Product Manager with Customer Success: expand only categories with zero commitment incidents and stable opt-outs, publish a weekly transparency report to enrolled users, and review whether the 25% eligible-volume assumption held. Any gate failure returns that category to one-click approval rather than lowering the threshold.
+
+### Sources
+- NIST AI Risk Management Framework: https://www.nist.gov/itl/ai-risk-management-framework
+- OWASP Top 10 for LLM Applications: https://owasp.org/www-project-top-10-for-large-language-model-applications/
+
 ## Rubric (/100)
 Stakes classification 25 · expected-value maths 25 · graduated autonomy design 25 · consent/transparency/revocation 15 · monitoring and incident plan 10.
 

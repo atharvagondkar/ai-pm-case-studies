@@ -84,6 +84,30 @@ Caching deserves explicit policy within routing: exact-match caches for repeated
 
 Routing, done well, is invisible to users and obvious in the cost and latency dashboards.
 
+## Deep dive — sensitivity, failure drills and operating plan
+
+### Sensitivity: escalation creep eats the saving
+
+Verify the blend first: $0.65 \times 0.001 + 0.27 \times 0.008 + 0.08 \times 0.05 = 0.00065 + 0.00216 + 0.004 = \text{USD }0.00681$ per request, an $86.4\%$ saving against USD $0.05$ all-large; at $10$M requests a month that is about USD $68{,}100$ versus USD $500{,}000$. The large-model slice is $8\%$ of traffic but $0.004/0.00681 \approx 59\%$ of cost, so sensitivity concentrates there. If escalation creep shifts $5$ percentage points of traffic from mid to large, cost rises by $0.05 \times (0.05-0.008) = \text{USD }0.0021$ per request, a $31\%$ increase in blended cost from a routing-threshold change nobody may notice. Shifting $10$ points from small to mid adds only $0.10 \times 0.007 = \text{USD }0.0007$ ($10\%$), so guard the large-model gate hardest. Price moves cut both ways: if the large model halves to USD $0.025$, blended cost falls to $0.00065+0.00216+0.002 = \text{USD }0.00481$, but the saving versus all-large narrows and simpler routing may suffice. The quality break-even is sharper. Suppose hard tasks succeed $85\%$ on the large model and $55\%$ misrouted to the small one, a $30$-point penalty, and a successful outcome is worth $V$. Routing stays worthwhile while misroute rate $m$ satisfies
+
+$$
+m \times 0.30 \times V < 0.0432
+$$
+
+the per-request saving in USD. At $V = \text{USD }2$, $m$ can reach $7.2\%$; at $V = \text{USD }10$ (high-stakes moments), $m$ must stay under $1.44\%$ — stricter than the $2\%$ target, so high-stakes surfaces need a higher model floor regardless of averages. At $10$M requests, each $1\%$ misroute rate is $100{,}000$ hard tasks and about $30{,}000$ extra failures a month; that, not the cost line, is the number to put in front of leadership. Latency sensitivity: p95 first-token improving $2.8$s to $0.7$s only holds while escalation stays rare, because escalated requests pay small-model time plus large-model time.
+
+### Failure drill: the classifier meets a task type it has never seen
+
+Pre-mortem: a product launch introduces a new complex workflow; the complexity classifier, trained on yesterday's traffic, routes it to the small model, escalation confidence stays oddly high, and quality on the new surface collapses while blended dashboards look healthy. Detection thresholds: per-surface quality dropping more than $2$ points (the stated guardrail) on sampled evals; misroute rate in weekly human-labelled samples above $2\%$, or above $1.44\%$ on high-stakes surfaces; escalation rate moving more than $30\%$ relative week over week in either direction; p95 first-token breaching surface budget ($300$ ms autocomplete, $1$s chat); cache hit rate spiking alongside complaint rate, suggesting stale answers served fast. Containment: freeze classifier changes, fall back to deterministic rules with a raised model floor for the affected surface, disable semantic cache for that content type, and open circuit breakers per provider if the trigger is an outage rather than drift. Rollback of a routing policy is a config change, so it should take minutes; the drill fails if the team debates while users absorb bad answers. Re-entry requires the new task type in the eval set and shadow-mode comparison against the single-model baseline.
+
+### 30-60-90 day operating plan
+
+**Days 1-30 (ML Platform leads; Product owns moment map and budgets):** deterministic rule routing by surface, task and tier; per-route eval sets; route-decision logging for cost attribution. Gate: p95 budgets instrumented per surface, blended cost baseline verified against the USD $0.00681$ model. **Days 31-60 (ML Lead owns classifier; SRE owns fallbacks and circuit breakers):** complexity classifier and confidence escalation in shadow mode, cache policy with per-tenant isolation and freshness TTLs. Gate: shadow misroute rate under $2\%$ overall and under the value-derived bound on high-stakes surfaces, escalation rate stable. **Days 61-90 (Product and FinOps jointly; SRE on call for provider degradation):** A/B routing policy on interactive surfaces, then async analysis; enterprise tier floors priced explicitly. Gate: quality within $2$ points per surface, p95 targets met, realised saving within $10\%$ of forecast; quarterly route re-evaluation scheduled as prices and small-model quality move.
+
+### Sources
+- Amazon Bedrock documentation: https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html
+- Google SRE Book, service best practices: https://sre.google/sre-book/service-best-practices/
+
 ## Rubric (/100)
 Moment/latency/quality mapping 25 · router and escalation design 30 · quantified cost/latency impact 20 · quality measurement per route 15 · fallback/UX patterns 10.
 

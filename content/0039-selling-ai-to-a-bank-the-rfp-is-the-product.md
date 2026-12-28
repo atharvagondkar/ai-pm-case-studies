@@ -67,6 +67,33 @@ Deployment is a sales feature in banking: offer single-tenant or VPC/VNet-isolat
 
 **Security review stalls for months. Move it how?** Give the reviewer a named counterpart, a evidence room with current artefacts, and weekly 30-minute unblock sessions; silence is what stalls, not scrutiny.
 
+## Deep dive — sensitivity, failure drills and operating plan
+
+### Sensitivity: accuracy, win probability and payback
+
+Field-level accuracy hides document-level pain. If a document has $k=40$ extracted fields and each is correct with probability $a$, the chance the whole document is clean is
+
+$$
+P(\text{clean document}) = a^{k} = 0.97^{40} \approx 29.5\%.
+$$
+
+So the pilot target of $97\%$ field accuracy still sends roughly seven in ten documents to human correction. At $a=99\%$, clean documents rise to $0.99^{40}\approx 67.0\%$; at $a=99.5\%$, to $81.8\%$; reaching $90\%$ clean requires $a=0.9^{1/40}\approx 99.74\%$. The recommendation flips on which metric the bank signs: if operations staffs for exception handling, 97% field accuracy with 4-minute processing may beat 2-day manual handling; if the business case assumes straight-through processing, the same pilot fails and must be re-scoped to fewer, higher-confidence fields or priced with human review included.
+
+Deal economics are equally sensitive. Assume, hypothetically, a loaded engineer-quarter costs USD 60,000, so 2 engineer-quarters plus USD 90,000 annual audit and certification equals USD 210,000 first-year compliance cost, before the USD 120,000 pilot delivery effort. At USD 850,000 ARR and $70\%$ gross margin, annual gross profit is USD 595,000, so winning this bank alone repays the build in about $210{,}000/595{,}000\approx 0.35$ years of gross profit. But expected value depends on win probability $w$: break-even against first-year cost alone is $w^*=210{,}000/595{,}000\approx 35\%$ if no other bank benefits. If the same assets credibly contest three further banks at even $20\%$ win probability each, expected additional gross profit is $3 \times 0.2 \times 595{,}000=\text{USD }357{,}000$, and the build clears comfortably. At the smaller USD 300,000 deal size mentioned in discovery, gross profit is USD 210,000 and payback stretches to a full year with zero reuse — the segment test then fails unless references are the explicit return. The 400-question triage has its own arithmetic: 220 boilerplate answers maintained once, reused across four RFPs, avoid $3 \times 220=660$ rewrites; if each rewrite and review costs two hours, that is 1,320 hours saved, which is why the answer library needs an owner, not goodwill.
+
+### Failure drill: synthetic success, production collapse
+
+Pre-mortem: the sandbox pilot hits 98% on clean synthetic forms, then the limited production slice meets scanned, skewed, multi-language documents and field accuracy falls to 91%, with errors concentrated in amounts and account numbers. Detection thresholds: field accuracy below $95\%$ on any critical field, clean-document rate below $50\%$, human correction time above 6 minutes per document, or any audit-trail gap for a processed document. Containment: halt expansion beyond the single document type, keep human-in-the-loop on every output, notify the bank's model-risk contact within one business day with error slices by field, and freeze model version changes. The ML lead owns root-cause analysis; the Solutions Architect owns the bank-facing remediation plan. Rollback means returning that document type to manual processing while retaining the security and residency assets, then re-piloting only when a held-out set of real, consented documents shows critical-field accuracy at or above $99\%$.
+
+### 30-60-90 day operating plan
+
+Days 1-30, Deal PM with Security and GRC: triage all 400 questions, assign owners to the 60 blockers, and open the evidence room; gate is every blocker answered with an artefact or a dated roadmap commitment, never prose alone. Days 31-60, ML lead and Solutions Architect: run synthetic security review, then negotiate the limited production slice with signed criteria on field accuracy, clean-document rate and cycle time; gate is written success thresholds before real documents flow. Days 61-90, Legal, Sales Engineering and Finance: settle audit rights, training-data prohibition, exit terms and liability caps, and price any non-segment concession as professional services; gate is a signed pilot readout against the pre-agreed criteria and a reuse list showing which assets transfer to the next three banks.
+
+### Sources
+
+- NIST AI 600-1, Artificial Intelligence Risk Management Framework: Generative AI Profile: https://doi.org/10.6028/NIST.AI.600-1
+- Regulation (EU) 2016/679 (GDPR): https://eur-lex.europa.eu/eli/reg/2016/679/oj
+
 ## Scoring rubric
 
 | Criterion | Strong evidence |

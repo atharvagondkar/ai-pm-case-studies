@@ -4,6 +4,9 @@
 <title>Clinical documentation copilot in hospitals · AI PM Case Studies</title>
 <meta name="description" content="AI product management case studies with detailed model solutions, alternates, follow-ups, traps and rubrics. Company numbers are hypothetical teaching data.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -82,7 +85,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="clinical-documentation-copilot-in-hospitals">Clinical documentation copilot in hospitals</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; AI PM Cases &rsaquo; <span>Clinical documentation copilot in hospitals</span></nav><div class='page-meta'>AI PM Cases · 1,722 words · ~9 min read</div><article><h1 id="clinical-documentation-copilot-in-hospitals">Clinical documentation copilot in hospitals</h1>
 <h2 id="prompt-objective-and-constraints">Prompt, objective and constraints</h2>
 <p>A hospital system wants your copilot to listen to consultations and draft clinical notes. Physicians drown in documentation — two hours a day — but a hallucinated medication or allergy in a signed note is a patient-safety event. You own deployment. Objective: return physician time without degrading note accuracy or accountability. Constraints: HIPAA, EHR integration, variable accents and specialties, and notes become legal records. Figures are hypothetical.</p>
 <h2 id="clarifying-questions-and-the-assumption-i-would-state">Clarifying questions — and the assumption I would state</h2>
@@ -105,7 +108,30 @@
 <p>Sensitivity check: if edit burden consumes more than half the drafting time saved, the product is a transcription toy, not a copilot, and specialty templates or vocabulary adaptation need investment before expansion. If physician turnover is the hospital's real cost driver, retention effects may dwarf time savings in the business case — measure intent-to-stay in pilot departments. Both sensitivities argue for department-level evidence over enterprise averages; hospitals buy what their own clinicians vouch for.</p>
 <p>Governance includes a named clinical safety owner at the hospital and a joint review of every critical error found in audits, however small. That cadence, more than any model metric, is what persuades sceptical department heads to expand deployment.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>[Consultation audio] --&gt; [Transcription + structured draft note]
+<figure class="diagram"><svg viewBox="0 0 860 488" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="38" text-anchor="middle">[Consultation audio]</text>
+<line class="dg-arrow" x1="406" y1="34" x2="454" y2="34" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="14" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="38" text-anchor="middle">[Transcription + structured draft note]</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">[Evidence links + uncertainty flags:</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">meds / doses / allergies highlighted]</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">[Physician edits + confirms flagged items]</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">[Signed note filed to EHR -- never auto-filed]</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">[Accuracy audit vs recording, by specialty]</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>[Consultation audio] --&gt; [Transcription + structured draft note]
                                         |
                     [Evidence links + uncertainty flags:
                      meds / doses / allergies highlighted]
@@ -114,7 +140,7 @@
                                         |
                     [Signed note filed to EHR -- never auto-filed]
                                         |
-                    [Accuracy audit vs recording, by specialty]</code></pre>
+                    [Accuracy audit vs recording, by specialty]</code></pre></details></figure>
 <h2 id="two-alternates-when-each-wins">Two alternates — when each wins</h2>
 <p><strong>Human scribes augmented by AI transcription.</strong> Wins on accuracy and trust for complex specialties; loses on cost and scalability. Choose for high-acuity settings until copilot error rates prove out. <strong>Template-and-dictation improvement without ambient listening.</strong> Wins on privacy simplicity; loses most of the time saving. Choose where recording consent is culturally or legally hard.</p>
 <h2 id="scaling-and-deployment-aws-google-cloud-azure">Scaling and deployment — AWS / Google Cloud / Azure</h2>
@@ -130,6 +156,20 @@
 <p><strong>Physicians start signing without reading. Countermeasures?</strong> Track review time and edit patterns; notes signed implausibly fast trigger feedback and, if persistent, department-level intervention. Design friction where risk lives — mandatory confirmation of medications and allergies.</p>
 <p><strong>Accent or language performance gaps appear. Response?</strong> Report accuracy by speaker group, invest in adaptation data with consent, and restrict deployment where gaps persist rather than averaging them away.</p>
 <p><strong>Patient declines recording. Workflow?</strong> One-tap pause/decline with no care penalty, visible recording indicator, and the physician falls back to dictation — consent friction must never pressure patients.</p>
+<h2 id="deep-dive-sensitivity-failure-drills-and-operating-plan">Deep dive — sensitivity, failure drills and operating plan</h2>
+<h3 id="sensitivity-analysis">Sensitivity analysis</h3>
+<p>The capacity case is strong but not unconditional. Net saving of 38 minutes daily across 600 physicians over 220 days at USD 95 hourly gives \(600 \times (38/60) \times 95 \times 220 \approx 7.94\) million (USD) yearly, against USD 1.6 million licence and integration. Each net minute saved per physician-day is worth:</p>
+<div class="math-display">\[\frac{600 \times 220 \times 95}{60} = 209{,}000 \text{ USD per year}\]</div>
+<p>So break-even net saving is \(1{,}600{,}000 / 209{,}000 \approx 7.7\) minutes daily. Scenarios: at 15 net minutes, value is about USD 3.14 million and the case still clears; at 8 minutes, about USD 1.67 million and it barely clears; below 7.7 minutes the licence is not justified on time alone. Adoption sensitivity is similar: at the full 38 minutes, break-even adoption is \(1.6 / 7.94 \approx 20\%\), roughly 121 of 600 physicians actually using it daily. If licence cost doubles to USD 3.2 million, break-even saving doubles to about 15.3 minutes — still plausible, but edit burden becomes decisive. Suppose drafting saves 58 minutes gross and editing returns 20, netting the stated 38; if editing creeps to 45 minutes in a specialty with poor templates, net falls to 13 minutes and that department is near the doubled-cost threshold. Error sensitivity overrides all of this: in a 400-note audit, a 0.5% critical-error rate is 2 notes; scaled to 10,000 notes it is 50 critical errors. If the human baseline is lower than the copilot rate in any specialty, expansion flips to stop regardless of minutes saved, because one serious medication error can exceed a year of licence cost. Pajama time sharpens the retention case: 52 of the 118 documentation minutes, about 44%, happen after hours, so if same-day note closure cuts after-hours work disproportionately, intent-to-stay may improve even in departments where net minutes saved look merely adequate.</p>
+<h3 id="failure-drill">Failure drill</h3>
+<p>Pre-mortem: in cardiology follow-ups, the draft repeatedly drops the negation in chest-pain histories and a tired physician signs two notes containing the inverted symptom before an audit catches the pattern. Detection thresholds: critical-error rate in weekly sampled audits above the human baseline for that specialty, highlighted-item confirmation overridden or accepted in under two seconds at rising rates, share of notes signed implausibly fast climbing, or edit distance collapsing toward zero, which signals rubber-stamping rather than quality. Containment: suspend the copilot for the affected specialty and template, revert to the previous model and vocabulary version, and notify the hospital clinical safety owner the same day. A lookback reviews every signed note generated since the faulty version deployed, prioritising medications, allergies and negations, with corrections and patient-safety disclosure handled through hospital governance, not product support. Rollback to ambient drafting in that specialty requires a fresh audit sample at or below baseline error, mandatory-confirmation design verified in usability testing, and department-head sign-off.</p>
+<h3 id="30-60-90-day-operating-plan">30-60-90 day operating plan</h3>
+<p>Days 0–30, owners Clinical Safety Owner and PM: baseline documentation time, pajama time and human note accuracy across candidate departments; agree consent, retention and BAA terms with Privacy and Legal. Gate: measured baseline published per specialty, no guessed savings. Days 31–60, owners EHR Integration Lead and Department Chiefs: pilot with 40 physicians in one department, transcript-linked claims and highlighted high-risk items live, weekly accuracy audits against recordings. Gates: critical-error rate at or below baseline, edit time under 25% of drafting time saved, zero auto-filed notes. Days 61–90, owners PM, CMIO Office and Finance Partner: expand only to specialties passing both accuracy and time gates, report net minutes and adoption against the 7.7-minute and 20% break-evens, and track intent-to-stay. Gate: expansion list signed by clinical governance, with accent and language performance reported by speaker group rather than averaged away.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://www.hhs.gov/hipaa/index.html">HHS HIPAA guidance</a></li>
+<li><a href="https://www.nist.gov/itl/ai-risk-management-framework">NIST AI Risk Management Framework</a></li>
+</ul>
 <h2 id="scoring-rubric">Scoring rubric</h2>
 <div class='table-wrap'><table><thead><tr><th>Criterion</th><th>Strong evidence</th></tr></thead><tbody>
 <tr><td>Baseline</td><td>Documentation time and human note accuracy measured first</td></tr>
@@ -140,7 +180,7 @@
 <h2 id="60-90-second-closing">60–90 second closing</h2>
 <p>The prize is real — roughly two hours a day of documentation — but a signed note is a legal and safety artefact, so the copilot drafts and the physician attests, always. I would baseline time and human error rates first, link every claim to its transcript span, force confirmation of medications, allergies and negations, and expand specialty by specialty only where accuracy and time both win. On hypothetical numbers the capacity value dwarfs licence cost, yet one serious error outweighs both. Reviewability is the feature; speed is what it earns.</p></article><nav class='pager'><a href='0046-the-ai-companion-users-cannot-quit.html'>&larr; The AI companion users cannot quit</a><a class='next' href='0048-ai-answers-eat-your-ad-business.html'>AI answers eat your ad business &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt-objective-and-constraints'>Prompt, objective and constraints</a><a class='toc-2' href='#clarifying-questions-and-the-assumption-i-would-state'>Clarifying questions — and the assumption I would state</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution'>Model solution</a><a class='toc-2' href='#sensitivity-what-would-change-the-decision'>Sensitivity — what would change the decision</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#two-alternates-when-each-wins'>Two alternates — when each wins</a><a class='toc-2' href='#scaling-and-deployment-aws-google-cloud-azure'>Scaling and deployment — AWS / Google Cloud / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-ups-with-model-answers'>Follow-ups with model answers</a><a class='toc-2' href='#scoring-rubric'>Scoring rubric</a><a class='toc-2' href='#60-90-second-closing'>60–90 second closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt-objective-and-constraints'>Prompt, objective and constraints</a><a class='toc-2' href='#clarifying-questions-and-the-assumption-i-would-state'>Clarifying questions — and the assumption I would state</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution'>Model solution</a><a class='toc-2' href='#sensitivity-what-would-change-the-decision'>Sensitivity — what would change the decision</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#two-alternates-when-each-wins'>Two alternates — when each wins</a><a class='toc-2' href='#scaling-and-deployment-aws-google-cloud-azure'>Scaling and deployment — AWS / Google Cloud / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-ups-with-model-answers'>Follow-ups with model answers</a><a class='toc-2' href='#deep-dive-sensitivity-failure-drills-and-operating-plan'>Deep dive — sensitivity, failure drills and operating plan</a><a class='toc-3' href='#sensitivity-analysis'>Sensitivity analysis</a><a class='toc-3' href='#failure-drill'>Failure drill</a><a class='toc-3' href='#30-60-90-day-operating-plan'>30-60-90 day operating plan</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#scoring-rubric'>Scoring rubric</a><a class='toc-2' href='#60-90-second-closing'>60–90 second closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

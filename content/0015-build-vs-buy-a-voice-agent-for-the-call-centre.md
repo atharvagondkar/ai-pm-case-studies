@@ -75,6 +75,34 @@ Telephony integration (SIP, existing contact centre) decides much: AWS Connect +
 ## Rollout and decision timeline
 Weeks 1–3: intent analysis, eval set of 1,000 labelled calls, vendor selection with reference calls at similar scale, contract terms on data, SLAs, and exit negotiated while leverage exists. Weeks 4–7: pilot two intents at 5% of traffic with human-escape and read-back confirmation, daily review of failed calls by intent and accent slice. Week 8 gate: verified containment, CSAT, complaints, and cost per resolved call decide scale, narrow, or stop. Scale to five intents before peak with concurrency load testing and failover-to-human drills; internal shadow team documents dialogue policy and failure taxonomy for the year-two build decision. Sensitivity: if pilot containment is strong only because pilot intents are easiest, expansion forecasts must use per-intent resolution rates, not the pilot average. Staff communication runs parallel from week 1; surprise automation announcements poison adoption internally.
 
+## Deep dive — sensitivity, failure drills and operating plan
+
+### Where the buy case actually breaks
+
+With 540,000 attempted routine calls monthly, human cost of USD 4.95 per call, and vendor-plus-telephony cost of USD 1.38 per attempt, monthly net saving at verified resolution rate $r$ is:
+
+$$
+\text{net} = 540{,}000\,(4.95r - 1.38), \qquad r^{*} = \frac{1.38}{4.95} \approx 27.9\%
+$$
+
+At $r = 0.35$ the saving is about USD 190,000 a month; at $r = 0.40$, about USD 324,000; at $r = 0.50$, about USD 591,000; at $r = 0.60$, about USD 859,000. The vendor promise of 50% containment therefore has real headroom, but the pilot gate of 50% is a quality gate, not an economic necessity — economics alone would tolerate far worse, so CSAT and complaint gates must not be traded away.
+
+Three sensitivities move the break-even materially. First, a 30% vendor price rise lifts per-attempt cost to $0.15 + 1.30 \times 1.23 \approx$ USD 1.75, pushing $r^{*}$ to about 35.3% and cutting the $r = 0.50$ saving to roughly USD 392,000. Second, if fully loaded human cost is USD 0.80 per minute rather than USD 1.10, human cost per call falls to USD 3.60 and $r^{*}$ rises to $1.38/3.60 \approx 38.3\%$. Third, false containment: if claimed containment is 60% but 20% of those callers ring back within seven days, effective resolution is $0.60 \times 0.80 = 48\%$, and saving drops to about USD 538,000. Callbacks would need to exceed roughly 53.5% of claimed containments before the vendor loses money outright — but customer trust would be gone long before that arithmetic flipped.
+
+The build comparison also sharpens with honest telephony accounting. Build usage at USD 0.18 per minute over 3.5 minutes is USD 0.63 per call, plus USD 0.15 telephony, totalling USD 0.78 against the vendor's USD 1.38 — a USD 0.60 per-call advantage, or about USD 324,000 monthly at current volume. Subtract an assumed USD 50,000 monthly for two ongoing engineers and the advantage is about USD 274,000, repaying the USD 900,000 build in roughly 3.3 months after launch. But launching two quarters later than a vendor forgoes perhaps four months of vendor savings near USD 859,000, about USD 3.44 million, which the build advantage needs roughly $3{,}440{,}000 / 274{,}000 \approx 12.6$ months to claw back. Volume flips the answer too: run-cost parity before recovering build cost arrives at $50{,}000 / 0.60 \approx 83{,}000$ attempts a month, far below today's 540,000, so at this scale build wins on steady-state cost and loses only on timing and speech-quality risk. Buy-now, build-later is rational here.
+
+### Failure drill: peak Monday, wrong appointment dates
+
+On the first peak-season Monday, concurrency triples, turn-taking latency climbs past 800 milliseconds, and the agent begins mishearing appointment dates for one accent group, confirming changes that were never requested. Detection: p95 turn latency by intent, verified containment sliced by accent and language with an alert on any slice trailing the average by more than ten percentage points, callback rate within seven days, and complaints per 1,000 attempted calls. Containment is to cap vendor traffic at the last known-good concurrency, route the affected intent straight to humans with context attached, and generate a proactive callback list from calls where read-back confirmation was skipped or low-confidence. Rollback means reverting the vendor dialogue version and re-enabling the previous prompt bundle, not merely restarting the service. The Contact Centre Operations Lead owns the traffic cap decision; waiting for vendor support while callers absorb the failure is the one unacceptable option.
+
+### 30-60-90 operating plan
+
+Days 0–30, owned by the Product Manager with Procurement and Compliance: finish intent analysis, label the 1,000-call eval set, and sign contract terms covering no training on calls, data residency, latency and containment SLAs with credits, price caps, and export of prompts, evals, and transcripts. Gate: signed exit rights before any caller hears the agent. Days 31–60, owned by Telephony Engineering and the QA/Eval Lead: pilot order status and appointment change at 5% of traffic, review failed calls daily by intent and accent slice, and load-test peak concurrency. Gate: verified containment at or above 50%, CSAT within 0.2 of human baseline, complaints not elevated. Days 61–90, owned by Contact Centre Operations with Workforce Management: scale toward five intents ahead of peak, rehearse failover-to-human, and staff the internal shadow team documenting dialogue policy for the year-two build decision. Gate: failover drill passed under simulated peak before the seasonal ramp begins.
+
+### Sources
+- [NIST AI Risk Management Framework](https://www.nist.gov/itl/ai-risk-management-framework)
+- [Error budget policy, Google SRE Workbook](https://sre.google/workbook/error-budget-policy/)
+
 ## Rubric (/100)
 Intent economics 25 · build/buy TCO with timing 25 · pilot and contract protections 20 · experience/compliance design 20 · scale/revisit plan 10.
 

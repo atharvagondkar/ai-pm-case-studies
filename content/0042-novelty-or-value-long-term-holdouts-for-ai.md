@@ -75,6 +75,35 @@ At 10× scale, holdout infrastructure must be platformised: assignment service w
 
 **Lift lands at 0.7 points, between thresholds. Decide how?** Pre-committed middle action: keep free, cut inference cost via smaller models, re-read in a quarter. Ambiguity planned for is not indecision.
 
+## Deep dive — sensitivity, failure drills and operating plan
+
+### Sensitivity: break-even lift, power and contamination
+
+The decision arithmetic is a break-even retention lift. With 4 million monthly users, retained-user value of USD 26 yearly, and inference cost of USD 0.9 million yearly, the lift $\Delta$ that exactly covers cost satisfies
+
+$$
+4{,}000{,}000 \times \Delta \times 26 = 900{,}000
+\quad\Rightarrow\quad
+\Delta^* = \frac{900{,}000}{104{,}000{,}000} \approx 0.87 \text{ percentage points.}
+$$
+
+That sits between the pre-committed 0.5-point and 1-point thresholds, which is why the middle action exists. Sensitivities move it a lot: halving inference cost to USD 0.45 million drops $\Delta^*$ to about $0.43$ points, so a 0.5-point result now keeps the feature free; halving retained-user value to USD 13 doubles $\Delta^*$ to $1.73$ points, beyond what the novelty-decayed lift plausibly delivers, and the feature should be paid or cut. Reporting the readout as a function of these two inputs, rather than a single verdict, is the honest output.
+
+Power must match the threshold. With a 5% holdout, arms are 200,000 and 3.8 million users. Assuming baseline 90-day retention near $40\%$, the standard error of the difference is approximately $\sqrt{0.4 \times 0.6 \times (1/200{,}000 + 1/3{,}800{,}000)} \approx 0.00112$, or $0.11$ percentage points, giving a minimum detectable effect near $2.8 \times 0.11 \approx 0.31$ points at conventional power. That resolves the 0.5-versus-1-point decision, but a 1% holdout would roughly double the standard error and blur exactly the region that matters. Contamination dilutes the signal: if $10\%$ of control users see shared summaries, observed lift is about $0.9$ of true lift, so a true $0.87$-point effect reads as $0.78$ points; at $25\%$ exposure it reads as $0.65$ points and risks a false paid-tier decision. Exposure measurement is therefore not hygiene; it is bias correction. Novelty decay compounds this: engagement falling from $+11\%$ to $+2.5\%$ by week twelve suggests fitting the flattening level, because annualising week-one lift overstates value roughly fourfold.
+
+### Failure drill: the holdout leaks
+
+Pre-mortem: shared summaries spread through team workspaces, control exposure reaches $30\%$, a mid-holdout model improvement lifts treatment quality, and an interim peek shows a flattering but meaningless gap. Detection thresholds: measured control exposure above $10\%$, arm imbalance in tenure or activity beyond $0.5$ percentage points, guardrail complaint or error-report rate up $20\%$ versus baseline, or treatment version changing without a version tag. Containment: stop interim primary-metric reporting immediately, switch analysis to cluster randomisation by workspace for the remaining period, extend the holdout by one quarter to recover power, and version the treatment so pre- and post-improvement cohorts are analysed separately. The Experimentation lead owns the call; the PM owns stakeholder communication that the readout date moves. Rollback, if guardrails breach rather than merely measurement quality, means releasing the feature to holdout users early and accepting a staggered-rollout analysis with difference-in-differences caveats instead of pretending the experiment survived.
+
+### 30-60-90 day operating plan
+
+Days 1-30, Experimentation lead with Data Science and Finance: pre-register the primary metric, $\Delta^*$ under cost and value scenarios, thresholds and readout dates, and instrument shared-artefact exposure; gate is signed decision rules before assignment begins. Days 31-60, PM with ML Engineering: launch the 5% account-level holdout stratified by tenure and activity, freeze or version major feature changes, and attribute inference cost per arm; gate is exposure below $10\%$ and arm balance within tolerance. Days 61-90, Data Science with Support Operations: report guardrails only, plot cohort novelty-decay curves, and sample task success qualitatively; gate is no peeking at the primary metric and a contamination-corrected power check confirming the holdout can still resolve 0.5 points. At two quarters, holdout users receive the feature, and a rolling 1% holdout continues only if the feature keeps changing materially.
+
+### Sources
+
+- OpenAI Cookbook, Getting Started with OpenAI Evals: https://developers.openai.com/cookbook/examples/evaluation/getting_started_with_openai_evals
+- NIST AI Risk Management Framework: https://www.nist.gov/itl/ai-risk-management-framework
+
 ## Scoring rubric
 
 | Criterion | Strong evidence |

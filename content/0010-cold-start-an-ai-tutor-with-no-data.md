@@ -78,6 +78,30 @@ Template item generation and symbolic verification run cheaply anywhere; LLM dia
 ## Rollout and decision timeline
 Term 1 is evidence, not scale: recruit 40 pilot schools or tutoring centres through teacher champions, run pre-assessments, and place learners with the diagnostic before any marketing claims exist. Weekly teacher feedback reviews misconception heatmaps and hint quality; content templates are revised where learners stall, because early stall data is the real curriculum research. Mid-pilot check at week 4: session completion and placement accuracy; if dosage is under two sessions a week, fix scheduling with teachers before judging learning impact. End of term: post-assessment against waitlist classes, parent conversion test at $9/month, and school contract conversations armed with effect-size evidence. Sensitivity: if gains concentrate in already-confident learners, the wedge topic or placement is wrong for struggling students — the segment that matters most. Expansion to a second topic only after mastery progression in the first is proven; breadth before evidence repeats the everything-tutor trap.
 
+## Deep dive — sensitivity, failure drills and operating plan
+
+### Sensitivity: funnel, evidence power and mastery false positives
+
+The pilot funnel is $40\times150=6{,}000$ learners; at 55% weekly active that is 3,300 active learners, and 12% parent conversion gives $3{,}300\times0.12=396$ paying families, about USD 3,564 a month at USD 9. Scenario two is a weak pilot: 35% weekly active and 6% conversion gives $6{,}000\times0.35\times0.06=126$ families and roughly USD 1,134 a month, which cannot fund content expansion and signals a dosage or gatekeeper problem rather than a pricing tweak. Scenario three is strong: 70% active and 18% conversion gives $756$ families and about USD 6,804 a month, still modest beside one district contract at USD 6 per student for 5,000 students, which is USD 30,000 a year or USD 2,500 a month equivalent. The 10,000 retained-learner goal is the binding constraint: if retained means weekly active at 55%, required enrolment is $10{,}000/0.55\approx18{,}182$ learners, or about 121 schools of 150, three times the pilot. Evidence power also flips decisions. Detecting an effect of $0.25$ standard deviations at 80% power needs roughly:
+
+$$
+n_{\text{per group}}\approx\frac{2(1.96+0.84)^{2}}{0.25^{2}}\approx251
+$$
+
+learners per group before clustering; with whole classes assigned, the effective sample shrinks, so a few large schools can be weaker evidence than many small classes. Mastery gating has its own arithmetic: a learner guessing at $p=0.5$ per item reaches at least 4 of 5 in one session with probability $18.75\%$, but across two independent sessions that falls to $0.1875^{2}\approx3.5\%$, which is why the two-session rule matters. If items are easier and $p=0.7$ without real mastery, the two-session false-mastery risk rises sharply, so item difficulty calibration, not session count alone, protects the parent dashboard's credibility.
+
+### Failure drill: confident wrong maths and a safeguarding disclosure
+
+Pre-mortem: a template parameterisation produces a fractions item whose worked hint adds denominators, the symbolic verifier is bypassed for a cached hint, and several classes practise the misconception the product claims to fix; in the same week a child types a disclosure of harm into the dialogue box. Detection combines verifier catch rate, wrong-maths display rate with a zero-tolerance threshold for confirmed displays, teacher reports per skill, sudden mastery spikes on one micro-skill, off-topic rate, and safeguarding-flag review time. Containment disables the affected skill and its cached hints immediately, reverts learners to teacher-reviewed static items, and routes the disclosure through the safeguarding escalation path to designated school contacts without the model counselling the child. Rollback means pausing new school onboarding, re-auditing every template sharing the faulty parameter pattern, and notifying pilot teachers which skills were affected and for how long, with corrected practice assigned. Re-launch of the skill requires two-teacher re-review, verifier coverage on every generated variant including cache paths, and a regression set of misconception items passing before learners see it again.
+
+### 30-60-90 day operating plan
+
+Days 0-30, owner Product Manager with Learning Science lead: finalise the 120-skill graph for ages 10 to 12, teacher-review templates and hint ladders, recruit 40 pilot schools through teacher champions, and run the 8-minute diagnostic plus pre-assessment before any marketing claim. Days 31-60, owner Teacher Partnerships with Safeguarding lead: monitor dosage against two sessions a week, session completion, placement accuracy, misconception heatmaps and safeguarding review times, fixing scheduling with teachers before judging learning impact. Days 61-90, owner Product Manager with Data Analyst: run post-assessment against waitlist classes targeting $+0.25$ standard deviations, test parent conversion at USD 9, and open district conversations only where effect and dosage both hold. Expansion to a second topic is gated on mastery progression in fractions-to-algebra, not on enrolment alone, and gains concentrated in already-confident learners trigger wedge or placement redesign.
+
+### Sources
+- NIST Privacy Framework: https://www.nist.gov/privacy-framework
+- GDPR, Regulation 2016/679: https://eur-lex.europa.eu/eli/reg/2016/679/oj
+
 ## Rubric (/100)
 Wedge selection 20 · no-data content strategy 25 · pedagogy loop 25 · distribution and evidence plan 20 · safety/privacy 10.
 

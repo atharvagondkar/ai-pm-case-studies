@@ -73,6 +73,31 @@ Eval infrastructure must be reusable across customers: versioned eval sets and s
 
 **Finance wants cost per claim including their staff time. Include?** Yes — all-in cost is the honest number; define inclusions in the scorecard so both sides compute identically.
 
+## Deep dive — sensitivity, failure drills and operating plan
+
+### Sensitivity analysis on the signed gates
+
+The four gates interact, and acceptance is the hinge. Cycle time must fall from a $26$-hour baseline to at most $8$ hours, cost from USD 11 to at most USD 4.20 per claim, critical-field errors to at most $0.5\%$ against a $0.8\%$ human baseline, with adjuster acceptance at least $80\%$. Treat assisted cycle time illustratively as a mean: accepted summaries flow in $8$ hours, rejected ones fall back to the $26$-hour manual path, so blended time at acceptance $a$ is:
+
+$$
+T(a) = 8a + 26(1-a) = 26 - 18a
+$$
+
+At $a = 80\%$, $T = 11.6$ hours; at $a = 60\%$, $T = 15.2$ hours; holding blended time at or below $12$ hours requires $a \geq 14/18 \approx 77.8\%$ — which is why the $80\%$ acceptance gate is load-bearing rather than cosmetic, and why the scorecard should state whether the $8$-hour gate is a median on assisted claims or a blended figure, since the two diverge exactly when acceptance disappoints. Cost sensitivity is linear and forgiving: saving per claim is $11 - c$, so at the gate $c = 4.20$ the saving is USD 6.80, or USD 20,400 across the $3{,}000$ pilot claims; if all-in cost drifts to USD 7.00, saving falls to USD 4.00 per claim but the case survives until $c = 11$, the true break-even. Error-rate sensitivity is the unforgiving one. On $3{,}000$ claims, $9$ critical errors is $0.3\%$ (pass), $15$ is exactly $0.5\%$ (borderline), and $24$ is $0.8\%$ (human parity, gate failed). The standard error at $p = 0.5\%$ is $\sqrt{0.005 \times 0.995 / 3{,}000} \approx 0.13$ percentage points, so an observed $0.5\%$ is consistent with a true rate near $0.75\%$ — close to the human baseline the risk lead wants beaten. The untouched $600$-claim holdout is weaker still: zero errors there bounds the true rate only around $3/600 = 0.5\%$ by the rule of three. The recommendation flips accordingly: a borderline error result should trigger the pre-agreed scoped extension with a larger adjudicated sample, not a production signature argued from a point estimate.
+
+### Failure drill: storm-season mix shift
+
+Pre-mortem: a storm surge floods the pilot with water-damage claims whose scanned documents are far messier than the historical mix; extraction errors on amounts climb while headline cycle time still looks fine, and adjusters quietly stop trusting summaries. Detection: critical-error rate above $0.5\%$ on a rolling $600$ adjudicated claims, acceptance below $70\%$ for two consecutive weeks, cost per claim above USD 5.50 as retries multiply, and claim-mix monitoring showing any stratum's share moving more than $10$ percentage points from the eval-set composition. Containment: route the affected claim types back to manual processing, freeze model and prompt versions (no silent mid-pilot fixes), and notify the operations VP, risk lead and finance owner the same day with the stratified numbers. Rollback is to shadow mode for those strata while a refreshed eval set is adjudicated from live claims; production expansion proceeds, if at all, only for claim types still meeting every gate. Because outcomes were pre-agreed, this is executing the contract, not renegotiating it under pressure.
+
+### 30-60-90 day operating plan
+
+Days 1–30 (forward-deployed PM with operations VP, risk lead and finance owner): agree the one-page scorecard with baselines, methods and owners; build the stratified $3{,}000$-claim eval set with two-adjuster adjudication and a sealed $20\%$ holdout; run shadow mode. Gate: all three stakeholders sign before any output is used; shadow error and cycle-time results reported against gates without tuning on the holdout. Days 31–60 (pod engineers with senior adjusters): assisted mode with edits logged, weekly scorecard reviews, no metric redefinitions without written amendment. Gate: acceptance tracking to $80\%$, blended cycle time consistent with the $T(a)$ arithmetic, error rate inside $0.5\%$ on accumulating adjudicated samples. Days 61–90 (forward-deployed PM with the three signatories): final scoring including the untouched holdout, then execute the pre-agreed outcome — production for passing claim types, scoped extension for a missed guardrail, or stop with a joint findings document. Gate: the decision cites the signed numbers, including confidence limits on the error rate, so expansion is evidence the customer's own risk lead can defend internally.
+
+### Sources
+
+- NIST, Artificial Intelligence Risk Management Framework: Generative AI Profile: https://doi.org/10.6028/NIST.AI.600-1
+- OpenAI, getting started with OpenAI Evals: https://developers.openai.com/cookbook/examples/evaluation/getting_started_with_openai_evals
+
 ## Scoring rubric
 
 | Criterion | Strong evidence |

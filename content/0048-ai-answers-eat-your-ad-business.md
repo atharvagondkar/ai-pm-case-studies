@@ -75,6 +75,33 @@ At 10× answer volume, inference cost and cache hit rate decide margin: cache an
 
 **Answer errors create liability. Mitigation?** Citations, groundedness gates, conservative answers on medical/legal/financial queries, and correction workflows with visible updates.
 
+## Deep dive — sensitivity, failure drills and operating plan
+
+### Sensitivity analysis
+
+Rebuild the hole from its parts. Baseline monthly ad revenue is $500\text{m} \times [(0.55 \times 0.018) + (0.30 \times 0.11) + (0.15 \times 0.006)] = 500\text{m} \times 0.0438 \approx 21.9$ million (USD). Cannibalisation removes about USD 4.21 million, leaving USD 17.69 million before growth, while inference adds USD 1.2 million of cost. Query growth softens but does not erase this: at 8% growth, remaining ad revenue is about $17.69 \times 1.08 \approx 19.11$ million (USD); at 20%, about USD 21.23 million — still below the USD 21.9 million baseline, and inference cost scales up with volume too. If informational click-through falls 65% instead of 45%, the extra loss is $500\text{m} \times 0.55 \times 0.018 \times 0.20 \approx 0.99$ million (USD) monthly, pushing the hole near USD 5.2 million.
+
+Recovery maths decides the strategy. Sponsored actions yield about USD 0.57 million monthly initially. Covering hole plus inference minus actions requires $4.21 + 1.20 - 0.57 = 4.84$ million (USD) from subscriptions; at USD 8 monthly that is about 605,000 subscribers, or $605{,}000 / 90{,}000{,}000 \approx 0.67\%$ of monthly users:
+
+$$
+\text{break-even conversion} = \frac{4.84\text{m}}{8 \times 90\text{m}} \approx 0.67\%
+$$
+
+At 0.3% conversion the paid tier yields USD 2.16 million and the gap persists; at the assumed 0.8% it yields USD 5.76 million and closes it; at 1.5%, USD 10.8 million and the business is plainly subscription-led. If action revenue doubles to USD 1.13 million as advertisers adopt outcome pricing, break-even conversion falls to about 0.59%. The flip rule: below roughly 0.6% paid conversion with flat action growth, stop pretending ads recover and prioritise commerce, API licensing and inference-cost cuts over ad-load increases.
+
+### Failure drill
+
+Pre-mortem: a high-bidding advertiser's sponsored actions pass relevance checks for health queries, users screenshot what looks like bought medical advice, and answer trust drops before revenue data moves. Detection thresholds: sponsored-action complaint rate or hide rate doubling week on week, groundedness or citation accuracy falling below the release gate on sampled answers, revenue per thousand queries by intent dropping more than 10% week on week, or paid-tier churn rising among users exposed to the new modules. Containment: pause the advertiser category immediately, disable sponsored modules on medical, legal and financial queries, and freeze monetisation experiments while Editorial and Trust and Safety audit labelling and relevance decisions. Rollback removes the offending module configuration and restores the prior relevance threshold; answers themselves never contained sponsored text, so correction is about placement and disclosure, communicated plainly to users and advertisers. Re-enablement requires a relevance-bar review, sampled human judgement of sponsored actions, and trust metrics back to baseline for two weeks.
+
+### 30-60-90 day operating plan
+
+Days 0–30, owners Search PM and Data Lead: instrument revenue per thousand queries by intent, answer cost per query, and trust metrics; confirm the cannibalisation split with live data. Gate: finance signs off the segment-level hole, not a blended average. Days 31–60, owners Ads Product Lead, Editorial Lead and Partnerships Lead: launch labelled sponsored actions and commerce modules behind relevance gates, brief advertisers on assisted-conversion measurement a quarter ahead of inventory shifts. Gates: zero sponsored influence on answer text in audit, action completion and complaint rates inside thresholds, groundedness holding. Days 61–90, owners PM and Finance Partner: launch or expand the paid tier, track conversion against the 0.67% break-even, and decide explicitly whether the model is subscription-led. Gate: a written monetisation decision with Plan B triggers — commerce depth, API licensing, cache and routing cost cuts — if conversion sits below 0.6%.
+
+### Sources
+
+- [EU Artificial Intelligence Act, Regulation 2024/1689](https://eur-lex.europa.eu/eli/reg/2024/1689/oj)
+- [Getting started with OpenAI evals](https://developers.openai.com/cookbook/examples/evaluation/getting_started_with_openai_evals)
+
 ## Scoring rubric
 
 | Criterion | Strong evidence |

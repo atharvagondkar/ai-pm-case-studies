@@ -75,6 +75,33 @@ Remediation patterns are cloud-standard: least-privilege IAM roles/service accou
 
 **Subprocesser cannot meet requirements. Options?** Swap the component, self-host that function in their tenancy, or descope the feature — priced and scheduled transparently rather than hidden.
 
+## Deep dive — sensitivity, failure drills and operating plan
+
+### What remediation really costs when the findings widen
+
+Start from the stated hypothetical: 5 engineer-weeks plus a USD 40,000 external assessment, 4,200 de-identified records touched, no production patient data, seven-year log retention. Price an engineer-week at an assumed fully loaded USD 9,000 and the base case is $5 \times 9{,}000 + 40{,}000 = \text{USD }85{,}000$. Now widen the tool-scope finding: if per-role credentials require redesigning three integrations rather than reconfiguring one, effort rises to 9 engineer-weeks and the assessor expands scope to USD 65,000, giving $9 \times 9{,}000 + 65{,}000 = \text{USD }146{,}000$. That is a 72 percent increase, yet still small beside losing a healthcare reference account — which is precisely why arguing over the increment in front of the security lead would be a strategic error.
+
+The sharper decision is the subprocesser: wait for their evidence, or self-host that function inside the customer tenancy. Suppose self-hosting carries a USD 95,000 premium over waiting, and each week of delayed go-live forfeits USD 20,000 of sponsor-valued benefit. Waiting is cheaper only while the delay $T$ satisfies $20{,}000T < 95{,}000$, i.e.
+
+$$
+T^{*} = \frac{95{,}000}{20{,}000} = 4.75 \text{ weeks}
+$$
+
+If the subprocesser credibly commits evidence inside four weeks, wait and phase the launch. If their timeline slips past five weeks, or is vague twice, self-hosting flips from expensive to rational. Halve the weekly delay value to USD 10,000 and the threshold stretches to 9.5 weeks; double it to USD 40,000 and self-hosting wins after barely 2.4 weeks. Retention, by contrast, is a rounding error worth proving: at an assumed 5 gigabytes of audit log daily, seven years is $5 \times 365 \times 7 = 12{,}775$ gigabytes, roughly 12.8 terabytes before compression. Even at premium immutable-storage prices this is thousands, not a negotiation. The exposure number is the one sensitivity that changes the genre of the conversation: 4,200 de-identified records is a remediation; if log review showed even 1 percent, 42 records, were identifiable production data accessed outside approval, legal and privacy lead, notification analysis starts, and the board date becomes irrelevant.
+
+### Drill: a clinical note tries to drive the agent
+
+Pre-mortem the phase-two assisted-actions launch. A pasted discharge summary contains instructional text urging the agent to export a patient list through a tool it legitimately holds for single-record lookup. Detection thresholds: any tool call requesting bulk export, more than 20 record reads by one session in five minutes against a baseline of three, egress to a non-allowlisted destination, or audit-log completeness below 100 percent on the daily reconciliation job. The first three should be blocked by deterministic policy outside the model, not merely alerted. Containment: revoke the session credential, pin the agent to read-only phase-one mode, preserve the full prompt, tool-call and log trail under legal hold, and notify the customer security lead within the contractual window with the scoped record count. Rollback: disable the assisted-action toolset by feature flag, revert to the last reviewed policy bundle, and require a joint review of the blocked-attempt logs plus a targeted red-team pass on indirect instruction in clinical text before phase two resumes. The drill is rehearsed with synthetic notes before real users arrive, because discovering the export path during an incident means the least-privilege work was theatre.
+
+### Ninety days from halt to defensible go-live
+
+Days 1–30, owners FDPM and customer security lead jointly, privacy counsel advising: voluntary pause confirmed in writing, exposure scoped from logs, findings register with severity, owner and evidence link per item, least-privilege redesign and subprocesser disclosure delivered. Gate: security accepts the remediation design, not just the intentions. Days 31–60, owner platform engineering lead: ship scoped credentials, immutable logging with SIEM export, regional pinning, and phase-one read-only assistance on approved data; external assessment fieldwork runs in parallel. Gate: log-completeness tests pass for 14 consecutive days and assessment findings are severity-triaged with no open criticals. Days 61–90, owner sponsor with FDPM: phase-two assisted actions under human approval for a named user cohort, weekly evidence review with security, board narrative updated jointly. Gate: zero policy-block bypasses, audit export verified by the customer's own SIEM queries, and a signed residual-risk acceptance before any phase-three automation is scheduled. In parallel, the vendor-side pre-review checklist and subprocesser change alerts go live for every regulated deal, owned by delivery leadership, so this tuition is paid once.
+
+### Sources
+
+- HHS HIPAA guidance: https://www.hhs.gov/hipaa/index.html
+- MITRE ATLAS: https://atlas.mitre.org/
+
 ## Scoring rubric
 
 | Criterion | Strong evidence |

@@ -84,6 +84,32 @@ First day: containment, holding statement, log preservation, support briefing, a
 
 Prepare the internal side with equal care: employees will see the screenshot before leadership does, and their social posts can become the second story. A short internal note within the first hour — facts known, feature constrained, single spokesperson, where to direct press and user reports — prevents well-meaning improvisation. Support and community teams need approved language for affected users, including how to get help or refunds where relevant, before the public statement drives contact volume their way.
 
+## Deep dive — sensitivity, failure drills and operating plan
+
+### Sensitivity analysis on the case numbers
+
+The scope figure quietly implies total volume. Forty-one instances at $0.003\%$ of responses means roughly:
+
+$$
+N = \frac{41}{0.00003} \approx 1{,}370{,}000 \text{ responses over 30 days}
+$$
+
+That is about 45,600 responses daily, so the harmful pattern occurred a little over once a day on average, concentrated in one prompt pattern rather than spread evenly. Scenarios change the response posture. If probing after virality multiplies attempts twentyfold and the underlying rate per attempt holds, expected similar outputs jump toward twenty-plus daily unless the feature is constrained, which is why containment precedes perfect root-cause knowledge. If the true rate were ten times higher, $0.03\%$, the same traffic yields about 410 instances monthly, crossing from embarrassing pattern into proactive user-notification territory with Legal. If it were ten times lower, roughly four instances monthly, a targeted filter fix plus monitoring could justify keeping the feature live with constraints.
+
+Regression-set maths also bounds what relaunch can claim. Passing the screenshot case plus 200 variants with zero failures still permits an upper failure bound near $3 / 201 \approx 1.5\%$ on that variant family by the rule of three; it proves the specific pattern is handled, not that the category is solved. If the fix cuts the original rate by $90\%$, expected residual instances fall from 41 to about four monthly; at $99\%$ reduction, to roughly 0.4 monthly, where monitoring sensitivity becomes the limiting factor. The decision flips from constrain to full shutdown when scope search shows the pattern is not concentrated, when harm involves privacy or dangerous advice, or when similar-output rate in live monitoring stays above an agreed threshold such as $0.001\%$ after the fix. Conversely, if logs prove fabrication and no similar output exists across the full 1.37M-response window, a calm evidence-based correction replaces feature constraint, while the hardening work still proceeds.
+
+### Failure drill: second screenshot during relaunch
+
+Pre-mortem: the feature returns behind a canary, copycat probing surges, and a variant phrasing slips past the new filter, producing a second viral screenshot within hours. Detection thresholds: output-classifier hits above baseline for fifteen minutes, probing volume triple the pre-incident rate, any confirmed harmful output in canary traffic, or support contacts mentioning the category doubling hour on hour. The Incident Commander re-constrains the surface immediately without waiting for a leadership meeting; the Trust and Safety Lead owns classifier thresholds. Containment includes rate-limiting probing accounts, tightening filters temporarily even at some false-refusal cost, preserving logs immutably, and issuing a holding update that acknowledges recurrence plainly. Rollback means returning to the constrained state, expanding the regression set with the new variant family, and requiring a fresh canary period with enhanced monitoring before relaunch. The postmortem then examines why variant generation missed that phrasing, not merely why the filter did.
+
+### 30-60-90 day operating plan
+
+Days 0-30, Incident Commander with Communications and Legal: contain, quantify scope across thirty days of logs, ship the root-cause fix, and relaunch via canary; gates are regression-set pass, live output monitoring alerting within minutes, and a public update describing concrete changes. Days 31-60, Trust and Safety Lead with Red Team: expand adversarial suites from probing data, add screenshot-risk review to launch checklists, and rehearse the playbook with the next on-call rotation; gate is a game-day containing a simulated viral failure within one hour. Days 61-90, AI PM with Support: track trust metrics, similar-output rate, and false-refusal cost, and close postmortem actions; gates are similar-output rate at or below $0.001\%$, no overdue incident actions, and kill-switch tests passing per surface and region.
+
+### Sources
+- [Google SRE Book: service best practices](https://sre.google/sre-book/service-best-practices/)
+- [MITRE ATLAS](https://atlas.mitre.org/)
+
 ## Rubric (/100)
 Containment speed 20 · communication quality 25 · scope quantification 20 · root-cause fix and regression 25 · postmortem/prevention 10.
 

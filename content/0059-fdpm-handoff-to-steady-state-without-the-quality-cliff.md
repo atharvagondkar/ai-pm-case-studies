@@ -74,6 +74,33 @@ Steady state needs customer-owned observability: dashboards and alerts in their 
 
 **Model provider ships a major update post-handoff. Who evaluates?** Operators run the eval gate they were drilled on; support contract includes advisory review for major updates in the first two quarters.
 
+## Deep dive — sensitivity, failure drills and operating plan
+
+### Pricing the cliff against six weeks at half a pod
+
+The stated hypothetical puts proper handoff at roughly USD 105,000 against a USD 1.2 million account. The break-even question is how much cliff probability that spend must remove. If the cliff costs the full renewal, the required reduction is $105{,}000 / 1{,}200{,}000 = 8.75$ percentage points. If quality decay costs only 30 percent of ARR through downgrade and churned seats, the loss is USD 360,000 and the required reduction rises to $105{,}000 / 360{,}000 = 29.2$ percentage points — a much harder claim. On margin rather than revenue, at an assumed 75 percent gross margin the renewal contributes USD 900,000, so the threshold is $105{,}000 / 900{,}000 = 11.7$ percentage points. Anyone calling the handoff expensive must argue it buys under a 9-to-12-point reduction in cliff probability, given the month-three history.
+
+Operator capacity is the quieter sensitivity. The pod week splits 30 percent improvements, 25 percent eval and prompt tuning, 20 percent data firefighting, 15 percent reporting and 10 percent incidents. On an assumed 90-hour pod week that is 27, 22.5, 18, 13.5 and 9 hours respectively. Two operators plus a part-time PM might realistically offer 35 focused hours weekly for this system. Automating data checks could halve firefighting to 9 hours, stopping bespoke reports could cut reporting to 4 hours, and pausing improvements during steady state removes 27 hours, leaving $22.5 + 9 + 4 + 9 = 44.5$ hours — still above 35. The gap closes only if eval review is partly automated or the support contract absorbs incident load, which is a design decision to make before departure, not a hope. Measurement sensitivity completes the picture: to detect accuracy falling from 92 to 89 percent, the standard error at sample size $n$ is $\sqrt{p(1-p)/n}$. At $n = 100$ that is about 2.7 percentage points, so a real 3-point drop hides inside noise; at $n = 400$:
+
+$$
+\sqrt{\frac{0.92 \times 0.08}{400}} \approx 1.36 \text{ percentage points}
+$$
+
+so the same drop is a roughly 2.2-sigma signal operators can act on. Eval sample size is therefore a handoff deliverable, not a statistical nicety.
+
+### Drill: the month-three poisoned feed, rehearsed in week five
+
+Simulate the known failure before it schedules itself: an upstream feed begins sending duplicated records with subtly stale fields, accuracy holds, but acceptance and cycle time decay as operators rework outputs. Detection thresholds on operator-owned dashboards: duplicate-record rate above 1 percent of daily intake, input-field completeness below 98 percent, acceptance rate down 5 percentage points week on week, or eval accuracy outside its agreed band on the 400-case sample. Containment, executed by operators while the pod only observes: quarantine the suspect feed partition, switch processing to the last known-good snapshot, and post the incident note to stakeholders using the runbook template. Rollback: revert to the previous prompt and model version if the eval gate also fails, replay quarantined records after the feed owner confirms correction, and log every decision in the change log. Passing means detection inside four working hours, containment without pod hands on keyboards, and a written post-incident note within two days. Failing any leg extends reverse-shadowing for that specific competency, priced transparently, rather than extending everything vaguely.
+
+### Ninety days across the departure boundary
+
+Days 1–30, owner FDPM with customer operations lead: complete the tacit-work inventory, convert each category to automation, runbook, training or explicit stop, and start reverse-shadowing with operators chairing the eval review. Gate: every pod activity has a named customer owner or a stop date. Days 31–60, owners the two operators, pod coaching: run the rollback, poisoned-feed and model-update drills, hold quality bands for four consecutive weeks under operator leadership, and move dashboards and alerts into the customer's cloud tenancy. Gate: drills passed and eval ownership demonstrated on a live monthly model update. Days 61–90, owner customer part-time PM with vendor support lead: pod departs, support tapers from daily office hours to weekly review, first health check held on the pre-booked date with the fixed scorecard agenda. Gate: acceptance, accuracy and incident response inside bands without pod intervention; any breach triggers the agreed escalation path, not informal pod resurrection. If operator turnover strikes inside this window, repeatable training inside five days is the test of whether capability lives in the system or in two individuals.
+
+### Sources
+
+- OpenAI Evals getting-started guide: https://developers.openai.com/cookbook/examples/evaluation/getting_started_with_openai_evals
+- Microsoft Azure Well-Architected Framework: https://learn.microsoft.com/en-us/azure/well-architected/
+
 ## Scoring rubric
 
 | Criterion | Strong evidence |

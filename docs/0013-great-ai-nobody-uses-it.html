@@ -4,6 +4,9 @@
 <title>Great AI, nobody uses it · AI PM Case Studies</title>
 <meta name="description" content="AI product management case studies with detailed model solutions, alternates, follow-ups, traps and rubrics. Company numbers are hypothetical teaching data.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -82,7 +85,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="great-ai-nobody-uses-it">Great AI, nobody uses it</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; AI PM Cases &rsaquo; <span>Great AI, nobody uses it</span></nav><div class='page-meta'>AI PM Cases · 1,806 words · ~9 min read</div><article><h1 id="great-ai-nobody-uses-it">Great AI, nobody uses it</h1>
 <blockquote>All company numbers below are hypothetical teaching data, invented for this case.</blockquote>
 <h2 id="prompt-objective-and-constraints">Prompt, objective and constraints</h2>
 <p>Your AI feature demos beautifully, eval scores are strong, yet weekly usage is 4% of target users and falling. Objective: diagnose adoption failure and decide fix, reposition, or kill. Constraints: team morale and sunk cost, leadership visibility, no budget for a big relaunch campaign.</p>
@@ -114,7 +117,36 @@
 <p>Hypothetical target: eligible-category adoption from 4% of all users to 35% of support agents handling routine tickets within 6 weeks; weekly retained users triple; acceptance ≥80% in positioned categories. Cost: mostly repositioning and placement — 3 engineer-weeks, no new model work.</p>
 <p>Kill/continue gate agreed now: if positioned adoption stays under 15% of eligible agents after 6 weeks despite placement and onboarding, the job value is weaker than interviews suggest; cut to maintenance and redeploy team. Sunk cost is not a strategy.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>[100k target users] --&gt; [Aware] --&gt; [Tried once] --&gt; [Week-2 use]
+<figure class="diagram"><svg viewBox="0 0 860 488" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="166" height="40" rx="10"/>
+<text class="dg-text" x="97" y="38" text-anchor="middle">[100k target users]</text>
+<line class="dg-arrow" x1="184" y1="34" x2="232" y2="34" marker-end="url(#ah)"/>
+<rect class="dg-node" x="236" y="14" width="166" height="40" rx="10"/>
+<text class="dg-text" x="319" y="38" text-anchor="middle">[Aware]</text>
+<line class="dg-arrow" x1="406" y1="34" x2="454" y2="34" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="14" width="166" height="40" rx="10"/>
+<text class="dg-text" x="541" y="38" text-anchor="middle">[Tried once]</text>
+<line class="dg-arrow" x1="628" y1="34" x2="676" y2="34" marker-end="url(#ah)"/>
+<rect class="dg-node" x="680" y="14" width="166" height="40" rx="10"/>
+<text class="dg-text" x="763" y="38" text-anchor="middle">[Week-2 use]</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">[Weekly retained]</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">[Diagnose drop: discovery / activation / value /</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">trust / workflow fit] (interview each cohort)</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">[Reposition to proven job, in-flow placement]</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">[Kill / continue gate at 6 weeks]</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>[100k target users] --&gt; [Aware] --&gt; [Tried once] --&gt; [Week-2 use]
                                                             |
                                                      [Weekly retained]
                               |
@@ -123,7 +155,7 @@
                               |
               [Reposition to proven job, in-flow placement]
                               |
-                    [Kill / continue gate at 6 weeks]</code></pre>
+                    [Kill / continue gate at 6 weeks]</code></pre></details></figure>
 <h2 id="two-alternates-and-when-each-wins">Two alternates, and when each wins</h2>
 <ul>
 <li><strong>Big relaunch campaign, same positioning.</strong> Wins if funnel shows pure awareness failure with strong trial→retention; loses here because trial already happened and disappointed.</li>
@@ -148,12 +180,28 @@
 <p><strong>Competitor usage is high.</strong> Study their placement and job focus, not their model; adoption is usually workflow position.</p>
 <h2 id="rollout-and-decision-timeline">Rollout and decision timeline</h2>
 <p>Weeks 1–2: funnel and cohort analysis plus fifteen interviews split across non-users, one-timers, and retained users; no roadmap commitments until the cliff is located. Weeks 3–5: repositioning sprint — in-ticket placement, eligible-category defaults, guided first success, honest category quality labels — shipped to half of support teams as a controlled rollout. Week 6: read adoption among eligible agents, acceptance in positioned categories, and opt-out rates against pre-agreed gates. If gates pass, expand and let manager dashboards spread the practice; if they fail, maintenance mode and team redeployment are executed without a second relaunch debate. Sensitivity: if interviews show retained users value a different job than data suggests, trust behaviour over testimony and test both positionings in small cells. Sunk-cost language is banned from the decision meeting; the question is future value per future engineer-week.</p>
+<h2 id="deep-dive-sensitivity-failure-drills-and-operating-plan">Deep dive — sensitivity, failure drills and operating plan</h2>
+<h3 id="what-the-funnel-arithmetic-says-under-different-denominators">What the funnel arithmetic says under different denominators</h3>
+<p>The hypothetical funnel converts at \(19{,}000/38{,}000 = 50\%\) from awareness to trial, but only \(4{,}000/19{,}000 \approx 21.1\%\) from trial to weekly use, and \(4{,}000/6{,}000 \approx 66.7\%\) from week-2 to week-6 retention. That shape matters: people who survive the second week mostly stay, so the leak is the first disappointed trial, not long-term churn. The retained cohort generates \(4{,}000 \times 9 = 36{,}000\) uses per week; if each accepted draft saves four minutes of writing, that is \(36{,}000 \times 4/60 = 2{,}400\) hours weekly already, which is why killing outright would destroy real value.</p>
+<p>The fragile number is the eligible-agent denominator, which the case never states. Let \(E\) be agents handling routine tickets. The 35% target and 15% kill gate imply:</p>
+<div class="math-display">\[\text{target users} = 0.35E, \qquad \text{kill threshold} = 0.15E, \qquad E^{*} = \frac{12{,}000}{0.35} \approx 34{,}286\]</div>
+<p>If \(E = 20{,}000\), the target is only 7,000 weekly users — barely above today's 4,000 — and the kill threshold of 3,000 sits <em>below</em> current usage, making the gate meaningless. If \(E = 40{,}000\), target and gate become 14,000 and 6,000, a genuine test. If \(E = 60{,}000\), they become 21,000 and 9,000, and hitting 35% would be a 5.25-fold increase rather than a tripling. So the recommendation flips on measurement, not effort: below roughly \(E \approx 34{,}286\) eligible agents, "35% adoption" cannot also deliver "tripled retained users", and the team must either raise the percentage target or admit the wedge is a niche product to price accordingly.</p>
+<p>Acceptance sensitivity is more forgiving economically than reputationally. Suppose a manual reply takes eight minutes, reviewing an accepted draft takes two, and rejecting one costs the two-minute review plus the full eight-minute rewrite. Expected time per ticket is \(2a + 10(1-a)\) minutes at acceptance rate \(a\): at \(a = 0.90\) that is 2.8 minutes, at \(a = 0.80\) it is 3.6, and at \(a = 0.50\) it is 6.0. Pure time break-even arrives only at \(a = 0.25\). Yet default-on drafts should still be withdrawn well before that, because each rejection is a visible reminder that the tool guessed wrong in front of a customer queue; the adoption threshold, not the stopwatch, binds first.</p>
+<h3 id="pre-mortem-default-on-drafts-escape-their-categories">Pre-mortem: default-on drafts escape their categories</h3>
+<p>Imagine week three: a mislabelled refund dispute is classified as a routine status query, the default draft promises a refund policy that does not apply, and a busy agent sends it with one click. Screenshots circulate internally before Support Operations notices. Detection must therefore be category-level and fast: alert if rolling acceptance over the last 500 drafts in any category falls below 75%, if opt-out of default-on exceeds 10% of exposed agents within 48 hours, or if complaint tags mentioning the assistant double week over week. Containment is to disable default-on for the offending category only — not the whole feature — revert that category to click-to-generate, and pull a same-day sample of sent drafts for human review. Rollback is a feature-flag change owned by the on-call engineer, followed by a manager-facing note naming what was sent, how many customers were affected, and which categories remain default-on and why. The drill succeeds if the blast radius stays one category; it fails if the response is a vague apology that re-teaches agents the tool cannot be trusted anywhere.</p>
+<h3 id="30-60-90-operating-plan">30-60-90 operating plan</h3>
+<p>Days 0–30, owned by the Product Manager with the Data Analyst: publish the funnel by persona and ticket category, fix the eligible denominator \(E\) from roster data rather than survey guesses, and complete the fifteen cohort interviews. Gate: a written kill/continue threshold expressed in absolute users, signed by Support leadership. Days 31–60, owned by the Engineering Lead and Support Operations Lead: ship in-ticket placement, guided first success, and default-on only for categories clearing 90% acceptance in shadow mode; roll to half of support teams. Gate: time-to-first-success under five minutes for new agents and category acceptance at or above 80%. Days 61–90, owned by the Product Manager and Enablement Lead: expand or execute the maintenance decision, publish manager dashboards showing hours saved per team, and run two office-hours sessions built around agents' own edited drafts. Gate: 35% of eligible agents weekly active, or the pre-agreed redeployment happens without a relaunch debate.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://www.nist.gov/itl/ai-risk-management-framework">NIST AI Risk Management Framework</a></li>
+<li><a href="https://developers.openai.com/cookbook/examples/evaluation/getting_started_with_openai_evals">Getting started with OpenAI evals</a></li>
+</ul>
 <h2 id="rubric-100">Rubric (/100)</h2>
 <p>Funnel/cohort diagnosis 30 · user-segment evidence 20 · repositioning and placement 25 · measurable target and kill gate 15 · sunk-cost handling 10.</p>
 <h2 id="60-90-second-closing">60–90 second closing</h2>
 <p>"Great AI, no usage, usually means wrong job or wrong place, not wrong model. Hypothetically, 19% tried it, 4% stayed — and the stayers share one job: first drafts for routine tickets, while general-assistant marketing invited users to test it on their hardest cases and lose trust. I would reposition narrowly to that proven job, embed it in the ticket screen with default-on drafts for categories where acceptance exceeds 90%, engineer a successful first use, and be honest about categories it should not touch. Six weeks to reach 35% of eligible agents, or we cut to maintenance and redeploy the team. Adoption is a positioning and workflow problem until proven otherwise."</p></article><nav class='pager'><a href='0012-ai-costs-doubled-overnight.html'>&larr; AI costs doubled overnight</a><a class='next' href='0014-the-wellness-chatbot-crosses-into-medical-advice.html'>The wellness chatbot crosses into medical advice &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt-objective-and-constraints'>Prompt, objective and constraints</a><a class='toc-2' href='#clarifying-questions'>Clarifying questions</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution'>Model solution</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#two-alternates-and-when-each-wins'>Two alternates, and when each wins</a><a class='toc-2' href='#metrics-and-guardrails'>Metrics and guardrails</a><a class='toc-2' href='#scaling-and-deployment-aws-gcp-azure'>Scaling and deployment — AWS / GCP / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-ups-with-answers'>Follow-ups, with answers</a><a class='toc-2' href='#rollout-and-decision-timeline'>Rollout and decision timeline</a><a class='toc-2' href='#rubric-100'>Rubric (/100)</a><a class='toc-2' href='#60-90-second-closing'>60–90 second closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt-objective-and-constraints'>Prompt, objective and constraints</a><a class='toc-2' href='#clarifying-questions'>Clarifying questions</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution'>Model solution</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#two-alternates-and-when-each-wins'>Two alternates, and when each wins</a><a class='toc-2' href='#metrics-and-guardrails'>Metrics and guardrails</a><a class='toc-2' href='#scaling-and-deployment-aws-gcp-azure'>Scaling and deployment — AWS / GCP / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-ups-with-answers'>Follow-ups, with answers</a><a class='toc-2' href='#rollout-and-decision-timeline'>Rollout and decision timeline</a><a class='toc-2' href='#deep-dive-sensitivity-failure-drills-and-operating-plan'>Deep dive — sensitivity, failure drills and operating plan</a><a class='toc-3' href='#what-the-funnel-arithmetic-says-under-different-denominators'>What the funnel arithmetic says under different denominators</a><a class='toc-3' href='#pre-mortem-default-on-drafts-escape-their-categories'>Pre-mortem: default-on drafts escape their categories</a><a class='toc-3' href='#30-60-90-operating-plan'>30-60-90 operating plan</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#rubric-100'>Rubric (/100)</a><a class='toc-2' href='#60-90-second-closing'>60–90 second closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

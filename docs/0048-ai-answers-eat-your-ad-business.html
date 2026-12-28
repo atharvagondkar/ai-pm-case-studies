@@ -4,6 +4,9 @@
 <title>AI answers eat your ad business · AI PM Case Studies</title>
 <meta name="description" content="AI product management case studies with detailed model solutions, alternates, follow-ups, traps and rubrics. Company numbers are hypothetical teaching data.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -82,7 +85,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="ai-answers-eat-your-ad-business">AI answers eat your ad business</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; AI PM Cases &rsaquo; <span>AI answers eat your ad business</span></nav><div class='page-meta'>AI PM Cases · 1,705 words · ~9 min read</div><article><h1 id="ai-answers-eat-your-ad-business">AI answers eat your ad business</h1>
 <h2 id="prompt-objective-and-constraints">Prompt, objective and constraints</h2>
 <p>You run a search/content product where ads fund free answers. AI-generated direct answers raise user satisfaction but cut click-through to ad-bearing pages by 35%. Advertisers notice; finance projects a revenue hole. You own the response. Objective: keep the answer experience users now expect while rebuilding monetisation that does not depend on withholding answers. Constraints: competitors already ship AI answers, ad load increases churn, and sponsored content inside answers raises trust questions. Figures are hypothetical.</p>
 <h2 id="clarifying-questions-and-the-assumption-i-would-state">Clarifying questions — and the assumption I would state</h2>
@@ -104,7 +107,36 @@
 <p>Sensitivity check: if query growth from better answers reaches 20% rather than 8%, volume offsets much of the click loss and the transition funds itself; if growth is flat, the paid tier must carry more weight sooner. If advertisers shift budgets to outcome pricing faster than expected, action modules become the main recovery rather than a supplement. Track revenue per thousand queries by intent weekly during transition — blended averages will hide which segment is funding the future.</p>
 <p>Sequence the transition publicly enough that advertisers can plan: announce action formats and measurement changes a quarter ahead, so budget shifts feel like partnership rather than ambush when click inventory shrinks.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>[500m queries] --&gt; [Segment by intent: informational /
+<figure class="diagram"><svg viewBox="0 0 860 572" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="38" text-anchor="middle">[500m queries]</text>
+<line class="dg-arrow" x1="406" y1="34" x2="454" y2="34" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="14" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="38" text-anchor="middle">[Segment by intent: informational /</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">transactional / navigational]</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="206" text-anchor="middle">[AI answer]</text>
+<line class="dg-arrow" x1="406" y1="202" x2="454" y2="202" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="182" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="206" text-anchor="middle">[Click-through falls where?]</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">[Sponsored actions, [Commerce modules, [Paid tier:</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">labelled, relevant] disclosed] no ads + research]</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">[Assisted-conversion measurement]</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="542" text-anchor="middle">[Trust guardrail: relevance bar for ads]</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>[500m queries] --&gt; [Segment by intent: informational /
                      transactional / navigational]
                               |
                     [AI answer] --&gt; [Click-through falls where?]
@@ -116,7 +148,7 @@
         |                     |                      |
         +---------- [Assisted-conversion measurement] -+
                               |
-                    [Trust guardrail: relevance bar for ads]</code></pre>
+                    [Trust guardrail: relevance bar for ads]</code></pre></details></figure>
 <h2 id="two-alternates-when-each-wins">Two alternates — when each wins</h2>
 <p><strong>Delay AI answers, defend the click model.</strong> Wins on near-term revenue; loses users to competitors who answer directly — a slower, larger loss. Choose only if your content is uniquely deep and users must click anyway. <strong>Full subscription pivot, drop ads.</strong> Wins on alignment and simplicity; loses reach and the free funnel. Choose if paid conversion evidence beats the hybrid maths.</p>
 <h2 id="scaling-and-deployment-aws-google-cloud-azure">Scaling and deployment — AWS / Google Cloud / Azure</h2>
@@ -132,6 +164,21 @@
 <p><strong>Advertisers demand placement inside answer text. Response?</strong> Offer labelled action modules and measurement instead; explain that answer integrity is why users — and therefore their customers — are here.</p>
 <p><strong>Paid conversion disappoints. Plan B?</strong> Deepen action/commerce monetisation, license answers via API to partners, and cut inference cost via caching and routing before touching answer quality.</p>
 <p><strong>Answer errors create liability. Mitigation?</strong> Citations, groundedness gates, conservative answers on medical/legal/financial queries, and correction workflows with visible updates.</p>
+<h2 id="deep-dive-sensitivity-failure-drills-and-operating-plan">Deep dive — sensitivity, failure drills and operating plan</h2>
+<h3 id="sensitivity-analysis">Sensitivity analysis</h3>
+<p>Rebuild the hole from its parts. Baseline monthly ad revenue is \(500\text{m} \times [(0.55 \times 0.018) + (0.30 \times 0.11) + (0.15 \times 0.006)] = 500\text{m} \times 0.0438 \approx 21.9\) million (USD). Cannibalisation removes about USD 4.21 million, leaving USD 17.69 million before growth, while inference adds USD 1.2 million of cost. Query growth softens but does not erase this: at 8% growth, remaining ad revenue is about \(17.69 \times 1.08 \approx 19.11\) million (USD); at 20%, about USD 21.23 million — still below the USD 21.9 million baseline, and inference cost scales up with volume too. If informational click-through falls 65% instead of 45%, the extra loss is \(500\text{m} \times 0.55 \times 0.018 \times 0.20 \approx 0.99\) million (USD) monthly, pushing the hole near USD 5.2 million.</p>
+<p>Recovery maths decides the strategy. Sponsored actions yield about USD 0.57 million monthly initially. Covering hole plus inference minus actions requires \(4.21 + 1.20 - 0.57 = 4.84\) million (USD) from subscriptions; at USD 8 monthly that is about 605,000 subscribers, or \(605{,}000 / 90{,}000{,}000 \approx 0.67\%\) of monthly users:</p>
+<div class="math-display">\[\text{break-even conversion} = \frac{4.84\text{m}}{8 \times 90\text{m}} \approx 0.67\%\]</div>
+<p>At 0.3% conversion the paid tier yields USD 2.16 million and the gap persists; at the assumed 0.8% it yields USD 5.76 million and closes it; at 1.5%, USD 10.8 million and the business is plainly subscription-led. If action revenue doubles to USD 1.13 million as advertisers adopt outcome pricing, break-even conversion falls to about 0.59%. The flip rule: below roughly 0.6% paid conversion with flat action growth, stop pretending ads recover and prioritise commerce, API licensing and inference-cost cuts over ad-load increases.</p>
+<h3 id="failure-drill">Failure drill</h3>
+<p>Pre-mortem: a high-bidding advertiser's sponsored actions pass relevance checks for health queries, users screenshot what looks like bought medical advice, and answer trust drops before revenue data moves. Detection thresholds: sponsored-action complaint rate or hide rate doubling week on week, groundedness or citation accuracy falling below the release gate on sampled answers, revenue per thousand queries by intent dropping more than 10% week on week, or paid-tier churn rising among users exposed to the new modules. Containment: pause the advertiser category immediately, disable sponsored modules on medical, legal and financial queries, and freeze monetisation experiments while Editorial and Trust and Safety audit labelling and relevance decisions. Rollback removes the offending module configuration and restores the prior relevance threshold; answers themselves never contained sponsored text, so correction is about placement and disclosure, communicated plainly to users and advertisers. Re-enablement requires a relevance-bar review, sampled human judgement of sponsored actions, and trust metrics back to baseline for two weeks.</p>
+<h3 id="30-60-90-day-operating-plan">30-60-90 day operating plan</h3>
+<p>Days 0–30, owners Search PM and Data Lead: instrument revenue per thousand queries by intent, answer cost per query, and trust metrics; confirm the cannibalisation split with live data. Gate: finance signs off the segment-level hole, not a blended average. Days 31–60, owners Ads Product Lead, Editorial Lead and Partnerships Lead: launch labelled sponsored actions and commerce modules behind relevance gates, brief advertisers on assisted-conversion measurement a quarter ahead of inventory shifts. Gates: zero sponsored influence on answer text in audit, action completion and complaint rates inside thresholds, groundedness holding. Days 61–90, owners PM and Finance Partner: launch or expand the paid tier, track conversion against the 0.67% break-even, and decide explicitly whether the model is subscription-led. Gate: a written monetisation decision with Plan B triggers — commerce depth, API licensing, cache and routing cost cuts — if conversion sits below 0.6%.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://eur-lex.europa.eu/eli/reg/2024/1689/oj">EU Artificial Intelligence Act, Regulation 2024/1689</a></li>
+<li><a href="https://developers.openai.com/cookbook/examples/evaluation/getting_started_with_openai_evals">Getting started with OpenAI evals</a></li>
+</ul>
 <h2 id="scoring-rubric">Scoring rubric</h2>
 <div class='table-wrap'><table><thead><tr><th>Criterion</th><th>Strong evidence</th></tr></thead><tbody>
 <tr><td>Cannibalisation maths</td><td>Revenue at risk by intent, offset by growth and inference cost</td></tr>
@@ -142,7 +189,7 @@
 <h2 id="60-90-second-closing">60–90 second closing</h2>
 <p>Users will not un-expect direct answers, so defending clicks is defending decline. I would quantify the hole by intent — about four million dollars a month on hypothetical numbers — then rebuild monetisation inside the journey: labelled sponsored actions, commerce modules, assisted-conversion measurement, and a paid tier that ultimately closes the gap. Sponsored elements never touch answer text, because trust is the asset advertisers are really buying access to. The business becomes subscription-led with ads for reach. That is a better business than withholding answers and hoping users keep clicking.</p></article><nav class='pager'><a href='0047-clinical-documentation-copilot-in-hospitals.html'>&larr; Clinical documentation copilot in hospitals</a><a class='next' href='0049-evaluating-agents-by-trajectory-not-just-outcome.html'>Evaluating agents by trajectory not just outcome &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt-objective-and-constraints'>Prompt, objective and constraints</a><a class='toc-2' href='#clarifying-questions-and-the-assumption-i-would-state'>Clarifying questions — and the assumption I would state</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution'>Model solution</a><a class='toc-2' href='#sensitivity-what-would-change-the-decision'>Sensitivity — what would change the decision</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#two-alternates-when-each-wins'>Two alternates — when each wins</a><a class='toc-2' href='#scaling-and-deployment-aws-google-cloud-azure'>Scaling and deployment — AWS / Google Cloud / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-ups-with-model-answers'>Follow-ups with model answers</a><a class='toc-2' href='#scoring-rubric'>Scoring rubric</a><a class='toc-2' href='#60-90-second-closing'>60–90 second closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt-objective-and-constraints'>Prompt, objective and constraints</a><a class='toc-2' href='#clarifying-questions-and-the-assumption-i-would-state'>Clarifying questions — and the assumption I would state</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution'>Model solution</a><a class='toc-2' href='#sensitivity-what-would-change-the-decision'>Sensitivity — what would change the decision</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#two-alternates-when-each-wins'>Two alternates — when each wins</a><a class='toc-2' href='#scaling-and-deployment-aws-google-cloud-azure'>Scaling and deployment — AWS / Google Cloud / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-ups-with-model-answers'>Follow-ups with model answers</a><a class='toc-2' href='#deep-dive-sensitivity-failure-drills-and-operating-plan'>Deep dive — sensitivity, failure drills and operating plan</a><a class='toc-3' href='#sensitivity-analysis'>Sensitivity analysis</a><a class='toc-3' href='#failure-drill'>Failure drill</a><a class='toc-3' href='#30-60-90-day-operating-plan'>30-60-90 day operating plan</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#scoring-rubric'>Scoring rubric</a><a class='toc-2' href='#60-90-second-closing'>60–90 second closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

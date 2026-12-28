@@ -76,6 +76,30 @@ Per-user voice profiles and thread context are the sensitive data: encrypt at re
 ## Rollout and decision timeline
 Start with 200 design partners recruited from customer-facing roles, not a public launch: their sent-mail voice profiles and reply-intent usage tell us which five intents cover most weekly pain. Weeks 1–4 focus only on follow-up nudges and price-pushback replies, because narrow excellence creates the first habit; measure assisted sends per week, not signups. Weeks 5–8 add escalation apologies and internal updates, plus the weekly "what your assistant learned" summary, and test whether visible learning lifts week-8 retention. Pricing experiment runs after habit is proven: $12 vs $16 individual, team plan seeded by inviting the user's manager only after the user has three assisted sends. Sensitivity: if voice match does not beat a generic draft in blind user preference tests by week 4, the moat story is false and we pivot to intent coverage and workflow placement as differentiators. Kill criterion: week-8 retention of activated users under 30% despite intent and placement fixes means the job is monthly, not weekly, and the product needs a different beachhead.
 
+## Deep dive — sensitivity, failure drills and operating plan
+
+### Sensitivity: retention, price and inference cost
+
+Base case: $100{,}000 \times 8\% \times 45\% = 3{,}600$ habitual users, and $3{,}600 \times 16 = \text{USD }57{,}600$ MRR. Lifting week-8 retention to 55% gives 4,400 users and USD 70,400 MRR, a gain of USD 12,800 monthly. Doubling activation to 16% at 45% retention gives 7,200 users and USD 115,200 MRR, which looks better in month two — the retention argument only wins once expansion and survival compound. If each retained user pulls in two teammates, base seats become $3{,}600 \times 3 = 10{,}800$ (USD 172,800 MRR) and the 55% retention case reaches 13,200 seats (USD 211,200); if the pull factor is zero, acquisition spend is honestly the better lever and the roadmap should flip. Lifetime value sharpens this:
+
+$$
+\text{LTV} \approx \frac{16}{1-m}
+$$
+
+for monthly retention $m$: at $m = 0.85$, LTV is about USD 107; at $m = 0.90$, USD 160; at $m = 0.95$, USD 320. Five points of monthly retention roughly doubles value, which no plausible activation campaign matches. Price sensitivity: cutting USD 16 to USD 12 needs a $16/12 - 1 = 33\%$ combined lift in activation and retention just to stand still. If USD 12 lifts activation 8% to 10% and retention 45% to 50%, users become $100{,}000 \times 10\% \times 50\% = 5{,}000$ and MRR is USD 60,000, a narrow win; if activation only reaches 9.5% with retention flat, MRR falls to USD 51,300 and the cut was charity. Inference cost: at 20 assisted emails weekly, about 87 drafts monthly, a USD 0.03 draft costs USD 2.61 per user, leaving 84% gross margin before support. At USD 0.10 per draft the cost is USD 8.70 and margin drops to 46%; the flip threshold for a 70% margin floor is $16 \times 0.30/87 \approx \text{USD }0.055$ per draft, above which routing to a smaller model or capping drafts becomes mandatory.
+
+### Failure drill: the voice profile writes a resignation-grade apology
+
+Pre-mortem: a support lead clicks "apologise + fix" on a thread where the customer is actually at fault, and the draft — fluent, in her voice, factually wrong about a refund already issued — gets sent after a skim because the last fifty drafts were fine. Over-trust, not generation quality, is the failure. Detection: percentage of drafts sent unedited above 35%, median time from draft render to send under 4 seconds, factual-flag override rate above 20%, or any confirmed factual error reaching a customer. Two signals together trigger review; a confirmed sent error triggers same-day incident handling. Containment: force an explicit confirmation step on drafts containing numbers, dates or commitments, restore prominent fact highlighting, and temporarily disable the apology intent for accounts with a sent-error report. Rollback: revert to the previous voice-profile model and intent prompts behind a flag within one hour, then re-enable only after blind preference tests show voice match intact and unedited-send rate back under 25% for a week.
+
+### 30-60-90 day operating plan
+
+Days 0-30, owner Product Designer with AI PM: 200 design partners, two intents only (follow-up nudge, price pushback), voice profile visible and editable from day one. Gate: acceptance with minor edits at least 60%, median edit distance under 25%, assisted sends at least 3 weekly per active user. Days 31-60, owner ML Engineer: add escalation apology and internal update intents, ship the weekly "what your assistant learned" summary, and run the blind voice-match test. Gate: voice drafts beat generic drafts in at least 60% of blind comparisons, factual-flag false alarms under 10%, first tokens under 800ms at p95. Days 61-90, owner Growth PM with Pricing support from Finance: run the USD 12 versus USD 16 test, seed team plans after three assisted sends, and measure teammate pull factor directly. Gate: week-8 retention at least 45% and pull factor at least 1.0; below 30% retention, stop adding intents and re-examine whether the job is weekly at all.
+
+### Sources
+- NIST Privacy Framework: https://www.nist.gov/privacy-framework
+- W3C Web Content Accessibility Guidelines: https://www.w3.org/WAI/standards-guidelines/wcag/
+
 ## Rubric (/100)
 Persona/job specificity 20 · retention loop and moat 25 · quality/voice/factual design 20 · quantified retention economics 15 · metrics, guardrails, privacy 20.
 

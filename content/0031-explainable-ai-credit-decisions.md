@@ -70,6 +70,35 @@ At 10× volume the constraint is validation throughput and reason-code QA, not i
 
 **When would you kill the launch?** Pre-commit: calibration error beyond agreed bands, unexplained approval gaps after legitimate-factor controls, or reason-fidelity failures in audit. Any one triggers rollback to the scorecard while investigated.
 
+## Deep dive — sensitivity, failure drills and operating plan
+
+### Sensitivity: the charge-off definition decides the launch
+
+The headline case is $2{,}000{,}000 \times (45\%-42\%) = 60{,}000$ extra loans, worth $60{,}000 \times \text{USD }420 = \text{USD }25.2\text{m}$ against a USD 1.5m programme. That is so far above break-even that approval-gain uncertainty alone cannot flip it. If out-of-time validation preserves only a 1-percentage-point gain, value is $20{,}000 \times \text{USD }420 = \text{USD }8.4\text{m}$, still USD 6.9m after programme cost. Even at a thinner USD 180 contribution and only 1 point of gain, value is $20{,}000 \times \text{USD }180 = \text{USD }3.6\text{m}$. Break-even extra loans are $\frac{1{,}500{,}000}{420} \approx 3{,}571$, or $3{,}571/2{,}000{,}000 \approx 0.18$ percentage points of approval rate; at USD 180 contribution the threshold rises to 8,333 loans, or 0.42 points.
+
+The dangerous ambiguity is whether USD 420 is genuinely net of credit loss. If it is not, expected loss per extra loan at the stated 6.0% charge-off on a USD 6,000 balance is $6{,}000 \times 6.0\% = \text{USD }360$, leaving only USD 60 per loan and USD 3.6m in total. If the marginal approvals charge off at 7.5% rather than 6.0%, loss becomes USD 450 per loan, contribution turns to $-\text{USD }30$, and the extra book destroys USD 1.8m. The flip point is exact:
+
+$$
+c^{*} = \frac{\text{USD }420}{\text{USD }6{,}000} = 7.0\%
+$$
+
+So my launch condition is not "AUC stays at 0.78"; it is "Finance signs that USD 420 is loss-netted, and early vintages of marginal approvals track below a 7.0% lifetime charge-off with headroom." A third scenario combines both stresses: 1 point of approval gain, USD 420 gross contribution and 6.5% charge-off gives $20{,}000 \times (420-390) = \text{USD }0.6\text{m}$, below programme cost. That combination, not any single input, is where keeping the scorecard wins.
+
+### Failure drill: plausible reasons, discriminatory pattern
+
+Pre-mortem: three months after launch, a fair-lending review finds declines in a cluster of postcodes receiving "revolving balances high relative to limits" while a correlated geography-derived feature is doing much of the work, and approval rates for a protected group have drifted 3 points below the scorecard baseline at the same risk band. Detection must fire before a regulator finds it: weekly approval-rate ratio by group within score band (investigate below 0.90, pause expansion below 0.85 pending review), reason-code distribution shift by segment, monotonicity violations above 0.5% of sampled declines, reason churn above 10% on identical inputs, and calibration error above 1 percentage point in any major band. Containment is pre-authorised: freeze live traffic at its current slice, disable the suspect feature family, and route new applications to the scorecard within one release cycle. Credit Risk and Fair Lending Compliance jointly decide whether affected declines need re-decisioning and corrected letters; Appeals Operations proactively contacts applicants whose stated reasons were materially wrong, rather than waiting for complaints. Rollback is complete only when the scorecard is serving 100% of traffic, the suspect model version is quarantined from retraining data, and a less-discriminatory-alternative search is rerun and documented before any relaunch.
+
+### 30-60-90 day operating plan
+
+- **Days 0–30 — prove the numbers.** Owner: Credit Analytics Lead, with Finance. Confirm the loss-netting of USD 420, rebuild the gain estimate by score band and vintage, and run shadow scoring. Gate: calibration within 1 point per band and analyst agreement with sampled reason codes at or above 90%.
+- **Days 31–60 — prove the explanations.** Owner: Model Risk Manager, with Fair Lending Compliance. Complete monotonicity, counterfactual and stability testing, the proxy search, and appeal-letter review on 500 sampled declines. Gate: reason churn at or below 10%, no unexplained approval gap, signed less-discriminatory-alternative memo.
+- **Days 61–90 — capped live slice.** Owner: Product Manager, with ML Engineering and Appeals Operations. Serve 5% of traffic, review drift and fairness dashboards weekly, staff the human appeal path. Gate to expand: approval drift within $\pm2$ points by segment, appeal overturn rate stable, marginal-vintage delinquency consistent with charge-off below 7.0%.
+
+### Sources
+
+- [EU AI Act regulation](https://eur-lex.europa.eu/eli/reg/2024/1689/oj)
+- [NIST AI Risk Management Framework](https://www.nist.gov/itl/ai-risk-management-framework)
+
 ## Scoring rubric
 
 | Criterion | Strong evidence |

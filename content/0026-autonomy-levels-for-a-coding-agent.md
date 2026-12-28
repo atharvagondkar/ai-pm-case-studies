@@ -82,6 +82,30 @@ Phase 1: L1/L2 in pilot repos with strong tests, sandbox and audit logging from 
 
 Developer experience details decide adoption: agent PRs should state intent, list files changed with reasons, show test commands and results, flag risky areas, and keep diffs reviewable in under fifteen minutes. If reviewers must reconstruct the agent's reasoning, review tax exceeds writing the code themselves and autonomy stalls at pilot stage. Treat PR quality as a product surface with its own metrics — reviewer comments per PR, time to first review, and acceptance without changes.
 
+## Deep dive — sensitivity, failure drills and operating plan
+
+### Sensitivity: review tax and the 50-PR illusion
+
+The headline saving is gross, not net: $30\%$ routine work, half delegated, $70\%$ accepted gives $0.30 \times 0.50 \times 0.70 = 10.5\%$ of capacity before review. Put a 40-hour week under it: routine work is $12$ hours, say six 2-hour tasks, of which the agent attempts three. Accepted tasks save $3 \times 0.70 \times 2 = 4.2$ hours, but reviewing all three PRs at 30 minutes each costs $1.5$ hours, leaving $2.7$ hours, or $6.8\%$ of the week. Net saving per attempted task is
+
+$$
+S = a\,T - R
+$$
+
+for acceptance $a$, task size $T$ and review time $R$. Break-even acceptance is $a^{*}=R/T$: with $T=2$ hours and $R=0.5$ hours, $a^{*}=25\%$, comfortably below $70\%$; but if PRs bloat review to $1$ hour, $a^{*}=50\%$, and for small 45-minute tasks with 30-minute reviews, $a^{*}=0.5/0.75 \approx 67\%$ — the current $70\%$ acceptance barely clears it, so delegating tiny tasks with fat PRs destroys value. Acceptance sensitivity at $R=0.5$, $T=2$: $a=50\%$ nets $3 \times (1.0-0.5)=1.5$ hours weekly ($3.8\%$); $a=85\%$ nets $3 \times (1.7-0.5)=3.6$ hours ($9\%$). The graduation rule is statistically weaker than it sounds: 50 clean PRs with zero escapes still permit a true escape rate near $3/50=6\%$ by the rule of three, and if the true rate were $4\%$, the chance of seeing zero in 50 is $0.96^{50} \approx 13\%$ — not rare. Proving an escape rate at or below a $2\%$ human baseline needs roughly $3/0.02=150$ clean PRs. Recommendation flips accordingly: 50 PRs may graduate docs and dependency patches, but anything whose escape costs real money needs about 150, or stays at L2.
+
+### Failure drill: instructions hiding in an issue
+
+Pre-mortem: a GitHub issue contains text crafted to make the agent add a plausible-looking dependency that exfiltrates environment variables in CI, and the category has just graduated to L3 auto-merge. Detection thresholds: any new dependency outside the allowlist (hard stop, not a warning); secret-scanner or egress-policy hits in sandbox logs above zero; diff touching auth, crypto or payments paths in an L3 category; test coverage of touched files falling in the PR; sampled-audit disagreement rate above $5\%$ of auto-merged PRs. Containment: revoke the agent bot's tokens for the repo, demote the category to L2 immediately, revert every auto-merge since the suspect PR, rotate any secret the CI job could have read, and pin the dependency tree to the last audited lockfile. Security Engineering owns the incident review; the category cannot re-graduate until the injection path is reproduced in a test, blocked, and the clean-PR counter restarts from zero. A sandbox escape or confirmed secret leakage anywhere freezes all L3 categories, not just the affected one, until the blast radius is known.
+
+### 30-60-90 day operating plan
+
+**Days 1-30 (Developer Experience PM and Platform Engineering lead; Security approves permissions):** L1/L2 in pilot repos with strong tests, sandboxing, action logs and the PR template enforced. Gate: median review time per agent PR at or below 30 minutes, zero sandbox escapes, acceptance and escape baselines measured against human PRs. **Days 31-60 (Repo Owners own graduation evidence; Platform owns metrics):** expand by test-coverage readiness, agent adds reviewed tests in weak repos, risk-tier rules for auth/payments verified by red-team injection attempts. Gate: acceptance at or above $70\%$ with review tax inside the $a^{*}=R/T$ bound per task class, escape rate no worse than human baseline. **Days 61-90 (Platform and Security jointly):** L3 auto-merge only for categories meeting the evidence bar — about 50 clean PRs for docs/dependency patches, about 150 for costlier classes — with sampled human audit and automatic demotion wired. Gate: audit disagreement under $5\%$, revert rate tracked weekly, developer trust survey not declining; any production incident demotes first and asks questions second.
+
+### Sources
+- OWASP Top 10 for Large Language Model Applications: https://owasp.org/www-project-top-10-for-large-language-model-applications/
+- MITRE ATLAS: https://atlas.mitre.org/
+
 ## Rubric (/100)
 Autonomy ladder design 30 · risk/verification gating 25 · sandbox/security/audit 20 · economics incl. review tax 15 · trust graduation/demotion 10.
 

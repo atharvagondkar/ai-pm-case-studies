@@ -4,6 +4,9 @@
 <title>Build an AI platform or ship point solutions? · AI PM Case Studies</title>
 <meta name="description" content="AI product management case studies with detailed model solutions, alternates, follow-ups, traps and rubrics. Company numbers are hypothetical teaching data.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -82,7 +85,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="build-an-ai-platform-or-ship-point-solutions">Build an AI platform or ship point solutions?</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; AI PM Cases &rsaquo; <span>Build an AI platform or ship point solutions?</span></nav><div class='page-meta'>AI PM Cases · 1,827 words · ~9 min read</div><article><h1 id="build-an-ai-platform-or-ship-point-solutions">Build an AI platform or ship point solutions?</h1>
 <h2 id="prompt-objective-and-constraints">Prompt, objective and constraints</h2>
 <p>Six product teams each want AI features this year: summarisation, search, drafting, classification, a support agent and document extraction. Each team proposes its own stack. Leadership asks whether to fund a shared AI platform first. You own the recommendation. Objective: maximise shipped user value over 18 months while controlling duplicated cost and inconsistent safety. Constraints: two platform engineers available, teams will not wait more than a quarter, and model providers change pricing quarterly. Figures are hypothetical.</p>
 <h2 id="clarifying-questions-and-the-assumption-i-would-state">Clarifying questions — and the assumption I would state</h2>
@@ -103,7 +106,39 @@
 <h2 id="sensitivity-what-would-change-the-decision">Sensitivity — what would change the decision</h2>
 <p>Sensitivity check: the platform case flips if only two teams actually ship AI this year — duplication savings vanish and the gateway alone suffices. It also flips if a regulator mandates uniform controls, making the full platform a compliance prerequisite rather than an efficiency choice. Validate team demand with committed launch dates, not enthusiasm in planning meetings. I would review adoption quarterly against the kill criteria and publish the platform's own scorecard — latency overhead, eval turnaround, teams unblocked — so its value is audited like any product it serves.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>[Six product teams] --&gt; [Inventory: shared vs unique needs]
+<figure class="diagram"><svg viewBox="0 0 860 572" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="38" text-anchor="middle">[Six product teams]</text>
+<line class="dg-arrow" x1="406" y1="34" x2="454" y2="34" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="14" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="38" text-anchor="middle">[Inventory: shared vs unique needs]</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">[Thin paved road, shipped in slices]</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="240" height="40" rx="10"/>
+<text class="dg-text" x="134" y="206" text-anchor="middle">gateway (wk 2)</text>
+<line class="dg-arrow" x1="258" y1="202" x2="306" y2="202" marker-end="url(#ah)"/>
+<rect class="dg-node" x="310" y="182" width="240" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">eval toolkit</text>
+<line class="dg-arrow" x1="554" y1="202" x2="602" y2="202" marker-end="url(#ah)"/>
+<rect class="dg-node" x="606" y="182" width="240" height="40" rx="10"/>
+<text class="dg-text" x="726" y="206" text-anchor="middle">retrieval</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">[Teams ship point solutions on top,</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">nobody waits for the full platform]</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">[Adoption by pull: faster than building alone]</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="542" text-anchor="middle">[One place for retention, allowlists, incidents]</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>[Six product teams] --&gt; [Inventory: shared vs unique needs]
                                         |
                     [Thin paved road, shipped in slices]
               gateway (wk 2) --&gt; eval toolkit --&gt; retrieval
@@ -113,7 +148,7 @@
                                         |
                     [Adoption by pull: faster than building alone]
                                         |
-                    [One place for retention, allowlists, incidents]</code></pre>
+                    [One place for retention, allowlists, incidents]</code></pre></details></figure>
 <h2 id="two-alternates-when-each-wins">Two alternates — when each wins</h2>
 <p><strong>All point solutions, shared standards only.</strong> Wins when use cases are truly heterogeneous or speed is existential; loses on duplicated safety work and six vendor negotiations. Right for the first two teams, wrong by the sixth. <strong>Full platform first, launches after.</strong> Wins when regulation demands uniform controls before any launch (banking, health); loses a year of learning and usually builds abstractions for imagined needs. Choose only under a hard compliance gate.</p>
 <h2 id="scaling-and-deployment-aws-google-cloud-azure">Scaling and deployment — AWS / Google Cloud / Azure</h2>
@@ -129,6 +164,24 @@
 <p><strong>A team says the gateway adds latency they cannot afford. Response?</strong> Measure it together; if overhead breaches the SLA, fix or grant a time-boxed exception with logging parity. Credibility comes from honouring the SLA, not winning the argument.</p>
 <p><strong>How do you stop the platform team becoming a bottleneck?</strong> Self-service by default: API keys, eval templates and retrieval indexes provisioned without tickets; platform engineers consult on exceptions, not approvals.</p>
 <p><strong>When does a point solution graduate into the platform?</strong> When a second team needs it and the first team's implementation generalises without heroics — the rule of two, not anticipation.</p>
+<h2 id="deep-dive-sensitivity-failure-drills-and-operating-plan">Deep dive — sensitivity, failure drills and operating plan</h2>
+<h3 id="sensitivity-five-committed-teams-is-the-break-even-delay-is-the-killer">Sensitivity: five committed teams is the break-even, delay is the killer</h3>
+<p>Let \(N\) be the number of teams that actually ship AI features this year. Point solutions cost \(1.5N\) engineer-quarters to build; the shared slice costs 6 engineer-quarters plus \(0.3N\) of integration. Break-even is</p>
+<div class="math-display">\[1.5N = 6 + 0.3N \quad\Rightarrow\quad N^{*} = \frac{6}{1.2} = 5\]</div>
+<p>At the planned six teams the platform saves \(9.0 - 7.8 = 1.2\) engineer-quarters in year one, as stated. At four committed teams it costs \(7.2\) versus \(6.0\) engineer-quarters — 1.2 quarters worse — and at three teams, \(6.9\) versus \(4.5\), a 2.4-quarter penalty before maintenance. Maintenance does not rescue a small \(N\) quickly: six point solutions need 1.2 engineers ongoing against the platform's 1.0, saving only 0.2 engineers a year, while at three teams point maintenance is 0.6 engineers and the platform is the more expensive option every year it runs. Delay dwarfs all of this. Valuing an engineer-quarter at a hypothetical USD 75,000 loaded, the six-team saving is worth \(1.2 \times \text{USD }75{,}000 = \text{USD }90{,}000\). One team delayed by one quarter forfeits USD 400,000 of launch margin, so break-even delay is \(90{,}000/400{,}000 \approx 0.23\) team-quarters — roughly three weeks of one team's launch. Even doubling engineer cost to USD 150,000 per quarter only raises tolerable delay to about six team-weeks. The one scenario that flips the platform to clearly right is model-spend governance: if combined model spend reached a hypothetical USD 1m per quarter and gateway routing, caching and budget caps saved 10%, that is USD 100,000 per quarter, USD 400,000 a year, exceeding the engineering saving several times over. Until spend is that large, the platform must earn adoption through speed, never through mandate.</p>
+<h3 id="failure-drill-the-gateway-becomes-the-outage-everyone-shares">Failure drill: the gateway becomes the outage everyone shares</h3>
+<p>Pre-mortem: a gateway routing change sends three teams' traffic to a cheaper model with silently worse quality, latency overhead breaches the 30ms SLA during a launch week, and two teams quietly wire direct provider keys to escape — recreating the shadow stacks the platform existed to prevent. Detection: gateway p95 overhead above 30ms, error-budget burn alerting on gateway availability, share of production AI calls through the gateway falling below 70%, exception requests doubling quarter on quarter, eval turnaround above 20 minutes, and per-team model spend or quality scores shifting more than 10% week on week without a team-side release. Containment privileges unblocking over purity: roll back the routing change, grant time-boxed direct-access exceptions with logging parity, and downgrade eval gates from blocking to advisory until turnaround recovers. Platform Engineering publishes an incident note naming which teams were affected and what quality regression, if any, reached users; FinOps reconciles spend during the bypass window so chargeback stays trusted. The drill closes only when overhead and turnaround are back inside SLA for two consecutive weeks and the bypassing teams have returned voluntarily — forced return would prove the platform is a tax, not a paved road.</p>
+<h3 id="30-60-90-day-operating-plan">30-60-90 day operating plan</h3>
+<ul>
+<li><strong>Days 0–30 — gateway first.</strong> Owner: Platform Product Manager, with Platform Engineering Lead. Ship model routing, fallbacks, per-team budgets and prompt logging; confirm committed launch dates from all six teams. Gate: at least five teams committed in writing, gateway overhead under 30ms p95, first team live by week two.</li>
+<li><strong>Days 31–60 — eval toolkit.</strong> Owner: Platform Engineering Lead, with Security and Legal. Release gold-set templates, judge plumbing and regression gates; publish data-retention and model-allowlist defaults. Gate: eval run under 20 minutes, four teams passing gates before launch, exception process live with expiry dates.</li>
+<li><strong>Days 61–90 — retrieval, then judgement.</strong> Owner: Platform Product Manager, with FinOps and the three document teams. Ship retrieval for the teams that need it and publish the platform scorecard: adoption share, latency, eval turnaround, spend saved. Gate: retrieval adopted by at least two teams by end of quarter two or it folds into its largest consumer, per the kill criteria.</li>
+</ul>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html">Amazon Bedrock documentation</a></li>
+<li><a href="https://learn.microsoft.com/en-us/azure/well-architected/">Azure Well-Architected Framework</a></li>
+</ul>
 <h2 id="scoring-rubric">Scoring rubric</h2>
 <div class='table-wrap'><table><thead><tr><th>Criterion</th><th>Strong evidence</th></tr></thead><tbody>
 <tr><td>Overlap analysis</td><td>Shared vs unique needs inventoried across teams</td></tr>
@@ -139,7 +192,7 @@
 <h2 id="60-90-second-closing">60–90 second closing</h2>
 <p>I would fund a thin platform and forbid it from blocking launches. The gateway ships in weeks, evals and retrieval follow, and product teams keep everything idiosyncratic. On hypothetical numbers the engineering saving is real but modest; the decisive factors are uniform safety controls and not delaying six launches, which would cost far more than duplication. Adoption is earned through SLAs and self-service, measured by production traffic and eval-gated launches. A platform teams route around is worse than none — so we build the paved road where teams already walk.</p></article><nav class='pager'><a href='0035-multi-agent-support-when-agents-hand-off.html'>&larr; Multi-agent support: when agents hand off</a><a class='next' href='0037-outcome-based-pricing-for-a-support-agent.html'>Outcome-based pricing for a support agent &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt-objective-and-constraints'>Prompt, objective and constraints</a><a class='toc-2' href='#clarifying-questions-and-the-assumption-i-would-state'>Clarifying questions — and the assumption I would state</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution'>Model solution</a><a class='toc-2' href='#sensitivity-what-would-change-the-decision'>Sensitivity — what would change the decision</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#two-alternates-when-each-wins'>Two alternates — when each wins</a><a class='toc-2' href='#scaling-and-deployment-aws-google-cloud-azure'>Scaling and deployment — AWS / Google Cloud / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-ups-with-model-answers'>Follow-ups with model answers</a><a class='toc-2' href='#scoring-rubric'>Scoring rubric</a><a class='toc-2' href='#60-90-second-closing'>60–90 second closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt-objective-and-constraints'>Prompt, objective and constraints</a><a class='toc-2' href='#clarifying-questions-and-the-assumption-i-would-state'>Clarifying questions — and the assumption I would state</a><a class='toc-2' href='#structure'>Structure</a><a class='toc-2' href='#model-solution'>Model solution</a><a class='toc-2' href='#sensitivity-what-would-change-the-decision'>Sensitivity — what would change the decision</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#two-alternates-when-each-wins'>Two alternates — when each wins</a><a class='toc-2' href='#scaling-and-deployment-aws-google-cloud-azure'>Scaling and deployment — AWS / Google Cloud / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-ups-with-model-answers'>Follow-ups with model answers</a><a class='toc-2' href='#deep-dive-sensitivity-failure-drills-and-operating-plan'>Deep dive — sensitivity, failure drills and operating plan</a><a class='toc-3' href='#sensitivity-five-committed-teams-is-the-break-even-delay-is-the-killer'>Sensitivity: five committed teams is the break-even, delay is the killer</a><a class='toc-3' href='#failure-drill-the-gateway-becomes-the-outage-everyone-shares'>Failure drill: the gateway becomes the outage everyone shares</a><a class='toc-3' href='#30-60-90-day-operating-plan'>30-60-90 day operating plan</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#scoring-rubric'>Scoring rubric</a><a class='toc-2' href='#60-90-second-closing'>60–90 second closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">
